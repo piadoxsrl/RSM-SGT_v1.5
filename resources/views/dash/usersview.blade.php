@@ -1,0 +1,88 @@
+@extends('theme.appdash')
+    @section('titulo')
+        Usuarios
+    @endsection
+
+@section('contenido')
+<!-- ============================================================== -->
+        <!-- Container fluid  -->
+        <!-- ============================================================== -->
+        <div class="container-fluid">
+            <!-- ============================================================== -->
+            <!-- Bread crumb and right sidebar toggle -->
+            <!-- ============================================================== -->
+            <div class="row page-titles">
+                <div class="col-md-5 align-self-center">
+                    <h2 class="font-bold text-info">@yield("titulo")</h2>
+                </div>
+                <div class="col-md-7 align-self-center text-end">
+                    <div class="d-flex justify-content-end align-items-center">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/dashboard">{{ __('Home') }}</a></li>
+                            <li class="breadcrumb-item active">@yield("titulo")</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ============================================================== -->
+        <!-- Start Page Content -->
+        <!-- ============================================================== -->
+        <div class="container mt-5">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                        </div>
+                        <div class="card-body">
+
+
+                            <table id="zero_config" class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th class="text-uppercase">Id </th>
+                                        <th class="text-uppercase">Nombre </th>
+                                        <th class="text-uppercase">Email </th>
+                                        <th class="text-uppercase">Role </th>
+                                        <th class="text-uppercase">Empresa </th>
+                                        <th class="text-uppercase">Estado </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if ($usuarios->count() > 0)
+                                        @foreach($usuarios as $user)
+                                            <tr>
+                                                <td>{{$user->id}}</td>
+                                                <td>{{$user->name}}</td>
+                                                <td>{{$user->email}}</td>
+                                                <td>@if ($user->idrol == 0) <span class="label label-success">{{$user->nombre}}</span>
+                                                    @elseif ($user->idrol == 1) <span class="label label-info">{{$user->nombre}}</span>
+                                                    @elseif ($user->idrol == 2) <span class="label label-inverse">{{$user->nombre}}</span>
+                                                    @elseif ($user->idrol == 3) <span class="label label-danger">{{$user->nombre}}</span>
+                                                    @endif
+                                                </td>
+                                                <td>{{$user->nombreemp}}</td>
+
+                                                <td>@if ($user->estado == 1) ACTIVO
+                                                    @else INACTIVO
+                                                    @endif
+                                                </td>
+
+                                            </tr>
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de usuarios</small></td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

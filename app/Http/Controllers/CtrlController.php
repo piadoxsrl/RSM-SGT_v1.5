@@ -1,0 +1,291 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Empleado_standby;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use App\Models\Empresa;
+use App\Models\Terceriza;
+use App\Models\Control_empleado;
+use Symfony\Component\HttpFoundation\Session\Session;
+
+class CtrlController extends Controller
+{
+    //
+    public function index(Request $request)
+    {
+        # code...
+        if ($request->session()->has('fecha')) {
+            # code...
+            $request->session()->forget('fecha');
+            $request->session()->forget('id_cli_control');
+            $request->session()->forget('id_ter_control');
+        }
+        $date = Carbon::now();
+        $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+        session(['hoy' => $hoy]);
+        $data = Empresa::where('tipo', 0)
+                ->get();
+        return view('/dash.controles',['empresas'=>$data]);
+    }
+
+    public function periodo(Request $request)
+    {
+        $fecha = $request->input('periodo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        //$user=$request->user();
+        $id_cli = $request->session()->get('id_cli_control');
+        $tercerizacion = Terceriza::where('id_cli', $id_cli)
+            ->where('anio',$anio)
+            ->where('mes',$mes)
+            ->first();
+        if($tercerizacion)
+        {
+            session(['fecha' => $fecha]);
+            return redirect()->to('/controlempter/'. $id_cli);
+        }
+        return redirect('/controlempter/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
+    }
+
+    public function controlempter($id)
+    {
+        session(['id_cli_control' => $id]);
+        $fecha =  session()->get('fecha');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $sqlempter = "SELECT * FROM empresas e WHERE id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') ORDER BY razon";
+        $empresas = DB::select($sqlempter);
+        $cliente = Empresa::find($id);
+        $nom_cliente = $cliente->nombre;
+        return view('/dash.controlempter',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+    }
+
+    public function tercempl($id_ter)
+    {
+        session(['id_ter_control' => $id_ter]);
+        $fecha =  session()->get('fecha');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $id_cli = session()->get('id_cli_control');
+        $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
+        $terempl = DB::select($sqlter);
+        $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
+        FROM empleado_empresas ee
+        LEFT OUTER JOIN empleado_standbies s
+        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion
+        AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e
+        ON e.id=ee.id_empl
+        WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+        AND ee.id_cli='$id_cli'
+        AND ee.id_ter='$id_ter'
+        AND (ee.subseccion='' OR ee.subseccion=NULL)
+        ORDER BY nombre, e.ci";
+        $empleados = DB::select($sqlempledos);
+        $sqlempledosegre = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.egreso, cargo, fecha, accion
+        FROM empleado_empresas ee
+        LEFT OUTER JOIN empleado_standbies s
+        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion
+        AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e
+        ON e.id=ee.id_empl
+        WHERE (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+        AND ee.id_cli='$id_cli'
+        AND ee.id_ter='$id_ter'
+        AND (ee.subseccion='' OR ee.subseccion=NULL)
+        ORDER BY nombre, e.ci";
+        $empleadosegre = DB::select($sqlempledosegre);
+        return view('/dash.tercempl', ['tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+    }
+
+    public function storeformhab(Request $request)
+    {
+        $input = $request->all();
+        $id = $request->id;
+        $fecha = $request->fecha;
+        $hab = $request->accion;
+        if ($hab == 0) {
+            # code...
+            $hab = -1;
+        }
+        $id_cli = session()->get('id_cli_control');
+        $id_ter = session()->get('id_ter_control');
+        Empleado_standby::where('id_cli', $id_cli)
+        ->where('id_ter', $id_ter)
+        ->where('id_empl', $id)
+        ->where('fecha', $fecha)
+        ->update([
+            'accion' => $hab
+        ]);
+        return redirect('/tercempl/'. $id_ter);
+    }
+
+    public function empleadocont($id_empl)
+    {
+        $id_cli = session()->get('id_cli_control');
+        $id_ter = session()->get('id_ter_control');
+        $fecha =  session()->get('fecha');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $sqlcontempl = "SELECT id, tipo_control
+        FROM tipo_controls
+        WHERE id
+        NOT IN (SELECT id_tipo_control FROM control_empleados
+            WHERE id_empl='$id_empl'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND id_cli='$id_cli'
+            AND id_ter='$id_ter')
+        AND id
+        IN (SELECT id_tipo_control
+            FROM empresa_tipo_controls
+            WHERE id = '$id_cli')
+        ORDER BY id";
+        $sqlcontempling ="SELECT c.id_tipo_control, tipo_control, dir_img, valor
+        FROM control_empleados c, tipo_controls t , empleado_empresas ee
+        WHERE c.id_cli=ee.id_cli
+        AND c.id_ter=ee.id_ter
+        AND c.subseccion=ee.subseccion
+        AND  c.id_empl='$id_empl'
+        AND c.id_tipo_control = t.id
+        AND ee.id_empl=c.id_empl
+        AND mes='$mes'
+        AND anio='$anio'
+        AND ee.id_cli='$id_cli'
+        AND ee.id_ter='$id_ter'
+        ORDER BY c.id_tipo_control";
+        $contempleados = DB::select($sqlcontempl);
+        $contemplingresados = DB::select($sqlcontempling);
+        $countempleados = sizeof($contempleados);
+        $countemplingresados = sizeof($contemplingresados);
+        return view('/dash.contempleado', ['contempleados'=>$contempleados, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
+    }
+
+    public function reingresar()
+    {
+
+    }
+
+    public function storeformempcont(Request $request)
+    {
+        # code...
+        $input = $request->all();
+        $id_empl = $request->id_empl;
+        $mes = $request->mes;
+        $anio = $request->anio;
+        $id_cli = $request->id_cli;
+        $id_ter = $request->id_ter;
+        $input['comentario'] = $request->input('comentario');
+        $input['id'] = $request->input('id');
+
+        //Insertar documento de Empresa
+        $comentarios=$request->input('comentario');
+        $id_tipos=$request->input('id');
+        $count = count($id_tipos);
+        for ($i=0; $i < count($id_tipos); $i++) {
+            $ids=new Control_empleado();
+            $ids->id_empl=$id_empl;
+            $ids->id_tipo_control=$id_tipos[$i];
+            $ids->estado='0';
+            $ids->dir_img='';
+            $ids->valor=$comentarios[$i];
+            $ids->mes=$mes;
+            $ids->anio=$anio;
+            $ids->id_cli=$id_cli;
+            $ids->id_ter=$id_ter;
+            $ids->subseccion='';
+            $ids->save();
+        }
+        session()->flash('messagecont', 'Se ha introducido Controles del Empleado');
+        return redirect('/empleadocont/'. $id_empl);
+
+    }
+
+    public function storeformempconting(Request $request)
+    {
+        # code...
+        $input = $request->all();
+        $id_empl = $request->id_empl;
+        $mes = $request->mes;
+        $anio = $request->anio;
+        $id_cli = $request->id_cli;
+        $id_ter = $request->id_ter;
+        $input['comentario'] = $request->input('comentario');
+        $input['id'] = $request->input('id');
+
+        //Insertar documento de Empresa
+        $comentarios=$request->input('comentario');
+        $id_tipos=$request->input('id');
+        $count = count($id_tipos);
+        for ($i=0; $i < count($id_tipos); $i++) {
+            Control_empleado::where('id_tipo_control', $id_tipos[$i])
+                ->where('id_empl', $id_empl)
+                ->where('id_cli', $id_cli)
+                ->where('id_ter', $id_ter)
+                ->where('mes', $mes)
+                ->where('anio', $anio)
+                ->update(['valor' => $comentarios[$i]]);
+        }
+        session()->flash('messageconti', 'Se ha actualizado Controles del Empleado');
+        return redirect('/empleadocont/'. $id_empl);
+
+    }
+
+    public function storeformcomentestad(Request $request)
+    {
+        $input = $request->all();
+        $estado = $request->estado;
+        $comentarios_estado = $request->comentarios_estado;
+        $id_cli = session()->get('id_cli_control');
+        $id_ter = session()->get('id_ter_control');
+        $fecha =  session()->get('fecha');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+
+        Terceriza::where('id_cli', $id_cli)
+        ->where('id_ter', $id_ter)
+        ->where('mes', $mes)
+        ->where('anio', $anio)
+        ->update([
+            'estado' => $estado,
+            'coment_emp' => $comentarios_estado
+        ]);
+        return redirect('/tercempl/'. $id_ter);
+    }
+}

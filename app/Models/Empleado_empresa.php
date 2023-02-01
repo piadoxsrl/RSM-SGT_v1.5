@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Empleado_empresa extends Model
+{
+    use HasFactory;
+    protected $fillable = [
+        'id_cli',
+        'id_ter',
+        'subseccion',
+        'id_empl',
+        'ingreso',
+        'egreso',
+        'cargo',
+        'standby',
+    ];
+}

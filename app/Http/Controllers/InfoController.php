@@ -1,0 +1,671 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use App\Models\Transaccione;
+use App\Models\Archivo;
+use App\Models\User;
+use App\Models\Documento;
+use App\Models\Documento_archivo;
+use App\Models\Tipo_documento;
+use App\Models\Empresa_tipo_documento;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Empleado_standby;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use App\Models\Empresa;
+use App\Models\Terceriza;
+use App\Models\Empresa_informe;
+use App\Models\Control_empleado;
+//use Barryvdh\DomPDF\PDF;
+use Barryvdh\DomPDF\Facade\Pdf;
+//use PDF;
+//use Barryvdh\DomPDF\Facade as PDF;
+use Faker\Factory;
+
+class InfoController extends Controller
+{
+    //
+    public function __construct()
+{
+    set_time_limit(0);
+    ini_set("memory_limit",-1);
+    ini_set('max_execution_time', 0);
+}
+
+    public function index(Request $request)
+    {
+        if ($request->session()->has('fechainfo')) {
+            # code...
+            $request->session()->forget('fechainfo');
+            $request->session()->forget('id_cli_info');
+        }
+        $date = Carbon::now();
+        $date = $date->format('Y-m-d');
+        $fecha = Carbon::parse($date);
+        $date1 = Carbon::now();
+        $hoy = $date1->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+        session(['hoy' => $hoy]);
+        $mes = $fecha->month;
+        $dia = $fecha->day;
+        $anio = $fecha->year;
+        $fechaant = $fecha->subYear();
+        $mes_ant = $fechaant->month;
+        $dia_ant = $fechaant->day;
+        $anio_ant = $fechaant->year;
+        $data = Empresa::where('tipo', 0)
+                ->get();
+        $sqlinformespdf = "SELECT * FROM empresas e LEFT JOIN empresa_informes ei ON e.id=ei.id_cli
+        WHERE ei.creacion BETWEEN '$anio-1-01' AND '$anio-12-31'";
+        $informespdf = DB::select($sqlinformespdf);
+        $sqlinformespdfa = "SELECT * FROM empresas e LEFT JOIN empresa_informes ei ON e.id=ei.id_cli
+        WHERE ei.creacion BETWEEN '$anio_ant-1-01' AND '$anio_ant-12-31'";
+        $informespdfa = DB::select($sqlinformespdfa);
+        return view('/dash.admininfo',['empresas'=>$data, 'informespdf'=>$informespdf, 'informespdfa'=>$informespdfa, 'afecha'=>$anio, 'aafecha'=>$anio_ant]);
+    }
+
+    public function newinfo(Request $request)
+    {
+        if ($request->session()->has('fechanewinfo')) {
+            # code...
+            $request->session()->forget('fechanewinfo');
+            $request->session()->forget('id_cli_newinfo');
+
+        }
+        $data = Empresa::where('tipo', 0)
+                ->get();
+        $emp = '1';
+        return view('/dash.newinfo',['empresas'=>$data, 'emp'=>$emp]);
+    }
+
+    public function infoempresa($id)
+    {
+        session(['id_cli_newinfo' => $id]);
+
+        $emp = '2';
+        return view('/dash.newinfo', ['emp'=>$emp]);
+    }
+
+    public function mensajeper($id)
+    {
+        $emp = '2';
+        return view('/dash.newinfo', ['emp'=>$emp]);
+    }
+
+    public function periodo(Request $request)
+    {
+        $fecha = $request->input('periodo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        //$user=$request->user();
+        $id_cli = $request->session()->get('id_cli_info');
+        $tercerizacion = Terceriza::where('id_cli', $id_cli)
+            ->where('anio',$anio)
+            ->where('mes',$mes)
+            ->first();
+        if($tercerizacion)
+        {
+            session(['fechainfo' => $fecha]);
+            return redirect()->to('/infoview/'. $id_cli);
+        }
+        return redirect('/infoview/'. $id_cli)->with('error', 'Este Período no tiene informes para mostrar');
+
+    }
+
+    public function periodoinfo(Request $request)
+    {
+        $fecha = $request->input('periodo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        //$user=$request->user();
+        $id_cli = $request->session()->get('id_cli_newinfo');
+        $tercerizacion = Terceriza::where('id_cli', $id_cli)
+            ->where('anio',$anio)
+            ->where('mes',$mes)
+            ->first();
+        if($tercerizacion)
+        {
+            session(['fechanewinfo' => $fecha]);
+            $emp = '3';
+            $images = Storage::files('public/images');
+            return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images]);
+        }
+        return redirect('/mensajeper/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
+
+    }
+
+    public function infoper($id)
+    {
+        session(['id_cli_info' => $id]);
+        $fecha =  session()->get('fechainfo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        return redirect()->to('/infoview/'. $id);
+    }
+
+    public function storeformuploadImage( Request $request)
+    {/*
+        foreach ($request->file('imagen') as $file) {
+            $filename= 'collection_'.time().$file->getClientOriginalName();
+            $file->move('Files/', $filename);
+            $filemodel=new Image;
+            $filemodel->name=$filename;
+
+            if ($filemodel->save()) {
+                $response['success'] = 'true';
+                $response['message'] = 'images Added Successfully!';
+            } else {
+                $response['success'] = 'false';
+                $response['message'] = 'Error in saving data try again!';
+            }
+        }*/
+        //return json_encode($response);
+    }
+
+    public function infoview($id)
+    {
+        $cliente = Empresa::find($id);
+        $nom_cliente = $cliente->nombre;
+        $fecha =  session()->get('fechainfo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        //EMPRESAS TERCERIZADAS DEL CLIENTE
+        $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
+        WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id'";
+        $tercerizadas = DB::select($sqltercerizadas);
+        //MESES ANTERIORES
+        $sqlmeses = "SELECT (MONTH(DATE_SUB('$anio-$mes-01', INTERVAL 1 MONTH))) as mes_hace_1,
+        (MONTH(DATE_SUB('$anio-$mes-01', INTERVAL 2 MONTH))) as mes_hace_2,
+        (YEAR(DATE_SUB('$anio-$mes-01', INTERVAL 1 MONTH))) as anio_hace_1,
+        (YEAR(DATE_SUB('$anio-$mes-01', INTERVAL 2 MONTH))) as anio_hace_2";
+        $mesesanteriores = DB::select($sqlmeses);
+
+        $num_mes_1 = ($mesesanteriores) ? $mesesanteriores[0]->mes_hace_1 : null;
+        $num_mes_2 = ($mesesanteriores) ? $mesesanteriores[0]->mes_hace_2 : null;
+        $num_anio_1 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_1 : null;
+        $num_anio_2 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_2 : null;
+
+        //COMPROBR PERMISOS
+        $sqlpermisos = "SELECT GROUP_CONCAT(permiso) as permisos FROM permisos WHERE id_usuario='$id' GROUP BY id_usuario";
+        $permisos = DB::select($sqlpermisos);
+        //VER PDF
+        $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
+        FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01 00:00:00'";
+        $informespdf = DB::select($sqlinformespdf);
+        //LISTA DE CONTROLES
+        $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
+        FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
+        WHERE etc.id='$id' ORDER BY tc.orden";
+        $listacontroles = DB::select($sqlliscontrol);
+        //ESTADO DE LAS EMPRESAS
+        $sqlestadoempresas = "SELECT e.id, rut, razon, t.estado, coment_emp as observacion, id_tercerizacion,
+        (SELECT MAX(estado) FROM tercerizas tr1 WHERE e.id=t.id_ter AND tr1.id_cli='$id'
+        AND t.id_ter=tr1.id_ter AND t.subseccion=tr1.subseccion AND mes='$num_mes_1' AND anio='$num_anio_1') AS hace_1,
+        (SELECT MAX(estado) FROM tercerizas tr2 WHERE e.id=t.id_ter AND tr2.id_cli='$id'
+        AND t.id_ter=tr2.id_ter AND t.subseccion=tr2.subseccion AND mes='$num_mes_2' AND anio='$num_anio_2') AS hace_2,
+				(SELECT COUNT(es.accion) FROM empleado_standbies es WHERE es.accion='1'
+				AND es.fecha='$anio-$mes-01' AND es.id_cli='$id'
+				AND es.id_cli=t.id_cli
+				AND es.id_ter=t.id_ter) AS accion
+        FROM empresas e, tercerizas t
+        WHERE e.id=t.id_ter
+        AND t.id_cli='$id'
+        AND mes='$mes'
+        AND anio='$anio'
+        ORDER BY razon";
+        $estadoempresas = DB::select($sqlestadoempresas);
+        //DOCUMENTOS
+        $sqldocumentos = "SELECT
+        td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
+        FROM tipo_documentos td
+        LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id'
+        LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
+        LEFT JOIN archivos a ON dar.id_archivo=a.id
+        WHERE d.mes='$mes' AND d.anio='$anio'
+        GROUP BY td.id, d.id_ter";
+        $documentos = DB::select($sqldocumentos);
+        //EMPLEADOS ACTIVOS
+        $sqlempleadosactivos = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
+        ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha,
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='213'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Grupo',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='249'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Datos',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='219'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Incluido',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='218'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Consistencia',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='217'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Control',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='216'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'CumpleLaudo',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='215'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Recibo',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='214'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Categoría',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='225'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Csalud',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='224'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Cidentidad',
+        ee.id_ter, accion
+        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
+        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
+        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
+        WHERE ee.id_cli='$id'
+        AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
+        $empleadosactivos = DB::select($sqlempleadosactivos);
+        //EMPLEADOS EGRESADOS
+        $sqlempleadosegresados = "SELECT CONCAT (e.apellido,', ',e.nombre) as nombre, e.id, e.ci, ee.ingreso, ee.id_ter,
+        (SELECT valor FROM control_empleados ce WHERE ce.id_empl=e.id
+            AND ce.id_tipo_control='220'
+            AND ce.mes='$mes'
+            AND ce.anio='$anio'
+            AND ce.id_cli='$id'
+            AND ce.subseccion='') AS BAJA,
+        cargo, egreso, fecha, accion
+                FROM empleado_empresas ee
+                LEFT OUTER JOIN empleado_standbies s
+                ON ee.id_cli=s.id_cli
+                    AND ee.id_ter=s.id_ter
+                    AND ee.subseccion=s.subseccion
+                    AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+                    AND s.id_cli=s1.id_cli
+                    AND s.id_ter=s1.id_ter
+                    AND s.subseccion=s1.subseccion
+                    AND fecha <= '$anio-$mes-01')
+                LEFT OUTER JOIN empleados e
+                    ON  e.id=ee.id_empl
+                WHERE ee.id_cli='$id'
+                    AND ee.subseccion = ''
+                    AND (ee.egreso != '0000-00-00' AND  ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+                    AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+                    AND accion='1'
+                ORDER BY nombre";
+        $empleadosegresados = DB::select($sqlempleadosegresados);
+        return view('/dash.infoview', ['informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados]);
+    }
+
+    //MARCO
+    public function informeForm()
+    {
+        $images = Storage::files('public/images');
+        return view('dash.newinfo',['imagenes'=> $images]);
+    }
+
+    public function subImagen(Request $request)
+    {
+        $validated = $request->validate([
+            'foto'=>'required|image',
+        ]);
+        $foto = $request->file('foto');
+        $extension = $foto->extension();
+        $name = $foto->getClientOriginalName();
+        $path = $foto->storeAs('public/images',$name);
+        $size = Storage::size($path);
+
+        $images = Storage::files('public/images');
+        $emp = '3';
+        return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images]);
+        //return  redirect('/newinfo');
+    }
+
+    public function generarInfo(Request $request)
+    {
+        //GENERAR DATOS
+        $id = $request->session()->get('id_cli_newinfo');
+        $cliente = Empresa::find($id);
+        $nom_cliente = $cliente->nombre;
+        $fecha =  session()->get('fechanewinfo');
+        $anio = substr($fecha,3);
+        $mesc = substr($fecha,0,2);
+        if(substr($mesc,0,1)==0)
+        {
+            $mes = substr($mesc,1);
+        }
+        else {
+            # code...
+            $mes = $mesc;
+        }
+        //EMPRESAS TERCERIZADAS DEL CLIENTE
+        $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
+        WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id'";
+        $tercerizadas = DB::select($sqltercerizadas);
+        //MESES ANTERIORES
+        $sqlmeses = "SELECT (MONTH(DATE_SUB('$anio-$mes-01', INTERVAL 1 MONTH))) as mes_hace_1,
+        (MONTH(DATE_SUB('$anio-$mes-01', INTERVAL 2 MONTH))) as mes_hace_2,
+        (YEAR(DATE_SUB('$anio-$mes-01', INTERVAL 1 MONTH))) as anio_hace_1,
+        (YEAR(DATE_SUB('$anio-$mes-01', INTERVAL 2 MONTH))) as anio_hace_2";
+        $mesesanteriores = DB::select($sqlmeses);
+
+        $num_mes_1 = ($mesesanteriores) ? $mesesanteriores[0]->mes_hace_1 : null;
+        $num_mes_2 = ($mesesanteriores) ? $mesesanteriores[0]->mes_hace_2 : null;
+        $num_anio_1 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_1 : null;
+        $num_anio_2 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_2 : null;
+
+        //COMPROBR PERMISOS
+        $sqlpermisos = "SELECT GROUP_CONCAT(permiso) as permisos FROM permisos WHERE id_usuario='$id' GROUP BY id_usuario";
+        $permisos = DB::select($sqlpermisos);
+        //VER PDF
+        $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
+        FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01 00:00:00'";
+        $informespdf = DB::select($sqlinformespdf);
+        //LISTA DE CONTROLES
+        $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
+        FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
+        WHERE etc.id='$id' ORDER BY tc.orden";
+        $listacontroles = DB::select($sqlliscontrol);
+        //ESTADO DE LAS EMPRESAS
+        $sqlestadoempresas = "SELECT e.id, rut, razon, t.estado, coment_emp as observacion, id_tercerizacion,
+        (SELECT MAX(estado) FROM tercerizas tr1 WHERE e.id=t.id_ter AND tr1.id_cli='$id'
+        AND t.id_ter=tr1.id_ter AND t.subseccion=tr1.subseccion AND mes='$num_mes_1' AND anio='$num_anio_1') AS hace_1,
+        (SELECT MAX(estado) FROM tercerizas tr2 WHERE e.id=t.id_ter AND tr2.id_cli='$id'
+        AND t.id_ter=tr2.id_ter AND t.subseccion=tr2.subseccion AND mes='$num_mes_2' AND anio='$num_anio_2') AS hace_2,
+				(SELECT COUNT(es.accion) FROM empleado_standbies es WHERE es.accion='1'
+				AND es.fecha='$anio-$mes-01' AND es.id_cli='$id'
+				AND es.id_cli=t.id_cli
+				AND es.id_ter=t.id_ter) AS accion
+        FROM empresas e, tercerizas t
+        WHERE e.id=t.id_ter
+        AND t.id_cli='$id'
+        AND mes='$mes'
+        AND anio='$anio'
+        ORDER BY razon";
+        $estadoempresas = DB::select($sqlestadoempresas);
+        //DOCUMENTOS
+        $sqldocumentos = "SELECT
+        td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
+        FROM tipo_documentos td
+        LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id'
+        LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
+        LEFT JOIN archivos a ON dar.id_archivo=a.id
+        WHERE d.mes='$mes' AND d.anio='$anio'
+        GROUP BY td.id, d.id_ter";
+        $documentos = DB::select($sqldocumentos);
+        //EMPLEADOS ACTIVOS
+        $sqlempleadosactivos = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
+        ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha,
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='213'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Grupo',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='249'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Datos',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='219'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Incluido',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='218'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Consistencia',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='217'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Control',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='216'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'CumpleLaudo',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='215'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Recibo',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='214'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Categoría',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='225'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Csalud',
+        (SELECT MAX(valor) FROM control_empleados ce
+            WHERE ce.id_cli=ee.id_cli
+            AND ce.id_ter=ee.id_ter
+            AND ce.subseccion=ee.subseccion
+            AND ce.id_empl=ee.id_empl
+            AND id_tipo_control='224'
+            AND mes='$mes'
+            AND anio='$anio'
+            AND ee.id_cli='$id'
+            AND ee.subseccion='' ) AS 'Cidentidad',
+        ee.id_ter, accion
+        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
+        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
+        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
+        WHERE ee.id_cli='$id'
+        AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
+        $empleadosactivos = DB::select($sqlempleadosactivos);
+        //EMPLEADOS EGRESADOS
+        $sqlempleadosegresados = "SELECT CONCAT (e.apellido,', ',e.nombre) as nombre, e.id, e.ci, ee.ingreso, ee.id_ter,
+        (SELECT valor FROM control_empleados ce WHERE ce.id_empl=e.id
+            AND ce.id_tipo_control='220'
+            AND ce.mes='$mes'
+            AND ce.anio='$anio'
+            AND ce.id_cli='$id'
+            AND ce.subseccion='') AS BAJA,
+        cargo, egreso, fecha, accion
+                FROM empleado_empresas ee
+                LEFT OUTER JOIN empleado_standbies s
+                ON ee.id_cli=s.id_cli
+                    AND ee.id_ter=s.id_ter
+                    AND ee.subseccion=s.subseccion
+                    AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+                    AND s.id_cli=s1.id_cli
+                    AND s.id_ter=s1.id_ter
+                    AND s.subseccion=s1.subseccion
+                    AND fecha <= '$anio-$mes-01')
+                LEFT OUTER JOIN empleados e
+                    ON  e.id=ee.id_empl
+                WHERE ee.id_cli='$id'
+                    AND ee.subseccion = ''
+                    AND (ee.egreso != '0000-00-00' AND  ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+                    AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+                    AND accion='1'
+                ORDER BY nombre";
+        $empleadosegresados = DB::select($sqlempleadosegresados);
+
+        //FIN GENERAR DATOS
+
+        $faker = Factory::create();
+        $informe = new Empresa_informe;
+        $images = Storage::files('public/images');
+        //$pdf = PDF::loadView('pdf_view',[$images]);
+        view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados]);
+        $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados]);
+
+        $pdf->setPaper('A4', 'portrait');
+       // $pdf->set_option('defaultFont', 'Courier');
+        $pdf->setPaper([0, 0, 685.98, 396.85], 'landscape');
+        $pdf->setOption('dpi', 96);
+        $content = $pdf->download()->getOriginalContent();
+        $nombre = $faker->regexify('[A-Za-z0-9]{20}');
+        $periodo = $anio."-".$mesc;
+        $fecha =  Carbon::parse($periodo.'-01');
+
+        $informe->nombre_archivo = $nombre;
+        $informe->id_cli = $id;
+        $informe->creacion = Carbon::now();
+        $informe->fecha = $fecha;
+        $informe->save();
+        Storage::disk('public')->put('pdf/'.$nombre.'.pdf', $content);
+        Storage::delete($images);
+        return $pdf->download('pdf_file.pdf');
+        //Aqui debemos retornar a la administracion de informes
+
+    }
+
+    public function deleteImg($name)
+    {
+        $imagen = "public/images/".$name;
+        Storage::delete($imagen);
+        $images = Storage::files('public/images');
+        $emp = '3';
+        return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images]);
+    }
+}
