@@ -83,15 +83,17 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/empleadocont/{id}', [CtrlController::class, 'empleadocont']);
 
         Route::get('/adminfo', [InfoController::class, 'index']);
-        Route::get('/newinfo',[InfoController::class,'newinfo']);
+        Route::get('/newinfo', [InfoController::class,'newinfo']);
         Route::get('/infoempresa/{id}', [InfoController::class, 'infoempresa']);
         Route::get('/mensajeper/{id}', [InfoController::class, 'mensajeper']);
-        Route::post('/storeDoc',[InfoController::class,'store']);
-        Route::post('/periodoinfo',[InfoController::class,'periodo']);
-        Route::post('/periodonewinfo',[InfoController::class,'periodoinfo']);
-        Route::get('/refresh',[InfoController::class,'refresh']);
-        Route::get('/infoview/{id}',[InfoController::class,'infoview']);
-        Route::get('/infoper/{id}',[InfoController::class,'infoper']);
+        Route::post('/storeDoc', [InfoController::class,'store']);
+        Route::post('/periodoinfo', [InfoController::class,'periodo']);
+        Route::post('/periodonewinfo', [InfoController::class,'periodoinfo']);
+        Route::get('/refresh', [InfoController::class,'refresh']);
+        Route::get('/infoview/{id}', [InfoController::class,'infoview']);
+        Route::get('/infoper/{id}', [InfoController::class,'infoper']);
+        Route::get('/infodocumento/{id}/{id_doc}', [InfoController::class,'infodocumento']);
+
         // INFORME PDF
         Route::get('/informe', [InfoController::class, 'informeForm']);
         Route::get('/deleteimg/{name}', [InfoController::class, 'deleteImg']);
@@ -127,6 +129,16 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('documentosview', [RolUsuarioController::class, 'documentos']);
         Route::get('documentovi/{id}', [RolUsuarioController::class, 'documento']);
         Route::get('documentoadvi/{id}', [RolUsuarioController::class, 'documentoad']);
+        Route::get('/controlview', [RolUsuarioController::class,'controlview']);
+        Route::get('/controlesview', [RolUsuarioController::class,'controlesview']);
+        Route::get('/controlempterview/{id}', [RolUsuarioController::class, 'controlempterview']);
+        Route::post('/periodoconv',[RolUsuarioController::class,'periodo']);
+        Route::get('/tercemplview/{id}', [RolUsuarioController::class, 'tercemplview']);
+        Route::get('/informeview', [RolUsuarioController::class,'informeview']);
+        Route::get('/infoperview/{id}', [RolUsuarioController::class,'infoperview']);
+        Route::get('/infoviewusuario/{id}', [RolUsuarioController::class,'infoviewusuario']);
+        Route::post('/periodoinfoview', [RolUsuarioController::class,'periodoinfoview']);
+        Route::get('/infodocumentoview/{id}/{id_doc}', [RolUsuarioController::class,'infodocumento']);
     });
 
     //Rutas para Cliente

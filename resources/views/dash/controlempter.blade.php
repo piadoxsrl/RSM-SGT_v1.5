@@ -16,7 +16,6 @@
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
                     <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
                     @if (session()->has('fecha'))
-                    <h6 >{{ $mes }} - {{ $anio }}</h6>
                     @endif
                 </div>
                 <div class="col-md-7 align-self-center text-end">
@@ -66,7 +65,7 @@
                                                     <label class="form-label" for="datepicker">Escoja un Período</label>
                                                     <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo" required>
                                                 </div>
-                                                    <button type="submit" class="btn btn-success">SELECCIONAR</button>
+                                                    <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
                                             </form>
                                         </div>
                                     </div>

@@ -93,34 +93,34 @@
 
                                     </div>
                                     <div class="panel-body">
-                                    @if ($message = Session::get('success'))
-                                        <div class="alert alert-success alert-block">
-                                            <strong>{{ $message }}</strong>
-                                        </div>
-                                    @endif
-
-                                    @if (!session()->has('fechainfo'))
-                                        <div class="form-group row">
-                                            <div class="col-3"></div>
-                                            <div class="col-4">
-                                                <form method="POST" action="/periodonewinfo">
-                                                    @csrf
-                                                    <div class="mb-3">
-                                                        <label class="form-label" for="datepicker">Escoja un Período </label>
-                                                        <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo" required>
-                                                    </div>
-                                                        <button type="submit" class="btn btn-success">SELECCIONAR</button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                            @if ($message = Session::get('error'))
-                                                <div class="alert alert-danger alert-block">
+                                        @if ($message = Session::get('success'))
+                                            <div class="alert alert-success alert-block">
                                                 <strong>{{ $message }}</strong>
-                                                </div>
-                                            @endif
-                                    @else
+                                            </div>
+                                        @endif
 
-                                    @endif
+                                        @if (!session()->has('fechanewinfo'))
+                                            <div class="form-group row">
+                                                <div class="col-3"></div>
+                                                <div class="col-4">
+                                                    <form method="POST" action="/periodonewinfo">
+                                                        @csrf
+                                                        <div class="mb-3">
+                                                            <label class="form-label" for="datepicker">Escoja un Período </label>
+                                                            <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo" required>
+                                                        </div>
+                                                            <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                                @if ($message = Session::get('error'))
+                                                    <div class="alert alert-danger alert-block">
+                                                    <strong>{{ $message }}</strong>
+                                                    </div>
+                                                @endif
+                                        @else
+
+                                        @endif
 
 
                                     </div>
@@ -133,79 +133,84 @@
                     </div>
                 </div>
             </div>
-            <!--<div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            Debe seleccionar un Período
+
+            @elseif ($emp == 3)
+                <div class="container mt-5">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    Debe escoger las Imágenes para el Informe
+                                </div>
+                                <div class="card-body">
+                                    <div class="panel panel-primary">
+                                        <div class="panel-heading">
+
+                                        </div>
+                                        <div class="panel-body">
+                                            @empty ($imagenes)
+                                                <h1 class="" ></h1>
+                                            @else
+                                                <div class="alert alert-success row" role="alert">
+                                                    <div class="p-2 text-white uppercase card-header bg-info">
+                                                        Imágenes subidas
+                                                    </div>
+                                                </div>
+                                            @endempty
+
+                                            @foreach ($imagenes as $imagen)
+                                                @php
+                                                    $nombre = substr($imagen,14)
+                                                @endphp
+                                                <div class="alert alert-info row" role="alert">
+                                                    <div class="col-md-1"></div>
+                                                    <h5 class="col-md-9">{{$nombre}}</h5>
+                                                    <a href="/deleteimg/{{$nombre}}" class="mt-1 mdi mdi-close col-md-1"></a>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <div class="form-group row">
-                                <div class="col-3"></div>
-                                <div class="col-4">
-                                    <form method="POST" action="/periodonewinfo">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="p-2 text-white card-header bg-info">
+                                GENERAR INFORME
+                            </div>
+                            <div class='form-group row'>
+                                <div class="col-1">
+                                </div>
+                                <div class="col-6 card" style="margin-top: 10px">
+                                    <form id="forma" action="/storeimage" method="POST" enctype="multipart/form-data">
                                         @csrf
                                         <div class="mb-3">
-                                            <label class="form-label" for="datepicker">Escoja un Período</label>
-                                            <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo">
+                                            <div class="p-2 text-white card-header bg-info">
+                                                SUBIR IMAGEN
+                                            </div>
+
+                                            <input type="file" name="foto" id="foto" class="form-control @error('foto') is-invalid @enderror">
+                                            @error('foto')
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
                                         </div>
-                                            <button type="submit" class="btn btn-success">SELECCIONAR</button>
                                     </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>-->
-            @elseif ($emp == 3)
-            @empty ($imagenes)
-                <h1 class="" ></h1>
-            @else
-                <h1 class="border-bottom border border-info" >Imágenes subidas</h1>
-            @endempty
+                                    <div class="mx-auto mt-2" style="width: 200px">
+                                        <form method="POST" action="/generarinfo">
+                                            @csrf
+                                            <div class="mb-3">
+                                                <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Generar informe</button>
+                                            </div>
 
-            @foreach ($imagenes as $imagen)
-                @php
-                    $nombre = substr($imagen,14)
-                @endphp
-                <div class="alert alert-info row" role="alert">
-                    <div class="col-md-1"></div>
-                    <h3 class="col-md-9">{{$nombre}}</h3>
-                    <a href="/deleteimg/{{$nombre}}" class="mdi mdi-close col-md-1 mt-1"></a>
-                </div>
-            @endforeach
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="p-2 text-white card-header bg-info">
-                        GENERAR INFORME
-                    </div>
-                    <div class='form-group row'>
-                        <div class="col-1">
-                        </div>
-                        <div class="col-6 card" style="margin-top: 10px">
-                            <form id="forma" action="/storeimage" method="POST" enctype="multipart/form-data">
-                                @csrf
-                                <div class="mb-3">
-                                    <label class="form-label" for="">Subir Foto</label>
-                                    <input type="file" name="foto" id="foto" class="form-control @error('foto') is-invalid @enderror">
-                                    @error('foto')
-                                        <span class="text-danger">{{ $message }}</span>
-                                    @enderror
+                                        </form>
+                                    </div>
                                 </div>
-                            </form>
-                            <div class="mt-2 mx-auto" style="width: 200px">
-                            <form method="POST" action="/generarinfo">
-                                @csrf
-                                <button type="submit" class="btn btn-secondary">Generar informe</button>
-                            </form>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
             @endif
-
-
         </div>
         <script>
             document.getElementById("foto").onchange = function() {

@@ -83,6 +83,8 @@ class CtrlController extends Controller
             $mes = substr($mes,1);
         }
         $id_cli = session()->get('id_cli_control');
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->nombre;
         $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
         $terempl = DB::select($sqlter);
         $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
@@ -123,7 +125,7 @@ class CtrlController extends Controller
         AND (ee.subseccion='' OR ee.subseccion=NULL)
         ORDER BY nombre, e.ci";
         $empleadosegre = DB::select($sqlempledosegre);
-        return view('/dash.tercempl', ['tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+        return view('/dash.tercempl', ['tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
     }
 
     public function storeformhab(Request $request)

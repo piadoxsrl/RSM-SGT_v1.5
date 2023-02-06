@@ -1,6 +1,6 @@
 @extends('theme.appdash')
     @section('titulo')
-        Empresas Clientes
+        Administrar Controles
     @endsection
 
 @section('contenido')

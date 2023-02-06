@@ -1,6 +1,6 @@
 @extends('theme.appdash')
     @section('titulo')
-        Empresas Clientes
+        Informes - Empresas Clientes
     @endsection
 
 @section('contenido')

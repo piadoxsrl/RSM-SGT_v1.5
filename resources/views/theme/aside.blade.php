@@ -125,6 +125,11 @@
                     <li><a href="/controlesview"><i class="icon-docs"></i> Controles </a></li>
                 </ul>
               </li>
+              <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-information"></i><span class="hide-menu"> Informes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
+                <ul aria-expanded="false" class="collapse">
+                    <li><a href="/informeview"><i class="icons-Inbox-Full"></i> Ver Informes </a></li>
+                </ul>
+              </li>
 
         </ul>
     </nav>

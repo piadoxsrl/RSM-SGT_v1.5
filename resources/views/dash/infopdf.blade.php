@@ -14,27 +14,113 @@
         <title>Informe PDF | RSM-UY SGT</title>
         <!-- Favicon
         <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.png"> -->
-        <!-- This page CSS -->
-        <!-- chartist CSS -->
         <style>
+            @page {
+                margin: 0cm 0cm;
+                font-family: Arial;
+            }
+
+            body {
+                margin: 1cm 1cm 1cm;
+            }
+
+            header {
+                position: fixed;
+                top: 0cm;
+                left: 0cm;
+                right: 0cm;
+                height: 1cm;
+                background-color: #06BE3A;
+                color: white;
+                text-align: center;
+                line-height: 10px;
+            }
+
+            footer {
+                position: fixed;
+                bottom: 0cm;
+                left: 0cm;
+                right: 0cm;
+                height: 1cm;
+                background-color: #06BE3A;
+                color: white;
+                text-align: center;
+                line-height: 10px;
+            }
+
+            .a {
+                font:Arial, Helvetica, sans-serif;
+                font-family:Arial, Helvetica, sans-serif;
+                font-size:11px;
+                text-decoration:none;
+                color:#FFFFFF;
+                font-weight:bold;
+                border:1;
+                background-color:#06BE3A;
+            }
+
+            .a1 {
+                font:Arial, Helvetica, sans-serif;
+                font-family:Arial, Helvetica, sans-serif;
+                font-size:2px;
+                text-decoration:none;
+                color:#FFFFFF;
+                font-weight:bold;
+                border:1;
+                background-color:#06BE3A;
+                word-wrap: break-word;
+            }
+
+            .b {
+                font:Arial, Helvetica, sans-serif;
+                font-family:Arial, Helvetica, sans-serif;
+                font-size:18px;
+                text-decoration:none;
+                color:#FFFFFF;
+                font-weight:bold;
+                border:0;
+                background-color:#070BF1;
+            }
+
+            .b1 {
+                font:Arial, Helvetica, sans-serif;
+                font-family:Arial, Helvetica, sans-serif;
+                font-size:14px;
+                text-decoration:none;
+                color:#FFFFFF;
+                font-weight:bold;
+                border:0;
+                background-color:#070BF1;
+            }
+
+            .texto {
+                font:Arial, Helvetica, sans-serif;
+                font-family:Arial, Helvetica, sans-serif;
+                font-size:11px;
+                color:#000000;
+            }
 			table {
 			font-family: arial, sans-serif;
 			border-collapse: collapse;
-			width: 100%;
+            table-layout: fixed;
 			}
 
 			td{
-			border: 1px solid #dddddd;
+			border: 1px solid #DDDDDD;
 			text-align: left;
-			font-size: 11px;
+			font-size: 8px;
 			padding: 8px;
+            width: 100px;
 			}
 
 			th {
-			border: 1px solid #dddddd;
+			border: 1px solid #06BE3A;
 			text-align: left;
-			font-size: 11px;
+			font-size: 10px;
 			padding: 8px;
+            color:#FFFFFF;
+            background-color:#06BE3A;
+            width: 100px;
 			}
 
 			tr {
@@ -47,8 +133,29 @@
 
 			}
 
-            //
-		</style>
+            .page-break {
+                page-break-after: always;
+            }
+
+        </style>
+        <script type="text/php">
+
+            if (isset($pdf)) {
+             //Shows number center-bottom of A4 page with $x,$y values
+                $x = 250;  //X-axis i.e. vertical position
+                $y = 820; //Y-axis horizontal position
+                $text = "Page {PAGE_NUM} of {PAGE_COUNT}";  //format of display message
+                $font =  $fontMetrics->get_font("helvetica", "bold");
+                $size = 10;
+                $color = array(255,0,0);
+                $word_space = 0.0;  //  default
+                $char_space = 0.0;  //  default
+                $angle = 0.0;   //  default
+                $pdf->page_text($x, $y, $text, $font, $size, $color, $word_space, $char_space, $angle);
+            }
+
+            </script>
+        <!-- Bootstrap v5.0.0
         <style>
             /*!
                 * Bootstrap v5.0.0 (https://getbootstrap.com/)
@@ -11272,6 +11379,9 @@
                 }
             }
         </style>
+        -->
+
+        <!-- This page CSS
         <style>
             /********** Template CSS **********/
             :root {
@@ -11745,396 +11855,380 @@
                 color: #FFFFFF;
             }
         </style>
-        <style>
-            .page-break {
-                page-break-after: always;
-            }
-        </style>
-        <style>
-            @page {
-                margin-left: 0.5cm;
-                margin-right: 0;
-            }
-        </style>
-        <style type="text/css"> thead:before, thead:after { display: none; } tbody:before, tbody:after { display: none; } </style>
+        -->
+
     </head>
-<body >
-    <div id="main-wrapper">
-        <!-- ============================================================== -->
-        <!-- Start Page Content -->
-        <!-- ============================================================== -->
+<body>
+    <header>
+        <h6>RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS </h6>
+    </header>
+    <main>
+        <!--LOGO -->
+        <img src="{{ ("assets/images/logos/logorsm.png") }}"
+                         style="height: 50px; width:90px;" align="right"/>
+    </br>
 
-            <div class="container mt-20 page-break">
+           <!-- ============================================================== -->
+        <!-- IMAGENES-->
+        <!-- ============================================================== -->
+        <div class="">
+            <div class="">
+                @empty ($imagenes)
+                    <h1 class="" ></h1>
+                @else
+                    <h1 class="" ></h1>
+                @endempty
+                @foreach ($imagenes as $imagen)
+                @php
+                    $nombre = substr($imagen,14)
+                @endphp
 
+                        <img src="{{ public_path("storage/images/".$nombre) }}"
+                         style="height: 400px; width:720px;"/>
+                 @endforeach
+            </div>
+        </div>
+    <!-- FIN IMAGENES-->
+    </br>
+        <!--RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS ok-->
+        <div class="page-break">
             <div class="col-md-12">
                 <div class="card">
-                    <div class="card-body">
-
+                    <div class="b">
+                        RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS
                     </div>
                     <div class="card-header">
+                        <p aling="justify" class="texto">
+                            <small>
+                                En los siguientes cuadros se presenta un resumen de cumplimiento de cada empresa subcontratada de acuerdo a lo establecido en las Leyes 18.099 y 18.251, para el mes de análisis y para los dos meses anteriores.
+                                En caso de recepción de información una vez emitido el informe del mes, la misma se analiza y se incorpora a los registros de la empresa controlada.
+                            </small>
+                        </p>
+                    </div>
+                    <div class="card-body">
+                        <table id="tabla1" class="default"  width="100%" border="1">
+                            <thead>
+                                <tr class="a">
+                                    <td >ID</td>
+                                    <td >RUT</td>
+                                    <td >RAZON</td>
+                                    <td >Cantidad de empleados afectados al servicio de
+                                        @switch($mes)
+                                            @case('1')
+                                                ENERO
+                                                @break
+                                            @case('2')
+                                                FEBRERO
+                                                @break
+                                            @case('3')
+                                                MARZO
+                                                @break
+                                            @case('4')
+                                                ABRIL
+                                                @break
+                                            @case('5')
+                                                MAYO
+                                                @break
+                                            @case('6')
+                                                JUNIO
+                                                @break
+                                            @case('7')
+                                                JULIO
+                                                @break
+                                            @case('8')
+                                                AGOSTO
+                                                @break
+                                            @case('9')
+                                                SEPTIEMBRE
+                                                @break
+                                            @case('10')
+                                                OCTUBRE
+                                                @break
+                                            @case('11')
+                                                NOVIEMBRE
+                                                @break
+                                            @case('12')
+                                                DICIEMBRE
+                                                @break
+                                        @endswitch
+                                        de {{ $anio }} (*)
+                                    </td>
+                                    @switch($num_mes_2)
+                                        @case('1')
+                                            <td >ENERO  </td>
+                                            @break
+                                        @case('2')
+                                            <td >FEBRERO  </td>
+                                            @break
+                                        @case('3')
+                                            <td >MARZO  </td>
+                                            @break
+                                        @case('4')
+                                            <td >ABRIL  </td>
+                                            @break
+                                        @case('5')
+                                            <td >MAYO  </td>
+                                            @break
+                                        @case('6')
+                                            <td >JUNIO  </td>
+                                            @break
+                                        @case('7')
+                                            <td >JULIO  </td>
+                                            @break
+                                        @case('8')
+                                            <td >AGOSTO  </td>
+                                            @break
+                                        @case('9')
+                                            <td >SEPTIEMBRE  </td>
+                                            @break
+                                        @case('10')
+                                            <td >OCTUBRE  </td>
+                                            @break
+                                        @case('11')
+                                            <td >NOVIEMBRE  </td>
+                                            @break
+                                        @case('12')
+                                            <td >DICIEMBRE  </td>
+                                            @break
+                                    @endswitch
+
+                                    @switch($num_mes_1)
+                                        @case('1')
+                                            <td >ENERO  </td>
+                                        @break
+                                        @case('2')
+                                            <td >FEBRERO  </td>
+                                            @break
+                                        @case('3')
+                                            <td >MARZO  </td>
+                                            @break
+                                        @case('4')
+                                            <td >ABRIL  </td>
+                                            @break
+                                        @case('5')
+                                            <td >MAYO  </td>
+                                            @break
+                                        @case('6')
+                                            <td >JUNIO  </td>
+                                            @break
+                                        @case('7')
+                                            <td >JULIO  </td>
+                                            @break
+                                        @case('8')
+                                            <td >AGOSTO  </td>
+                                            @break
+                                        @case('9')
+                                            <td >SEPTIEMBRE  </td>
+                                            @break
+                                        @case('10')
+                                            <td >OCTUBRE  </td>
+                                            @break
+                                        @case('11')
+                                            <td >NOVIEMBRE  </td>
+                                            @break
+                                        @case('12')
+                                            <td >DICIEMBRE  </td>
+                                            @break
+                                        @endswitch
+
+                                        @switch($mes)
+                                        @case('1')
+                                            <td >ENERO  </td>
+                                            @break
+                                        @case('2')
+                                            <td >FEBRERO  </td>
+                                            @break
+                                        @case('3')
+                                            <td >MARZO  </td>
+                                            @break
+                                        @case('4')
+                                            <td >ABRIL  </td>
+                                            @break
+                                        @case('5')
+                                            <td >MAYO  </td>
+                                            @break
+                                        @case('6')
+                                            <td >JUNIO  </td>
+                                            @break
+                                        @case('7')
+                                            <td >JULIO  </td>
+                                            @break
+                                        @case('8')
+                                            <td >AGOSTO  </td>
+                                            @break
+                                        @case('9')
+                                            <td >SEPTIEMBRE  </td>
+                                            @break
+                                        @case('10')
+                                            <td >OCTUBRE  </td>
+                                            @break
+                                        @case('11')
+                                            <td >NOVIEMBRE  </td>
+                                            @break
+                                        @case('12')
+                                            <td >DICIEMBRE  </td>
+                                            @break
+                                        @endswitch
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($estadoempresas as $estadoempresa)
+                                    <tr>
+                                        <td>
+                                            {{$estadoempresa->id}}
+                                        </td>
+                                        <td>
+                                            {{$estadoempresa->rut}}
+                                        </td>
+                                        <td>
+                                            {{$estadoempresa->razon}}
+                                        </td>
+                                        <td align="center">
+                                            {{$estadoempresa->accion}}
+                                        </td>
+
+                                            @if ( $estadoempresa->hace_2  == 0)
+                                                <td style="background-color: #f6f9f7;"></td>
+                                            @elseif ($estadoempresa->hace_2  == 1)
+                                                <td style="background-color: #059E2C;"></td>
+
+                                            @elseif ($estadoempresa->hace_2  == 2)
+                                                <td style="background-color: #FCD604;"></td>
+
+                                            @elseif ($estadoempresa->hace_2  == 3)
+                                                <td style="background-color: #F8A406;"></td>
+
+                                            @elseif ($estadoempresa->hace_2  == 4)
+                                                <td style="background-color: #FC0804;"></td>
+                                            @endif
+
+                                            @if ( $estadoempresa->hace_1  == 0)
+                                                <td style="background-color: #f6f9f7;"></td>
+                                            @elseif ($estadoempresa->hace_1  == 1)
+                                                <td style="background-color: #059E2C;"></td>
+
+                                            @elseif ($estadoempresa->hace_1  == 2)
+                                                <td style="background-color: #FCD604;"></td>
+
+                                            @elseif ($estadoempresa->hace_1  == 3)
+                                                <td style="background-color: #F8A406;"></td>
+
+                                            @elseif ($estadoempresa->hace_1  == 4)
+                                                <td style="background-color: #FC0804;"></td>
+
+                                            @endif
+
+                                            @if ( $estadoempresa->estado  == 0)
+                                            <td style="background-color: #f6f9f7;"></td>
+                                        @elseif ($estadoempresa->estado  == 1)
+                                            <td style="background-color: #059E2C;"></td>
+
+                                        @elseif ($estadoempresa->estado  == 2)
+                                            <td style="background-color: #FCD604;"></td>
+
+                                        @elseif ($estadoempresa->estado  == 3)
+                                            <td style="background-color: #F8A406;"></td>
+
+                                        @elseif ($estadoempresa->estado  == 4)
+                                            <td style="background-color: #FC0804;"></td>
+
+                                        @endif
+
+
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        <p aling="justify" class="texto">
+                            <small>
+                                (*) En el caso de que las empresas no envíen listado de personal afectado al servicio, se indican en esta columna la cantidad de empleados según recibos de haberes enviados.
+                            </small>
+                        </p>
 
                     </div>
-                    <!-- ============================================================== -->
-                    <!-- IMAGENES -->
-                    <!-- ============================================================== -->
-                    <div class="card-body">
+                </div>
+            </div>
+        </div>
+    </br>
 
-                        <!--grupo de las imagenes-->
-                        @empty ($imagenes)
-                        <h1 class="" ></h1>
-                        @else
-                            <h1 class="border-bottom border border-info" >Imagenes subidas</h1>
-                        @endempty
+        <!--REFERENCIAS -->
+        <div class="page-break">
+            <div class="card">
+                <div class="b">
+                    REFERENCIAS
+                </div>
+            </br>
+                <div>
+                    <table id="tabla2" class="default" width="100%">
+                            <tr>
+                                <td style="background-color: #059E2C;" ></td>
+                                <td class="texto" COLSPAN=8> Verde: Serán señaladas con este color aquellas empresas que hayan presentado toda la información exigida y que esta cumpla con los requisitos previstos.
+                                </td>
+                            </tr>
+                            <tr HEIGHT="10px"></tr>
+                            <tr>
+                                <td style="background-color: #F8A406;" ></td>
+                                <td class="texto" COLSPAN=8 > Amarillo: Serán señaladas con este color aquellas empresas que hayan reiterado faltas menores o hayan incurrido en faltas consideradas graves (por ej.: certificados de BPS o DGI vencidos).
+                                </td>
+                            </tr>
+                            <tr HEIGHT="10px"></tr>
+                            <tr>
+                                <td style="background-color: #FC0804;"></td>
+                                <td class="texto" COLSPAN=8 > Rojo: Serán señaladas con este color aquellas empresas que hayan reiterado faltas consideradas graves en más de dos ocasiones. También serán señaladas las empresas que no hayan entregado documentación en más de dos períodos consecutivos.
+                                </td>
+                            </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!--RESUMEN TERCERIZADAS -->
+    </br>
 
-                        @foreach ($imagenes as $imagen)
-                            @php
-                                $nombre = substr($imagen,14)
-                            @endphp
-                           <!-- <img src="{{ storage_path('app/public/images/'.$nombre)}}" alt="Imagen">-->
-                        <!-- FIN IMAGENES-->
-                        @endforeach
-                        <!--RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS -->
-                        <div class="col-md-12">
-                            <div class="card">
-                                <div class="p-3 mb-2 text-white card-header font-serif" style="background-color: #160894;">
-                                    RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS
-                                </div>
-                                <div class="card-header">
-                                    <p aling="justify">
-                                        <small>
-                                            En los siguientes cuadros se presenta un resumen de cumplimiento de cada empresa subcontratada de acuerdo a lo establecido en las Leyes 18.099 y 18.251, para el mes de análisis y para los dos meses anteriores.
-                                        En caso de recepción de información una vez emitido el informe del mes, la misma se analiza y se incorpora a los registros de la empresa controlada.
-                                        </small>
-                                    </p>
-                                </div>
-                                <div class="card-body">
-                                    <table id="tabla1" class="default"  width="100%" border="1">
-                                        <thead>
-                                            <tr>
-                                                <td class="text-uppercase bg-success text-white" align="center">ID</td>
-                                                <td class="text-uppercase bg-success text-white" align="center">RUT</td>
-                                                <td class="text-uppercase bg-success text-white" align="center">RAZON</td>
-                                                <td class="text-uppercase bg-success text-white" align="center">Cantidad de empleados afectados al servicio de
-                                                    @switch($mes)
-                                                        @case('1')
-                                                            ENERO
-                                                            @break
-                                                        @case('2')
-                                                            FEBRERO
-                                                            @break
-                                                        @case('3')
-                                                            MARZO
-                                                            @break
-                                                        @case('4')
-                                                            ABRIL
-                                                            @break
-                                                        @case('5')
-                                                            MAYO
-                                                            @break
-                                                        @case('6')
-                                                            JUNIO
-                                                            @break
-                                                        @case('7')
-                                                            JULIO
-                                                            @break
-                                                        @case('8')
-                                                            AGOSTO
-                                                            @break
-                                                        @case('9')
-                                                            SEPTIEMBRE
-                                                            @break
-                                                        @case('10')
-                                                            OCTUBRE
-                                                            @break
-                                                        @case('11')
-                                                            NOVIEMBRE
-                                                            @break
-                                                        @case('12')
-                                                            DICIEMBRE
-                                                            @break
-                                                    @endswitch
-                                                    de {{ $anio }} (*)
-                                                </td>
-                                                @switch($num_mes_2)
-                                                    @case('1')
-                                                        <td class="text-uppercase bg-success text-white">ENERO  </td>
-                                                        @break
-                                                    @case('2')
-                                                        <td class="text-uppercase bg-success text-white">FEBRERO  </td>
-                                                        @break
-                                                    @case('3')
-                                                        <td class="text-uppercase bg-success text-white">MARZO  </td>
-                                                        @break
-                                                    @case('4')
-                                                        <td class="text-uppercase bg-success text-white">ABRIL  </td>
-                                                        @break
-                                                    @case('5')
-                                                        <td class="text-uppercase bg-success text-white">MAYO  </td>
-                                                        @break
-                                                    @case('6')
-                                                        <td class="text-uppercase bg-success text-white">JUNIO  </td>
-                                                        @break
-                                                    @case('7')
-                                                        <td class="text-uppercase bg-success text-white">JULIO  </td>
-                                                        @break
-                                                    @case('8')
-                                                        <td class="text-uppercase bg-success text-white">AGOSTO  </td>
-                                                        @break
-                                                    @case('9')
-                                                        <td class="text-uppercase bg-success text-white">SEPTIEMBRE  </td>
-                                                        @break
-                                                    @case('10')
-                                                        <td class="text-uppercase bg-success text-white">OCTUBRE  </td>
-                                                        @break
-                                                    @case('11')
-                                                        <td class="text-uppercase bg-success text-white">NOVIEMBRE  </td>
-                                                        @break
-                                                    @case('12')
-                                                        <td class="text-uppercase bg-success text-white">DICIEMBRE  </td>
-                                                        @break
-                                                @endswitch
-
-                                                @switch($num_mes_1)
-                                                    @case('1')
-                                                        <td class="text-uppercase bg-success text-white">ENERO  </td>
-                                                    @break
-                                                    @case('2')
-                                                        <td class="text-uppercase bg-success text-white">FEBRERO  </td>
-                                                        @break
-                                                    @case('3')
-                                                        <td class="text-uppercase bg-success text-white">MARZO  </td>
-                                                        @break
-                                                    @case('4')
-                                                        <td class="text-uppercase bg-success text-white">ABRIL  </td>
-                                                        @break
-                                                    @case('5')
-                                                        <td class="text-uppercase bg-success text-white">MAYO  </td>
-                                                        @break
-                                                    @case('6')
-                                                        <td class="text-uppercase bg-success text-white">JUNIO  </td>
-                                                        @break
-                                                    @case('7')
-                                                        <td class="text-uppercase bg-success text-white">JULIO  </td>
-                                                        @break
-                                                    @case('8')
-                                                        <td class="text-uppercase bg-success text-white">AGOSTO  </td>
-                                                        @break
-                                                    @case('9')
-                                                        <td class="text-uppercase bg-success text-white">SEPTIEMBRE  </td>
-                                                        @break
-                                                    @case('10')
-                                                        <td class="text-uppercase bg-success text-white">OCTUBRE  </td>
-                                                        @break
-                                                    @case('11')
-                                                        <td class="text-uppercase bg-success text-white">NOVIEMBRE  </td>
-                                                        @break
-                                                    @case('12')
-                                                        <td class="text-uppercase bg-success text-white">DICIEMBRE  </td>
-                                                        @break
-                                                    @endswitch
-
-                                                    @switch($mes)
-                                                    @case('1')
-                                                        <td class="text-uppercase bg-success text-white">ENERO  </td>
-                                                        @break
-                                                    @case('2')
-                                                        <td class="text-uppercase bg-success text-white">FEBRERO  </td>
-                                                        @break
-                                                    @case('3')
-                                                        <td class="text-uppercase bg-success text-white">MARZO  </td>
-                                                        @break
-                                                    @case('4')
-                                                        <td class="text-uppercase bg-success text-white">ABRIL  </td>
-                                                        @break
-                                                    @case('5')
-                                                        <td class="text-uppercase bg-success text-white">MAYO  </td>
-                                                        @break
-                                                    @case('6')
-                                                        <td class="text-uppercase bg-success text-white">JUNIO  </td>
-                                                        @break
-                                                    @case('7')
-                                                        <td class="text-uppercase bg-success text-white">JULIO  </td>
-                                                        @break
-                                                    @case('8')
-                                                        <td class="text-uppercase bg-success text-white">AGOSTO  </td>
-                                                        @break
-                                                    @case('9')
-                                                        <td class="text-uppercase bg-success text-white">SEPTIEMBRE  </td>
-                                                        @break
-                                                    @case('10')
-                                                        <td class="text-uppercase bg-success text-white">OCTUBRE  </td>
-                                                        @break
-                                                    @case('11')
-                                                        <td class="text-uppercase bg-success text-white">NOVIEMBRE  </td>
-                                                        @break
-                                                    @case('12')
-                                                        <td class="text-uppercase bg-success text-white">DICIEMBRE  </td>
-                                                        @break
-                                                    @endswitch
-
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($estadoempresas as $estadoempresa)
-                                                <tr>
-                                                    <td>
-                                                        {{$estadoempresa->id}}
-                                                    </td>
-                                                    <td>
-                                                        {{$estadoempresa->rut}}
-                                                    </td>
-                                                    <td>
-                                                        {{$estadoempresa->razon}}
-                                                    </td>
-                                                    <td align="center">
-                                                        {{$estadoempresa->accion}}
-                                                    </td>
-
-                                                        @if ( $estadoempresa->hace_2  == 0)
-                                                            <td style="background-color: #f6f9f7;"></td>
-                                                        @elseif ($estadoempresa->hace_2  == 1)
-                                                            <td style="background-color: #059E2C;"></td>
-
-                                                        @elseif ($estadoempresa->hace_2  == 2)
-                                                            <td style="background-color: #FCD604;"></td>
-
-                                                        @elseif ($estadoempresa->hace_2  == 3)
-                                                            <td style="background-color: #F8A406;"></td>
-
-                                                        @elseif ($estadoempresa->hace_2  == 4)
-                                                            <td style="background-color: #FC0804;"></td>
-                                                        @endif
-
-                                                        @if ( $estadoempresa->hace_1  == 0)
-                                                            <td style="background-color: #f6f9f7;"></td>
-                                                        @elseif ($estadoempresa->hace_1  == 1)
-                                                            <td style="background-color: #059E2C;"></td>
-
-                                                        @elseif ($estadoempresa->hace_1  == 2)
-                                                            <td style="background-color: #FCD604;"></td>
-
-                                                        @elseif ($estadoempresa->hace_1  == 3)
-                                                            <td style="background-color: #F8A406;"></td>
-
-                                                        @elseif ($estadoempresa->hace_1  == 4)
-                                                            <td style="background-color: #FC0804;"></td>
-
-                                                        @endif
-
-                                                        @if ( $estadoempresa->estado  == 0)
-                                                        <td style="background-color: #f6f9f7;"></td>
-                                                    @elseif ($estadoempresa->estado  == 1)
-                                                        <td style="background-color: #059E2C;"></td>
-
-                                                    @elseif ($estadoempresa->estado  == 2)
-                                                        <td style="background-color: #FCD604;"></td>
-
-                                                    @elseif ($estadoempresa->estado  == 3)
-                                                        <td style="background-color: #F8A406;"></td>
-
-                                                    @elseif ($estadoempresa->estado  == 4)
-                                                        <td style="background-color: #FC0804;"></td>
-
-                                                    @endif
-
-
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                    <small>
-                                        (*) En el caso de que las empresas no envíen listado de personal afectado al servicio, se indican en esta columna la cantidad de empleados según recibos de haberes enviados.
-                                    </small>
-
-                                </div>
-                            </div>
-                        </div>
-                        <!--REFERENCIAS -->
-                        <div class="col-md-12">
-                            <div class="card">
-                                <div class="p-3 mb-2 text-white card-header font-serif" style="background-color: #160894;">
-                                    REFERENCIAS
-                                </div>
-                                <div class="card-body">
-                                    <table id="tabla2" class="default" width="100%">
-                                            <tr>
-                                                <td><div class="estado_1" style='width:30px;height:20px;'></div></td>
-                                                <td style="background-color: #059E2C;" WIDTH="50" HEIGHT="50"></td>
-                                                <td  WIDTH="10px"></td>
-                                                <td><p><h6> Verde: Serán señaladas con este color aquellas empresas que hayan presentado toda la información exigida y que esta cumpla con los requisitos previstos.</h6></p>
-                                                </td>
-                                            </tr>
-                                            <tr HEIGHT="10px"></tr>
-                                            <tr>
-                                                <td><div class="estado_3" style='width:30px;height:20px;'></div></td>
-                                                <td style="background-color: #F8A406;" WIDTH="50" HEIGHT="50"></td>
-                                                <td  WIDTH="10px"></td>
-                                                <td><p><h6>Amarillo: Serán señaladas con este color aquellas empresas que hayan reiterado faltas menores o hayan incurrido en faltas consideradas graves (por ej.: certificados de BPS o DGI vencidos).</h6> </p>
-                                                </td>
-                                            </tr>
-                                            <tr HEIGHT="10px"></tr>
-                                            <tr>
-                                                <td><div class="estado_4" style='width:30px;height:20px;'></div></td>
-                                                <td style="background-color: #FC0804;" WIDTH="50" HEIGHT="50"></td>
-                                                <td  WIDTH="10px"></td>
-                                                <td><p><h6>Rojo: Serán señaladas con este color aquellas empresas que hayan reiterado faltas consideradas graves en más de dos ocasiones. También serán señaladas las empresas que no hayan entregado documentación en más de dos períodos consecutivos.</h6> </p>
-                                                </td>
-                                            </tr>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                        <!--RESUMEN TERCERIZADAS -->
-                        <div class="col-md-12">
-                            @foreach ($tercerizadas as $tercerizada)
+        <div class="page-break">
+            @foreach ($tercerizadas as $tercerizada)
                                 <div class="card">
 
                                     <table id="tabla3" style="text-align:center; width:100%;">
                                         <tr>
-                                            <td width="10%">
+
                                                 @if ( $tercerizada->ESTADO  == 0)
                                                     @elseif ($tercerizada->ESTADO  == 1)
-                                                        <div class="p-3 mb-2 text-white card-header" style="background-color: #059E2C;">
-
-                                                        </div>
+                                                        <td style="background-color: #059E2C;"></td>
                                                     @elseif ($tercerizada->ESTADO  == 2)
-                                                        <div class="p-3 mb-2 text-white card-header" style="background-color: #FCD604;">
-
-                                                        </div>
+                                                        <td style="background-color: #FCD604;"></td>
                                                     @elseif ($tercerizada->ESTADO  == 3)
-                                                        <div class="p-3 mb-2 text-white card-header" style="background-color: #F8A406;">
-
-                                                        </div>
+                                                        <td style="background-color: #F8A406;"></td>
                                                     @elseif ($tercerizada->ESTADO  == 4)
-                                                        <div class="p-3 mb-2 text-white card-header" style="background-color: #FC0804;">
-
-                                                        </div>
+                                                        <td style="background-color: #FC0804;"></td>
                                                 @endif
-                                            </td>
-                                            <td width="90%">
-                                                <div class="p-3 mb-2 text-white card-header" style="background-color: #160894;">
-                                                    <h4>{{ $tercerizada->NOMBRE }}</h4>
-                                                </div>
+
+                                            <td class="b1" COLSPAN=8>
+                                                    {{ $tercerizada->NOMBRE }}
                                             </td>
                                         </tr>
                                     </table>
-                                    <div class="p-3 mb-2 text-white card-header" style="background-color: #F4F4F9;">
-                                        <h5><strong>Observaciones:</strong></h5> </br><p align="justify"><small>{{ $tercerizada->OBSERVACIONES }}</small></p>
+                                    <div>
+                                        <h5><strong>Observaciones:</strong></h5>
+                                        <p align="justify" class="texto">
+                                                {{ $tercerizada->OBSERVACIONES }}
+                                        </p>
                                     </div>
+                                    </br>
                                     <div class="card">
-                                        <div class="p-3 mb-2 text-white card-header" style="background-color: #958AFB;">
+                                        <div class="b">
                                             CONTROL DE DOCUMENTOS
                                         </div>
                                     </div>
+                                    </br>
                                     <div class="card-body">
 
-                                        <table id="tabla4" class="default" width="100%">
+                                        <table id="tabla4" class="default"  width="100%" border="1">
                                             <thead>
-                                                <tr style="background-color: #059E2C;">
-                                                    <th class="text-uppercase">ID </th>
-                                                    <th class="text-uppercase">Tipo de documentos </th>
-                                                    <th class="text-uppercase">Observaciones </th>
-
+                                                <tr class="a">
+                                                    <th>ID </th>
+                                                    <th>Tipo de documentos </th>
+                                                    <th>Observaciones </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -12147,7 +12241,8 @@
                                                                 @if ($documento->valor != "OK")
                                                                     {{$documento->valor}}
                                                                 @else
-                                                                        OK
+                                                                    <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                         </tr>
@@ -12156,30 +12251,32 @@
                                             </tbody>
                                         </table>
                                     </div>
+                                    </br>
                                     <div class="card">
-                                        <div class="p-3 mb-2 text-white card-header" style="background-color: #958AFB;">
+                                        <div class="b">
                                             CONTROL DE PERSONAL AFECTADO AL SERVICIO
                                         </div>
                                     </div>
+                                </br>
                                     <div class="card-body">
 
-                                        <table id="tabla5" class="default" width="500px" border="1"  >
+                                        <table id="tabla5" class="default"  width="100%" border="1">
                                             <thead>
 
-                                                <tr class="bg-success text-white"  style="border-collapse: collapse;">
-                                                    <th class="text-uppercase">Nombre</th>
-                                                    <th class="text-uppercase">CI</th>
-                                                    <th class="text-uppercase">Ingreso</th>
-                                                    <th class="text-uppercase">Grupo/subgrupo</th>
-                                                    <th class="text-uppercase">Datos en planilla mtss completos</th>
-                                                    <th class="text-uppercase">Incluido en planilla de control de trabajo </th>
-                                                    <th class="text-uppercase">Consistencia entre recibos de haberes y nómina </th>
-                                                    <th class="text-uppercase">Control datos de empresa/ empleados en recibo de haberes </th>
-                                                    <th class="text-uppercase">Cumple laudo </th>
-                                                    <th class="text-uppercase">Recibo de haberes salariales firmado </th>
-                                                    <th class="text-uppercase">Categoría/cargo </th>
-                                                    <th class="text-uppercase">C.salud </th>
-                                                    <th class="text-uppercase">C.identidad </th>
+                                                <tr class="a">
+                                                    <th>Nombre</th>
+                                                    <th>CI</th>
+                                                    <th>Ingreso</th>
+                                                    <th>Grupo </th>
+                                                    <th>Datos en planilla mtss completos</th>
+                                                    <th>Incluido en planilla de control de trabajo </th>
+                                                    <th>Consistencia entre recibos de haberes y nómina </th>
+                                                    <th>Control datos de empresa / empleados en recibo de haberes </th>
+                                                    <th>Cumple laudo </th>
+                                                    <th>Recibo de haberes salariales firmado </th>
+                                                    <th>Cargo </th>
+                                                    <th>Salud </th>
+                                                    <th>Identidad </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -12193,70 +12290,80 @@
                                                                 @if ($empleadoactivo->Grupo != "OK")
                                                                     {{$empleadoactivo->Grupo}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                             <td align="center">
                                                                 @if ($empleadoactivo->Datos != "OK")
                                                                     {{$empleadoactivo->Datos}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                             <td align="center">
                                                                 @if ($empleadoactivo->Incluido != "OK")
                                                                     {{$empleadoactivo->Incluido}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                             <td align="center">
                                                                 @if ($empleadoactivo->Consistencia != "OK")
                                                                     {{$empleadoactivo->Consistencia}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                             <td align="center">
                                                                 @if ($empleadoactivo->Control != "OK")
                                                                     {{$empleadoactivo->Control}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                             <td align="center">
                                                                 @if ($empleadoactivo->CumpleLaudo != "OK")
                                                                     {{$empleadoactivo->CumpleLaudo}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                             <td align="center">
                                                                 @if ($empleadoactivo->Recibo != "OK")
                                                                     {{$empleadoactivo->Recibo}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                             <td align="center">
                                                                 @if ($empleadoactivo->Categoría != "OK")
                                                                     {{$empleadoactivo->Categoría}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                             <td align="center">
                                                                 @if ($empleadoactivo->Csalud != "OK")
                                                                     {{$empleadoactivo->Csalud}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                             <td align="center">
                                                                 @if ($empleadoactivo->Cidentidad != "OK")
                                                                     {{$empleadoactivo->Cidentidad}}
                                                                 @else
-                                                                OK
+                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
                                                                 @endif
                                                             </td>
                                                         </tr>
@@ -12265,22 +12372,24 @@
                                             </tbody>
                                         </table>
                                     </div>
+                                    </br>
                                     <div class="card">
-                                        <div class="p-3 mb-2 text-white card-header" style="background-color: #958AFB;">
+                                        <div class="b">
                                             CONTROL SOBRE BAJAS DEL PERSONAL
                                         </div>
                                     </div>
+                                </br>
                                     <div class="card-body">
 
-                                        <table id="tabla6" class="default" width="100%">
+                                        <table id="tabla6" class="default"  width="100%" border="1">
                                             <thead>
 
-                                                <tr style="background-color: #059E2C;">
-                                                    <th class="text-uppercase text-white">Nombre</th>
-                                                    <th class="text-uppercase text-white">CI</th>
-                                                    <th class="text-uppercase text-white">Ingreso</th>
-                                                    <th class="text-uppercase text-white">Egreso</th>
-                                                    <th class="text-uppercase text-white">Baja bps</th>
+                                                <tr class="a">
+                                                    <th">Nombre</th>
+                                                    <th>CI</th>
+                                                    <th>Ingreso</th>
+                                                    <th>Egreso</th>
+                                                    <th>Baja bps</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -12299,23 +12408,16 @@
                                         </table>
                                     </div>
                                 </div>
+                            </br>
                             @endforeach
-                        </div>
+        </div>
+    </br>
 
-                    </div>
+    </main>
 
-
-
-
-            </div>
-
-
-
-
-</div>
-
-
-
+    <footer>
+        <h6>{{ $nom_cliente }}</h6>
+    </footer>
 </body>
 
 </html>

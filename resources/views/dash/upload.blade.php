@@ -50,7 +50,7 @@
                                           <label class="form-label" for="datepicker">Escoja un Período</label>
                                           <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo">
                                       </div>
-                                          <button type="submit" class="btn btn-success">SELECCIONAR</button>
+                                          <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
                                   </form>
                               </div>
                           </div>
@@ -100,7 +100,7 @@
                                   @enderror
                               </div>
                               <div class="mb-3">
-                                  <button type="submit" class="btn btn-success">SUBIR</button>
+                                  <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
                               </div>
                               </form>
                               <a href="/refresh"><button class="mdi mdi-sync"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Cambiar Período"></button></a>

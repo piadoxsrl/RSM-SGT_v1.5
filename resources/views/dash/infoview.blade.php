@@ -58,7 +58,7 @@
                                                         <label class="form-label" for="datepicker">Escoja un Período</label>
                                                         <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo" required>
                                                     </div>
-                                                        <button type="submit" class="btn btn-success">SELECCIONAR</button>
+                                                        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
                                                 </form>
                                             </div>
                                         </div>
@@ -87,8 +87,8 @@
                 <!--INFORMES EXPEDIDOS -->
                 <div class="col-md-12">
                     <div class="card">
-                        <div class="p-2 text-white card-header bg-success ">
-                            <h4>INFORME SOBRE RESULTADOS DE HALLAZGOS </h4>
+                        <div class="p-2 text-white card-header bg-success text-bold ">
+                            <h4><b>INFORME SOBRE RESULTADOS DE HALLAZGOS </b></h4>
                         </div>
                         <div class="p-2 text-white card-header bg-info ">
                             <h6>{{ $nom_cliente }}</h6>
@@ -103,8 +103,8 @@
                             <table id="zero_confige" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <td class="text-uppercase">FECHA DE EMISIÓN</td>
-                                        <td class="text-uppercase">ARCHIVO</td>
+                                        <td class="text-white text-uppercase bg-success"><b>FECHA DE EMISIÓN</b></td>
+                                        <td class="text-white text-uppercase bg-success"><b>ARCHIVO</b></td>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -125,7 +125,7 @@
 
                         <div class="card-body">
                             <div class="p-3 mb-2 text-white card-header" style="background-color: #160894;">
-                                RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS
+                                 RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS
                             </div>
                         </div>
                         <div class="card-header">
@@ -136,10 +136,10 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <td class="text-uppercase bg-success" align="center">ID</td>
-                                        <td class="text-uppercase bg-success" align="center">RUT</td>
-                                        <td class="text-uppercase bg-success" align="center">RAZON</td>
-                                        <td class="text-uppercase bg-success" align="center">Cantidad de empleados afectados al servicio de
+                                        <td class="text-white text-uppercase bg-success" align="center">ID</td>
+                                        <td class="text-white text-uppercase bg-success" align="center">RUT</td>
+                                        <td class="text-white text-uppercase bg-success" align="center">RAZON</td>
+                                        <td class="text-white text-uppercase bg-success" align="center">Cantidad de empleados afectados al servicio de
                                             @switch($mes)
                                             @case('1')
                                                 ENERO
@@ -182,118 +182,118 @@
                                         </td>
                                         @switch($num_mes_2)
                                             @case('1')
-                                                <td class="text-uppercase bg-success">ENERO  </td>
+                                                <td class="text-white text-uppercase bg-success">ENERO  </td>
                                                 @break
                                             @case('2')
-                                                <td class="text-uppercase bg-success">FEBRERO  </td>
+                                                <td class="text-white text-uppercase bg-success">FEBRERO  </td>
                                                 @break
                                             @case('3')
-                                                <td class="text-uppercase bg-success">MARZO  </td>
+                                                <td class="text-white text-uppercase bg-success">MARZO  </td>
                                                 @break
                                             @case('4')
-                                                <td class="text-uppercase bg-success">ABRIL  </td>
+                                                <td class="text-white text-uppercase bg-success">ABRIL  </td>
                                                 @break
                                             @case('5')
-                                                <td class="text-uppercase bg-success">MAYO  </td>
+                                                <td class="text-white text-uppercase bg-success">MAYO  </td>
                                                 @break
                                             @case('6')
-                                                <td class="text-uppercase bg-success">JUNIO  </td>
+                                                <td class="text-white text-uppercase bg-success">JUNIO  </td>
                                                 @break
                                             @case('7')
-                                                <td class="text-uppercase bg-success">JULIO  </td>
+                                                <td class="text-white text-uppercase bg-success">JULIO  </td>
                                                 @break
                                             @case('8')
-                                                <td class="text-uppercase bg-success">AGOSTO  </td>
+                                                <td class="text-white text-uppercase bg-success">AGOSTO  </td>
                                                 @break
                                             @case('9')
-                                                <td class="text-uppercase bg-success">SEPTIEMBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">SEPTIEMBRE  </td>
                                                 @break
                                             @case('10')
-                                                <td class="text-uppercase bg-success">OCTUBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">OCTUBRE  </td>
                                                 @break
                                             @case('11')
-                                                <td class="text-uppercase bg-success">NOVIEMBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">NOVIEMBRE  </td>
                                                 @break
                                             @case('12')
-                                                <td class="text-uppercase bg-success">DICIEMBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">DICIEMBRE  </td>
                                                 @break
                                         @endswitch
 
                                         @switch($num_mes_1)
                                             @case('1')
-                                                <td class="text-uppercase bg-success">ENERO  </td>
+                                                <td class="text-white text-uppercase bg-success">ENERO  </td>
                                             @break
                                             @case('2')
-                                                <td class="text-uppercase bg-success">FEBRERO  </td>
+                                                <td class="text-white text-uppercase bg-success">FEBRERO  </td>
                                                 @break
                                             @case('3')
-                                                <td class="text-uppercase bg-success">MARZO  </td>
+                                                <td class="text-white text-uppercase bg-success">MARZO  </td>
                                                 @break
                                             @case('4')
-                                                <td class="text-uppercase bg-success">ABRIL  </td>
+                                                <td class="text-white text-uppercase bg-success">ABRIL  </td>
                                                 @break
                                             @case('5')
-                                                <td class="text-uppercase bg-success">MAYO  </td>
+                                                <td class="text-white text-uppercase bg-success">MAYO  </td>
                                                 @break
                                             @case('6')
-                                                <td class="text-uppercase bg-success">JUNIO  </td>
+                                                <td class="text-white text-uppercase bg-success">JUNIO  </td>
                                                 @break
                                             @case('7')
-                                                <td class="text-uppercase bg-success">JULIO  </td>
+                                                <td class="text-white text-uppercase bg-success">JULIO  </td>
                                                 @break
                                             @case('8')
-                                                <td class="text-uppercase bg-success">AGOSTO  </td>
+                                                <td class="text-white text-uppercase bg-success">AGOSTO  </td>
                                                 @break
                                             @case('9')
                                                 <td class="text-uppercase bg-success">SEPTIEMBRE  </td>
                                                 @break
                                             @case('10')
-                                                <td class="text-uppercase bg-success">OCTUBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">OCTUBRE  </td>
                                                 @break
                                             @case('11')
-                                                <td class="text-uppercase bg-success">NOVIEMBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">NOVIEMBRE  </td>
                                                 @break
                                             @case('12')
-                                                <td class="text-uppercase bg-success">DICIEMBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">DICIEMBRE  </td>
                                                 @break
                                             @endswitch
 
                                             @switch($mes)
                                             @case('1')
-                                                <td class="text-uppercase bg-success">ENERO  </td>
+                                                <td class="text-white text-uppercase bg-success">ENERO  </td>
                                                 @break
                                             @case('2')
-                                                <td class="text-uppercase bg-success">FEBRERO  </td>
+                                                <td class="text-white text-uppercase bg-success">FEBRERO  </td>
                                                 @break
                                             @case('3')
-                                                <td class="text-uppercase bg-success">MARZO  </td>
+                                                <td class="text-white text-uppercase bg-success">MARZO  </td>
                                                 @break
                                             @case('4')
-                                                <td class="text-uppercase bg-success">ABRIL  </td>
+                                                <td class="text-white text-uppercase bg-success">ABRIL  </td>
                                                 @break
                                             @case('5')
-                                                <td class="text-uppercase bg-success">MAYO  </td>
+                                                <td class="text-white text-uppercase bg-success">MAYO  </td>
                                                 @break
                                             @case('6')
-                                                <td class="text-uppercase bg-success">JUNIO  </td>
+                                                <td class="text-white text-uppercase bg-success">JUNIO  </td>
                                                 @break
                                             @case('7')
-                                                <td class="text-uppercase bg-success">JULIO  </td>
+                                                <td class="text-white text-uppercase bg-success">JULIO  </td>
                                                 @break
                                             @case('8')
-                                                <td class="text-uppercase bg-success">AGOSTO  </td>
+                                                <td class="text-white text-uppercase bg-success">AGOSTO  </td>
                                                 @break
                                             @case('9')
-                                                <td class="text-uppercase bg-success">SEPTIEMBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">SEPTIEMBRE  </td>
                                                 @break
                                             @case('10')
-                                                <td class="text-uppercase bg-success">OCTUBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">OCTUBRE  </td>
                                                 @break
                                             @case('11')
-                                                <td class="text-uppercase bg-success">NOVIEMBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">NOVIEMBRE  </td>
                                                 @break
                                             @case('12')
-                                                <td class="text-uppercase bg-success">DICIEMBRE  </td>
+                                                <td class="text-white text-uppercase bg-success">DICIEMBRE  </td>
                                                 @break
                                             @endswitch
 
@@ -434,7 +434,12 @@
                                 </tr>
                             </table>
                             <div class="p-3 mb-2 text-black card-header" style="background-color: #F4F4F9;">
-                                <h5><strong>Observaciones:</strong></h5> </br><p align="justify"><small>{{ $tercerizada->OBSERVACIONES }}</small></p>
+                                <h5><strong>Observaciones:</strong></h5> </br>
+                                    @foreach ($permisos as $permiso)
+                                        @if ($permiso->permiso == 'OBS')
+                                            <p align="justify"><small>{{ $tercerizada->OBSERVACIONES }}</small></p>
+                                        @endif
+                                    @endforeach
                             </div>
                             <div class="card">
                                 <div class="p-3 mb-2 text-white card-header" style="background-color: #958AFB;">
@@ -470,10 +475,10 @@
                                 <table id="zero_configinfo{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
                                     <thead>
                                         <tr style="background-color: #059E2C;">
-                                            <th class="text-uppercase">ID </th>
-                                            <th class="text-uppercase">Tipo de documentos </th>
-                                            <th class="text-uppercase">Observaciones </th>
-                                            <th class="text-uppercase">Acciones </th>
+                                            <th class="text-white text-uppercase">ID </th>
+                                            <th class="text-white text-uppercase">Tipo de documentos </th>
+                                            <th class="text-white text-uppercase">Observaciones </th>
+                                            <th class="text-white text-uppercase">Acciones </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -490,7 +495,7 @@
                                                         @endif
                                                     </td>
                                                     <td align="center">
-                                                        <a href=""><button class="mdi mdi-account-card-details text-success" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                        <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
                                                     </td>
                                                 </tr>
                                             @endif
@@ -533,19 +538,19 @@
                                     <thead>
 
                                         <tr style="background-color: #059E2C;">
-                                            <th class="text-uppercase">Nombre</th>
-                                            <th class="text-uppercase">CI</th>
-                                            <th class="text-uppercase">Ingreso</th>
-                                            <th class="text-uppercase">Grupo/subgrupo</th>
-                                            <th class="text-uppercase">Datos en planilla mtss completos</th>
-                                            <th class="text-uppercase">Incluido en planilla de control de trabajo </th>
-                                            <th class="text-uppercase">Consistencia entre recibos de haberes y nómina </th>
-                                            <th class="text-uppercase">Control datos de empresa/ empleados en recibo de haberes </th>
-                                            <th class="text-uppercase">Cumple laudo </th>
-                                            <th class="text-uppercase">Recibo de haberes salariales firmado </th>
-                                            <th class="text-uppercase">Categoría/cargo </th>
-                                            <th class="text-uppercase">C.salud </th>
-                                            <th class="text-uppercase">C.identidad </th>
+                                            <th class="text-white text-uppercase">Nombre</th>
+                                            <th class="text-white text-uppercase">CI</th>
+                                            <th class="text-white text-uppercase">Ingreso</th>
+                                            <th class="text-white text-uppercase">Grupo/subgrupo</th>
+                                            <th class="text-white text-uppercase">Datos en planilla mtss completos</th>
+                                            <th class="text-white text-uppercase">Incluido en planilla de control de trabajo </th>
+                                            <th class="text-white text-uppercase">Consistencia entre recibos de haberes y nómina </th>
+                                            <th class="text-white text-uppercase">Control datos de empresa/ empleados en recibo de haberes </th>
+                                            <th class="text-white text-uppercase">Cumple laudo </th>
+                                            <th class="text-white text-uppercase">Recibo de haberes salariales firmado </th>
+                                            <th class="text-white text-uppercase">Categoría/cargo </th>
+                                            <th class="text-white text-uppercase">C.salud </th>
+                                            <th class="text-white text-uppercase">C.identidad </th>
 
                                         </tr>
                                     </thead>
@@ -667,11 +672,11 @@
                                     <thead>
 
                                         <tr style="background-color: #059E2C;">
-                                            <th class="text-uppercase">Nombre</th>
-                                            <th class="text-uppercase">CI</th>
-                                            <th class="text-uppercase">Ingreso</th>
-                                            <th class="text-uppercase">Egreso</th>
-                                            <th class="text-uppercase">Baja bps</th>
+                                            <th class="text-white text-uppercase">Nombre</th>
+                                            <th class="text-white text-uppercase">CI</th>
+                                            <th class="text-white text-uppercase">Ingreso</th>
+                                            <th class="text-white text-uppercase">Egreso</th>
+                                            <th class="text-white text-uppercase">Baja bps</th>
                                         </tr>
                                     </thead>
                                     <tbody>

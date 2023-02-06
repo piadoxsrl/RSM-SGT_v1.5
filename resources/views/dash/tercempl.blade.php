@@ -14,6 +14,9 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
+                    <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
+                    @if (session()->has('fecha'))
+                    @endif
                 </div>
                 <div class="col-md-7 align-self-center text-end">
                     <div class="d-flex justify-content-end align-items-center">
@@ -191,7 +194,7 @@
                             Listado de Empleados que trabajaron en la Empresa.
                         </div>
                         <div class="card-body">
-                            <table id="zero_confige" class="table table-striped table-bordered">
+                            <table id="zero_configc" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
                                         <th class="text-uppercase">Id </th>

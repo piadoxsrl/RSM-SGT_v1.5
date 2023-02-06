@@ -159,25 +159,6 @@ class InfoController extends Controller
         return redirect()->to('/infoview/'. $id);
     }
 
-    public function storeformuploadImage( Request $request)
-    {/*
-        foreach ($request->file('imagen') as $file) {
-            $filename= 'collection_'.time().$file->getClientOriginalName();
-            $file->move('Files/', $filename);
-            $filemodel=new Image;
-            $filemodel->name=$filename;
-
-            if ($filemodel->save()) {
-                $response['success'] = 'true';
-                $response['message'] = 'images Added Successfully!';
-            } else {
-                $response['success'] = 'false';
-                $response['message'] = 'Error in saving data try again!';
-            }
-        }*/
-        //return json_encode($response);
-    }
-
     public function infoview($id)
     {
         $cliente = Empresa::find($id);
@@ -387,7 +368,29 @@ class InfoController extends Controller
                     AND accion='1'
                 ORDER BY nombre";
         $empleadosegresados = DB::select($sqlempleadosegresados);
-        return view('/dash.infoview', ['informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados]);
+        $id_user = Auth::user()->id;
+        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+        $permisos = DB::select($sqlpermisos);
+        return view('/dash.infoview', ['informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos]);
+    }
+
+    public function infodocumento($id_ter, $id_documento)
+    {
+        # code...
+        $fecha =  session()->get('fechainfo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $id_cli = session('id_cli_info');
+        $sqldocter = "SELECT * from tipo_documentos t LEFT JOIN documentos d ON t.id=d.id_tipo_doc
+        LEFT JOIN documento_archivos da ON d.id_documento=da.id_documento
+        LEFT JOIN archivos a ON da.id_archivo=a.id
+        WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND t.id='$id_documento' AND d.mes='$mes' AND d.anio='$anio'";
+        $doctercerizadas = DB::select($sqldocter);
+        return view('/dash.doctercer', ['doctercerizadas'=>$doctercerizadas]);
     }
 
     //MARCO
@@ -640,8 +643,8 @@ class InfoController extends Controller
         $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados]);
 
         $pdf->setPaper('A4', 'portrait');
-       // $pdf->set_option('defaultFont', 'Courier');
-        $pdf->setPaper([0, 0, 685.98, 396.85], 'landscape');
+        $pdf->set_option('defaultFont', 'Courier');
+        //$pdf->setPaper([0, 0, 685.98, 396.85], 'landscape');
         $pdf->setOption('dpi', 96);
         $content = $pdf->download()->getOriginalContent();
         $nombre = $faker->regexify('[A-Za-z0-9]{20}');
@@ -667,5 +670,10 @@ class InfoController extends Controller
         $images = Storage::files('public/images');
         $emp = '3';
         return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images]);
+    }
+
+    public function permisos($user_id)
+    {
+
     }
 }

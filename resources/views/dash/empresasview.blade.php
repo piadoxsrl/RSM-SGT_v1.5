@@ -33,9 +33,9 @@
 
             <div class="row">
                 <div class="col-md-12">
-                    <div class="card"></div>
+                    <div class="card">
+                        <div class="card-header"></div>
                         <div class="card-body">
-
                             <table id="zero_confige" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
@@ -75,5 +75,5 @@
                     </div>
                 </div>
             </div>
-         </div>
+        </div>
 @endsection

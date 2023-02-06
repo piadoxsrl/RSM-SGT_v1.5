@@ -48,103 +48,112 @@
 
         <div class="row g-0">
             <div class="col-lg-3 col-md-6">
-                <div class="border card">
-                    <div class="card-body">
+                <a href="/admempresas" style='color: black'>
+                    <div class="border card">
+                        <div class="card-body">
+                            <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="d-flex no-block align-items-center">
+                                            <div>
+                                                <h3><i class="icon-screen-desktop"></i></h3>
+                                                <p class="text-muted">EMPRESAS CLIENTES</p>
+                                            </div>
+                                            <div class="ms-auto">
+                                                <h2 class="counter text-primary">{{ $empclientes }}</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="progress">
+                                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ $empclientes }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <a href="/admempresast" style='color: black'>
+                    <div class="border card">
+                        <div class="card-body">
                         <div class="row">
                             <div class="col-md-12">
-                                <div class="d-flex no-block align-items-center">
-                                    <div><a href="/admempresas" style='color: black'>
-                                        <h3><i class="icon-screen-desktop"></i></h3>
-                                        <p class="text-muted">EMPRESAS CLIENTES</p>
-                                    </div>
-                                    <div class="ms-auto">
-                                        <h2 class="counter text-primary">{{ $empclientes }}</h2></a>
-                                    </div>
+                            <div class="d-flex no-block align-items-center">
+                                <div>
+                                <h3><i class="icon-note"></i></h3>
+                                <p class="text-muted">EMPRESAS TERCERIZADAS</p>
                                 </div>
+                                <div class="ms-auto">
+                                <h2 class="counter text-cyan">{{ $empterceras }}</h2>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="col-12">
+                            <div class="progress">
+                                <div class="progress-bar bg-cyan" role="progressbar" style="width: {{ $empterceras }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <a href="/adminusers" style='color: black'>
+                    <div class="border card">
+                        <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                            <div class="d-flex no-block align-items-center">
+                                <div>
+                                <h3><i class="icon-user-following"></i></h3>
+                                <p class="text-muted">USUARIOS</p>
+                                </div>
+                                <div class="ms-auto">
+                                <h2 class="counter text-purple">{{ $users }}</h2>
+                                </div>
+                            </div>
                             </div>
                             <div class="col-12">
                                 <div class="progress">
-                                    <div class="progress-bar bg-primary" role="progressbar" style="width: {{ $empclientes }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                                    <div class="progress-bar bg-purple" role="progressbar" style="width: {{ $users }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
                                 </div>
                             </div>
                         </div>
+                        </div>
                     </div>
-                </div>
+                </a>
             </div>
 
             <div class="col-lg-3 col-md-6">
-                <div class="border card">
-                    <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                        <div class="d-flex no-block align-items-center">
-                            <div><a href="/admempresast" style='color: black'>
-                            <h3><i class="icon-note"></i></h3>
-                            <p class="text-muted">EMPRESAS TERCERIZADAS</p>
+                <a href="/admempleados" style='color: black'>
+                    <div class="border card">
+                        <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                            <div class="d-flex no-block align-items-center">
+                                <div>
+                                <h3><i class="icon-people"></i></h3>
+                                <p class="text-muted">EMPLEADOS</p>
+                                </div>
+                                <div class="ms-auto">
+                                <h2 class="counter text-success">{{ $empleados }}</h2>
+                                </div>
                             </div>
-                            <div class="ms-auto">
-                            <h2 class="counter text-cyan">{{ $empterceras }}</h2></a>
                             </div>
-                        </div>
-                        </div>
-                        <div class="col-12">
-                        <div class="progress">
-                            <div class="progress-bar bg-cyan" role="progressbar" style="width: {{ $empterceras }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                        </div>
-                    </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-3 col-md-6">
-                <div class="border card">
-                    <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                        <div class="d-flex no-block align-items-center">
-                            <div><a href="/adminusers" style='color: black'>
-                            <h3><i class="icon-user-following"></i></h3>
-                            <p class="text-muted">USUARIOS</p>
-                            </div>
-                            <div class="ms-auto">
-                            <h2 class="counter text-purple">{{ $users }}</h2></a>
-                            </div>
-                        </div>
-                        </div>
-                        <div class="col-12">
+                            <div class="col-12">
                             <div class="progress">
-                                <div class="progress-bar bg-purple" role="progressbar" style="width: {{ $users }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                                <div class="progress-bar bg-success" role="progressbar" style="width: {{ $empleados }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
                             </div>
-                        </div>
-                    </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-3 col-md-6">
-                <div class="border card">
-                    <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                        <div class="d-flex no-block align-items-center">
-                            <div><a href="/admempleados" style='color: black'>
-                            <h3><i class="icon-people"></i></h3>
-                            <p class="text-muted">EMPLEADOS</p>
-                            </div>
-                            <div class="ms-auto">
-                            <h2 class="counter text-success">{{ $empleados }}</h2></a>
                             </div>
                         </div>
                         </div>
-                        <div class="col-12">
-                        <div class="progress">
-                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ $empleados }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                        </div>
                     </div>
-                    </div>
-                </div>
+                </a>
             </div>
         </div>
          <!--<div class="row g-0">
