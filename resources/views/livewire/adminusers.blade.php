@@ -81,7 +81,7 @@
                                                     @else
                                                         <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
                                                         <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
-                                                        @if ($user->idrol == 0 || $user->idrol == 2)
+                                                        @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2)
                                                             <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
                                                         @endif
                                                     @endif

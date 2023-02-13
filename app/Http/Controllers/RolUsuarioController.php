@@ -344,7 +344,10 @@ class RolUsuarioController extends Controller
         $sqlinformespdfa = "SELECT * FROM empresas e LEFT JOIN empresa_informes ei ON e.id=ei.id_cli
         WHERE ei.creacion BETWEEN '$anio_ant-1-01' AND '$anio_ant-12-31'";
         $informespdfa = DB::select($sqlinformespdfa);
-        return view('/dash.admininfoview',['empresas'=>$data, 'informespdf'=>$informespdf, 'informespdfa'=>$informespdfa, 'afecha'=>$anio, 'aafecha'=>$anio_ant]);
+        $id_user = Auth::user()->id;
+        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+        $permisos = DB::select($sqlpermisos);
+        return view('/dash.admininfoview',['empresas'=>$data, 'informespdf'=>$informespdf, 'informespdfa'=>$informespdfa, 'afecha'=>$anio, 'aafecha'=>$anio_ant, 'permisos'=>$permisos]);
 
     }
 
@@ -354,6 +357,9 @@ class RolUsuarioController extends Controller
         $fecha =  session()->get('fechainfo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
+        $id_user = Auth::user()->id;
+        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+        $permisos = DB::select($sqlpermisos);
         if(substr($mes,0,1)==0)
         {
             $mes = substr($mes,1);

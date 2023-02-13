@@ -106,7 +106,12 @@
                                                 <td>{{$informepdf->fecha}}</td>
                                                 <td>{{$informepdf->nombre_archivo}}</td>
                                                 <td>
-                                                    <a href="/storage/pdf/{{$informepdf->nombre_archivo}}.pdf" target="_blank"><button class="mdi mdi-arrange-send-backward text-info" data-toggle="tooltip" data-placement="top" title="Ver Informe PDF"></button></a>
+                                                    @foreach ($permisos as $permiso)
+                                                        @if ($permiso->permiso == 'PDF')
+                                                            <a href="/storage/pdf/{{$informepdf->nombre_archivo}}.pdf" target="_blank"><button class="mdi mdi-arrange-send-backward text-info" data-toggle="tooltip" data-placement="top" title="Ver Informe PDF"></button></a>
+                                                        @endif
+                                                    @endforeach
+
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -146,8 +151,11 @@
                                                 <td>{{$informepdfa->fecha}}</td>
                                                 <td>{{$informepdfa->nombre_archivo}}</td>
                                                 <td>
-                                                    <a href="/storage/pdf/{{$informepdfa->nombre_archivo}}.pdf" target="_blank"><button class="mdi mdi-arrange-send-backward text-info" data-toggle="tooltip" data-placement="top" title="Ver Informe PDF"></button></a>
-                                                </td>
+                                                    @foreach ($permisos as $permiso)
+                                                        @if ($permiso->permiso == 'PDF')
+                                                            <a href="/storage/pdf/{{$informepdfa->nombre_archivo}}.pdf" target="_blank"><button class="mdi mdi-arrange-send-backward text-info" data-toggle="tooltip" data-placement="top" title="Ver Informe PDF"></button></a>
+                                                        @endif
+                                                    @endforeach</td>
                                             </tr>
                                         @endforeach
 

@@ -108,12 +108,19 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($informespdf as $informepdf)
-                                    <tr>
-                                        <td>{{$informepdf->creacion}}</td>
-                                        <td><a href="/storage/pdf/{{$informepdf->nombre_archivo}}.pdf" target="_blank" style='color: black'>{{$informepdf->nombre_archivo}}.pdf</a></td>
-                                    </tr>
+                                    @foreach ($permisos as $permiso)
+                                        @if ($permiso->permiso == 'PDF')
+                                            @foreach($informespdf as $informepdf)
+                                            <tr>
+                                                <td>{{$informepdf->creacion}}</td>
+                                                <td><a href="/storage/pdf/{{$informepdf->nombre_archivo}}.pdf" target="_blank" style='color: black'>{{$informepdf->nombre_archivo}}.pdf</a></td>
+                                            </tr>
+                                            @endforeach
+
+
+                                        @endif
                                     @endforeach
+
                                 </tbody>
                             </table>
                         </div>
@@ -495,7 +502,12 @@
                                                         @endif
                                                     </td>
                                                     <td align="center">
-                                                        <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                        @foreach ($permisos as $permiso)
+                                                            @if ($permiso->permiso == 'DOC')
+                                                                <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endif
+                                                        @endforeach
+
                                                     </td>
                                                 </tr>
                                             @endif
@@ -555,85 +567,90 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach($empleadosactivos as $empleadoactivo)
-                                            @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
-                                                <tr>
-                                                    <td>{{$empleadoactivo->nombre}}</td>
-                                                    <td>{{$empleadoactivo->ci}}</td>
-                                                    <td>{{$empleadoactivo->ingreso}}</td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->Grupo != "OK")
-                                                            {{$empleadoactivo->Grupo}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->Datos != "OK")
-                                                            {{$empleadoactivo->Datos}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->Incluido != "OK")
-                                                            {{$empleadoactivo->Incluido}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->Consistencia != "OK")
-                                                            {{$empleadoactivo->Consistencia}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->Control != "OK")
-                                                            {{$empleadoactivo->Control}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->CumpleLaudo != "OK")
-                                                            {{$empleadoactivo->CumpleLaudo}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->Recibo != "OK")
-                                                            {{$empleadoactivo->Recibo}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->Categoría != "OK")
-                                                            {{$empleadoactivo->Categoría}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->Csalud != "OK")
-                                                            {{$empleadoactivo->Csalud}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @if ($empleadoactivo->Cidentidad != "OK")
-                                                            {{$empleadoactivo->Cidentidad}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                </tr>
+                                        @foreach ($permisos as $permiso)
+                                            @if ($permiso->permiso == 'EMP')
+                                                @foreach($empleadosactivos as $empleadoactivo)
+                                                    @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
+                                                        <tr>
+                                                            <td>{{$empleadoactivo->nombre}}</td>
+                                                            <td>{{$empleadoactivo->ci}}</td>
+                                                            <td>{{$empleadoactivo->ingreso}}</td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->Grupo != "OK")
+                                                                    {{$empleadoactivo->Grupo}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->Datos != "OK")
+                                                                    {{$empleadoactivo->Datos}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->Incluido != "OK")
+                                                                    {{$empleadoactivo->Incluido}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->Consistencia != "OK")
+                                                                    {{$empleadoactivo->Consistencia}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->Control != "OK")
+                                                                    {{$empleadoactivo->Control}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->CumpleLaudo != "OK")
+                                                                    {{$empleadoactivo->CumpleLaudo}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->Recibo != "OK")
+                                                                    {{$empleadoactivo->Recibo}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->Categoría != "OK")
+                                                                    {{$empleadoactivo->Categoría}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->Csalud != "OK")
+                                                                    {{$empleadoactivo->Csalud}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @if ($empleadoactivo->Cidentidad != "OK")
+                                                                    {{$empleadoactivo->Cidentidad}}
+                                                                @else
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @endif
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                @endforeach
                                             @endif
                                         @endforeach
+
                                     </tbody>
                                 </table>
                             </div>

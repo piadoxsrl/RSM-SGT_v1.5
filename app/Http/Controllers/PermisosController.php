@@ -32,15 +32,21 @@ class PermisosController extends Controller
         DB::table('permisos')->where([
             ['id',$usuario]
             ])->delete();
+        DB::table('permisos')->where([
+                ['id_usuario',$usuario]
+                ])->delete();
         //Insertar permisos de Usuario
         $permisos=$request->input('permiso');
-        foreach($permisos as $permiso){
-            $ids=new Permiso();
-            $ids->id=$usuario;
-            $ids->id_usuario=$usuario;
-            $ids->permiso=$permiso;
-            $ids->save();
+        if(!is_null($permisos)) {
+            foreach($permisos as $permiso){
+                $ids=new Permiso();
+                $ids->id=$usuario;
+                $ids->id_usuario=$usuario;
+                $ids->permiso=$permiso;
+                $ids->save();
+            }
         }
+
         $usuario = User::find($usuario);
         session()->flash('message', 'Se ha configurado Permisos al Usuario: '. $usuario->name);
         return redirect()->to('/adminusers');
