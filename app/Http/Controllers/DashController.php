@@ -54,14 +54,24 @@ class DashController extends Controller
                 # code...Cliente
                 $rolcode = 2;
                 $empresa = Auth::user()->id_empresa;
+                $clitercerizadas =Empresat::where('id_cli','=', $empresa)->count();
                 $empleadoter = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
                     ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
-                    ->where('empleado_empresas.id_ter', $empresa)
+                    ->where('empleado_empresas.id_cli', $empresa)
+                    ->where('empleado_empresas.egreso', '0000-00-00')
                     ->count();
-                return view("dash/dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados, 'rolcode'=>$rolcode]);
+                $egresadoter = Empleado::withTrashed()
+                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                    ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->where('empleado_empresas.id_cli', $empresa)
+                    ->where('empleado_empresas.egreso', '!=', '0000-00-00')
+                    ->count();
+                return view("dash/dashboard", ['egresadoter'=>$egresadoter, 'empclientes'=>$empclientes, 'clitercerizadas'=>$clitercerizadas, 'empleadoter'=>$empleadoter, 'rolcode'=>$rolcode]);
             }
             elseif (Auth::user()->role_id == 3) {
                 # code...Tercerizado

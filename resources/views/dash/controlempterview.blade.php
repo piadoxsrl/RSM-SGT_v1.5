@@ -15,9 +15,7 @@
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
                     <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
-                    @if (session()->has('fecha'))
-                    <h6 >{{ $mes }} - {{ $anio }}</h6>
-                    @endif
+
                 </div>
                 <div class="col-md-7 align-self-center text-end">
                     <div class="d-flex justify-content-end align-items-center">

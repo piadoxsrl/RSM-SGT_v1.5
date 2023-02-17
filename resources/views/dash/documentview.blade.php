@@ -1,6 +1,6 @@
 @extends('theme.appdash')
     @section('titulo')
-           Administrar Documentos
+           Documentos
     @endsection
 
 @section('contenido')

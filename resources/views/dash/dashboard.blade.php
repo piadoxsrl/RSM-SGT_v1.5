@@ -366,28 +366,28 @@
     <!-- ============================================================== -->
     <div class="row g-0">
         <div class="col-lg-3 col-md-6">
-            <div class="border card">
-                <div class="card-body">
+                <div class="border card">
+                    <div class="card-body">
                     <div class="row">
                         <div class="col-md-12">
-                            <div class="d-flex no-block align-items-center">
-                                <div>
-                                    <h3><i class="icon-screen-desktop"></i></h3>
-                                    <p class="text-muted">EMPRESAS CLIENTES</p>
-                                </div>
-                                <div class="ms-auto">
-                                    <h2 class="counter text-primary">{{ $empclientes }}</h2>
-                                </div>
+                        <div class="d-flex no-block align-items-center">
+                            <div>
+                            <h3><i class="icon-badge"></i></h3>
+                            <p class="text-muted">EMPRESAS TERCERIZADAS</p>
                             </div>
+                            <div class="ms-auto">
+                            <h2 class="counter text-cyan">{{ $clitercerizadas }}</h2>
+                            </div>
+                        </div>
                         </div>
                         <div class="col-12">
-                            <div class="progress">
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: 85%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-cyan" role="progressbar" style="width: {{ $clitercerizadas }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
                         </div>
                     </div>
+                    </div>
                 </div>
-            </div>
         </div>
 
         <div class="col-lg-3 col-md-6">
@@ -397,17 +397,17 @@
                     <div class="col-md-12">
                     <div class="d-flex no-block align-items-center">
                         <div>
-                        <h3><i class="icon-note"></i></h3>
-                        <p class="text-muted">EMPRESAS TERCERIZADAS</p>
+                        <h3><i class="icon-user-following"></i></h3>
+                        <p class="text-muted">EMPLEADOS</p>
                         </div>
                         <div class="ms-auto">
-                        <h2 class="counter text-cyan">{{ $empterceras }}</h2>
+                        <h2 class="counter text-success">{{ $empleadoter }}</h2>
                         </div>
                     </div>
                     </div>
                     <div class="col-12">
                     <div class="progress">
-                        <div class="progress-bar bg-cyan" role="progressbar" style="width: 85%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ $empleadoter }}%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
                     </div>
                     </div>
                 </div>
@@ -422,11 +422,11 @@
                     <div class="col-md-12">
                     <div class="d-flex no-block align-items-center">
                         <div>
-                        <h3><i class="icon-people"></i></h3>
-                        <p class="text-muted">USUARIOS</p>
+                        <h3><i class="icon-user-unfollow"></i></h3>
+                        <p class="text-muted">EGRESADOS</p>
                         </div>
                         <div class="ms-auto">
-                        <h2 class="counter text-purple">{{ $users }}</h2>
+                        <h2 class="counter text-purple">{{ $egresadoter }}</h2>
                         </div>
                     </div>
                     </div>
@@ -434,31 +434,6 @@
                         <div class="progress">
                             <div class="progress-bar bg-purple" role="progressbar" style="width: 85%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
-                    </div>
-                </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-3 col-md-6">
-            <div class="border card">
-                <div class="card-body">
-                <div class="row">
-                    <div class="col-md-12">
-                    <div class="d-flex no-block align-items-center">
-                        <div>
-                        <h3><i class="icon-bag"></i></h3>
-                        <p class="text-muted">EMPLEADOS</p>
-                        </div>
-                        <div class="ms-auto">
-                        <h2 class="counter text-success">{{ $empleados }}</h2>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="col-12">
-                    <div class="progress">
-                        <div class="progress-bar bg-success" role="progressbar" style="width: 85%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
                     </div>
                 </div>
                 </div>

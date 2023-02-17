@@ -146,8 +146,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('empresastcli', [RolClienteController::class, 'empresat']);
         Route::get('empleadoscli', [RolClienteController::class, 'empleados']);
         Route::get('empresastdoc', [RolClienteController::class, 'empresastdoc']);
+        Route::get('documentoscli', [RolClienteController::class, 'documentos']);
         Route::get('bandejent/{id}', [RolClienteController::class, 'bandejent']);
         Route::get('documentoter/{id}', [RolClienteController::class, 'documento']);
+        Route::get('infocliview/{idcli}', [RolClienteController::class, 'infocliview']);
+        Route::post('/periodoinfocli', [RolClienteController::class,'periodoinfocli']);
     });
 
     //Rutas para Terceriza RolTercerController

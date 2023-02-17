@@ -15,7 +15,7 @@ class ClienteMiddleware
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
      */
-    public function handle(Request $request, Closure $next)
+   /* public function handle(Request $request, Closure $next)
     {
         if (auth()->check() && Auth::user()->role_id == 2 && Auth::user()->role_id == 0)
         {
@@ -25,6 +25,18 @@ class ClienteMiddleware
         else {
             # code...
             return $next($request);
+        }
+    }*/
+    public function handle(Request $request, Closure $next)
+    {
+        if (auth()->check() && Auth::user()->role_id == 2)
+        {
+            # code...
+            return $next($request);
+        }
+        else {
+            # code...
+            abort(code:403);
         }
     }
 }

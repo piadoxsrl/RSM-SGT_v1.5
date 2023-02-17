@@ -131,7 +131,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                           Listado de Empleados que trabajan en la Empresa. Debe seleccionar un Empelado para aplicar Controles
+                           Listado de Empleados que trabajan en la Empresa.
                         </div>
                         <div class="card-body">
                             <table id="zero_confige" class="table table-striped table-bordered">
