@@ -72,16 +72,28 @@
                                                     @endif</td>
                                                 <td>
                                                     @if ($documento->revisado == 0)
-                                                        <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                        @foreach ($permisos as $permiso)
+                                                            @if ($permiso->permiso == 'DOC')
+                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endif
+                                                        @endforeach
                                                         <a href="/confirmarad/{{$documento->id}}"><button class="mdi mdi-bookmark-check text-success" data-toggle="tooltip" data-placement="top" title="Verificar"></button></a>
                                                         <a href="/noconfirmarad/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-warning" data-toggle="tooltip" data-placement="top" title="No Verificar"></button></a>
                                                         @endif
                                                     @if ($documento->revisado == 1)
-                                                        <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                        @foreach ($permisos as $permiso)
+                                                            @if ($permiso->permiso == 'DOC')
+                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endif
+                                                        @endforeach
                                                         <a href="/noconfirmarad/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-warning" data-toggle="tooltip" data-placement="top" title="No Verificar"></button></a>
                                                         @endif
                                                     @if ($documento->revisado == 2)
-                                                        <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                        @foreach ($permisos as $permiso)
+                                                            @if ($permiso->permiso == 'DOC')
+                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endif
+                                                        @endforeach
                                                         <a href="/confirmarad/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-success" data-toggle="tooltip" data-placement="top" title="Verificar"></button></a>
                                                         <a href="/eliminar/{{$documento->id}}" onclick="
                                                             return confirm('¿Está seguro de eliminar el fichero?  Si lo elimina no podrá recuperarlo.Esta seguro de eliminar el fichero')"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar"></button></a>

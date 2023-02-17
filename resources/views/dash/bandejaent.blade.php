@@ -61,7 +61,12 @@
                                                 <td>{{$documento->name}}</td>
                                                 <td>{{$documento->nombre_empresa}}</td>
                                                 <td>
-                                                    <a href="/documento/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
+                                                    @foreach ($permisos as $permiso)
+                                                        @if ($permiso->permiso == 'DOC')
+                                                            <a href="/documento/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
+                                                        @endif
+                                                    @endforeach
+
                                                 </td>
                                             </tr>
                                         @endforeach

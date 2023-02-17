@@ -59,7 +59,9 @@
                     <div class="dropdown-menu animated bounceInDown">
                         <ul class="mega-dropdown-menu row">
                             <li class="col-lg-3 col-xlg-2 m-b-30">
-                                <h4 class="m-b-20">RSM UY</h4>
+                                <div class="col-md-5 align-self-center">
+                                    <h2 class="font-bold text-info">RSM URUGUAY</h2>
+                                </div>
                                 <!-- CAROUSEL -->
                                 <div id="carouselExampleControls" class="carousel slide" data-bs-ride="carousel">
                                     <div class="carousel-inner" role="listbox">
@@ -82,13 +84,24 @@
                             <li class="col-lg-3 m-b-30">
                                 <h4 class="m-b-20">CONTÁCTANOS</h4>
                                 <!-- Contact -->
-                                <form>
+                                <form method="POST" action="/contacto">
+                                    @csrf
+                                    @if ($message = Session::get('success'))
+                                        <div class="alert alert-success alert-block">
+                                            <strong>{{ $message }}</strong>
+                                        </div>
+                                    @endif
+                                    @if ($message = Session::get('error'))
+                                                <div class="alert alert-danger alert-block">
+                                                <strong>{{ $message }}</strong>
+                                                </div>
+                                    @endif
                                     <div class="form-group">
-                                        <input type="text" class="form-control" id="exampleInputname1" placeholder="Nombre y Apellidos"> </div>
+                                        <input type="text" name="name" class="form-control" id="exampleInputname1" placeholder="Nombre y Apellidos"> </div>
                                     <div class="form-group">
-                                        <input type="email" class="form-control" placeholder="Email"> </div>
+                                        <input name="email"  type="email" class="form-control" placeholder="Email"> </div>
                                     <div class="form-group">
-                                        <textarea class="form-control" id="exampleTextarea" rows="3" placeholder="Mensaje"></textarea>
+                                        <textarea name="message" class="form-control" id="exampleTextarea" rows="3" placeholder="Mensaje"></textarea>
                                     </div>
                                     <button type="submit" class="text-white btn btn-info">Enviar</button>
                                 </form>

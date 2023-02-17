@@ -672,8 +672,4 @@ class InfoController extends Controller
         return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images]);
     }
 
-    public function permisos($user_id)
-    {
-
-    }
 }

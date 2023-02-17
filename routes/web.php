@@ -50,6 +50,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
     //Rutas para controladores
     Route::get('/dashboard', [DashController::class, 'dashboard']);
+    Route::post('contacto', [DashController::class, 'contacto']);
 
     //Rutas para Admin utilizando componentes livewire
     Route::group(['middleware' => ['admin']], function() {
