@@ -126,7 +126,10 @@ class RolClienteController extends Controller
         }
         $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado < '2' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
-        return view('/dash.documentoster',['documentos'=>$documentos]);
+        $id_user = Auth::user()->id;
+        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+        $permisos = DB::select($sqlpermisos);
+        return view('/dash.documentoster',['documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
     //Documentos Empresas
@@ -418,5 +421,101 @@ class RolClienteController extends Controller
         }
         return redirect('/infocliview/'. $id_cli)->with('error', 'Este Período no tiene informes para mostrar');
 
+    }
+
+    public function controlemptercli()
+    {
+        $id = Auth::user()->id_empresa;
+        $fecha =  session()->get('fechacli');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $sqlempter = "SELECT * FROM empresas e WHERE id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') ORDER BY razon";
+        $empresas = DB::select($sqlempter);
+        $cliente = Empresa::find($id);
+        $nom_cliente = $cliente->nombre;
+        return view('/dash.controlemptercli',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+    }
+
+    public function periodo(Request $request)
+    {
+        $fecha = $request->input('periodo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        //$user=$request->user();
+        $id_cli = Auth::user()->id_empresa;
+        $tercerizacion = Terceriza::where('id_cli', $id_cli)
+            ->where('anio',$anio)
+            ->where('mes',$mes)
+            ->first();
+        if($tercerizacion)
+        {
+            session(['fechacli' => $fecha]);
+            return redirect()->to('/controlemptercli');
+        }
+        return redirect('/controlemptercli')->with('error', 'No hay trabajo planificado para ese Período');
+    }
+
+    public function tercemplcli($id_ter)
+    {
+        session(['id_ter_control_cli' => $id_ter]);
+        $fecha =  session()->get('fechacli');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $id_cli = Auth::user()->id_empresa;
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->nombre;
+        $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
+        $terempl = DB::select($sqlter);
+        $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
+        FROM empleado_empresas ee
+        LEFT OUTER JOIN empleado_standbies s
+        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion
+        AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e
+        ON e.id=ee.id_empl
+        WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+        AND ee.id_cli='$id_cli'
+        AND ee.id_ter='$id_ter'
+        AND (ee.subseccion='' OR ee.subseccion=NULL)
+        ORDER BY nombre, e.ci";
+        $empleados = DB::select($sqlempledos);
+        $sqlempledosegre = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.egreso, cargo, fecha, accion
+        FROM empleado_empresas ee
+        LEFT OUTER JOIN empleado_standbies s
+        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion
+        AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e
+        ON e.id=ee.id_empl
+        WHERE (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+        AND ee.id_cli='$id_cli'
+        AND ee.id_ter='$id_ter'
+        AND (ee.subseccion='' OR ee.subseccion=NULL)
+        ORDER BY nombre, e.ci";
+        $empleadosegre = DB::select($sqlempledosegre);
+        return view('/dash.tercemplcli', ['tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
     }
 }

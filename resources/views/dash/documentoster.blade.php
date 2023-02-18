@@ -65,14 +65,26 @@
                                                 </td>
                                                 <td>
                                                     @if ($documento->revisado == 0)
-                                                        <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                        @endif
+                                                        @foreach ($permisos as $permiso)
+                                                            @if ($permiso->permiso == 'DOC')
+                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endif
+                                                        @endforeach
+                                                    @endif
                                                     @if ($documento->revisado == 1)
-                                                        <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                       @endif
+                                                        @foreach ($permisos as $permiso)
+                                                            @if ($permiso->permiso == 'DOC')
+                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endif
+                                                        @endforeach
+                                                    @endif
                                                     @if ($documento->revisado == 2)
-                                                        <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                        @endif
+                                                    @foreach ($permisos as $permiso)
+                                                            @if ($permiso->permiso == 'DOC')
+                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endif
+                                                        @endforeach
+                                                    @endif
                                                     @if ($documento->revisado == 3)
 
                                                     @endif
