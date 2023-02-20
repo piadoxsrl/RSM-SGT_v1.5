@@ -638,7 +638,6 @@ class InfoController extends Controller
         $faker = Factory::create();
         $informe = new Empresa_informe;
         $images = Storage::files('public/images');
-        //$pdf = PDF::loadView('pdf_view',[$images]);
         view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados]);
         $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados]);
 
@@ -650,16 +649,18 @@ class InfoController extends Controller
         $nombre = $faker->regexify('[A-Za-z0-9]{20}');
         $periodo = $anio."-".$mesc;
         $fecha =  Carbon::parse($periodo.'-01');
-
+        $mayor = DB::table('empresa_informes')->max('id_informe');
+        $numero = '1';
+        $mayor_id = $mayor + $numero;
         $informe->nombre_archivo = $nombre;
         $informe->id_cli = $id;
         $informe->creacion = Carbon::now();
         $informe->fecha = $fecha;
+        $informe->id_informe = $mayor_id;
         $informe->save();
         Storage::disk('public')->put('pdf/'.$nombre.'.pdf', $content);
         Storage::delete($images);
-        return $pdf->download('pdf_file.pdf');
-        //Aqui debemos retornar a la administracion de informes
+        return redirect()->to('/adminfo');
 
     }
 
