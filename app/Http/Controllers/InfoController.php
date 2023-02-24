@@ -191,7 +191,7 @@ class InfoController extends Controller
         $permisos = DB::select($sqlpermisos);
         //VER PDF
         $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
-        FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01 00:00:00'";
+        FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01'";
         $informespdf = DB::select($sqlinformespdf);
         //LISTA DE CONTROLES
         $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
@@ -455,7 +455,7 @@ class InfoController extends Controller
         $permisos = DB::select($sqlpermisos);
         //VER PDF
         $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
-        FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01 00:00:00'";
+        FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01'";
         $informespdf = DB::select($sqlinformespdf);
         //LISTA DE CONTROLES
         $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
