@@ -79,21 +79,25 @@ class InfoController extends Controller
         $data = Empresa::where('tipo', 0)
                 ->get();
         $emp = '1';
-        return view('/dash.newinfo',['empresas'=>$data, 'emp'=>$emp]);
+        $nom_cliente = '';
+        return view('/dash.newinfo',['empresas'=>$data, 'emp'=>$emp, 'nom_cliente'=>$nom_cliente]);
     }
 
     public function infoempresa($id)
     {
         session(['id_cli_newinfo' => $id]);
-
+        $cliente = Empresa::find($id);
+        $nom_cliente = $cliente->nombre;
         $emp = '2';
-        return view('/dash.newinfo', ['emp'=>$emp]);
+        return view('/dash.newinfo', ['emp'=>$emp, 'nom_cliente'=>$nom_cliente]);
     }
 
     public function mensajeper($id)
     {
         $emp = '2';
-        return view('/dash.newinfo', ['emp'=>$emp]);
+        $cliente = Empresa::find($id);
+        $nom_cliente = $cliente->nombre;
+        return view('/dash.newinfo', ['emp'=>$emp, 'nom_cliente'=>$nom_cliente]);
     }
 
     public function periodo(Request $request)
@@ -116,7 +120,9 @@ class InfoController extends Controller
             session(['fechainfo' => $fecha]);
             return redirect()->to('/infoview/'. $id_cli);
         }
-        return redirect('/infoview/'. $id_cli)->with('error', 'Este Período no tiene informes para mostrar');
+        session()->flash('messaged', 'Este Período no tiene informes para mostrar');
+        return view('/dash.infoview');
+        //return redirect('/infoview/'. $id_cli)->with('error', 'Este Período no tiene informes para mostrar');
 
     }
 
@@ -131,6 +137,8 @@ class InfoController extends Controller
         }
         //$user=$request->user();
         $id_cli = $request->session()->get('id_cli_newinfo');
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->nombre;
         $tercerizacion = Terceriza::where('id_cli', $id_cli)
             ->where('anio',$anio)
             ->where('mes',$mes)
@@ -140,8 +148,10 @@ class InfoController extends Controller
             session(['fechanewinfo' => $fecha]);
             $emp = '3';
             $images = Storage::files('public/images');
-            return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images]);
+            return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
         }
+        //session()->flash('messaged', 'Este Período no tiene informes para mostrar');
+        //return view('/dash.infoview');
         return redirect('/mensajeper/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
 
     }
@@ -149,6 +159,8 @@ class InfoController extends Controller
     public function infoper($id)
     {
         session(['id_cli_info' => $id]);
+        $cliente = Empresa::find($id);
+        $nom_cliente = $cliente->nombre;
         $fecha =  session()->get('fechainfo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -156,7 +168,8 @@ class InfoController extends Controller
         {
             $mes = substr($mes,1);
         }
-        return redirect()->to('/infoview/'. $id);
+        return view('/dash.infoview', ['nom_cliente'=>$nom_cliente]);
+        //return redirect()->to('/infoview/'. $id);
     }
 
     public function infoview($id)
@@ -410,10 +423,12 @@ class InfoController extends Controller
         $name = $foto->getClientOriginalName();
         $path = $foto->storeAs('public/images',$name);
         $size = Storage::size($path);
-
+        $id_cli = session('id_cli_newinfo');
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->nombre;
         $images = Storage::files('public/images');
         $emp = '3';
-        return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images]);
+        return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
         //return  redirect('/newinfo');
     }
 
@@ -670,7 +685,10 @@ class InfoController extends Controller
         Storage::delete($imagen);
         $images = Storage::files('public/images');
         $emp = '3';
-        return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images]);
+        $id_cli = session('id_cli_newinfo');
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->nombre;
+        return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
     }
 
 }

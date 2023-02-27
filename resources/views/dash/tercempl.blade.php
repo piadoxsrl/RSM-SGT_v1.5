@@ -14,7 +14,7 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
-                    <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
+                    <h6 class="font-bold text-info">{{ $nom_ter }} - {{ $nom_cliente }}</h6>
                     @if (session()->has('fecha'))
                     @endif
                 </div>

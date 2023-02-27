@@ -217,4 +217,89 @@ class RolTercerController extends Controller
         $request->session()->forget('fecha');
         return redirect()->to('/subdocumentos');
     }
+
+    public function ctremperterceriza()
+    {
+        $id_terceriza = Auth::user()->id_empresa;
+        return view('/dash.ctremperterceriza');
+    }
+
+    public function periodoconter(Request $request)
+    {
+        $fecha = $request->input('periodo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        //$user=$request->user();
+        $id_ter = Auth::user()->id_empresa;
+        $tercerizacion = Terceriza::where('id_ter', $id_ter)
+            ->where('anio',$anio)
+            ->where('mes',$mes)
+            ->first();
+        if($tercerizacion)
+        {
+            session(['fechater' => $fecha]);
+            return redirect()->to('/tercempl/' .$id_ter);
+        }
+        session()->flash('messaged', 'Este Período no tiene informes para mostrar');
+        return view('/dash.ctremperterceriza');
+    }
+
+    public function tercempl($id_ter)
+    {
+        session(['id_ter_control' => $id_ter]);
+        $fecha =  session()->get('fechater');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $id_ter = Auth::user()->id_empresa;
+
+        $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND subseccion='' AND mes='$mes' AND anio='$anio'";
+        $terempl = DB::select($sqlter);
+        $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
+        FROM empleado_empresas ee
+        LEFT OUTER JOIN empleado_standbies s
+        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion
+        AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e
+        ON e.id=ee.id_empl
+        WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+
+        AND ee.id_ter='$id_ter'
+        AND (ee.subseccion='' OR ee.subseccion=NULL)
+        ORDER BY nombre, e.ci";
+        $empleados = DB::select($sqlempledos);
+        $sqlempledosegre = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.egreso, cargo, fecha, accion
+        FROM empleado_empresas ee
+        LEFT OUTER JOIN empleado_standbies s
+        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion
+        AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e
+        ON e.id=ee.id_empl
+        WHERE (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+
+        AND ee.id_ter='$id_ter'
+        AND (ee.subseccion='' OR ee.subseccion=NULL)
+        ORDER BY nombre, e.ci";
+        $empleadosegre = DB::select($sqlempledosegre);
+        return view('/dash.ctremperterceriza', ['tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+    }
 }

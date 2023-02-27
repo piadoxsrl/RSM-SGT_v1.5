@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Models\Empresa;
+use App\Models\Empresat;
 use App\Models\Terceriza;
 use App\Models\Control_empleado;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -85,6 +86,8 @@ class CtrlController extends Controller
         $id_cli = session()->get('id_cli_control');
         $cliente = Empresa::find($id_cli);
         $nom_cliente = $cliente->nombre;
+        $tercerizada = Empresat::find($id_ter);
+        $nom_ter = $tercerizada->nombre;
         $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
         $terempl = DB::select($sqlter);
         $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
@@ -125,7 +128,7 @@ class CtrlController extends Controller
         AND (ee.subseccion='' OR ee.subseccion=NULL)
         ORDER BY nombre, e.ci";
         $empleadosegre = DB::select($sqlempledosegre);
-        return view('/dash.tercempl', ['tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+        return view('/dash.tercempl', ['tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
     }
 
     public function storeformhab(Request $request)
@@ -192,7 +195,11 @@ class CtrlController extends Controller
         $contemplingresados = DB::select($sqlcontempling);
         $countempleados = sizeof($contempleados);
         $countemplingresados = sizeof($contemplingresados);
-        return view('/dash.contempleado', ['contempleados'=>$contempleados, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->nombre;
+        $tercerizada = Empresat::find($id_ter);
+        $nom_ter = $tercerizada->nombre;
+        return view('/dash.contempleado', ['contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
     }
 
     public function reingresar()

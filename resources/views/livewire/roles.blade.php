@@ -35,7 +35,8 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <button class="mdi mdi-account-multiple-plus mdi-18px btn-success" style="float: right;" wire:click="crearrol()" data-toggle="tooltip" data-placement="top" title="Crear Rol" > </button></br>
+                            Registrar, editar, eliminar y restaurar Roles del Sistema.
+                            <button class="mdi mdi-account-multiple-plus mdi-18px btn-success" style="float: right;" wire:click="crearrol()" data-toggle="tooltip" data-placement="top" title="Registrar Rol" > </button></br>
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))

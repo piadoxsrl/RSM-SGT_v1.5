@@ -35,6 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
+                            Registrar, editar y eliminar Permisos del Sistema.
                             <button class="mdi mdi-account-settings mdi-18px btn-success" style="float: right;" wire:click="crearpermiso()" data-toggle="tooltip" data-placement="top" title="Registrar Permiso" > </button></br>
                         </div>
                         <div class="card-body">
@@ -201,7 +202,7 @@
                 </button>
             </div>
             <div class="pt-4 pb-4 modal-body">
-                <h6>Está seguro? Usted restaurará los datos del rol</h6>
+                <h6>Está seguro? Usted restaurará los datos del Permiso</h6>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-dark" wire:click="canceli()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>

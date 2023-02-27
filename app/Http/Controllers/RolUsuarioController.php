@@ -376,7 +376,8 @@ class RolUsuarioController extends Controller
         {
             $mes = substr($mes,1);
         }
-        return redirect()->to('/infoviewusuario/'. $id);
+        return view('/dash.infoviewusuario');
+        //return redirect()->to('/infoviewusuario/'. $id);
     }
 
     public function periodoinfoview(Request $request)
@@ -399,7 +400,9 @@ class RolUsuarioController extends Controller
             session(['fechainfo' => $fecha]);
             return redirect()->to('/infoviewusuario/'. $id_cli);
         }
-        return redirect('/infoviewusuario/'. $id_cli)->with('error', 'Este Período no tiene informes para mostrar');
+        session()->flash('messaged', 'Este Período no tiene informes para mostrar');
+        return view('/dash.infoviewusuario');
+        //return redirect('/infoviewusuario/'. $id_cli)->with('error', 'Este Período no tiene informes para mostrar');
 
     }
 

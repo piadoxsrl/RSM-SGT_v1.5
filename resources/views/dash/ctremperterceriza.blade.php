@@ -1,0 +1,176 @@
+@extends('theme.appdash')
+    @section('titulo')
+        Control - Período
+    @endsection
+
+@section('contenido')
+    <!-- ============================================================== -->
+        <!-- Container fluid  -->
+        <!-- ============================================================== -->
+        <div class="container-fluid">
+            <!-- ============================================================== -->
+            <!-- Bread crumb and right sidebar toggle -->
+            <!-- ============================================================== -->
+            <div class="row page-titles">
+                <div class="col-md-5 align-self-center">
+                    <h2 class="font-bold text-info">@yield("titulo")</h2>
+                    <h6 class="font-bold text-info"></h6>
+
+                </div>
+                <div class="col-md-7 align-self-center text-end">
+                    <div class="d-flex justify-content-end align-items-center">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/dashboard">{{ __('Home') }}</a></li>
+                            <li class="breadcrumb-item active">@yield("titulo")</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ============================================================== -->
+        <!-- Start Page Content -->
+        <!-- ============================================================== -->
+        <div class="container mt-5">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            @if (!session()->has('fechater'))
+                                Debe escoger un Período
+                            @endif
+
+                        </div>
+                        <div class="card-body">
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+
+                                </div>
+                                <div class="panel-body">
+                                  @if (!session()->has('fechater'))
+                                    <div class="form-group row">
+                                        <div class="col-3"></div>
+                                        <div class="col-4">
+                                            <form method="POST" action="/periodoconter">
+                                                @csrf
+                                                <div class="mb-3">
+                                                    <label class="form-label" for="datepicker">Escoja un Período</label>
+                                                    <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo" required>
+                                                </div>
+                                                    <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                        @if (session()->has('message'))
+                                            <div class="text-center alert alert-success">{{ session('message') }}</div>
+                                        @endif
+                                        @if (session()->has('messaged'))
+                                            <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+                                        @endif
+                                  @else
+                                    <div class='form-group row'>
+                                        <div class="card"><?php session()->forget('fechater');?>
+                                            <div class="card-header">
+                                                ESTADO Y COMENTARIOS PARA EL INFORME DEL MES CORRIENTE
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="panel panel-primary">
+                                                    <div class="panel-heading">
+
+                                                    </div>
+                                                    <div class="panel-body">
+                                                      @if ($message = Session::get('success'))
+                                                          <div class="alert alert-success alert-block">
+                                                              <strong>{{ $message }}</strong>
+                                                          </div>
+                                                      @endif
+                                                        <form action="/storecomentestad" name="EstadComentForm" method="POST" class="card-body">
+                                                            @csrf
+                                                            <div class='form-group row'>
+                                                                <table style="text-align:center; width:100%;">
+                                                                        <tr>
+                                                                            <td>Estado de la documentación:</td>
+                                                                            <td>
+                                                                                @foreach($tercerempleados as $tercerempleado)
+
+                                                                                    @if ( $tercerempleado->estado  == 0)
+
+                                                                                    @elseif ($tercerempleado->estado  == 1)
+                                                                                        <input type="color" value="#059E2C">
+
+                                                                                    @elseif ($tercerempleado->estado  == 2)
+                                                                                        <input type="color" value="#FCD604">
+
+                                                                                    @elseif ($tercerempleado->estado  == 3)
+                                                                                    <input type="color" value="#F8A406">
+                                                                                    @elseif ($tercerempleado->estado  == 4)
+                                                                                        <input type="color" value="#FC0804">
+
+                                                                                    @endif
+                                                                            </td>
+                                                                            <td>
+
+                                                                                <select name="estado" id="lbx_estado" class="form-control" style='float:left' disabled >
+
+                                                                                        @if ( $tercerempleado->estado  == 0)
+                                                                                            <option value= "{{ $tercerempleado->estado }}">Sin Estado</option>
+                                                                                        @elseif ($tercerempleado->estado  == 1)
+                                                                                            <option value= "{{ $tercerempleado->estado }}">Correcto</option>
+                                                                                        @elseif ($tercerempleado->estado  == 2)
+                                                                                            <option value= "{{ $tercerempleado->estado }}">Con irregularidades</option>
+                                                                                        @elseif ($tercerempleado->estado  == 3)
+                                                                                        <option value= "{{ $tercerempleado->estado }}"><span class="label label-success">Con faltas</span></option>
+                                                                                        @elseif ($tercerempleado->estado  == 4)
+                                                                                            <option value= "{{ $tercerempleado->estado }}">Con faltas graves</option>
+                                                                                        @endif
+                                                                                    <option value= "0">Sin Estado</option>
+                                                                                    <option value= "1">Correcto</option>
+                                                                                    <option value= "2">Con irregularidades</option>
+                                                                                    <option value= "3">Con faltas</option>
+                                                                                    <option value= "4">Con faltas graves</option>
+                                                                                </select>
+                                                                                @endforeach
+                                                                            </td>
+                                                                            <td>Comentarios:</td>
+                                                                            @foreach($tercerempleados as $tercerempleado)
+                                                                            <td>
+                                                                                <textarea class="form-control" disabled rows="4" cols="30" name="comentarios_estado" id="comentarios_estado" >{{ $tercerempleado->coment_emp }}</textarea>
+                                                                            </td>
+                                                                            @endforeach
+                                                                        </tr>
+                                                                </table>
+                                                            </div>
+
+                                                        </form>
+                                                    </div>
+                                                    <div class="panel-body">
+                                                        @if ($message = Session::get('success'))
+                                                            <div class="alert alert-success alert-block">
+                                                                <strong>{{ $message }}</strong>
+                                                            </div>
+                                                        @endif
+
+                                                          <div class='form-group row'>
+
+                                                          </div>
+                                                      </div>
+
+                                                </div>
+
+                                               </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                  @endif
+
+
+                                </div>
+
+                            </div>
+
+                           </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+@endsection

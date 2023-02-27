@@ -156,47 +156,46 @@
                 </a>
             </div>
         </div>
-         <!--<div class="row g-0">
-            <div class="col-lg-12 col-md-6">
+        <div class="row g-0">
+            <div>
+
                 <div class="border card">
                     <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="row m-t-40">
-                                    <div class="col-12">
-                                        <h4 class="card-title">% Empleados Activos al Servicio</h4>
-                                        <h6 class="card-subtitle">Just add in span<code> class="donut"</code></h6>
-                                    </div>
-                                    <div class="col-lg-2 col-md-6 m-b-30"><span class="donut" data-peity='{ "fill": ["#009efb", "#f2f2f2"]}'>2/5</span>
-                                        <div>Data : 2/5</div>
-                                    </div>
-                                    <div class="col-lg-2 col-md-6 m-b-30"><span class="donut" data-peity='{ "fill": ["#7460ee", "#f2f2f2"]}'>226/360</span>
-                                        <div>Data : 226/360</div>
-                                    </div>
-                                    <div class="col-lg-2 col-md-6 m-b-30"><span class="donut" data-peity='{ "fill": ["#f96262", "#f2f2f2"], "innerRadius": 16, "radius": 32 }'>0.52/1.561</span>
-                                        <div>Data : 0.52/1.561</div>
-                                    </div>
-                                    <div class="col-lg-2 col-md-6 m-b-30"><span class="donut" data-peity='{ "fill": ["#26c6da", "#f2f2f2"], "innerRadius": 20, "radius": 32 }'>1,4</span>
-                                        <div>Data : 1,4</div>
-                                    </div>
-                                    <div class="col-lg-2 col-md-6 m-b-30"><span class="donut" data-peity='{ "fill": ["#ffbc34", "#f2f2f2"], "innerRadius": 23, "radius": 32 }'>226,134</span>
-                                        <div>Data : 226,134</div>
-                                    </div>
-                                    <div class="col-lg-2 col-md-6"><span class="donut" data-peity='{ "fill": ["#4c5667", "#f2f2f2"], "innerRadius": 8, "radius": 32 }'>0.52,1.041</span>
-                                        <div>Data : 0.52, 1.041</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="row">
+                        <figure class="highcharts-figure">
+                            <div id="container"></div>
+                            <p class="highcharts-description">
+                                Cantidad de Empleados Controlados en el {{ session('anio') }}.
+                            </p>
+                        </figure>
+                    </div>
                     </div>
                 </div>
+
             </div>
-        </div>-->
+            <div>
+
+                <div class="border card">
+                    <div class="card-body">
+                    <div class="row">
+                        <figure class="highcharts-figure">
+                            <div id="containera"></div>
+                            <p class="highcharts-description">
+                                Cantidad de Empleados Controlados en el {{ session('anioa') }}.
+                            </p>
+                        </figure>
+                    </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
 
         <!-- DASH ADMIN-->
 
-        <!-- FIN DASH -->
+
     </div>
+
     <!-- ============================================================== -->
     <!-- End Container fluid ADMIN -->
     <!-- ============================================================== -->
@@ -328,10 +327,44 @@
                 </div>
             </div>
         </div>
-    </div>
-    <!-- DASH ADMIN-->
 
-    <!-- FIN DASH -->
+        <div class="row g-0">
+            <div>
+
+                <div class="border card">
+                    <div class="card-body">
+                    <div class="row">
+                        <figure class="highcharts-figure">
+                            <div id="container"></div>
+                            <p class="highcharts-description">
+                                Cantidad de Empleados Controlados en el {{ session('anio') }}.
+                            </p>
+                        </figure>
+                    </div>
+                    </div>
+                </div>
+
+            </div>
+            <div>
+
+                <div class="border card">
+                    <div class="card-body">
+                    <div class="row">
+                        <figure class="highcharts-figure">
+                            <div id="containera"></div>
+                            <p class="highcharts-description">
+                                Cantidad de Empleados Controlados en el {{ session('anioa') }}.
+                            </p>
+                        </figure>
+                    </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- DASH USUARIO-->
+
 </div>
 <!-- ============================================================== -->
 <!-- End Container fluid USUARIO -->
@@ -440,9 +473,8 @@
             </div>
         </div>
     </div>
-    <!-- DASH ADMIN-->
+    <!-- DASH CLIENTE-->
 
-    <!-- FIN DASH -->
 </div>
 <!-- ============================================================== -->
 <!-- End Container fluid CLIENTE -->
@@ -504,11 +536,8 @@
             </div>
         </div>
 
-        <!-- PERFIL -->
-
-        <!-- FIN PERFIL -->
     </div>
-    <!-- DASH ADMIN-->
+    <!-- DASH TERCERIZADA-->
 
     <!-- FIN DASH -->
 </div>

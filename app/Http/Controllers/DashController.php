@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\Empleado;
+use App\Models\Empleado_standby;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
@@ -40,8 +42,326 @@ class DashController extends Controller
         session(['hoy' => $hoy]);
         $date = $date->format('Y-m-d');
         $fecha = Carbon::parse($date);
-        $anio =$fecha->year;
+        $anio = $fecha->year;
+        $anioa = $anio - 1;
         session(['anio' => $anio]);
+        session(['anioa' => $anioa]);
+        /*GRÁFICO  */
+        //AÑO ACTUAL
+        //ENERO
+        $ene = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-01-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['ene' => $ene->user_count]);
+        $ene1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-01-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['ene1' => $ene1->user_count]);
+        //FEBRERO
+        $feb = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-02-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['feb' => $feb->user_count]);
+        $feb1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-02-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['feb1' => $feb1->user_count]);
+        //MARZO
+        $mar = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-03-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['mar' => $mar->user_count]);
+        $mar1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-03-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['mar1' => $mar1->user_count]);
+        //ABRIL
+        $abr = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-04-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['abr' => $abr->user_count]);
+        $abr1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-04-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['abr1' => $abr1->user_count]);
+        //MAYO
+        $may = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-05-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['may' => $may->user_count]);
+        $may1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-05-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['may1' => $may1->user_count]);
+        //JUNIO
+        $jun = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-06-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['jun' => $jun->user_count]);
+        $jun1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-05-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['jun1' => $jun1->user_count]);
+        //JUlIO
+        $jul = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-07-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['jul' => $jul->user_count]);
+        $jul1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-07-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['jul1' => $jul1->user_count]);
+        //AGOSTO
+        $ago = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-08-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['ago' => $ago->user_count]);
+        $ago1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-08-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['ago1' => $ago1->user_count]);
+        //SEPTIEMBRE
+        $sep = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-09-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['sep' => $sep->user_count]);
+        $sep1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-09-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['sep1' => $sep1->user_count]);
+        //OCTUBRE
+        $oct = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-10-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['oct' => $oct->user_count]);
+        $oct1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-10-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['oct1' => $oct1->user_count]);
+        //NOVIEMBRE
+        $nov = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-11-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['nov' => $nov->user_count]);
+        $nov1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-11-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['nov1' => $nov1->user_count]);
+        //DICIEMBRE
+        $dic = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-12-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['dic' => $dic->user_count]);
+        $dic1 = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anio. '-12-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['dic1' => $dic1->user_count]);
+
+        //AÑO ANTERIOR
+        //ENERO
+        $enea = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-01-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['enea' => $enea->user_count]);
+        $ene1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-01-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['ene1a' => $ene1a->user_count]);
+        //FEBRERO
+        $feba = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-02-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['feba' => $feba->user_count]);
+        $feb1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-02-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['feb1a' => $feb1a->user_count]);
+        //MARZO
+        $mara = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-03-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['mara' => $mara->user_count]);
+        $mar1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-03-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['mar1a' => $mar1a->user_count]);
+        //ABRIL
+        $abra = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-04-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['abra' => $abra->user_count]);
+        $abr1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-04-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['abr1a' => $abr1a->user_count]);
+        //MAYO
+        $maya = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-05-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['maya' => $maya->user_count]);
+        $may1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-05-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['may1a' => $may1a->user_count]);
+        //JUNIO
+        $juna = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-06-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['juna' => $juna->user_count]);
+        $jun1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-05-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['jun1a' => $jun1a->user_count]);
+        //JUlIO
+        $jula = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-07-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['jula' => $jula->user_count]);
+        $jul1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-07-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['jul1a' => $jul1a->user_count]);
+        //AGOSTO
+        $agoa = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-08-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['agoa' => $agoa->user_count]);
+        $ago1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-08-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['ago1a' => $ago1a->user_count]);
+        //SEPTIEMBRE
+        $sepa = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-09-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['sepa' => $sepa->user_count]);
+        $sep1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-09-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['sep1a' => $sep1a->user_count]);
+        //OCTUBRE
+        $octa = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-10-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['octa' => $octa->user_count]);
+        $oct1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-10-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['oct1a' => $oct1a->user_count]);
+        //NOVIEMBRE
+        $nova = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-11-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['nova' => $nova->user_count]);
+        $nov1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-11-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['nov1a' => $nov1a->user_count]);
+        //DICIEMBRE
+        $dica = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-12-%')
+            ->where('es.accion', '-1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['dica' => $dica->user_count]);
+        $dic1a = DB::table('empleado_standbies as es')
+            ->where('es.fecha', 'like', $anioa. '-12-%')
+            ->where('es.accion', '1')
+            ->select(DB::raw('count(*) as user_count'))
+            ->first();
+        session(['dic1a' => $dic1a->user_count]);
         if (auth()->check())
         {
             if(Auth::user()->role_id == 0){

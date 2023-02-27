@@ -42,11 +42,7 @@
 
                                     </div>
                                     <div class="panel-body">
-                                    @if ($message = Session::get('success'))
-                                        <div class="alert alert-success alert-block">
-                                            <strong>{{ $message }}</strong>
-                                        </div>
-                                    @endif
+
 
                                     @if (!session()->has('fechainfocli'))
                                         <div class="form-group row">
@@ -62,11 +58,12 @@
                                                 </form>
                                             </div>
                                         </div>
-                                            @if ($message = Session::get('error'))
-                                                <div class="alert alert-danger alert-block">
-                                                <strong>{{ $message }}</strong>
-                                                </div>
-                                            @endif
+                                        @if (session()->has('message'))
+                                            <div class="text-center alert alert-success">{{ session('message') }}</div>
+                                        @endif
+                                        @if (session()->has('messaged'))
+                                            <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+                                        @endif
                                     @else
 
                                     @endif

@@ -69,7 +69,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/permiso/{id}', [PermisosController::class, 'index']);
         Route::get('/bandent', [DocumentoController::class, 'index']);
         Route::get('/documentos', [DocumentoController::class, 'documentos']);
-        Route::get('/documento/{id}', [DocumentoController::class, 'documento']);
+        Route::get('/documento/{id}/{empresa}', [DocumentoController::class, 'documento']);
         Route::get('/documentoad/{id}', [DocumentoController::class, 'documentoad']);
         Route::get('/confirmar/{id}', [DocumentoController::class, 'confirmar']);
         Route::get('/noconfirmar/{id}', [DocumentoController::class, 'noconfirmar']);
@@ -166,6 +166,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::post('/storeDoc',[RolTercerController::class,'store']);
         Route::post('/periodo',[RolTercerController::class,'periodo']);
         Route::get('/refresh',[RolTercerController::class,'refresh']);
+        Route::get('/ctremperterceriza',[RolTercerController::class,'ctremperterceriza']);
+        Route::post('/periodoconter',[RolTercerController::class,'periodoconter']);
+        Route::get('/tercempl/{id}', [RolTercerController::class, 'tercempl']);
     });
 
 

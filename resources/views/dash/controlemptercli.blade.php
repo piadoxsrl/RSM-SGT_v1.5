@@ -35,7 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            @if (!session()->has('fecha'))
+                            @if (!session()->has('fechacli'))
                                 Debe escoger un Período
                             @else
                                 Debe escoger Empresa Tercerizada del Período

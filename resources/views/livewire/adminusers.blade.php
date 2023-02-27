@@ -34,6 +34,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
+                            Registrar, editar, eliminar, restablecer y establecer permisos a la información del Usuario del Sistema.
                             <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" onclick="location.href='/register'" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br>
                         </div>
                         <div class="card-body">
@@ -157,8 +158,8 @@
                                     <option selected value="">Seleccione Empresa</option>
                                         @foreach( $empresas as $empresa )
                                             @if ($empresa->tipo == 0) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}"> AMD - {{$empresa->nombre}}</option>
-                                            @elseif ($empresa->tipo == 1) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}"> CLIENTE - {{$empresa->nombre}}</option>
-                                            @elseif ($empresa->tipo == 2) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}"> TERCERIZADA - {{$empresa->nombre}}</option>
+                                            @elseif ($empresa->tipo == 1) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{ $empresa->id }} - {{$empresa->nombre}} - CLIENTE</option>
+                                            @elseif ($empresa->tipo == 2) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{ $empresa->id }} - {{$empresa->nombre}} - TERCERIZADA</option>
                                             @endif
                                         @endforeach
                                 </select>

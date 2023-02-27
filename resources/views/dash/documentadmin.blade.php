@@ -34,7 +34,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-
+                            Total de Documentos de las Empresas Tercerizadas subidos al Sistema.
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))

@@ -35,6 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
+                            Registrar, editar, eliminar y restaurar Empleado del Sistema.
                             <button class="mdi mdi-account-multiple-plus mdi-18px btn-success" style="float: right;" wire:click="crearempleado()" data-toggle="tooltip" data-placement="top" title="Registrar Empleado" > </button></br>
                         </div>
                         <div class="card-body">

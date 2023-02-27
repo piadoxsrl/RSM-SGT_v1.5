@@ -34,7 +34,9 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-
+                            <div class="col-md-5 align-self-center">
+                                <h4 class="font-bold text-info">{{ $empresa }} - {{ $nom_cliente }}</h4>
+                            </div>
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
