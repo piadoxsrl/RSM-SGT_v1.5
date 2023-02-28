@@ -242,7 +242,7 @@ class RolTercerController extends Controller
         if($tercerizacion)
         {
             session(['fechater' => $fecha]);
-            return redirect()->to('/tercempl/' .$id_ter);
+            return redirect()->to('/tercempltercer/' .$id_ter);
         }
         session()->flash('messaged', 'Este Período no tiene informes para mostrar');
         return view('/dash.ctremperterceriza');

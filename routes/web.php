@@ -168,7 +168,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/refresh',[RolTercerController::class,'refresh']);
         Route::get('/ctremperterceriza',[RolTercerController::class,'ctremperterceriza']);
         Route::post('/periodoconter',[RolTercerController::class,'periodoconter']);
-        Route::get('/tercempl/{id}', [RolTercerController::class, 'tercempl']);
+        Route::get('/tercempltercer/{id}', [RolTercerController::class, 'tercempl']);
     });
 
 
