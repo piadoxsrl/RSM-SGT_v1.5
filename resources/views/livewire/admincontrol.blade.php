@@ -92,6 +92,7 @@
             </div>
             <div class="modal-body">
                 <form wire:submit.prevent="storeTipo_ControlData">
+                    @csrf
                     <div class="form-group row">
                         <label for="tipo_control" class="col-3">Tipo de Control:</label>
                         <div class="col-9">

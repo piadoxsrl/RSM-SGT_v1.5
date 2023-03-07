@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Adminempresas extends Component
 {
-    public $nombre, $rut, $razon, $seccion, $usuario, $clave, $tipo, $nro_poliza, $estado, $edit_empresa_id, $edit_empresa_name, $empresa_delete_id, $empresa_restaura_id, $empresa_config_id;
+    public $nombre, $rut, $razon, $seccion, $empresa_restaurar_id, $usuario, $clave, $tipo, $nro_poliza, $estado, $edit_empresa_id, $edit_empresa_name, $empresa_delete_id, $empresa_restaura_id, $empresa_config_id;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',

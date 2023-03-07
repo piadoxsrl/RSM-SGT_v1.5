@@ -37,6 +37,7 @@
                         <div class="card-header">
                             Registrar, editar, eliminar y restaurar Empleado del Sistema.
                             <button class="mdi mdi-account-multiple-plus mdi-18px btn-success" style="float: right;" wire:click="crearempleado()" data-toggle="tooltip" data-placement="top" title="Registrar Empleado" > </button></br>
+
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -76,9 +77,10 @@
                                                     @if ($empleado->deleted_at != null)
                                                         <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Restaurar Empleado"></button>
                                                     @else
-                                                        <button class="mdi mdi-account-key text-info" wire:click="editEmpleado({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Editar Empleado"></button>
+                                                        <button class="mdi mdi-account-key text-info" wire:click="editEmpleado({{ $empleado->ID_EMPLEADO }})"  data-toggle="tooltip" data-placement="top" title="Editar Empleado"></button>
                                                         <button class="mdi mdi-account-off text-danger" wire:click="deleteConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Eliminar Empleado"></button>
                                                     @endif
+
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -95,7 +97,7 @@
             </div>
         </div>
 <!-- Modal Registrar -->
-<div wire:ignore.self class="modal fade" id="addEmpleadoModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
+<div wire:ignore.self class="modal fade" id="addEmpleadoModal"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -112,6 +114,7 @@
             <div class="modal-body">
 
                 <form wire:submit.prevent="storeEmpleadoData">
+                    @csrf
                     <div class="form-group row">
                         <label for="ci" class="col-3"><span class="text-danger">*</span> Cédula Identidad:</label>
                         <div class="col-9">
@@ -179,9 +182,9 @@
                         <label for="idlabel_empresa" id="idlabel_empresa" class="col-3"><span class="text-danger">*</span> Empresa:</label>
                         <div class="col-9">
                             <select wire:model.lazy="id_empresa" class="form-select" name="id_empresa" id="id_empresa" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
-                                <option selected value="">Seleccione Empresa</option>
+                                <option selected value="0">Seleccione Empresa</option>
                                     @foreach( $empresas as $empresa )
-                                         <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}"> {{$empresa->nombre}}</option>
+                                         <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{ $empresa->id }} - {{$empresa->nombre}}</option>
                                     @endforeach
                             </select>
                                 @error('id_empresa')
@@ -212,7 +215,7 @@
                     <div class="form-group row">
                         <label for="" class="col-3"></label>
                         <div class="col-9">
-                            <button class="btn btn-dark" wire:click="cancel()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
+                            <button class="btn btn-dark" wire:click="cancelcrear()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
                             <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
                         </div>
                     </div>
@@ -335,7 +338,8 @@
                     <div class="form-group row">
                         <label for="" class="col-3"></label>
                         <div class="col-9">
-                            <button class="btn btn-dark" wire:click="cancel()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
+                            <button type="button" class="btn btn-dark" data-dismiss="modal" aria-label="Close" wire:click="close_edit_empleado">
+                                <i class="mdi mdi-close"></i>Cancelar</button>
                             <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
                         </div>
                     </div>
@@ -358,7 +362,7 @@
                 <h6>Está seguro? Usted borrará los datos del Empleado</h6>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-dark" wire:click="cancel()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
+                <button class="btn btn-dark" wire:click="close_edit_empleado()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
                 <button class="btn btn-success" wire:click="delete()"><i class="fa fa-check"></i>Aceptar</button>
             </div>
         </div>
@@ -378,7 +382,7 @@
                 <h6>Está seguro? Usted restaurará los datos del Empleado</h6>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-dark" wire:click="cancel()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
+                <button class="btn btn-dark" wire:click="canceli()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
                 <button class="btn btn-success" wire:click="restaurar()"><i class="fa fa-check"></i>Aceptar</button>
             </div>
         </div>

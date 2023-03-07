@@ -98,6 +98,7 @@
             </div>
             <div class="modal-body">
                 <form wire:submit.prevent="storeRolData">
+                    @csrf
                     <div class="form-group row">
                         <label for="nombre" class="col-3">Nombre:</label>
                         <div class="col-9">

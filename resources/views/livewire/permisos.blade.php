@@ -92,6 +92,7 @@
             </div>
             <div class="modal-body">
                 <form wire:submit.prevent="storePermisoData">
+                    @csrf
                     <div class="form-group row">
                         <label for="permiso" class="col-3">Permiso:</label>
                         <div class="col-9">

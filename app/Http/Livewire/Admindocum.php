@@ -8,11 +8,12 @@ use App\Models\Tipo_control;
 use App\Models\Control_empleado;
 use App\Models\Empresa_tipo_documento;
 use App\Models\Tipo_documento;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
 class Admindocum extends Component
 {
-    public $tipodocumento, $edit_tipo_documento_id, $edit_tipo_documento_nombre, $tipo_documento_restaurar_id, $tipo_documento_delete_id;
+    public $tipodocumento, $edit_tipo_documento_id, $tipo_documento, $edit_tipo_documento_nombre, $tipo_documento_restaurar_id, $tipo_documento_delete_id;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
@@ -56,7 +57,8 @@ class Admindocum extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
-                $data = Tipo_documento::all();
+                //$data = Tipo_documento::all();
+                $data = DB::table('tipo_documentos')->get();
                 return view('livewire.admindocum', ['tdocumentos'=>$data])->layout('livewire.layouts.base');
             }
             else {

@@ -9,11 +9,19 @@ use App\Models\Empleado;
 use App\Models\Empleado_empresa;
 use App\Models\Empleado_standby;
 use App\Models\Empresat;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 
 class Adminempleados extends Component
 {
-    public  $empleado, $edit_empleado_id, $edit_empleado_nombre, $empleado_restaurar_id, $empleado_delete_id;
+    public function __construct()
+    {
+        set_time_limit(0);
+        ini_set("memory_limit",-1);
+        ini_set('max_execution_time', 0);
+    }
+
+    public  $empleado, $edit_empleado_id, $edit_empleado_nombre, $empleado_restaurar_id, $empleado_delete_id, $ci, $nombre, $apellido, $sug_laudo, $sug_carne_salud, $sug_lic_conducir, $fecha_ingreso, $fecha_egreso, $cargo, $id_empresa;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
@@ -119,13 +127,20 @@ class Adminempleados extends Component
             if (Auth::user()->role_id == 0) {
                 # code...
                 //$data = Empleado::all();
-                $empresas = Empresat::all();
-                $data = Empleado::withTrashed()
+                //$empresas = Empresat::all();
+                $empresas = DB::table('empresats')->get();
+                /*$data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
                     ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->orderby('empleado_empresas.id')
+                    ->get();*/
+                $data = DB::table('empleados')
+                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->orderby('empleados.id')
                     ->get();
                 return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas])->layout('livewire.layouts.base');
             }
@@ -207,8 +222,7 @@ class Adminempleados extends Component
 
     public function crearempleado()
     {
-        $this->resetValidation();
-        $this->cleanVars();
+
         $this->dispatchBrowserEvent('show-crear-empleado-modal');
     }
     public function cancelcrear()
@@ -222,43 +236,38 @@ class Adminempleados extends Component
     //Editar Empleado
     public function editEmpleado($id)
     {
-        $empleado = Empleado::where('id', $id)->first();
-        $this->edit_empleado_id = $empleado->id;
-        $this->edit_empleado_nombre = $empleado->nombre;
-        $this->ci =  $empleado->ci;
-        $this->nombre = mb_strtoupper($empleado->nombre);
-        $this->apellido =  mb_strtoupper($empleado->apellido);
-        $this->sug_laudo =  mb_strtoupper($empleado->sug_laudo);
-        $this->sug_carne_salud =  mb_strtoupper($empleado->sug_carne_salud);
-        $this->sug_lic_conducir = mb_strtoupper($empleado->sug_lic_conducir);
-        $empleado_emp = Empleado_empresa::where('id_empl', $id)->first();
+        //$empleado = Empleado::where('id', $id)->first();
+        $sqlempleado = "SELECT e.id, e.ci, e.nombre, e.apellido, e.sug_laudo, e.sug_carne_salud, e.sug_lic_conducir, ee.cargo, ee.egreso, ee.ingreso, ee.id_ter
+        FROM empleados e INNER JOIN empleado_empresas ee ON e.id=ee.id_empl
+        INNER JOIN empresas em ON ee.id_cli=em.id
+        WHERE e.id='$id'";
+        $empleado = DB::select($sqlempleado);
+        $this->edit_empleado_id = $empleado[0]->id;
+        $this->edit_empleado_nombre = $empleado[0]->nombre;
+        $this->ci =  $empleado[0]->ci;
+        $this->nombre = mb_strtoupper($empleado[0]->nombre);
+        $this->apellido =  mb_strtoupper($empleado[0]->apellido);
+        $this->sug_laudo =  mb_strtoupper($empleado[0]->sug_laudo);
+        $this->sug_carne_salud =  mb_strtoupper($empleado[0]->sug_carne_salud);
+        $this->sug_lic_conducir = mb_strtoupper($empleado[0]->sug_lic_conducir);
+        //
+        $this->cargo = mb_strtoupper($empleado[0]->cargo);
+        $this->fecha_ingreso = $empleado[0]->ingreso;
+        $this->fecha_egreso = $empleado[0]->egreso;
+        $this->id_empresa = $empleado[0]->id_ter;
+        //
+        /*$empleado_emp = Empleado_empresa::where('id_empl', $id)->first();
         $this->cargo = mb_strtoupper($empleado_emp->cargo);
         $this->fecha_ingreso = $empleado_emp->ingreso;
         $this->fecha_egreso = $empleado_emp->egreso;
-        $this->id_empresa = $empleado_emp->id_ter;
+        $this->id_empresa = $empleado_emp->id_ter;*/
         $this->dispatchBrowserEvent('show-edit-empleado-modal');
     }
 
     public function editEmpleadoData()
     {
         $empleado = Empleado::where('id', $this->edit_empleado_id)->first();
-        if ($empleado->ci === $this->ci) {
-            # code...
-            $empleado->nombre = $this->nombre;
-            $empleado->apellido = $this->apellido;
-            $empleado->sug_laudo = $this->sug_laudo;
-            $empleado->sug_carne_salud = $this->sug_carne_salud;
-            $empleado->sug_lic_conducir = $this->sug_lic_conducir;
-            $empleado_emp = Empleado_empresa::where('id_empl', $this->edit_empleado_id)->first();
-            $empleado_emp->cargo = $this->cargo;
-            $empleado_emp->ingreso = $this->fecha_ingreso;
-            $empleado_emp->egreso = $this->fecha_egreso;
-            $empleado_emp->id_ter = $this->id_empresa;
-            $empresacliente = Empresat::where('id', $this->id_empresa)->first();
-            $empleado_emp->id_cli = $empresacliente->id_cli;
-            $this->validate($this->rulesci, $this->message);
-        }
-        else {
+
             # code...
             $empleado->ci = $this->ci;
             $empleado->nombre = $this->nombre;
@@ -273,13 +282,17 @@ class Adminempleados extends Component
             $empleado_emp->id_ter = $this->id_empresa;
             $empresacliente = Empresat::where('id', $this->id_empresa)->first();
             $empleado_emp->id_cli = $empresacliente->id_cli;
-            $this->validate($this->rules, $this->message);
-        }
+            $empleadostb = Empleado_standby::where('id_empl', $this->edit_empleado_id)->first();
+            $empleadostb->id_cli = $empresacliente->id_cli;
+            $empleadostb->id_ter = $this->id_empresa;
+            $empleadostb->ingreso = $this->fecha_ingreso;
+            $this->validate($this->rulesci, $this->message);
 
         session()->flash('message', 'Se ha actualizado correctamente datos del Empleado!!!');
         //Actualizar datos de Empleado
         $empleado->save();
         $empleado_emp->save();
+        $empleadostb->save();
         //Limpiar
         $this->resetInputs();
         //Para ocultar la modal
