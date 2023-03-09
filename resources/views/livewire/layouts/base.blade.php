@@ -18,9 +18,9 @@
     <!-- This page CSS -->
     <!-- chartist CSS -->
     <link href="{{ asset('assets/dash/assets/node_modules/morrisjs/morris.css') }}" rel="stylesheet">
-    <!--Toaster Popup message CSS -->
+    <!--Toaster Popup message CSS
     <link href="{{ asset('assets/dash/assets/node_modules/toast-master/css/jquery.toast.css') }}" rel="stylesheet">
-
+        -->
     <!-- DATAPICKER-->
     <link href="{{ asset('assets/dash/assets/node_modules/bootstrap-material-datetimepicker/css/bootstrap-material-datetimepicker.css') }}" rel="stylesheet">
     <!-- Page plugins css -->
@@ -55,6 +55,10 @@
     <!--PIKADAY-->
     <link rel="stylesheet" type="text/css" href="{{asset('assets/css/pikaday.css')}}">
     <!-- DATATABLE-->
+    <link rel="stylesheet" type="text/css"
+        href="{{asset('assets/dash/assets/node_modules/datatables.net-bs4/css/dataTables.bootstrap4.css')}}">
+    <link rel="stylesheet" type="text/css"
+        href="{{asset('assets/dash/assets/node_modules/datatables.net-bs4/css/responsive.dataTables.min.css')}}">
     <link rel="stylesheet" type="text/css" href="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.css')}}"/>
         <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
@@ -74,6 +78,17 @@
     <script src="{{ asset('assets/js/jquery-3.6.1.min.map') }}"></script>
 
     <script src="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/js/all.js') }}"></script>
+    <!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/1.9.2/tailwind.min.css" integrity="sha512-l7qZAq1JcXdHei6h2z8h8sMe3NbMrmowhOl+QkP3UhifPpCW2MC4M0i26Y8wYpbz1xD9t61MLT9L1N773dzlOA==" crossorigin="anonymous" />
+    -->
+    <style>
+            .page-item.active .page-link {
+                background-color: lightgrey !important;
+                border: 1px solid black;
+            }
+            .page-link {
+                color: black !important;
+            }
+    </style>
     @livewireStyles
 
 </head>
@@ -81,13 +96,15 @@
 <body class="horizontal-nav skin-megna fixed-layout">
     <!-- ============================================================== -->
     <!-- Preloader - style you can find in spinners.css -->
-    <!-- ============================================================== -->
+    <!-- ==============================================================
     <div class="preloader">
         <div class="loader">
             <div class="loader__figure"></div>
             <p class="loader__label">RSM-UY SGT SYSTEM</p>
         </div>
     </div>
+    -->
+
     <!-- ============================================================== -->
     <!-- Main wrapper - style you can find in pages.scss -->
     <!-- ============================================================== -->
@@ -338,13 +355,9 @@
                         "autoWidth": false,
                         "responsive": true,
                         dom: 'Bfrtip',
-                        buttons: {
-        buttons: [
-            { extend: 'copy', className: 'copyButton' },
-            { extend: 'excel', className: 'excelButton' },
-            { extend: 'pdf', className: 'copyButton' },
-        ]
-    },
+                        buttons: [
+                            'copy', 'csv', 'excel', 'pdf'
+                        ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -376,6 +389,131 @@
 
                 });
             } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configempl').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "paging": false,
+                        "searching": true,
+                        "ordering": true,
+                        "info": false,
+                        "autoWidth": false,
+                        "responsive": true,
+                        dom: 'Bfrtip',
+                        buttons: [
+                            'copy', 'csv', 'excel', 'pdf'
+                        ],
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configse').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        dom: 'Bfrtip',
+                        buttons: [
+                            'copy', 'csv', 'excel', 'pdf'
+                        ],
+                        "processing": true,
+                        "serverSide": true,
+                        "ajax":{
+                                "url": "{{ url('admempleados') }}",
+                                "dataType": "json",
+                                "type": "POST",
+                                "data":{ _token: "{{csrf_token()}}"}
+                            },
+                        "columns": [
+                            { "data": "ID_EMPLEADO" },
+                            { "data": "NOMBRE" },
+                            { "data": "APELLIDOS" },
+                            { "data": "CI" },
+                            { "data": "ID_EMPRESA" },
+                            { "data": "EMPRESA" },
+                            { "data": "INGRESO" },
+                            { "data": "EGRESO" }
+                        ],
+
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+         <script>
+            $(function () {
+                $('#myTable').DataTable();
+                var table = $('#example').DataTable({
+                    "columnDefs": [{
+                        "visible": false,
+                        "targets": 2
+                    }],
+                    "order": [
+                        [2, 'asc']
+                    ],
+                    "displayLength": 25,
+                    "drawCallback": function (settings) {
+                        var api = this.api();
+                        var rows = api.rows({
+                            page: 'current'
+                        }).nodes();
+                        var last = null;
+                        api.column(2, {
+                            page: 'current'
+                        }).data().each(function (group, i) {
+                            if (last !== group) {
+                                $(rows).eq(i).before('<tr class="group"><td colspan="5">' + group + '</td></tr>');
+                                last = group;
+                            }
+                        });
+                    }
+                });
+                // Order by the grouping
+                $('#example tbody').on('click', 'tr.group', function () {
+                    var currentOrder = table.order()[0];
+                    if (currentOrder[0] === 2 && currentOrder[1] === 'asc') {
+                        table.order([2, 'desc']).draw();
+                    } else {
+                        table.order([2, 'asc']).draw();
+                    }
+                });
+                // responsive table
+                $('#config-table').DataTable({
+                    responsive: true
+                });
+                $('#example23').DataTable({
+                    dom: 'Bfrtip',
+                    "paging": false,
+                    "info": false,
+                    buttons: [
+                        'copy', 'csv', 'excel', 'pdf', 'print'
+                    ],
+                    language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+                });
+                $('.buttons-copy, .buttons-csv, .buttons-print, .buttons-pdf, .buttons-excel').addClass('btn btn-primary');
+            });
 
         </script>
         <script>

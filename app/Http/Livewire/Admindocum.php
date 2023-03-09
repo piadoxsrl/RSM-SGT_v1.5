@@ -10,6 +10,7 @@ use App\Models\Empresa_tipo_documento;
 use App\Models\Tipo_documento;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 
 class Admindocum extends Component
 {
@@ -52,12 +53,13 @@ class Admindocum extends Component
     //RENDER
     public function render()
     {
-        //return view('livewire.admindocum');
         if (auth()->check()) {
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
-                //$data = Tipo_documento::all();
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
                 $data = DB::table('tipo_documentos')->get();
                 return view('livewire.admindocum', ['tdocumentos'=>$data])->layout('livewire.layouts.base');
             }

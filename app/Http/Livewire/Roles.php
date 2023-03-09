@@ -5,6 +5,7 @@ namespace App\Http\Livewire;
 use Livewire\Component;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -66,7 +67,9 @@ class Roles extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
-               // $data = Role::all();
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
                $data = Role::withTrashed()->get();
                 return view('livewire.roles', ['roles'=>$data])->layout('livewire.layouts.base');
             }

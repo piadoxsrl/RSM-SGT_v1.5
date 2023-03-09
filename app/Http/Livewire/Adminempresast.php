@@ -5,11 +5,12 @@ namespace App\Http\Livewire;
 use Livewire\Component;
 use App\Models\Empresat;
 use App\Models\Empresa;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class Adminempresast extends Component
 {
-    public $nombre, $rut, $razon, $seccion, $usuario, $clave, $tipo, $nro_poliza, $estado, $edit_empresat_id, $edit_empresat_name, $empresat_delete_id, $empresat_restaura_id, $empresat_config_id;
+    public $nombre, $rut, $razon, $empresat_restaurar_id,  $empresa_delete_id, $id_empresa, $id_cli, $seccion, $usuario, $clave, $tipo, $nro_poliza, $estado, $edit_empresat_id, $edit_empresat_name, $empresat_delete_id, $empresat_restaura_id, $empresat_config_id;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
@@ -171,7 +172,9 @@ class Adminempresast extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
-                //$data = Empresat::all();
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
                 $empresas = Empresa::where('tipo', 0)
                     ->get();
                 $data = Empresat::withTrashed()

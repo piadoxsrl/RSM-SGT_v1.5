@@ -35,7 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            Registrar, editar, eliminar, restaurar y configurar Empresas Clientes del Sistema.
+                            Registrar, editar, eliminar, restaurar y configurar Empresa Cliente.
                             <button class="mdi mdi-cloud-check mdi-18px btn-success" style="float: right;" wire:click="crearempresa()" data-toggle="tooltip" data-placement="top" title="Registrar Empresa Cliente" > </button></br>
                         </div>
                         <div class="card-body">

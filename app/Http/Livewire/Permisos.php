@@ -6,6 +6,7 @@ use App\Models\Permiso;
 use App\Models\Permission;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 
 class Permisos extends Component
 {
@@ -59,6 +60,9 @@ class Permisos extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
                 $data = Permission::all();
                 return view('livewire.permisos', ['permisos'=>$data])->layout('livewire.layouts.base');
             }

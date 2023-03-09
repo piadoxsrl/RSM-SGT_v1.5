@@ -1,7 +1,7 @@
 <div>
     {{-- If your happiness depends on money, you will never be happy with yourself. --}}
     @section('titulo')
-            Administrar Empleados
+        Administrar Empleados
     @endsection
 
 
@@ -37,7 +37,6 @@
                         <div class="card-header">
                             Registrar, editar, eliminar y restaurar Empleado del Sistema.
                             <button class="mdi mdi-account-multiple-plus mdi-18px btn-success" style="float: right;" wire:click="crearempleado()" data-toggle="tooltip" data-placement="top" title="Registrar Empleado" > </button></br>
-
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -46,9 +45,63 @@
                             @if (session()->has('messaged'))
                                 <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
                             @endif
+                            <!--<table id="zero_config" class="table table-striped table-bordered">-->
+                            <div class="table-responsive m-t-40">
+                                <table id="zero_configempl" class="table border display nowrap table-hover table-striped" cellspacing="0" width="100%">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-uppercase">ID</th>
+                                            <th class="text-uppercase">Nombre </th>
+                                            <th class="text-uppercase">Apellidos </th>
+                                            <th class="text-uppercase">CI </th>
+                                            <th class="text-uppercase">ID EMPRESA </th>
+                                            <th class="text-uppercase">EMPRESA </th>
+                                            <th class="text-uppercase">INGRESO </th>
+                                            <th class="text-uppercase">EGRESO </th>
+                                            <th class="text-uppercase">Acciones </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if ($empleados->count() > 0)
+                                            @foreach($empleados as $empleado)
+                                                <tr>
+                                                    <td>{{$empleado->ID_EMPLEADO}}</td>
+                                                    <td>{{$empleado->NOMBRE}}</td>
+                                                    <td>{{$empleado->APELLIDO}}</td>
+                                                    <td>{{$empleado->CI}}</td>
+                                                    <td>{{$empleado->ID_EMPRESA}}</td>
+                                                    <td>{{$empleado->NOMBRE_EMPRESA}}</td>
+                                                    <td>{{$empleado->INGRESO}}</td>
+                                                    <td>{{$empleado->EGRESO}}</td>
+                                                    <td>
+                                                        @if ($empleado->deleted_at != null)
+                                                            <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Restaurar Empleado"></button>
+                                                        @else
+                                                            <button class="mdi mdi-account-key text-info" wire:click="editEmpleado({{ $empleado->ID_EMPLEADO }})"  data-toggle="tooltip" data-placement="top" title="Editar Empleado"></button>
+                                                            <button class="mdi mdi-account-off text-danger" wire:click="deleteConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Eliminar Empleado"></button>
+                                                        @endif
 
-                            <table id="zero_config" class="table table-striped table-bordered">
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Empleados</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+
+                                </table>
+                                <div style='color: black'>
+                                    {{ $empleados->links() }}
+                                </div>
+
+
+                            </div>
+                            <!--<table class="table table-striped">
+
                                 <thead>
+
                                     <tr>
                                         <th class="text-uppercase">ID</th>
                                         <th class="text-uppercase">Nombre </th>
@@ -61,6 +114,7 @@
                                         <th class="text-uppercase">Acciones </th>
                                     </tr>
                                 </thead>
+
                                 <tbody>
                                     @if ($empleados->count() > 0)
                                         @foreach($empleados as $empleado)
@@ -89,13 +143,22 @@
                                             <td colspan="7" style="text-align: center;"><small>No hay datos de Empleados</small></td>
                                         </tr>
                                     @endif
+
+
                                 </tbody>
+
                             </table>
+                            <div class="card-body">
+
+                            </div>
+                        -->
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+         </div>
+
+
 <!-- Modal Registrar -->
 <div wire:ignore.self class="modal fade" id="addEmpleadoModal"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -395,4 +458,3 @@
     });
     </script>
 </div>
-

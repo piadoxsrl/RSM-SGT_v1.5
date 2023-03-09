@@ -11,6 +11,8 @@ use App\Models\Empleado_standby;
 use App\Models\Empresat;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use Illuminate\Http\Request;
+use Livewire\WithPagination;
 
 class Adminempleados extends Component
 {
@@ -20,6 +22,9 @@ class Adminempleados extends Component
         ini_set("memory_limit",-1);
         ini_set('max_execution_time', 0);
     }
+
+    use WithPagination;
+    protected $paginationTheme = 'bootstrap';
 
     public  $empleado, $edit_empleado_id, $edit_empleado_nombre, $empleado_restaurar_id, $empleado_delete_id, $ci, $nombre, $apellido, $sug_laudo, $sug_carne_salud, $sug_lic_conducir, $fecha_ingreso, $fecha_egreso, $cargo, $id_empresa;
 
@@ -126,22 +131,21 @@ class Adminempleados extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
                 //$data = Empleado::all();
                 //$empresas = Empresat::all();
                 $empresas = DB::table('empresats')->get();
-                /*$data = Empleado::withTrashed()
-                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                    ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
-                    ->orderby('empleado_empresas.id')
-                    ->get();*/
-                $data = DB::table('empleados')
+                $data1 = Empleado::paginate(10);
+                //$data2 = Empleado::all()->paginate(10);
+                $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
-                    ->orderby('empleados.id')
-                    ->get();
+                    ->orderby('empleado_empresas.id')
+                    ->paginate(10);
+
                 return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas])->layout('livewire.layouts.base');
             }
             else {
@@ -225,6 +229,7 @@ class Adminempleados extends Component
 
         $this->dispatchBrowserEvent('show-crear-empleado-modal');
     }
+
     public function cancelcrear()
     {
         $this->cleanVars();

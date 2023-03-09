@@ -8,6 +8,7 @@ use Livewire\Component;
 use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\Permiso;
+use Illuminate\Support\Carbon;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -91,6 +92,9 @@ class Adminusers extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
                 $roles = Role::all();
                 $empresasc = null;
                 $empresas = Empresa::all();

@@ -18,8 +18,9 @@
     <!-- This page CSS -->
     <!-- chartist CSS -->
     <link href="{{ asset('assets/dash/assets/node_modules/morrisjs/morris.css') }}" rel="stylesheet">
-    <!--Toaster Popup message CSS -->
+    <!--Toaster Popup message CSS
     <link href="{{ asset('assets/dash/assets/node_modules/toast-master/css/jquery.toast.css') }}" rel="stylesheet">
+    -->
     <!-- Custom CSS -->
     <link href="{{ asset('assets/dash/dist/css/style.min.css') }}" rel="stylesheet">
     <!-- Dashboard 1 Page CSS -->
@@ -74,13 +75,13 @@
 <body class="horizontal-nav skin-megna fixed-layout">
     <!-- ============================================================== -->
     <!-- Preloader - style you can find in spinners.css -->
-    <!-- ============================================================== -->
-    <div class="preloader">
+    <!-- ============================================================== <div class="preloader">
         <div class="loader">
             <div class="loader__figure"></div>
             <p class="loader__label">RSM-UY SGT SYSTEM</p>
         </div>
-    </div>
+    </div>-->
+
     <!-- ============================================================== -->
     <!-- Main wrapper - style you can find in pages.scss -->
     <!-- ============================================================== -->

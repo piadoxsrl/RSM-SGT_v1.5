@@ -2,7 +2,7 @@
     @section('titulo')
         Empresas Tercerizadas - Período
     @endsection
-
+    @inject('carbon', 'Carbon\Carbon')
 @section('contenido')
     <!-- ============================================================== -->
         <!-- Container fluid  -->
@@ -16,6 +16,9 @@
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
                     <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
                     @if (session()->has('fecha'))
+                        <h6 class="text-info"> FECHA DE TRABAJO: {{ Session::get('fecha') }}</h6>
+                    @else
+
                     @endif
                 </div>
                 <div class="col-md-7 align-self-center text-end">

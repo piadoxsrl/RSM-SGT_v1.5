@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\Empresa;
 use App\Models\Empresat;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 
 class Adminempresas extends Component
 {
@@ -157,6 +158,9 @@ class Adminempresas extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
                 $data = Empresa::withTrashed()
                 ->where('tipo', 0)
                 ->get();
