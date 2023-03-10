@@ -8,6 +8,7 @@ use App\Models\Transaccione;
 use App\Models\Archivo;
 use App\Models\User;
 use App\Models\Terceriza;
+use App\Models\Empresat;
 use App\Models\Documento;
 use App\Models\Documento_archivo;
 use App\Models\Tipo_documento;
@@ -21,13 +22,19 @@ use Illuminate\Support\Facades\DB;
 class DocumentoController extends Controller
 {
     //
-    public function index()
+    public function index(Request $request)
     {
+        if ($request->session()->has('id_t')) {
+            # code...
+            $request->session()->forget('id_t');
+        }
         $date = Carbon::now();
         $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
         session(['hoy' => $hoy]);
         $id_user = Auth::user()->id;
-        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
+        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id,
+        DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha, e.id FROM transacciones t
+        LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
         $documentos = DB::select($sqldoc);
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
@@ -51,18 +58,21 @@ class DocumentoController extends Controller
         return view('/dash.documentosad',['documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
-    public function documento($id, $empresa)
+    public function documento($id, $id_t)
     {
         $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado < '2' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
         $nom_cliente = $documentos[0]->nombre_empresa;
+        $empresa_t = Empresat::where('id', $id_t)->first();
+        $empresa = $empresa_t->nombre;
+        session(['id_t' => $id_t]);
         return view('/dash.documentos',['documentos'=>$documentos, 'empresa'=>$empresa, 'nom_cliente'=>$nom_cliente]);
     }
 
     public function confirmar($id)
     {
-        //UPDATE archivos SET revisado=1 WHERE id_archivo=$id_archivo
         $nombre = Archivo::find($id);
+        $id_t =  session()->get('id_t');
         $file = $nombre->id.'.'.$nombre->extension;
         if (Storage::disk('public')->exists($file)) {
             # code...
@@ -75,7 +85,7 @@ class DocumentoController extends Controller
             # code...
             session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
         }
-        return redirect()->to('/documento/'. $nombre->id_transaccion);
+        return redirect()->to('/documento/'. $nombre->id_transaccion .'/'. $id_t);
     }
 
     public function confirmarad($id)
@@ -99,8 +109,8 @@ class DocumentoController extends Controller
 
     public function noconfirmar($id)
     {
-        //UPDATE archivos SET revisado=2 WHERE id_archivo=$id_archivo
         $nombre = Archivo::find($id);
+        $id_t =  session()->get('id_t');
         $file = $nombre->id.'.'.$nombre->extension;
         if (Storage::disk('public')->exists($file)) {
             # code...
@@ -116,7 +126,7 @@ class DocumentoController extends Controller
             # code...
             session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
         }
-        return redirect()->to('/documento/'. $nombre->id_transaccion);
+        return redirect()->to('/documento/'. $nombre->id_transaccion .'/'. $id_t);
     }
 
     public function noconfirmarad($id)

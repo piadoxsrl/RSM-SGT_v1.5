@@ -64,16 +64,15 @@
                                                                 @if ( $tercerempleado->estado  == 0)
 
                                                                 @elseif ($tercerempleado->estado  == 1)
-                                                                    <input type="color" value="#059E2C">
-
+                                                                    <input type="color" value="#2CB803">
+                                                                @elseif ($tercerempleado->estado  == 5)
+                                                                    <input type="color" value="#4FF309">
                                                                 @elseif ($tercerempleado->estado  == 2)
-                                                                    <input type="color" value="#FCD604">
-
+                                                                    <input type="color" value="#F5FC03">
                                                                 @elseif ($tercerempleado->estado  == 3)
-                                                                <input type="color" value="#F8A406">
+                                                                    <input type="color" value="#FB1304">
                                                                 @elseif ($tercerempleado->estado  == 4)
-                                                                    <input type="color" value="#FC0804">
-
+                                                                    <input type="color" value="#BE0D02">
                                                                 @endif
                                                         </td>
                                                         <td>
@@ -84,6 +83,8 @@
                                                                         <option value= "{{ $tercerempleado->estado }}">Sin Estado</option>
                                                                     @elseif ($tercerempleado->estado  == 1)
                                                                         <option value= "{{ $tercerempleado->estado }}">Correcto</option>
+                                                                    @elseif ($tercerempleado->estado  == 5)
+                                                                        <option value= "{{ $tercerempleado->estado }}">Con faltas leves</option>
                                                                     @elseif ($tercerempleado->estado  == 2)
                                                                         <option value= "{{ $tercerempleado->estado }}">Con irregularidades</option>
                                                                     @elseif ($tercerempleado->estado  == 3)
@@ -93,6 +94,7 @@
                                                                     @endif
                                                                 <option value= "0">Sin Estado</option>
                                                                 <option value= "1">Correcto</option>
+                                                                <option value= "5">Con faltas leves</option>
                                                                 <option value= "2">Con irregularidades</option>
                                                                 <option value= "3">Con faltas</option>
                                                                 <option value= "4">Con faltas graves</option>
