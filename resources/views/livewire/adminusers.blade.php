@@ -48,7 +48,7 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">Nombre </th>
                                         <th class="text-uppercase">Email </th>
                                         <th class="text-uppercase">Role </th>
@@ -61,7 +61,7 @@
                                     @if ($usuarios->count() > 0)
                                         @foreach($usuarios as $user)
                                             <tr>
-                                                <td>{{$user->id}}</td>
+
                                                 <td>{{$user->name}}</td>
                                                 <td>{{$user->email}}</td>
                                                 <td>@if ($user->idrol == 0) <span class="label label-success">{{$user->nombre}}</span>

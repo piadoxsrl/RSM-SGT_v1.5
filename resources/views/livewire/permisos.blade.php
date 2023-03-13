@@ -49,7 +49,7 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">Permiso </th>
                                         <th class="text-uppercase">Descripción </th>
                                         <th class="text-uppercase">Acciones </th>
@@ -59,7 +59,7 @@
                                     @if ($permisos->count() > 0)
                                         @foreach($permisos as $permiso)
                                             <tr>
-                                                <td>{{$permiso->id}}</td>
+
                                                 <td>{{$permiso->permiso}}</td>
                                                 <td>{{$permiso->descrip}}</td>
                                                 <td>

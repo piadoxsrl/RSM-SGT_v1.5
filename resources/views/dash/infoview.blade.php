@@ -146,19 +146,19 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <td class="text-white text-uppercase bg-success"></td>
-                                        <td class="text-white text-uppercase bg-success"></td>
-                                        <td class="text-white text-uppercase bg-success"></td>
-                                        <td class="text-white text-uppercase bg-success"></td>
-                                        <td class="text-white text-uppercase bg-success" align="center" colspan="3">
+                                        <th class="text-white text-uppercase bg-success"></th>
+                                        <th class="text-white text-uppercase bg-success"></th>
+                                        <th class="text-white text-uppercase bg-success"></th>
+                                        <th class="text-white text-uppercase bg-success"></th>
+                                        <th class="text-white text-uppercase bg-success" align="center" colspan="3">
                                             SUMARIO TRIMESTRAL DE CUMPLIMIENTO
-                                        </td>
+                                        </th>
                                     </tr>
                                     <tr>
-                                        <td class="text-white text-uppercase bg-success" align="center">ID</td>
-                                        <td class="text-white text-uppercase bg-success" align="center">RAZÓN</td>
-                                        <td class="text-white text-uppercase bg-success" align="center">RUT</td>
-                                        <td class="text-white text-uppercase bg-success" align="center">Cantidad de empleados afectados al servicio de
+                                        <th class="text-white text-uppercase bg-success" align="center">ID</th>
+                                        <th class="text-white text-uppercase bg-success" align="center">RAZÓN</th>
+                                        <th class="text-white text-uppercase bg-success" align="center">RUT</th>
+                                        <th class="text-white text-uppercase bg-success" align="center">Cantidad de empleados afectados al servicio de
                                             @switch($mes)
                                                 @case('1')
                                                     ENERO
@@ -198,122 +198,122 @@
                                                     @break
                                             @endswitch
                                             de {{ $anio }} (*)
-                                        </td>
+                                        </th>
 
                                         @switch($num_mes_2)
                                             @case('1')
-                                                <td class="text-white text-uppercase bg-success" align="center">ENERO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ENERO {{ $anio }} </th>
                                                 @break
                                             @case('2')
-                                                <td class="text-white text-uppercase bg-success" align="center">FEBRERO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">FEBRERO {{ $anio }} </th>
                                                 @break
                                             @case('3')
-                                                <td class="text-white text-uppercase bg-success" align="center">MARZO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MARZO {{ $anio }} </th>
                                                 @break
                                             @case('4')
-                                                <td class="text-white text-uppercase bg-success" align="center">ABRIL {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ABRIL {{ $anio }} </th>
                                                 @break
                                             @case('5')
-                                                <td class="text-white text-uppercase bg-success" align="center">MAYO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MAYO {{ $anio }} </th>
                                                 @break
                                             @case('6')
-                                                <td class="text-white text-uppercase bg-success" align="center">JUNIO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JUNIO {{ $anio }} </th>
                                                 @break
                                             @case('7')
-                                                <td class="text-white text-uppercase bg-success" align="center">JULIO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JULIO {{ $anio }} </th>
                                                 @break
                                             @case('8')
-                                                <td class="text-white text-uppercase bg-success" align="center">AGOSTO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">AGOSTO {{ $anio }} </th>
                                                 @break
                                             @case('9')
-                                                <td class="text-white text-uppercase bg-success" align="center">SEPTIEMBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">SEPTIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('10')
-                                                <td class="text-white text-uppercase bg-success" align="center">OCTUBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">OCTUBRE {{ $anio }} </th>
                                                 @break
                                             @case('11')
-                                                <td class="text-white text-uppercase bg-success" align="center">NOVIEMBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">NOVIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('12')
-                                                <td class="text-white text-uppercase bg-success" align="center">DICIEMBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">DICIEMBRE {{ $anio }} </th>
                                                 @break
                                         @endswitch
 
                                         @switch($num_mes_1)
                                             @case('1')
-                                                <td class="text-white text-uppercase bg-success" align="center">ENERO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ENERO {{ $anio }} </th>
                                             @break
                                             @case('2')
-                                                <td class="text-white text-uppercase bg-success" align="center">FEBRERO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">FEBRERO {{ $anio }} </th>
                                                 @break
                                             @case('3')
-                                                <td class="text-white text-uppercase bg-success" align="center">MARZO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MARZO {{ $anio }} </th>
                                                 @break
                                             @case('4')
-                                                <td class="text-white text-uppercase bg-success" align="center">ABRIL {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ABRIL {{ $anio }} </th>
                                                 @break
                                             @case('5')
-                                                <td class="text-white text-uppercase bg-success" align="center">MAYO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MAYO {{ $anio }} </th>
                                                 @break
                                             @case('6')
-                                                <td class="text-white text-uppercase bg-success" align="center">JUNIO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JUNIO {{ $anio }} </th>
                                                 @break
                                             @case('7')
-                                                <td class="text-white text-uppercase bg-success" align="center">JULIO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JULIO {{ $anio }} </th>
                                                 @break
                                             @case('8')
-                                                <td class="text-white text-uppercase bg-success" align="center">AGOSTO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">AGOSTO {{ $anio }} </th>
                                                 @break
                                             @case('9')
-                                                <td class="text-white text-uppercase bg-success" align="center">SEPTIEMBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">SEPTIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('10')
-                                                <td class="text-white text-uppercase bg-success" align="center">OCTUBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">OCTUBRE {{ $anio }} </th>
                                                 @break
                                             @case('11')
-                                                <td class="text-white text-uppercase bg-success" align="center">NOVIEMBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">NOVIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('12')
-                                                <td class="text-white text-uppercase bg-success" align="center">DICIEMBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">DICIEMBRE {{ $anio }} </th>
                                                 @break
                                         @endswitch
 
                                         @switch($mes)
                                             @case('1')
-                                                <td class="text-white text-uppercase bg-success" align="center">ENERO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ENERO {{ $anio }} </th>
                                                 @break
                                             @case('2')
-                                                <td class="text-white text-uppercase bg-success" align="center">FEBRERO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">FEBRERO {{ $anio }} </th>
                                                 @break
                                             @case('3')
-                                                <td class="text-white text-uppercase bg-success" align="center">MARZO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MARZO {{ $anio }} </th>
                                                 @break
                                             @case('4')
-                                                <td class="text-white text-uppercase bg-success" align="center">ABRIL {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ABRIL {{ $anio }} </th>
                                                 @break
                                             @case('5')
-                                                <td class="text-white text-uppercase bg-success" align="center">MAYO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MAYO {{ $anio }} </th>
                                                 @break
                                             @case('6')
-                                                <td class="text-white text-uppercase bg-success" align="center">JUNIO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JUNIO {{ $anio }} </th>
                                                 @break
                                             @case('7')
-                                                <td class="text-white text-uppercase bg-success" align="center">JULIO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JULIO {{ $anio }} </th>
                                                 @break
                                             @case('8')
-                                                <td class="text-white text-uppercase bg-success" align="center">AGOSTO {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">AGOSTO {{ $anio }} </th>
                                                 @break
                                             @case('9')
-                                                <td class="text-white text-uppercase bg-success" align="center">SEPTIEMBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">SEPTIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('10')
-                                                <td class="text-white text-uppercase bg-success" align="center">OCTUBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">OCTUBRE {{ $anio }} </th>
                                                 @break
                                             @case('11')
-                                                <td class="text-white text-uppercase bg-success" align="center">NOVIEMBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">NOVIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('12')
-                                                <td class="text-white text-uppercase bg-success" align="center">DICIEMBRE {{ $anio }} </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">DICIEMBRE {{ $anio }} </th>
                                                 @break
                                         @endswitch
 

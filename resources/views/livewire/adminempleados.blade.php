@@ -50,11 +50,11 @@
                                 <table id="zero_configempl" class="table border display nowrap table-hover table-striped" cellspacing="0" width="100%">
                                     <thead>
                                         <tr>
-                                            <th class="text-uppercase">ID</th>
+
                                             <th class="text-uppercase">Nombre </th>
                                             <th class="text-uppercase">Apellidos </th>
                                             <th class="text-uppercase">CI </th>
-                                            <th class="text-uppercase">ID EMPRESA </th>
+
                                             <th class="text-uppercase">EMPRESA </th>
                                             <th class="text-uppercase">INGRESO </th>
                                             <th class="text-uppercase">EGRESO </th>
@@ -62,14 +62,13 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @if ($empleados->count() > 0)
-                                            @foreach($empleados as $empleado)
+                                        @foreach($empleados as $empleado)
                                                 <tr>
-                                                    <td>{{$empleado->ID_EMPLEADO}}</td>
+
                                                     <td>{{$empleado->NOMBRE}}</td>
                                                     <td>{{$empleado->APELLIDO}}</td>
                                                     <td>{{$empleado->CI}}</td>
-                                                    <td>{{$empleado->ID_EMPRESA}}</td>
+
                                                     <td>{{$empleado->NOMBRE_EMPRESA}}</td>
                                                     <td>{{$empleado->INGRESO}}</td>
                                                     <td>{{$empleado->EGRESO}}</td>
@@ -84,11 +83,7 @@
                                                     </td>
                                                 </tr>
                                             @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Empleados</small></td>
-                                            </tr>
-                                        @endif
+
                                     </tbody>
 
                                 </table>

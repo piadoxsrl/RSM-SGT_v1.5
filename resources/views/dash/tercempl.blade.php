@@ -141,15 +141,15 @@
                            Listado de Empleados que trabajan en la Empresa. Debe seleccionar un Empelado para aplicar Controles
                         </div>
                         <div class="card-body">
-                            <table id="zero_confige" class="table table-striped table-bordered">
+                            <table id="zero_configsp" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">CI </th>
                                         <th class="text-uppercase">Nombre </th>
                                         <th class="text-uppercase">Ingreso </th>
                                         <th class="text-uppercase">Fecha </th>
-                                        <th class="text-uppercase">Cargo </th>
+
                                         <th class="text-uppercase">HAB </th>
                                         <th class="text-uppercase">Acciones </th>
                                     </tr>
@@ -158,12 +158,12 @@
 
                                         @foreach($empleados as $empleado)
                                             <tr>
-                                                <td>{{$empleado->id}}</td>
+
                                                 <td>{{$empleado->ci}}</td>
                                                 <td>{{$empleado->nombre}}</td>
                                                 <td>{{$empleado->ingreso}}</td>
                                                 <td>{{$empleado->fecha}}</td>
-                                                <td>{{$empleado->cargo}}</td>
+
                                                 <td>
                                                     <form class="form-horizontal" name="hab" id="hab" method="POST" action="/storeformhab">
                                                         {!! csrf_field() !!}
@@ -199,15 +199,15 @@
                             Listado de Empleados que trabajaron en la Empresa.
                         </div>
                         <div class="card-body">
-                            <table id="zero_configc" class="table table-striped table-bordered">
+                            <table id="zero_configspc" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">CI </th>
                                         <th class="text-uppercase">Nombre </th>
                                         <th class="text-uppercase">Ingreso </th>
                                         <th class="text-uppercase">Egreso </th>
-                                        <th class="text-uppercase">Cargo </th>
+
                                         <th class="text-uppercase">HAB </th>
                                         <th class="text-uppercase">Acciones </th>
                                     </tr>
@@ -216,12 +216,12 @@
 
                                         @foreach($empleadosegre as $empleadoe)
                                             <tr>
-                                                <td>{{$empleadoe->id}}</td>
+
                                                 <td>{{$empleadoe->ci}}</td>
                                                 <td>{{$empleadoe->nombre}}</td>
                                                 <td>{{$empleadoe->ingreso}}</td>
                                                 <td>{{$empleadoe->egreso}}</td>
-                                                <td>{{$empleadoe->cargo}}</td>
+
                                                 <td>
                                                     <form class="form-horizontal" name="hab" id="hab" method="POST" action="/storeformhab">
                                                         {!! csrf_field() !!}

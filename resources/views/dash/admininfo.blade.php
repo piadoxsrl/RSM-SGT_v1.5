@@ -40,7 +40,7 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">Empresa </th>
                                         <th class="text-uppercase">Rut </th>
                                         <th class="text-uppercase">Razón </th>
@@ -52,7 +52,7 @@
                                     @if ($empresas->count() > 0)
                                         @foreach($empresas as $empresa)
                                             <tr>
-                                                <td>{{$empresa->id}}</td>
+
                                                 <td>{{$empresa->nombre}}</td>
                                                 <td>{{$empresa->rut}}</td>
                                                 <td>{{$empresa->razon}}</td>
@@ -88,7 +88,7 @@
                             <table id="zero_configc" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">Empresa </th>
                                         <th class="text-uppercase">Creación </th>
                                         <th class="text-uppercase">Fecha </th>
@@ -100,7 +100,7 @@
 
                                         @foreach($informespdf as $informepdf)
                                             <tr>
-                                                <td>{{$informepdf->id}}</td>
+
                                                 <td>{{$informepdf->nombre}}</td>
                                                 <td>{{$informepdf->creacion}}</td>
                                                 <td>{{$informepdf->fecha}}</td>
@@ -128,7 +128,7 @@
                             <table id="zero_confige" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">Empresa </th>
                                         <th class="text-uppercase">Creación </th>
                                         <th class="text-uppercase">Fecha </th>
@@ -140,7 +140,7 @@
 
                                         @foreach($informespdfa as $informepdfa)
                                             <tr>
-                                                <td>{{$informepdfa->id}}</td>
+
                                                 <td>{{$informepdfa->nombre}}</td>
                                                 <td>{{$informepdfa->creacion}}</td>
                                                 <td>{{$informepdfa->fecha}}</td>

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\Cache;
 
 class Adminempleados extends Component
 {
@@ -137,14 +138,12 @@ class Adminempleados extends Component
                 //$data = Empleado::all();
                 //$empresas = Empresat::all();
                 $empresas = DB::table('empresats')->get();
-                $data1 = Empleado::paginate(10);
-                //$data2 = Empleado::all()->paginate(10);
                 $data = Empleado::withTrashed()
-                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
-                    ->orderby('empleado_empresas.id')
-                    ->paginate(10);
+                ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                ->orderby('empleado_empresas.id')
+                ->paginate(10);
 
                 return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas])->layout('livewire.layouts.base');
             }

@@ -49,7 +49,7 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">Empresa </th>
                                         <th class="text-uppercase">Cliente </th>
                                         <th class="text-uppercase">Rut </th>
@@ -63,7 +63,7 @@
                                     @if ($empresast->count() > 0)
                                         @foreach($empresast as $empresat)
                                             <tr>
-                                                <td>{{$empresat->id}}</td>
+
                                                 <td>{{$empresat->nombre}}</td>
                                                 <td>{{$empresat->nombreclie}}</td>
                                                 <td>{{$empresat->rut}}</td>
