@@ -763,6 +763,68 @@
             } );
 
         </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configspe').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": true,
+                        "responsive": true,
+                        dom: 'Bfrtip',
+                        buttons: [
+                            'copy', 'csv', 'excel', 'pdf',
+
+                        ],
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configajax').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        'processing': true,
+                        'serverSide': true,
+                        "ajax": "{{route('getEmployees')}}",
+                        'columns': [
+                            { data: 'NOMBRE' },
+                            { data: 'APELLIDO' },
+                            { data: 'CI' },
+                            { data: 'NOMBRE_EMPRESA' },
+                            { data: 'INGRESO' },
+                            { data: 'EGRESO' },
+                        ],
+                        dom: 'Bfrtip',
+                        buttons: [
+                            'copy', 'csv', 'excel', 'pdf',
+                        ],
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
 </body>
 
 </html>

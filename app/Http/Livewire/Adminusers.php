@@ -8,13 +8,12 @@ use Livewire\Component;
 use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\Permiso;
-use Illuminate\Support\Carbon;
 
 use Illuminate\Support\Facades\Auth;
 
 class Adminusers extends Component
 {
-    public $user_id, $name, $email, $rol, $usuario_incluir_id, $estado, $edit_usuario_id, $edit_usuario_name, $usuario_delete_id, $usuario_restaurar_id;
+    public $user_id, $name, $email, $rol, $edit_usuario_id, $edit_usuario_name, $usuario_delete_id, $usuario_restaurar_id;
     public $role_id = null, $id_empresa = null;
     //public $roles = [];
     //public $empresas = [];
@@ -92,16 +91,13 @@ class Adminusers extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
-                $date = Carbon::now();
-                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-                session(['hoy' => $hoy]);
                 $roles = Role::all();
                 $empresasc = null;
                 $empresas = Empresa::all();
                 $empresats = Empresa::all()->where('tipo', 1);
                 $empresacs = Empresa::all()->where('tipo', 0);
                 $data = User::withTrashed()
-                    ->join("roles", "users.role_id", "=", "roles.id")
+                    ->join("roles", "roles.id", "=", "users.role_id")
                     ->join('empresas', 'empresas.id', '=', 'users.id_empresa')
                     ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp")
                     ->orderby('users.id')
@@ -160,29 +156,747 @@ class Adminusers extends Component
         else{
             $estadoaa = 'INACTIVO';
         }
+
         if($usuario->email === $this->email)
         {
-            # code...
-            $this->validate($this->ruleseditmail, $this->message);
-            $usuario->name = mb_strtoupper($this->name);
-            $usuario->email = $this->email;
-            $usuario->id_empresa = $this->id_empresa;
-            $usuario->role_id = $this->role_id;
-            $usuario->estado = $estado;
-            session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
-        }
-        else {
-            # code...
-            $this->validate($this->rulesedit, $this->message);
-            $usuario->name = mb_strtoupper($this->name);
-            $usuario->email = $this->email;
-            $usuario->role_id = $this->role_id;
-            $usuario->id_empresa = $this->id_empresa;
-            $usuario->estado = $estado;
-            session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
-        }
-        //Adicionar datos de usuario
+            if($usuario->name === $this->name)
+            {
+                if($usuario->role_id === $this->role_id)
+                {
+                    if($usuario->id_empresa === $this->id_empresa)
+                    {
+                        if($usuario->estado == $estado)
+                        {
+                            session()->flash('message', 'No se han cambido datos del Usuario !!!');
+                            goto f;
+                        }
+                        else{
+                            //LOG DE SISTEMA - ESTADO DIFF
+                            /*$name = 'AdminUser';
+                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
+                            $datoact = 'Estado - '.$estadoaa;
+                            $datoupd = 'Estado - '.$estadoa;
+                            $oper = 'ACTUALIZAR DATOS';
+                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                            //
+                            $this->validate($this->ruleseditmail, $this->message);
+                            $usuario->estado = $estado;
+                            session()->flash('message', 'Se ha actualizado correctamente el Estado de Usuario !!!');
+                        }
+                    }
+                    else
+                    {
+                        //LOG DE SISTEMA - JORNADA DIFF
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Jornada - '.$this->jornada.' horas, Estado - '.$estadoa;
+                        $datoact = 'Jornada - '.$usuario->jornada.', Estado - '.$estadoaa;
+                        $datoupd = 'Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->ruleseditmail, $this->message);
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el usuario !!!');
+                    }
+                }
+                else
+                {
+                    if($usuario->id_empresa === $this->id_empresa)
+                    {
+                        $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Rol - '.$this->role_id.', Estado - '.$estadoa;
+                        $datoact = 'Rol - '.$usuario->role_id.', Estado - '.$estadoaa;
+                        $datoupd = 'Rol - '.$this->role_id.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->ruleseditmail, $this->message);
+                        $usuario->role_id = $this->role_id;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el usuario  !!!');
+                    }
+                    else
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Rol - '.$this->role_id.', Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $datoact = 'Rol - '.$usuario->role_id.', Jornada - '.$usuario->jornada.', Estado - '.$estadoaa;
+                        $datoupd = 'Rol - '.$this->role_id.', Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->ruleseditmail, $this->message);
+                        $usuario->role_id = $this->role_id;
 
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el usuario !!!');
+                    }
+                }
+            }
+            else
+            {
+                if($usuario->role_id === $this->role_id)
+                {
+                    if($usuario->id_empresa === $this->id_empresa)
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Nombre - '.$this->name.', Estado - '.$estadoa;
+                        $datoact = 'Nombre - '.$usuario->name.', Estado - '.$estadoaa;
+                        $datoupd = 'Nombre - '.$this->name.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->ruleseditmail, $this->message);
+                        $usuario->name = mb_strtoupper($this->name);
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el Usuario !!!');
+                    }
+                    else
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Nombre - '.$this->name.', Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $datoact = 'Nombre - '.$usuario->name.', Jornada - '.$usuario->jornada.', Estado - '.$estadoaa;
+                        $datoupd = 'Nombre - '.$this->name.', Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->ruleseditmail, $this->message);
+                        $usuario->name = mb_strtoupper($this->name);
+
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente Nombre y Jornada de usuario !!!');
+                    }
+                }
+                else
+                {
+                    if($usuario->id_empresa === $this->id_empresa)
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Nombre - '.$this->name.', Rol - '.$this->role_id.', Estado - '.$estadoa;
+                        $datoact = 'Nombre - '.$usuario->name.', Rol - '.$usuario->role_id.', Estado - '.$estadoaa;
+                        $datoupd = 'NOmbre - '.$this->name.', Rol - '.$this->role_id.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->ruleseditmail, $this->message);
+                        $usuario->name = mb_strtoupper($this->name);
+                        $usuario->role_id = $this->role_id;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el Usuario !!!');
+                    }
+                    else
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Nombre - '.$this->name.', Rol - '.$this->role_id.', Estado - '.$estadoa;
+                        $datoact = 'Nombre - '.$usuario->name.', Rol - '.$usuario->role_id.', Jornada - '.$usuario->jornada.', Estado - '.$estadoaa;
+                        $datoupd = 'Nombre - '.$this->name.', Rol - '.$this->role_id.', Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->ruleseditmail, $this->message);
+                        $usuario->name = mb_strtoupper($this->name);
+                        $usuario->role_id = $this->role_id;
+
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el Usuario !!!');
+                    }
+                }
+            }
+        }
+        else
+        {
+            if($usuario->name === $this->name)
+            {
+                if($usuario->role_id === $this->role_id)
+                {
+                    if($usuario->id_empresa === $this->id_empresa)
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.' con id '.$usuario->id.', Email - '.$this->email.', Estado - '.$estadoa;
+                        $datoact = 'Email - '.$usuario->email.', Estado - '.$estadoaa;
+                        $datoupd = 'Email - '.$this->email.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->rulesedit, $this->message);
+                        $usuario->email = $this->email;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el Usuario !!!');
+                    }
+                    else
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.' con id '.$usuario->id.', Email - '.$this->email.', Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $datoact = 'Email - '.$usuario->email.' Jornada - '.$usuario->jornada.', Estado - '.$estadoaa;
+                        $datoupd = 'Email - '.$this->email.' Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->rulesedit, $this->message);
+                        $usuario->email = $this->email;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el Usuario !!!');
+                    }
+                }
+                else
+                {
+                    if($usuario->id_empresa === $this->id_empresa)
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.' con id '.$usuario->id.', Email - '.$this->email.', Rol - '.$this->role_id.', Estado - '.$estadoa;
+                        $datoact = 'Email - '.$usuario->email.' Rol - '.$usuario->role_id.', Estado - '.$estadoaa;
+                        $datoupd = 'Email - '.$this->email.' Rol - '.$this->role_id.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->rulesedit, $this->message);
+                        $usuario->role_id = $this->role_id;
+                        $usuario->email = $this->email;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el Usuario !!!');
+                    }
+                    else
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.' con id '.$usuario->id.', Email - '.$this->email.', Rol - '.$this->role_id.', Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $datoact = 'Email - '.$usuario->email.' Rol - '.$usuario->role_id.' Jornada - '.$usuario->jornada.', Estado - '.$estadoaa;
+                        $datoupd = 'Email - '.$this->email.' Rol - '.$this->role_id.' Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->rulesedit, $this->message);
+                        $usuario->email = $this->email;
+                        $usuario->role_id = $this->role_id;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el Usuario !!!');
+                    }
+                }
+            }
+            else
+            {
+                //
+                if($usuario->role_id === $this->role_id)
+                {
+                    if($usuario->id_empresa === $this->id_empresa)
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.' con id '.$usuario->id.', Nombre - '.$this->name.', Email - '.$this->email.', Estado - '.$estadoa;
+                        $datoact = 'Nombre - '.$usuario->name.' Email - '.$usuario->email.', Estado - '.$estadoaa;
+                        $datoupd = 'Nombre - '.$this->name.' Email - '.$this->email.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->rulesedit, $this->message);
+                        $usuario->name = mb_strtoupper($this->name);
+                        $usuario->email = $this->email;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente Nombre y Email de Usuario !!!');
+                    }
+                    else
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.' con id '.$usuario->id.', Nombre - '.$this->name.', Email - '.$this->email.', Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $datoact = 'Nombre - '.$usuario->name.' Email - '.$usuario->email.' Jornada - '.$usuario->jornada.', Estado - '.$estadoaa;
+                        $datoupd = 'Nombre - '.$this->name.' Email - '.$this->email.' Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->rulesedit, $this->message);
+                        $usuario->name = mb_strtoupper($this->name);
+                        $usuario->email = $this->email;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el Usuario !!!');
+                    }
+                }
+                else
+                {
+                    if($usuario->id_empresa === $this->id_empresa)
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.' con id '.$usuario->id.', Nombre - '.$this->name.', Email - '.$this->email.', Rol - '.$this->role_id.', Estado - '.$estadoa;
+                        $datoact = 'Nombre - '.$usuario->name.' Email - '.$usuario->email.' Rol - '.$usuario->role_id.', Estado - '.$estadoaa;
+                        $datoupd = 'Nombre - '.$this->name.' Email - '.$this->email.' Rol - '.$this->role_id.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->rulesedit, $this->message);
+                        $usuario->name = mb_strtoupper($this->name);
+                        $usuario->role_id = $this->role_id;
+                        $usuario->email = $this->email;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Se ha actualizado correctamente el Usuario !!!');
+                    }
+                    else
+                    {
+                        //LOG DE SISTEMA
+                        /*$name = 'AdminUser';
+                        $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.' con id '.$usuario->id.', Nombre - '.$this->name.', Email - '.$this->email.', Rol - '.$this->role_id.', Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $datoact = 'Nombre - '.$usuario->name.' Email - '.$usuario->email.' Rol - '.$usuario->role_id.' Jornada - '.$usuario->jornada.', Estado - '.$estadoaa;
+                        $datoupd = 'Nombre - '.$this->name.' Email - '.$this->email.' Rol - '.$this->role_id.' Jornada - '.$this->jornada.', Estado - '.$estadoa;
+                        $oper = 'ACTUALIZAR DATOS';
+                        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
+                        //
+                        if ($this->role_id < 2) {
+                            # code...
+                            $this->id_empresa = 0;
+                            $usuario->id_empresa = $this->id_empresa;
+                        }
+                        elseif ($this->role_id === 2) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 1) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Cliente no puede asociarse con una Empresa que no sea Cliente !!!');
+                                goto f;
+                            }
+                        }
+                        elseif ($this->role_id === 3) {
+                            # code...
+                            $empresacomp = Empresa::where('id', $this->id_empresa)->first();
+                            if ($empresacomp->tipo === 2) {
+                                # code...
+                                $usuario->id_empresa = $this->id_empresa;
+                            }
+                            else{
+                                session()->flash('messaged', 'Rol Tercerizado no puede asociarse con una Empresa que no sea Tercerizada !!!');
+                                goto f;
+                            }
+                        }
+                        $this->validate($this->rulesedit, $this->message);
+                        $usuario->name = mb_strtoupper($this->name);
+                        $usuario->email = $this->email;
+                        $usuario->role_id = $this->role_id;
+                        $usuario->estado = $estado;
+                        session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
+                    }
+                }
+                //
+            }
+        }
+
+        //Adicionar datos de usuario
         $usuario->save();
         f:
         //Limpiar

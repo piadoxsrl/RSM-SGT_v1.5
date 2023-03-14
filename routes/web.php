@@ -63,6 +63,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/admdocum', Admindocum::class);
         Route::get('/admcontrol', Admincontrol::class);
         Route::get('/admempleados', Adminempleados::class);
+        Route::post('getEmployees', [Adminempleados::class, 'getEmployees'])->name('getEmployees');
+        //Route::get('/getEmployees', [Adminempleados::class, 'getEmployees']);
 
         //Otras Rutas
         Route::get('/configempresac/{id}', [ConfigempresaController::class, 'index']);

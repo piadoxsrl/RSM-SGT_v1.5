@@ -64,7 +64,6 @@
                                     <tbody>
                                         @foreach($empleados as $empleado)
                                                 <tr>
-
                                                     <td>{{$empleado->NOMBRE}}</td>
                                                     <td>{{$empleado->APELLIDO}}</td>
                                                     <td>{{$empleado->CI}}</td>
@@ -82,71 +81,20 @@
 
                                                     </td>
                                                 </tr>
-                                            @endforeach
+                                        @endforeach
 
                                     </tbody>
 
                                 </table>
-                                <div style='color: black'>
-                                    {{ $empleados->links() }}
+                            </div>
+                            <!-- Paginate -->
+                            <div class="clearfix"></div>
+                            <div class="row">
+                                <div class="pt-2 col-12 d-flex justify-content-center">
+                                    {{ $empleados->appends(request()->query())->links() }}
                                 </div>
-
-
                             </div>
-                            <!--<table class="table table-striped">
 
-                                <thead>
-
-                                    <tr>
-                                        <th class="text-uppercase">ID</th>
-                                        <th class="text-uppercase">Nombre </th>
-                                        <th class="text-uppercase">Apellidos </th>
-                                        <th class="text-uppercase">CI </th>
-                                        <th class="text-uppercase">ID EMPRESA </th>
-                                        <th class="text-uppercase">EMPRESA </th>
-                                        <th class="text-uppercase">INGRESO </th>
-                                        <th class="text-uppercase">EGRESO </th>
-                                        <th class="text-uppercase">Acciones </th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    @if ($empleados->count() > 0)
-                                        @foreach($empleados as $empleado)
-                                            <tr>
-                                                <td>{{$empleado->ID_EMPLEADO}}</td>
-                                                <td>{{$empleado->NOMBRE}}</td>
-                                                <td>{{$empleado->APELLIDO}}</td>
-                                                <td>{{$empleado->CI}}</td>
-                                                <td>{{$empleado->ID_EMPRESA}}</td>
-                                                <td>{{$empleado->NOMBRE_EMPRESA}}</td>
-                                                <td>{{$empleado->INGRESO}}</td>
-                                                <td>{{$empleado->EGRESO}}</td>
-                                                <td>
-                                                    @if ($empleado->deleted_at != null)
-                                                        <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Restaurar Empleado"></button>
-                                                    @else
-                                                        <button class="mdi mdi-account-key text-info" wire:click="editEmpleado({{ $empleado->ID_EMPLEADO }})"  data-toggle="tooltip" data-placement="top" title="Editar Empleado"></button>
-                                                        <button class="mdi mdi-account-off text-danger" wire:click="deleteConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Eliminar Empleado"></button>
-                                                    @endif
-
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @else
-                                        <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Empleados</small></td>
-                                        </tr>
-                                    @endif
-
-
-                                </tbody>
-
-                            </table>
-                            <div class="card-body">
-
-                            </div>
-                        -->
                         </div>
                     </div>
                 </div>
@@ -452,4 +400,6 @@
         $('[data-toggle="tooltip"]').tooltip();
     });
     </script>
+
+
 </div>

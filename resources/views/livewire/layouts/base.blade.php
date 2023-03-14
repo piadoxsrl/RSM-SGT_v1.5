@@ -406,7 +406,7 @@
                         "responsive": true,
                         dom: 'Bfrtip',
                         buttons: [
-                            'copy', 'csv', 'excel', 'pdf'
+                            'copy', 'excel', 'pdf'
                         ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
@@ -460,60 +460,42 @@
             } );
 
         </script>
-         <script>
-            $(function () {
-                $('#myTable').DataTable();
-                var table = $('#example').DataTable({
-                    "columnDefs": [{
-                        "visible": false,
-                        "targets": 2
-                    }],
-                    "order": [
-                        [2, 'asc']
-                    ],
-                    "displayLength": 25,
-                    "drawCallback": function (settings) {
-                        var api = this.api();
-                        var rows = api.rows({
-                            page: 'current'
-                        }).nodes();
-                        var last = null;
-                        api.column(2, {
-                            page: 'current'
-                        }).data().each(function (group, i) {
-                            if (last !== group) {
-                                $(rows).eq(i).before('<tr class="group"><td colspan="5">' + group + '</td></tr>');
-                                last = group;
-                            }
-                        });
-                    }
-                });
-                // Order by the grouping
-                $('#example tbody').on('click', 'tr.group', function () {
-                    var currentOrder = table.order()[0];
-                    if (currentOrder[0] === 2 && currentOrder[1] === 'asc') {
-                        table.order([2, 'desc']).draw();
-                    } else {
-                        table.order([2, 'asc']).draw();
-                    }
-                });
-                // responsive table
-                $('#config-table').DataTable({
-                    responsive: true
-                });
-                $('#example23').DataTable({
-                    dom: 'Bfrtip',
-                    "paging": false,
-                    "info": false,
-                    buttons: [
-                        'copy', 'csv', 'excel', 'pdf', 'print'
-                    ],
-                    language: {
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configajax').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        'processing': true,
+                        'serverSide': true,
+                        "ajax": {
+                            "url": "{{route('getEmployees')}}",
+                            },
+                        'columns': [
+                            { data: 'NOMBRE' },
+                            { data: 'APELLIDO' },
+                            { data: 'CI' },
+                            { data: 'NOMBRE_EMPRESA' },
+                            { data: 'INGRESO' },
+                            { data: 'EGRESO' },
+                        ],
+                        dom: 'Bfrtip',
+                        buttons: [
+                            'copy', 'csv', 'excel', 'pdf',
+                        ],
+                        language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
+
                 });
-                $('.buttons-copy, .buttons-csv, .buttons-print, .buttons-pdf, .buttons-excel').addClass('btn btn-primary');
-            });
+            } );
 
         </script>
         <script>
