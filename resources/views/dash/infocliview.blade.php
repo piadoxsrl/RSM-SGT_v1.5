@@ -141,166 +141,176 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <td class="text-white text-uppercase bg-success" align="center">ID</td>
-                                        <td class="text-white text-uppercase bg-success" align="center">RUT</td>
-                                        <td class="text-white text-uppercase bg-success" align="center">RAZON</td>
-                                        <td class="text-white text-uppercase bg-success" align="center">Cantidad de empleados afectados al servicio de
+                                        <th class="text-white text-uppercase bg-success"></th>
+                                        <th class="text-white text-uppercase bg-success"></th>
+                                        <th class="text-white text-uppercase bg-success"></th>
+                                        <th class="text-white text-uppercase bg-success"></th>
+                                        <th class="text-white text-uppercase bg-success" align="center" colspan="3">
+                                            SUMARIO TRIMESTRAL DE CUMPLIMIENTO
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-white text-uppercase bg-success" align="center">ID</th>
+                                        <th class="text-white text-uppercase bg-success" align="center">RAZÓN</th>
+                                        <th class="text-white text-uppercase bg-success" align="center">RUT</th>
+                                        <th class="text-white text-uppercase bg-success" align="center">Cantidad de empleados afectados al servicio de
                                             @switch($mes)
-                                            @case('1')
-                                                ENERO
-                                                @break
-                                            @case('2')
-                                                FEBRERO
-                                                @break
-                                            @case('3')
-                                                MARZO
-                                                @break
-                                            @case('4')
-                                                ABRIL
-                                                @break
-                                            @case('5')
-                                                MAYO
-                                                @break
-                                            @case('6')
-                                                JUNIO
-                                                @break
-                                            @case('7')
-                                                JULIO
-                                                @break
-                                            @case('8')
-                                                AGOSTO
-                                                @break
-                                            @case('9')
-                                                SEPTIEMBRE
-                                                @break
-                                            @case('10')
-                                                OCTUBRE
-                                                @break
-                                            @case('11')
-                                                NOVIEMBRE
-                                                @break
-                                            @case('12')
-                                                DICIEMBRE
-                                                @break
+                                                @case('1')
+                                                    ENERO
+                                                    @break
+                                                @case('2')
+                                                    FEBRERO
+                                                    @break
+                                                @case('3')
+                                                    MARZO
+                                                    @break
+                                                @case('4')
+                                                    ABRIL
+                                                    @break
+                                                @case('5')
+                                                    MAYO
+                                                    @break
+                                                @case('6')
+                                                    JUNIO
+                                                    @break
+                                                @case('7')
+                                                    JULIO
+                                                    @break
+                                                @case('8')
+                                                    AGOSTO
+                                                    @break
+                                                @case('9')
+                                                    SEPTIEMBRE
+                                                    @break
+                                                @case('10')
+                                                    OCTUBRE
+                                                    @break
+                                                @case('11')
+                                                    NOVIEMBRE
+                                                    @break
+                                                @case('12')
+                                                    DICIEMBRE
+                                                    @break
                                             @endswitch
                                             de {{ $anio }} (*)
-                                        </td>
+                                        </th>
+
                                         @switch($num_mes_2)
                                             @case('1')
-                                                <td class="text-white text-uppercase bg-success">ENERO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ENERO {{ $anio }} </th>
                                                 @break
                                             @case('2')
-                                                <td class="text-white text-uppercase bg-success">FEBRERO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">FEBRERO {{ $anio }} </th>
                                                 @break
                                             @case('3')
-                                                <td class="text-white text-uppercase bg-success">MARZO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MARZO {{ $anio }} </th>
                                                 @break
                                             @case('4')
-                                                <td class="text-white text-uppercase bg-success">ABRIL  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ABRIL {{ $anio }} </th>
                                                 @break
                                             @case('5')
-                                                <td class="text-white text-uppercase bg-success">MAYO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MAYO {{ $anio }} </th>
                                                 @break
                                             @case('6')
-                                                <td class="text-white text-uppercase bg-success">JUNIO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JUNIO {{ $anio }} </th>
                                                 @break
                                             @case('7')
-                                                <td class="text-white text-uppercase bg-success">JULIO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JULIO {{ $anio }} </th>
                                                 @break
                                             @case('8')
-                                                <td class="text-white text-uppercase bg-success">AGOSTO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">AGOSTO {{ $anio }} </th>
                                                 @break
                                             @case('9')
-                                                <td class="text-white text-uppercase bg-success">SEPTIEMBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">SEPTIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('10')
-                                                <td class="text-white text-uppercase bg-success">OCTUBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">OCTUBRE {{ $anio }} </th>
                                                 @break
                                             @case('11')
-                                                <td class="text-white text-uppercase bg-success">NOVIEMBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">NOVIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('12')
-                                                <td class="text-white text-uppercase bg-success">DICIEMBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">DICIEMBRE {{ $anio }} </th>
                                                 @break
                                         @endswitch
 
                                         @switch($num_mes_1)
                                             @case('1')
-                                                <td class="text-white text-uppercase bg-success">ENERO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ENERO {{ $anio }} </th>
                                             @break
                                             @case('2')
-                                                <td class="text-white text-uppercase bg-success">FEBRERO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">FEBRERO {{ $anio }} </th>
                                                 @break
                                             @case('3')
-                                                <td class="text-white text-uppercase bg-success">MARZO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MARZO {{ $anio }} </th>
                                                 @break
                                             @case('4')
-                                                <td class="text-white text-uppercase bg-success">ABRIL  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ABRIL {{ $anio }} </th>
                                                 @break
                                             @case('5')
-                                                <td class="text-white text-uppercase bg-success">MAYO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MAYO {{ $anio }} </th>
                                                 @break
                                             @case('6')
-                                                <td class="text-white text-uppercase bg-success">JUNIO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JUNIO {{ $anio }} </th>
                                                 @break
                                             @case('7')
-                                                <td class="text-white text-uppercase bg-success">JULIO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JULIO {{ $anio }} </th>
                                                 @break
                                             @case('8')
-                                                <td class="text-white text-uppercase bg-success">AGOSTO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">AGOSTO {{ $anio }} </th>
                                                 @break
                                             @case('9')
-                                                <td class="text-uppercase bg-success">SEPTIEMBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">SEPTIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('10')
-                                                <td class="text-white text-uppercase bg-success">OCTUBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">OCTUBRE {{ $anio }} </th>
                                                 @break
                                             @case('11')
-                                                <td class="text-white text-uppercase bg-success">NOVIEMBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">NOVIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('12')
-                                                <td class="text-white text-uppercase bg-success">DICIEMBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">DICIEMBRE {{ $anio }} </th>
                                                 @break
-                                            @endswitch
+                                        @endswitch
 
-                                            @switch($mes)
+                                        @switch($mes)
                                             @case('1')
-                                                <td class="text-white text-uppercase bg-success">ENERO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ENERO {{ $anio }} </th>
                                                 @break
                                             @case('2')
-                                                <td class="text-white text-uppercase bg-success">FEBRERO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">FEBRERO {{ $anio }} </th>
                                                 @break
                                             @case('3')
-                                                <td class="text-white text-uppercase bg-success">MARZO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MARZO {{ $anio }} </th>
                                                 @break
                                             @case('4')
-                                                <td class="text-white text-uppercase bg-success">ABRIL  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">ABRIL {{ $anio }} </th>
                                                 @break
                                             @case('5')
-                                                <td class="text-white text-uppercase bg-success">MAYO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">MAYO {{ $anio }} </th>
                                                 @break
                                             @case('6')
-                                                <td class="text-white text-uppercase bg-success">JUNIO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JUNIO {{ $anio }} </th>
                                                 @break
                                             @case('7')
-                                                <td class="text-white text-uppercase bg-success">JULIO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">JULIO {{ $anio }} </th>
                                                 @break
                                             @case('8')
-                                                <td class="text-white text-uppercase bg-success">AGOSTO  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">AGOSTO {{ $anio }} </th>
                                                 @break
                                             @case('9')
-                                                <td class="text-white text-uppercase bg-success">SEPTIEMBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">SEPTIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('10')
-                                                <td class="text-white text-uppercase bg-success">OCTUBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">OCTUBRE {{ $anio }} </th>
                                                 @break
                                             @case('11')
-                                                <td class="text-white text-uppercase bg-success">NOVIEMBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">NOVIEMBRE {{ $anio }} </th>
                                                 @break
                                             @case('12')
-                                                <td class="text-white text-uppercase bg-success">DICIEMBRE  </td>
+                                                <th class="text-white text-uppercase bg-success" align="center">DICIEMBRE {{ $anio }} </th>
                                                 @break
-                                            @endswitch
+                                        @endswitch
 
                                     </tr>
                                 </thead>
@@ -311,10 +321,10 @@
                                                 {{$estadoempresa->id}}
                                             </td>
                                             <td>
-                                                {{$estadoempresa->rut}}
+                                                {{$estadoempresa->razon}}
                                             </td>
                                             <td>
-                                                {{$estadoempresa->razon}}
+                                                {{$estadoempresa->rut}}
                                             </td>
                                             <td align="center">
                                                 {{$estadoempresa->accion}}
@@ -323,48 +333,47 @@
                                                 @if ( $estadoempresa->hace_2  == 0)
                                                     <td style="background-color: #f6f9f7;"></td>
                                                 @elseif ($estadoempresa->hace_2  == 1)
-                                                    <td style="background-color: #059E2C;"></td>
+                                                    <td style="background-color: #2CB803;"></td>
 
                                                 @elseif ($estadoempresa->hace_2  == 2)
-                                                    <td style="background-color: #FCD604;"></td>
+                                                    <td style="background-color: #F5FC03;"></td>
 
                                                 @elseif ($estadoempresa->hace_2  == 3)
-                                                    <td style="background-color: #F8A406;"></td>
+                                                    <td style="background-color: #FB1304;"></td>
 
                                                 @elseif ($estadoempresa->hace_2  == 4)
-                                                    <td style="background-color: #FC0804;"></td>
+                                                    <td style="background-color: #BE0D02;"></td>
+                                                @elseif ($estadoempresa->hace_2  == 5)
+                                                    <td style="background-color: #4FF309;"></td>
                                                 @endif
 
                                                 @if ( $estadoempresa->hace_1  == 0)
                                                     <td style="background-color: #f6f9f7;"></td>
                                                 @elseif ($estadoempresa->hace_1  == 1)
-                                                    <td style="background-color: #059E2C;"></td>
-
+                                                    <td style="background-color: #2CB803;"></td>
                                                 @elseif ($estadoempresa->hace_1  == 2)
-                                                    <td style="background-color: #FCD604;"></td>
-
+                                                    <td style="background-color: #F5FC03;"></td>
                                                 @elseif ($estadoempresa->hace_1  == 3)
-                                                    <td style="background-color: #F8A406;"></td>
-
+                                                    <td style="background-color: #FB1304;"></td>
                                                 @elseif ($estadoempresa->hace_1  == 4)
-                                                    <td style="background-color: #FC0804;"></td>
+                                                    <td style="background-color: #BE0D02;"></td>
+                                                @elseif ($estadoempresa->hace_1  == 5)
+                                                    <td style="background-color: #4FF309;"></td>
 
                                                 @endif
 
                                                 @if ( $estadoempresa->estado  == 0)
-                                                <td style="background-color: #f6f9f7;"></td>
-                                            @elseif ($estadoempresa->estado  == 1)
-                                                <td style="background-color: #059E2C;"></td>
-
-                                            @elseif ($estadoempresa->estado  == 2)
-                                                <td style="background-color: #FCD604;"></td>
-
-                                            @elseif ($estadoempresa->estado  == 3)
-                                                <td style="background-color: #F8A406;"></td>
-
-                                            @elseif ($estadoempresa->estado  == 4)
-                                                <td style="background-color: #FC0804;"></td>
-
+                                                    <td style="background-color: #f6f9f7;"></td>
+                                                @elseif ($estadoempresa->estado  == 1)
+                                                    <td style="background-color: #2CB803;"></td>
+                                                @elseif ($estadoempresa->estado  == 2)
+                                                    <td style="background-color: #F5FC03;"></td>
+                                                @elseif ($estadoempresa->estado  == 3)
+                                                    <td style="background-color: #FB1304;"></td>
+                                                @elseif ($estadoempresa->estado  == 4)
+                                                    <td style="background-color: #BE0D02;"></td>
+                                                @elseif ($estadoempresa->estado  == 5)
+                                                    <td style="background-color: #4FF309;"></td>
                                             @endif
 
 
@@ -385,29 +394,45 @@
 
                         <div class="card-body">
                             <table>
+                                <tr>
+                                    <td><div class="estado_4" style='width:30px;height:20px;'></div></td>
+                                    <td style="background-color: #BE0D02;" WIDTH="50" HEIGHT="50"></td>
+                                    <td  WIDTH="10px"></td>
+                                    <td><p>Serán señaladas las empresas que no hayan entregado documentación en el período de análisis.</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><div class="estado_4" style='width:30px;height:20px;'></div></td>
+                                    <td style="background-color: #FB1304;" WIDTH="50" HEIGHT="50"></td>
+                                    <td  WIDTH="10px"></td>
+                                    <td><p>Serán señaladas con este color aquellas empresas con faltas graves y/o que hayan reiterado faltas graves en más de dos ocasiones.</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><div class="estado_3" style='width:30px;height:20px;'></div></td>
+                                    <td style="background-color: #F5FC03;" WIDTH="50" HEIGHT="50"></td>
+                                    <td  WIDTH="10px"></td>
+                                    <td><p>Serán señaladas con este color aquellas empresas que hayan reiterado faltas menores o hayan incurrido en faltas consideradas graves.</p>
+                                    </td>
+                                </tr>
+                                    <tr>
+                                        <td><div class="estado_1" style='width:30px;height:20px;'></div></td>
+                                        <td style="background-color: #2CB803;" WIDTH="50" HEIGHT="50"></td>
+                                        <td  WIDTH="10px"></td>
+                                        <td><p>Serán señaladas con este color aquellas empresas que hayan presentado toda la información exigida y que esta cumpla mayormente (faltas menores) con los requisitos previstos. </p>
+                                        </td>
+                                    </tr>
                                     <tr>
                                         <td><div class="estado_1" style='width:30px;height:20px;'></div></td>
                                         <td style="background-color: #059E2C;" WIDTH="50" HEIGHT="50"></td>
                                         <td  WIDTH="10px"></td>
-                                        <td><p>Verde: Serán señaladas con este color aquellas empresas que hayan presentado toda la información exigida y que esta cumpla con los requisitos previstos. </p>
+                                        <td><p>Serán señaladas con este color aquellas empresas que hayan presentado toda la información exigida y que esta cumpla con los requisitos previstos. </p>
                                         </td>
                                     </tr>
                                     <tr HEIGHT="10px"></tr>
-                                    <tr>
-                                        <td><div class="estado_3" style='width:30px;height:20px;'></div></td>
-                                        <td style="background-color: #F8A406;" WIDTH="50" HEIGHT="50"></td>
-                                        <td  WIDTH="10px"></td>
-                                        <td><p>Amarillo: Serán señaladas con este color aquellas empresas que hayan reiterado faltas menores o hayan incurrido en faltas consideradas graves (por ej.: certificados de BPS o DGI vencidos).</p>
-                                        </td>
-                                    </tr>
+
                                     <tr HEIGHT="10px"></tr>
-                                    <tr>
-                                        <td><div class="estado_4" style='width:30px;height:20px;'></div></td>
-                                        <td style="background-color: #FC0804;" WIDTH="50" HEIGHT="50"></td>
-                                        <td  WIDTH="10px"></td>
-                                        <td><p>Rojo: Serán señaladas con este color aquellas empresas que hayan reiterado faltas consideradas graves en más de dos ocasiones. También serán señaladas las empresas que no hayan entregado documentación en más de dos períodos consecutivos.</p>
-                                        </td>
-                                    </tr>
+
                             </table>
                         </div>
                     </div>
@@ -422,13 +447,15 @@
                                     <td width="10%">
                                         @if ( $tercerizada->ESTADO  == 0)
                                             @elseif ($tercerizada->ESTADO  == 1)
-                                                <input type="color" value="#059E2C">
+                                                <input type="color" value="#2CB803" disabled>
                                             @elseif ($tercerizada->ESTADO  == 2)
-                                                <input type="color" value="#FCD604">
+                                                <input type="color" value="#F5FC03" disabled>
                                             @elseif ($tercerizada->ESTADO  == 3)
-                                                <input type="color" value="#F8A406">
+                                                <input type="color" value="#FB1304" disabled>
                                             @elseif ($tercerizada->ESTADO  == 4)
-                                                <input type="color" value="#FC0804">
+                                                <input type="color" value="#BE0D02" disabled>
+                                            @elseif ($tercerizada->ESTADO  == 5)
+                                                <input type="color" value="#4FF309" disabled>
                                         @endif
                                     </td>
                                     <td width="90%">

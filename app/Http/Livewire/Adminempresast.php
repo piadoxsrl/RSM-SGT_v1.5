@@ -214,7 +214,7 @@ class Adminempresast extends Component
         $this->validate($this->rules, $this->message, $data);
         //Registrar datos de Empresa
         $this->estado = 1;
-        Empresat::create( [
+        Empresa::create( [
             'nombre' =>  mb_strtoupper($this->nombre),
             'rut' =>  $this->rut,
             'razon' =>  mb_strtoupper($this->razon),
@@ -223,6 +223,22 @@ class Adminempresast extends Component
             'clave' =>  $this->clave,
             'tipo' =>  $this->tipo,
             'nro_poliza' =>  $this->nro_poliza,
+            'estado' =>  $this->estado,
+            'id_cli' =>  $this->id_empresa,
+            'user_id' => auth()->user()->id,
+        ]);
+        $empresa = Empresa::where('nombre', $this->nombre)->first();
+
+        Empresat::create( [
+            'id' => $empresa->id,
+            'nombre' =>  mb_strtoupper($this->nombre),
+            'rut' =>  $this->rut,
+            'razon' =>  mb_strtoupper($this->razon),
+            'seccion' =>  mb_strtoupper($this->seccion),
+            'usuario' =>  mb_strtoupper($this->usuario),
+            'clave' =>  $this->clave,
+            'tipo' =>  $this->tipo,
+            'nro_poliza' =>  $empresa->id,
             'estado' =>  $this->estado,
             'id_cli' =>  $this->id_empresa,
             'user_id' => auth()->user()->id,

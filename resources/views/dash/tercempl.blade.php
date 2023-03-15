@@ -64,15 +64,15 @@
                                                                 @if ( $tercerempleado->estado  == 0)
 
                                                                 @elseif ($tercerempleado->estado  == 1)
-                                                                    <input type="color" value="#2CB803">
+                                                                    <input type="color" value="#2CB803" disabled>
                                                                 @elseif ($tercerempleado->estado  == 5)
-                                                                    <input type="color" value="#4FF309">
+                                                                    <input type="color" value="#4FF309" disabled>
                                                                 @elseif ($tercerempleado->estado  == 2)
-                                                                    <input type="color" value="#F5FC03">
+                                                                    <input type="color" value="#F5FC03" disabled>
                                                                 @elseif ($tercerempleado->estado  == 3)
-                                                                    <input type="color" value="#FB1304">
+                                                                    <input type="color" value="#FB1304" disabled>
                                                                 @elseif ($tercerempleado->estado  == 4)
-                                                                    <input type="color" value="#BE0D02">
+                                                                    <input type="color" value="#BE0D02" disabled>
                                                                 @endif
                                                         </td>
                                                         <td>

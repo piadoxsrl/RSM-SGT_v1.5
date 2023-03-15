@@ -93,6 +93,11 @@ class Adminusers extends Component
                 # code...
                 $roles = Role::all();
                 $empresasc = null;
+                /*$empresas = Empresa::withTrashed()
+                    ->join('empresats', 'empresas.id', '=', 'empresats.id_cli')
+                    ->select("empresas.*", "empresas.id as idcliente", "empresas.nombre as cliente", "empresas.tipo as tipocli")
+                    ->orderby('empresats.id')
+                    ->get();*/
                 $empresas = Empresa::all();
                 $empresats = Empresa::all()->where('tipo', 1);
                 $empresacs = Empresa::all()->where('tipo', 0);

@@ -452,15 +452,15 @@
                                     <td width="10%">
                                         @if ( $tercerizada->ESTADO  == 0)
                                             @elseif ($tercerizada->ESTADO  == 1)
-                                                <input type="color" value="#2CB803">
+                                                <input type="color" value="#2CB803" disabled>
                                             @elseif ($tercerizada->ESTADO  == 2)
-                                                <input type="color" value="#F5FC03">
+                                                <input type="color" value="#F5FC03" disabled>
                                             @elseif ($tercerizada->ESTADO  == 3)
-                                                <input type="color" value="#FB1304">
+                                                <input type="color" value="#FB1304" disabled>
                                             @elseif ($tercerizada->ESTADO  == 4)
-                                                <input type="color" value="#BE0D02">
+                                                <input type="color" value="#BE0D02" disabled>
                                             @elseif ($tercerizada->ESTADO  == 5)
-                                                <input type="color" value="#4FF309">
+                                                <input type="color" value="#4FF309" disabled>
                                         @endif
                                     </td>
                                     <td width="90%">

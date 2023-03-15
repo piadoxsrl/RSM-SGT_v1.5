@@ -38,7 +38,7 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">Nombre </th>
                                         <th class="text-uppercase">Slug </th>
                                     </tr>
@@ -47,7 +47,7 @@
                                     @if ($roles->count() > 0)
                                         @foreach($roles as $rol)
                                             <tr>
-                                                <td>{{$rol->id}}</td>
+
                                                 <td>{{$rol->nombre}}</td>
                                                 <td>{{$rol->slug}}</td>
                                             </tr>
