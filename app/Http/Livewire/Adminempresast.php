@@ -6758,9 +6758,11 @@ class Adminempresast extends Component
 
     public function delete()
     {
-        $empresa = Empresat::where('id', $this->empresat_delete_id)->first();
+        $empresat = Empresat::where('id', $this->empresat_delete_id)->first();
+        $empresat->delete();
         //REVISAR PARA COMPROBAR EFECTIVIDAD DE BORRADO DE TERCERIZADA.
-           $empresa->delete();
+        $empresa = Empresa::where('id', $this->empresat_delete_id)->first();
+        $empresa->delete();
            /*
            //LOG DE SISTEMA
            $name = 'AdminUser';
@@ -6796,10 +6798,12 @@ class Adminempresast extends Component
 
     public function restaurar()
     {
-        $empresa = Empresat::withTrashed()
+        $empresat = Empresat::withTrashed()
             ->where('id', $this->empresat_restaurar_id)->first();
-
-           $empresa->restore();
+        $empresat->restore();
+        $empresa = Empresa::withTrashed()
+            ->where('id', $this->empresat_restaurar_id)->first();
+        $empresa->restore();
            /*
            //LOG DE SISTEMA
            $name = 'AdminUser';
