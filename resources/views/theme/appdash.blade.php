@@ -57,7 +57,9 @@
         <link rel="stylesheet" type="text/css" href="{{asset('assets/css/pikaday.css')}}">
         <!-- DATATABLE-->
         <link rel="stylesheet" type="text/css" href="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.css')}}"/>
-            <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+        <script type="text/javascript" language="javascript" src="{{asset('assets/dash/dist/extra-libs/DataTables/dataTables.js')}}"></script>
+
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
         <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
         <!--[if lt IE 9]>
         <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
@@ -174,7 +176,7 @@
 
 
         @yield("contenido")
-        @include("theme.asidelat")
+
         <!-- ============================================================== -->
         <!-- footer -->
         <!-- ============================================================== -->
@@ -394,9 +396,10 @@
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
+                        stateSave: true,
                         dom: 'Bfrtip',
                         buttons: [
-                            'copy', 'csv', 'excel', 'pdf',
+                            'copy', 'csv', 'excel'
 
                         ],
                         language: {
@@ -420,9 +423,10 @@
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
+                        stateSave: true,
                         dom: 'Bfrtip',
                         buttons: [
-                            'copy', 'csv', 'excel', 'pdf'
+                            'copy', 'csv', 'excel'
                         ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
@@ -445,9 +449,10 @@
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
+                        stateSave: true,
                         dom: 'Bfrtip',
                         buttons: [
-                            'copy', 'csv', 'excel', 'pdf'
+                            'copy', 'csv', 'excel'
                         ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
@@ -469,6 +474,7 @@
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
+                        stateSave: true,
                         dom: 'Bfrtip',
 
                         language: {
@@ -709,7 +715,7 @@
                         "responsive": true,
                         dom: 'Bfrtip',
                         buttons: [
-                            'copy', 'csv', 'excel', 'pdf'
+                            'copy', 'csv', 'excel'
                         ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
@@ -732,6 +738,7 @@
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
+                        stateSave: true,
 
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
@@ -754,7 +761,7 @@
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
-
+                        stateSave: true,
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -776,9 +783,10 @@
                         "info": true,
                         "autoWidth": true,
                         "responsive": true,
+                        stateSave: true,
                         dom: 'Bfrtip',
                         buttons: [
-                            'copy', 'csv', 'excel', 'pdf',
+                            'copy', 'csv', 'excel'
 
                         ],
                         language: {
@@ -789,42 +797,7 @@
             } );
 
         </script>
-        <script>
-            /****************************************
-             *       Basic Table                   *
-             ****************************************/
-            $(document).ready(function() {
-                $('#zero_configajax').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
-                        "paging": true,
-                        "searching": true,
-                        "ordering": true,
-                        "info": true,
-                        "autoWidth": false,
-                        "responsive": true,
-                        'processing': true,
-                        'serverSide': true,
-                        "ajax": "{{route('getEmployees')}}",
-                        'columns': [
-                            { data: 'NOMBRE' },
-                            { data: 'APELLIDO' },
-                            { data: 'CI' },
-                            { data: 'NOMBRE_EMPRESA' },
-                            { data: 'INGRESO' },
-                            { data: 'EGRESO' },
-                        ],
-                        dom: 'Bfrtip',
-                        buttons: [
-                            'copy', 'csv', 'excel', 'pdf',
-                        ],
-                        language: {
-                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
-                        }
 
-                });
-            } );
-
-        </script>
 </body>
 
 </html>

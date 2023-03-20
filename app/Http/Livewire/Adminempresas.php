@@ -19,9 +19,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|unique:App\Models\Empresa,usuario|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
@@ -30,9 +28,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
@@ -41,9 +37,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
@@ -52,9 +46,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
@@ -63,9 +55,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|unique:App\Models\Empresa,usuario|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
@@ -79,13 +69,7 @@ class Adminempresas extends Component
         'rut.alfanumeric' => 'Solamente pueden ser caracteres numéricos.',
         'razon.required' => 'Campo Razón es requerido.',
         'razon.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'seccion.required' => 'Campo Sección es requerido.',
-        'seccion.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'usuario.required' => 'Campo Usuario es requerido.',
-        'usuario.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'usuario.unique' => 'El Usuario ya existe.',
-        'clave.required' => 'Campo Clave es requerido.',
-        'clave.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
+
         'nro_poliza.required' => 'Campo Nro. Póliza es requerido.',
         'nro_poliza.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
         'tipo.required' => 'Campo Tipo es requerido.',
@@ -97,9 +81,7 @@ class Adminempresas extends Component
         $this->nombre = null;
         $this->rut = null;
         $this->razon = null;
-        $this->seccion = null;
-        $this->usuario = null;
-        $this->clave = null;
+
         $this->tipo = null;
         $this->nro_poliza = null;
         $this->estado = null;
@@ -116,12 +98,7 @@ class Adminempresas extends Component
         'rut.alfanumeric' => 'Solamente pueden ser caracteres numéricos.',
         'razon.required' => 'Campo Razón es requerido.',
         'razon.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'seccion.required' => 'Campo Sección es requerido.',
-        'seccion.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'usuario.required' => 'Campo Usuario es requerido.',
-        'usuario.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'clave.required' => 'Campo Clave es requerido.',
-        'clave.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
+
         'nro_poliza.required' => 'Campo Nro. Póliza es requerido.',
         'nro_poliza.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
         'tipo.required' => 'Campo Tipo es requerido.',
@@ -130,9 +107,7 @@ class Adminempresas extends Component
             'nombre' => 'required|min:3|max:50|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
             'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'usuario' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
             'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
             'tipo' => 'required'
         ], $message);
@@ -144,9 +119,7 @@ class Adminempresas extends Component
         $this->nombre = '';
         $this->rut = '';
         $this->razon = '';
-        $this->seccion = '';
-        $this->usuario = '';
-        $this->clave = '';
+
         $this->tipo = '';
         $this->nro_poliza = '';
     }
@@ -184,9 +157,7 @@ class Adminempresas extends Component
             $this->nombre,
             $this->rut,
             $this->razon,
-            $this->seccion,
-            $this->usuario,
-            $this->clave,
+
             $this->tipo,
             $this->nro_poliza,
             $this->estado
@@ -199,9 +170,7 @@ class Adminempresas extends Component
             'nombre' =>  $this->nombre,
             'rut' =>  $this->rut,
             'razon' =>  $this->razon,
-            'seccion' =>  $this->seccion,
-            'usuario' =>  $this->usuario,
-            'clave' =>  $this->clave,
+
             'tipo' =>  $this->tipo,
             'nro_poliza' =>  $this->nro_poliza,
             'estado' =>  $this->estado,
@@ -244,9 +213,7 @@ class Adminempresas extends Component
         $this->nombre =  $empresa->nombre;
         $this->rut =  $empresa->rut;
         $this->razon =  $empresa->razon;
-        $this->seccion =  $empresa->seccion;
-        $this->usuario =  $empresa->usuario;
-        $this->clave =  $empresa->clave;
+
         $this->tipo =  $empresa->tipo;
         $this->nro_poliza =  $empresa->nro_poliza;
         if($empresa->estado == 1)

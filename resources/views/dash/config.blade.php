@@ -59,14 +59,14 @@
                                              <div class="checkbox checkbox-primary">
                                                     <input class="styled" name="documento[]" type="checkbox" value="{{ $documento->id }}" id="documento[]" checked>
                                                     <label class="form-check-label" for="configCheckDom">
-                                                        {{ $documento->id }} - {{ $documento->tipo_documento }}
+                                                         {{ $documento->tipo_documento }}
                                                     </label>
                                             </div>
                                         @else
                                             <div class="checkbox checkbox-primary">
                                                 <input class="styled" name="documento[]" type="checkbox" value="{{ $documento->id }}" id="documento[]">
                                                 <label class="form-check-label" for="configCheckDom">
-                                                    {{ $documento->id }} - {{ $documento->tipo_documento }}
+                                                     {{ $documento->tipo_documento }}
                                                 </label>
                                             </div>
                                         @endif
@@ -113,14 +113,14 @@
                                              <div class="form-check">
                                                     <input class="checkbox checkbox-primary" name="control[]" type="checkbox" value="{{ $control->id }}" id=".control[]" checked>
                                                     <label class="form-check-label" for="configCheckCon">
-                                                        {{ $control->id }} - {{ $control->tipo_control }}
+                                                         {{ $control->tipo_control }}
                                                     </label>
                                             </div>
                                         @else
                                             <div class="form-check">
                                                 <input class="checkbox checkbox-primary" name="control[]" type="checkbox" value="{{ $control->id }}" id=".control[]">
                                                 <label class="form-check-label" for="configCheckCon">
-                                                    {{ $control->id }} - {{ $control->tipo_control }}
+                                                     {{ $control->tipo_control }}
                                                 </label>
                                             </div>
                                         @endif
@@ -185,9 +185,9 @@
                                                 @foreach($empresasper as $empresasp)
 
                                                     <div class="form-check" id="listado">
-                                                        <input class="form-check-input" name="empresasp[]" type="checkbox" value="{{ $empresasp->id }}" id=".empresasp[]">
+                                                        <input class="checkbox checkbox-primary" name="empresasp[]" type="checkbox" value="{{ $empresasp->id }}" id=".empresasp[]">
                                                         <label class="form-check-label" for="configCheckPer">
-                                                            {{ $empresasp->id }} - {{ $empresasp->nombre }}
+                                                            {{ $empresasp->nombre }}
                                                         </label>
                                                     </div>
 

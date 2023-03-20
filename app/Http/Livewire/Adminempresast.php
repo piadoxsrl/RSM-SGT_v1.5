@@ -5,12 +5,12 @@ namespace App\Http\Livewire;
 use Livewire\Component;
 use App\Models\Empresat;
 use App\Models\Empresa;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
 class Adminempresast extends Component
 {
-    public $nombre, $rut, $razon, $empresat_restaurar_id,  $empresa_delete_id, $id_empresa, $id_cli, $seccion, $usuario, $clave, $tipo, $nro_poliza, $estado, $edit_empresat_id, $edit_empresat_name, $empresat_delete_id, $empresat_restaura_id, $empresat_config_id;
+    public $nombre, $rut, $razon, $seccion, $empresat_restaurar_id, $empresa_delete_id, $id_empresa, $usuario, $id_cli, $clave, $tipo, $nro_poliza, $estado, $edit_empresat_id, $edit_empresat_name, $empresat_delete_id, $empresat_restaura_id, $empresat_config_id;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
@@ -20,9 +20,7 @@ class Adminempresast extends Component
         'nombre' => 'required|min:3|max:30|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|unique:App\Models\Empresa,usuario|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
@@ -32,9 +30,7 @@ class Adminempresast extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
@@ -44,9 +40,7 @@ class Adminempresast extends Component
         'nombre' => 'required|min:3|max:30|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
@@ -56,9 +50,7 @@ class Adminempresast extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
@@ -68,9 +60,7 @@ class Adminempresast extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'usuario' => 'required|unique:App\Models\Empresa,usuario|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
         'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
@@ -85,13 +75,7 @@ class Adminempresast extends Component
         'rut.alfanumeric' => 'Solamente pueden ser caracteres numéricos.',
         'razon.required' => 'Campo Razón es requerido.',
         'razon.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'seccion.required' => 'Campo Sección es requerido.',
-        'seccion.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'usuario.required' => 'Campo Usuario es requerido.',
-        'usuario.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'usuario.unique' => 'El Usuario ya existe.',
-        'clave.required' => 'Campo Clave es requerido.',
-        'clave.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
+
         'nro_poliza.required' => 'Campo Nro. Póliza es requerido.',
         'nro_poliza.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
         'tipo.required' => 'Campo Tipo es requerido.',
@@ -126,12 +110,7 @@ class Adminempresast extends Component
         'rut.alfanumeric' => 'Solamente pueden ser caracteres numéricos.',
         'razon.required' => 'Campo Razón es requerido.',
         'razon.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'seccion.required' => 'Campo Sección es requerido.',
-        'seccion.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'usuario.required' => 'Campo Usuario es requerido.',
-        'usuario.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'clave.required' => 'Campo Clave es requerido.',
-        'clave.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
+
         'nro_poliza.required' => 'Campo Nro. Póliza es requerido.',
         'nro_poliza.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
         'tipo.required' => 'Campo Tipo es requerido.',
@@ -141,9 +120,7 @@ class Adminempresast extends Component
             'nombre' => 'required|min:3|max:50|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
             'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'seccion' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'usuario' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'clave' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+
             'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
             'tipo' => 'required',
             'id_empresa' => 'required'
@@ -172,10 +149,11 @@ class Adminempresast extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
-                $date = Carbon::now();
-                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-                session(['hoy' => $hoy]);
-                $empresas = Empresa::where('tipo', 0)
+                //$data = Empresat::all();
+                //$empresas = Empresa::withTrashed()->where('tipo', 0)->get();
+                $empresas = DB::table('empresas')
+                    ->where('tipo', 0)
+                    ->whereNull('deleted_at')
                     ->get();
                 $data = Empresat::withTrashed()
                     ->join("empresas", "empresas.id", "=", "empresats.id_cli")
@@ -219,9 +197,7 @@ class Adminempresast extends Component
             'rut' =>  $this->rut,
             'razon' =>  mb_strtoupper($this->razon),
             'seccion' =>  mb_strtoupper($this->seccion),
-            'usuario' =>  mb_strtoupper($this->usuario),
-            'clave' =>  $this->clave,
-            'tipo' =>  $this->tipo,
+
             'nro_poliza' =>  $this->nro_poliza,
             'estado' =>  $this->estado,
             'id_cli' =>  $this->id_empresa,
@@ -234,9 +210,7 @@ class Adminempresast extends Component
             'nombre' =>  mb_strtoupper($this->nombre),
             'rut' =>  $this->rut,
             'razon' =>  mb_strtoupper($this->razon),
-            'seccion' =>  mb_strtoupper($this->seccion),
-            'usuario' =>  mb_strtoupper($this->usuario),
-            'clave' =>  $this->clave,
+
             'tipo' =>  $this->tipo,
             'nro_poliza' =>  $empresa->id,
             'estado' =>  $this->estado,
@@ -258,6 +232,7 @@ class Adminempresast extends Component
         $this->dispatchBrowserEvent('close-modal-empresat');
         return redirect()->to('/admempresast');
     }
+
     public function crearempresa()
     {
         $this->resetValidation();
@@ -281,9 +256,7 @@ class Adminempresast extends Component
         $this->nombre =  $empresa->nombre;
         $this->rut =  $empresa->rut;
         $this->razon =  $empresa->razon;
-        $this->seccion =  $empresa->seccion;
-        $this->usuario =  $empresa->usuario;
-        $this->clave =  $empresa->clave;
+
         $this->tipo =  $empresa->tipo;
         $this->nro_poliza =  $empresa->nro_poliza;
         $this->id_cli = $empresa->id_cli;
@@ -6729,6 +6702,15 @@ class Adminempresast extends Component
         f:
         $empresa->id_cli = $this->id_empresa;
         $empresa->save();
+        //PARA Empresa
+        $empresac = Empresa::where('id', $this->edit_empresat_id)->first();
+        $empresac->nombre = $this->nombre;
+        $empresac->rut = $this->rut;
+        $empresac->razon = $this->razon;
+        $empresac->tipo = $this->tipo;
+        $empresac->nro_poliza = $this->nro_poliza;
+        $empresac->estado = $estado;
+        $empresac->save();
 
         //Limpiar
         $this->resetInputs();
@@ -6758,11 +6740,11 @@ class Adminempresast extends Component
 
     public function delete()
     {
-        $empresat = Empresat::where('id', $this->empresat_delete_id)->first();
-        $empresat->delete();
+        $empresa = Empresat::where('id', $this->empresat_delete_id)->first();
+        $empresac = Empresa::where('id', $this->empresat_delete_id)->first();
         //REVISAR PARA COMPROBAR EFECTIVIDAD DE BORRADO DE TERCERIZADA.
-        $empresa = Empresa::where('id', $this->empresat_delete_id)->first();
-        $empresa->delete();
+           $empresa->delete();
+           $empresac->delete();
            /*
            //LOG DE SISTEMA
            $name = 'AdminUser';
@@ -6798,12 +6780,12 @@ class Adminempresast extends Component
 
     public function restaurar()
     {
-        $empresat = Empresat::withTrashed()
+        $empresa = Empresat::withTrashed()
             ->where('id', $this->empresat_restaurar_id)->first();
-        $empresat->restore();
-        $empresa = Empresa::withTrashed()
+        $empresac = Empresa::withTrashed()
             ->where('id', $this->empresat_restaurar_id)->first();
-        $empresa->restore();
+           $empresa->restore();
+           $empresac->restore();
            /*
            //LOG DE SISTEMA
            $name = 'AdminUser';

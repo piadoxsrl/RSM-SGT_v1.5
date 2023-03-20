@@ -36,7 +36,14 @@ class DashController extends Controller
         $countuser = User::where('estado','=','1')->count();
         $empclientes = Empresa::where('tipo','=','0')->count();
         $emptercera = Empresat::all()->count();
-        $empleados = Empleado::all()->count();
+        //$empleados = Empleado::all()->count();
+        $empleados = Empleado::withTrashed()
+                ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                ->whereNull('empresats.deleted_at')
+                ->orderby('empleado_empresas.id')
+                ->count();
         $date = Carbon::now();
         $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
         session(['hoy' => $hoy]);

@@ -65,7 +65,7 @@ class ConfigempresaController extends Controller
         $empresa = Empresa::find($id_empresa);
         //return dd($id_empresa)->json_encode();
         session()->flash('message', 'Se ha configurado los Tipo de Documentos a la Empresa Cliente: '. $empresa->nombre);
-        return redirect()->to('/admempresas');
+        return redirect()->to('/configempresac/'. $id_empresa);
     }
 
     public function storeformcon(Request $request)
@@ -88,7 +88,7 @@ class ConfigempresaController extends Controller
         $empresa = Empresa::find($id_empresa);
         //return dd($id_empresa)->json_encode();
         session()->flash('message', 'Se ha configurado los Tipo de Controles a la Empresa Cliente: '. $empresa->nombre);
-        return redirect()->to('/admempresas');
+        return redirect()->to('/configempresac/'. $id_empresa);
     }
 
     public function storeperempresa(Request $request)

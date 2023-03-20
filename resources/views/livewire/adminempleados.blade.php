@@ -91,7 +91,7 @@
                             <div class="clearfix"></div>
                             <div class="row">
                                 <div class="pt-2 col-12 d-flex justify-content-center">
-                                    {{ $empleados->appends(request()->query())->links() }}
+                                   {{ $empleados->appends(request()->query())->links() }}
                                 </div>
                             </div>
 
@@ -399,6 +399,7 @@
     $(document).ready(function(){
         $('[data-toggle="tooltip"]').tooltip();
     });
+
     </script>
 
 

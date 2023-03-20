@@ -142,33 +142,9 @@
                             @enderror
                         </div>
                     </div>
-                    <div class="form-group row">
-                        <label for="seccion" class="col-3">Sección:</label>
-                        <div class="col-9">
-                            <input type="text" id="seccion" autocomplete="off" class="form-control" wire:model.lazy="seccion">
-                            @error('seccion')
-                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label for="usuario" class="col-3">Usuario:</label>
-                        <div class="col-9">
-                            <input type="text" id="usuario" autocomplete="off" class="form-control" wire:model.lazy="usuario">
-                            @error('usuario')
-                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label for="clave" class="col-3">Clave:</label>
-                        <div class="col-9">
-                            <input type="text" id="clave" autocomplete="off" class="form-control" wire:model.lazy="clave">
-                            @error('clave')
-                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
+
+
+
                     <div class="form-group row">
                         <label for="tipo" id="tipo" class="col-3">Tipo:</label>
                         <div class="col-9">
@@ -245,33 +221,8 @@
                             @enderror
                         </div>
                     </div>
-                    <div class="form-group row">
-                        <label for="seccion" class="col-3">Sección:</label>
-                        <div class="col-9">
-                            <input type="text" autocomplete="off" id="seccion" class="form-control" wire:model.lazy="seccion">
-                            @error('seccion')
-                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label for="usuario" class="col-3">Usuario:</label>
-                        <div class="col-9">
-                            <input type="text" autocomplete="off" id="usuario" class="form-control" wire:model.lazy="usuario">
-                            @error('usuario')
-                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label for="clave" class="col-3">Clave:</label>
-                        <div class="col-9">
-                            <input type="text" autocomplete="off" id="clave" class="form-control" wire:model.lazy="clave">
-                            @error('clave')
-                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
+
+
                     <div class="form-group row">
                         <label for="tipo" id="tipo" class="col-3">Tipo:</label>
                         <div class="col-9">

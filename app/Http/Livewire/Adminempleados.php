@@ -26,24 +26,12 @@ class Adminempleados extends Component
 
     use WithPagination;
     protected $paginationTheme = 'bootstrap';
-    public $Buscar = '';
-
-    protected $queryString = ['Buscar'];
-
-    public function updatingSearch()
-    {
-        $this->resetPage('page');
-        $this->emit('refreshComponent');
-    }
 
     public  $empleado, $edit_empleado_id, $edit_empleado_nombre, $empleado_restaurar_id, $empleado_delete_id, $ci, $nombre, $apellido, $sug_laudo, $sug_carne_salud, $sug_lic_conducir, $fecha_ingreso, $fecha_egreso, $cargo, $id_empresa;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
-        'links' => 'render',
     ];
-
-
 
     protected $rules = [
         'ci' => 'required|min:3|max:30|unique:App\Models\Empleado,ci|regex:/^[0-9\s]+$/u',
@@ -137,82 +125,6 @@ class Adminempleados extends Component
         ], $message);
     }
 
-    /*
-   AJAX request
-   */
-   public function getEmployees(Request $request){
-
-    ## Read value
-    $draw = $request->get('draw');
-    $start = $request->get("start");
-    $rowperpage = $request->get("length"); // Rows display per page
-
-    $columnIndex_arr = $request->get('order');
-    $columnName_arr = $request->get('columns');
-    $order_arr = $request->get('order');
-    $search_arr = $request->get('search');
-
-    $columnIndex = $columnIndex_arr[0]['column']; // Column index
-    $columnName = $columnName_arr[$columnIndex]['data']; // Column name
-    $columnSortOrder = $order_arr[0]['dir']; // asc or desc
-    $searchValue = $search_arr['value']; // Search value
-
-    // Total records
-    $totalRecords = Empleado::select('count(*) as allcount')->count();
-    $totalRecordswithFilter = Empleado::select('count(*) as allcount')->where('name', 'like', '%' .$searchValue . '%')->count();
-
-    // Fetch records
-    $records = Empleado::withTrashed()
-                ->where('empleados.nombre', 'like', '%' .$searchValue . '%')
-                ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
-                ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at",
-                "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA",
-                "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO",
-                "empleado_empresas.egreso AS EGRESO")
-                ->orderby($columnName,$columnSortOrder)
-                ->skip($start)
-                ->take($rowperpage)
-                ->get();
-
-    /*$records = Employees::orderBy($columnName,$columnSortOrder)
-      ->where('employees.name', 'like', '%' .$searchValue . '%')
-      ->select('employees.*')
-      ->skip($start)
-      ->take($rowperpage)
-      ->get();*/
-
-    $data_arr = array();
-
-    foreach($records as $record){
-       $ID_EMPLEADO = $record->ID_EMPLEADO;
-       $NOMBRE = $record->NOMBRE;
-       $APELLIDO = $record->APELLIDO;
-       $CI = $record->CI;
-       $INGRESO = $record->INGRESO;
-       $EGRESO = $record->EGRESO;
-
-       $data_arr[] = array(
-         "ID_EMPLEADO" => $ID_EMPLEADO,
-         "NOMBRE" => $NOMBRE,
-         "APELLIDO" => $APELLIDO,
-         "CI" => $CI,
-         "INGRESO" => $INGRESO,
-         "EGRESO" => $EGRESO
-       );
-    }
-
-    $response = array(
-       "draw" => intval($draw),
-       "iTotalRecords" => $totalRecords,
-       "iTotalDisplayRecords" => $totalRecordswithFilter,
-       "aaData" => $data_arr
-    );
-
-    echo json_encode($response);
-    exit;
-  }
-
     //Render
     public function render()
     {
@@ -225,16 +137,16 @@ class Adminempleados extends Component
                 session(['hoy' => $hoy]);
                 //$data = Empleado::all();
                 //$empresas = Empresat::all();
-                $empresas = DB::table('empresats')->get();
+                //$empresas = DB::table('empresats')->get();
+                $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
                 $data = Empleado::withTrashed()
                 ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                 ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                ->whereNull('empresats.deleted_at')
                 ->orderby('empleado_empresas.id')
-                ->paginate(10);
-
+                ->paginate(20);
                 return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas])->layout('livewire.layouts.base');
-
             }
             else {
                 # code...

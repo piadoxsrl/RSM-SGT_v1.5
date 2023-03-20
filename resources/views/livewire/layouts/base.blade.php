@@ -55,12 +55,9 @@
     <!--PIKADAY-->
     <link rel="stylesheet" type="text/css" href="{{asset('assets/css/pikaday.css')}}">
     <!-- DATATABLE-->
-    <link rel="stylesheet" type="text/css"
-        href="{{asset('assets/dash/assets/node_modules/datatables.net-bs4/css/dataTables.bootstrap4.css')}}">
-    <link rel="stylesheet" type="text/css"
-        href="{{asset('assets/dash/assets/node_modules/datatables.net-bs4/css/responsive.dataTables.min.css')}}">
     <link rel="stylesheet" type="text/css" href="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.css')}}"/>
-        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <script type="text/javascript" language="javascript" src="{{asset('assets/dash/dist/extra-libs/DataTables/dataTables.js')}}"></script>
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!--[if lt IE 9]>
     <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
@@ -354,9 +351,10 @@
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
+                        stateSave: true,
                         dom: 'Bfrtip',
                         buttons: [
-                            'copy', 'csv', 'excel', 'pdf'
+                            'copy', 'csv', 'excel'
                         ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
@@ -379,9 +377,10 @@
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
+                        stateSave: true,
                         dom: 'Bfrtip',
                         buttons: [
-                            'copy', 'csv', 'excel', 'pdf'
+                            'copy', 'csv', 'excel'
                         ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
@@ -397,6 +396,63 @@
              ****************************************/
             $(document).ready(function() {
                 $('#zero_configempl').DataTable({
+                        lengthMenu: [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        paging: false,
+                        searching: true,
+                        ordering: true,
+                        info: false,
+                        autoWidth: false,
+                        responsive: true,
+                        lengthChange: true,
+
+                        pageLength: 10,
+                        pagingType: 'first_last_numbers',
+
+                        stateSave: true,
+                        searchPanes:{
+                            layout: 'columns-4',
+                            viewTotal: true,
+                            columns: [5, 8, 9, 6],
+                        },
+                        dom: 'Bfrtip',
+                        buttons: [
+                            'copyHtml5',
+                            'excelHtml5',
+                        ],
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        },
+                        initComplete: function () {
+                            $(".buttons-pdf").html("<span class='fa fa-file-pdf-o'/>")
+                            $(".buttons-pdf").addClass("btn btn-danger");
+                            $(".buttons-pdf").attr("title", "Exportar a PDF");
+                            $(".buttons-pdf").tooltip({
+                            placement:'right',
+                                            });
+                            $('.buttons-excel').html('<span class="fa fa-file-excel-o" />')
+                            $('.buttons-excel').addClass("btn btn-success");
+                            $(".buttons-excel").attr("title", "Exportar a Excel");
+                            $(".buttons-excel").tooltip({
+                            placement:'bottom',
+                                            });
+                            $('.buttons-copy').html('<span class="fa fa-copy" />')
+                            $('.buttons-copy').addClass("btn btn-info");
+                            $(".buttons-copy").attr("title", "Copiar al Portapapeles");
+                            $(".buttons-copy").tooltip({
+                            placement:'bottom',
+                            });
+                    }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_prueba').DataTable({
                         "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
                         "paging": false,
                         "searching": true,
@@ -404,14 +460,35 @@
                         "info": false,
                         "autoWidth": false,
                         "responsive": true,
-                        dom: 'Bfrtip',
-                        buttons: [
-                            'copy', 'excel', 'pdf'
+                        stateSave: true,
+                        dom: 'BPfrtip',
+                            buttons: [
+                                    'copyHtml5',
+                                    'excelHtml5'
                         ],
+                        "order": [[ 0, "desc" ]],
+                        columns: [{ type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: true},
+                                            { type: null, orderable: true, searchable: true, visible: true},
+                                            { type: null, orderable: true, searchable: true, visible: true},
+                                            { type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: false},
+                                        { type: null, orderable: true, searchable: true, visible: false}],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        },
+                        lengthChange: true,
+                        pageLength: 10,
+                        pagingType: 'first_last_numbers',
+                        stateSave: false,
+                        searchPanes:{
+                            layout: 'columns-4',
+                            viewTotal: true,
+                            columns: [5, 8, 9, 6],
                         }
-
                 });
             } );
 
@@ -429,9 +506,10 @@
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
+                        stateSave: true,
                         dom: 'Bfrtip',
                         buttons: [
-                            'copy', 'csv', 'excel', 'pdf'
+                            'copy', 'csv', 'excel'
                         ],
                         "processing": true,
                         "serverSide": true,
@@ -462,41 +540,139 @@
         </script>
         <script>
             /****************************************
-             *       Basic Table                   *
+             *       Basic Table AJAX               *
              ****************************************/
-            $(document).ready(function() {
-                $('#zero_configajax').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
-                        "paging": true,
-                        "searching": true,
-                        "ordering": true,
-                        "info": true,
-                        "autoWidth": false,
-                        "responsive": true,
-                        'processing': true,
-                        'serverSide': true,
-                        "ajax": {
-                            "url": "{{route('getEmployees')}}",
-                            },
-                        'columns': [
-                            { data: 'NOMBRE' },
-                            { data: 'APELLIDO' },
-                            { data: 'CI' },
-                            { data: 'NOMBRE_EMPRESA' },
-                            { data: 'INGRESO' },
-                            { data: 'EGRESO' },
-                        ],
-                        dom: 'Bfrtip',
-                        buttons: [
-                            'copy', 'csv', 'excel', 'pdf',
-                        ],
-                        language: {
+            $(document).ready(function(){
+                $('#datatableajax').DataTable({
+                    "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                    "paging": true,
+                    "searching": true,
+                    "ordering": true,
+                    "info": true,
+                    "autoWidth": false,
+                    "responsive": true,
+                    stateSave: true,
+                    processing: true,
+                    serverSide: true,
+                    order: [[ 0, "desc" ]],
+                    ajax: "{{ url('empleados-data') }}",
+                    columns: [
+                        { data: 'NOMBRE' },
+                        { data: 'APELLIDO' },
+                        { data: 'CI' },
+                        { data: 'NOMBRE_EMPRESA' },
+                        { data: 'INGRESO' },
+                        { data: 'EGRESO' },
+                        { data: "actions",orderable:false, searchable:false }
+                    ],
+                    dom: 'Bfrtip',
+                    buttons: [
+                            'copy', 'csv', 'excel'
+                    ],
+                    language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
-                        }
-
+                    }
                 });
-            } );
 
+            });
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table EXT               *
+             ****************************************/
+            $(document).ready(function(){
+                $('#Extension').DataTable(
+                    {
+                            dom: 'BPfrtip',
+                            buttons: [
+                                    'copyHtml5',
+                                    'excelHtml5'
+
+                                ],
+                                columnDefs: [ {
+                                    targets: [ 0 ],
+                                    orderData: [ 9, 0 ]
+                                }],
+                                "order": [[ 0, "desc" ]],
+                                columns: [{ type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: true},
+                                            { type: null, orderable: true, searchable: true, visible: true},
+                                            { type: null, orderable: true, searchable: true, visible: true},
+                                            { type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: true},
+                                        { type: null, orderable: true, searchable: true, visible: false},
+                                        { type: null, orderable: true, searchable: true, visible: false}],
+                                info: true,
+                                language:
+                                {
+                                    decimal: '.',
+                                    emptyTable: 'No hay datos disponibles en la tabla',
+                                    info: 'Mostrando_START_ a_END_ de_TOTAL_ filas',
+                                    infoEmpty: 'Mostrando 0 a 0 de 0 filas',
+                                    infoFiltered: '(filtrado de_MAX_ total filas',
+                                    lengthMenu: 'Muestra_MENU_ filas',
+                                    loadingRecords: 'Cargando...',
+                                    paginate:
+                                    {
+                                        first:    'Primero',
+                                        previous: '&laquo; Prev',
+                                        next:     'Prox &raquo;',
+                                        last:     'Ultimo'
+                                    },
+                                    processing: 'Procesando...',
+                                    search: 'Buscar:',
+                                    thousands: ',',
+                                    zeroRecords: 'No se han encontrado resultados',
+                                    aria:
+                                    {
+                                        sortAscending: ': active para ordenar ascendente',
+                                        sortDescending: ': active para ordenar descendente',
+                                        paginate:
+                                        {
+                                            first:    'Ultimo',
+                                            previous: '&laquo; Prev',
+                                            next:     'Prox &raquo;',
+                                            last:     'Ultimo'
+                                        }
+                                    }
+                                },
+                                lengthChange: true,
+                                ordering: true,
+                                pageLength: 10,
+                                paging: true,
+                                pagingType: 'first_last_numbers',
+                                searching: true,
+                                stateSave: false,
+                                searchPanes:{
+                                    layout: 'columns-4',
+                                    viewTotal: true,
+                                    columns: [5, 8, 9, 6],
+                                },
+                                initComplete: function () {
+                                    $(".buttons-pdf").html("<span class='fa fa-file-pdf-o'/>")
+                                    $(".buttons-pdf").addClass("btn btn-danger");
+                                    $(".buttons-pdf").attr("title", "Exportar a PDF");
+                                    $(".buttons-pdf").tooltip({
+                                        placement:'right',
+                                    });
+                                    $('.buttons-excel').html('<span class="fa fa-file-excel-o" />')
+                                    $('.buttons-excel').addClass("btn btn-success");
+                                    $(".buttons-excel").attr("title", "Exportar a Excel");
+                                    $(".buttons-excel").tooltip({
+                                    placement:'bottom',
+                                                    });
+                                    $('.buttons-copy').html('<span class="fa fa-copy" />')
+                                    $('.buttons-copy').addClass("btn btn-info");
+                                    $(".buttons-copy").attr("title", "Copiar al Portapapeles");
+                                    $(".buttons-copy").tooltip({
+                                    placement:'bottom',
+                                    });
+                                }
+                    }
+                );
+            }
         </script>
         <script>
             // Material Date picker
@@ -695,6 +871,7 @@
             }
             });
         </script>
+
 
 </body>
 

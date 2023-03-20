@@ -6,25 +6,9 @@
 
         <nav class="sidebar-nav">
             <ul id="sidebarnav">
-                  <li class="user-pro"> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><span class="hidden-md-down">{{ Auth::user()->name }} &nbsp;<i class=" ti-angle-down"></i></span></a>
-                      <ul aria-expanded="false" class="collapse">
-                          <li><x-jet-dropdown-link style='color: black' href="{{ route('profile.show') }}">
-                              <i class="ti-user"></i> {{ __('Perfil') }}
-                          </x-jet-dropdown-link></li>
 
-                          <li><!-- Authentication -->
-                              <form method="POST" action="{{ route('logout') }}">
-                                  @csrf
-
-                                  <x-jet-dropdown-link style='color: black' href="{{ route('logout') }}" onclick="event.preventDefault();
-                                                          this.closest('form').submit();">
-                                      <i class="mdi mdi-power"></i> {{ __('Logout') }}
-                                  </x-jet-dropdown-link>
-                              </form>
-                          </li>
-                      </ul>
-                  </li>
-                  <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-account-settings-variant"></i><span class="hide-menu">Administrar Usuarios <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
+                  <li>
+                    <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-account-settings-variant"></i><span class="hide-menu">Administrar Usuarios <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                       <ul aria-expanded="false" class="collapse">
                           <li><a href="/adminusers"><i class="icon-people"></i> Usuarios </a></li>
                           <li><a href="/roles"><i class="icons-Affiliate"></i> Roles </a></li>
@@ -212,6 +196,7 @@
               <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-credit-card-multiple"></i><span class="hide-menu">Documentos <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                   <ul aria-expanded="false" class="collapse">
                       <li><a href="/subdocumentos"><i class="icon-cloud-upload"></i> Subir Documentos </a></li>
+                      <li><a href="/documenter"><i class="icon-docs"></i> Documentos </a></li>
                   </ul>
               </li>
               <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-library"></i><span class="hide-menu"> Controles <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>

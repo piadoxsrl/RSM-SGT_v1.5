@@ -50,7 +50,7 @@
                                         <th class="text-uppercase">FECHA</th>
                                         <th class="text-uppercase">EMPRESA | SUBSECCION </th>
                                         <th class="text-uppercase">NOMBRE </th>
-                                        <th class="text-uppercase">ID </th>
+
                                         <th class="text-uppercase">TIPO DOCUMENTO </th>
                                         <th class="text-uppercase">ESTADO </th>
                                         <th class="text-uppercase">ACCIONES </th>
@@ -63,7 +63,7 @@
                                                 <td>{{$documento->mes}}/{{$documento->anio}}</td>
                                                 <td>{{$documento->nombre_empresa}}</td>
                                                 <td>{{$documento->nombre_original}}</td>
-                                                <td>{{$documento->id}}</td>
+
                                                 <td>{{$documento->tipo_documento}}</td>
                                                 <td>@if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
                                                     @elseif ($documento->revisado == 2) <span class="label label-warning">NO VERIFICADO</span>
@@ -96,7 +96,7 @@
                                                         @endforeach
                                                         <a href="/confirmarad/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-success" data-toggle="tooltip" data-placement="top" title="Verificar"></button></a>
                                                         <a href="/eliminar/{{$documento->id}}" onclick="
-                                                            return confirm('¿Está seguro de eliminar el fichero?  Si lo elimina no podrá recuperarlo.Esta seguro de eliminar el fichero')"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar"></button></a>
+                                                            return confirm('¿Está seguro de eliminar el fichero?  Si lo elimina no podrá recuperarlo.')"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar"></button></a>
                                                         @endif
                                                     @if ($documento->revisado == 3)
 

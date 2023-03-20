@@ -49,7 +49,7 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">Tipo Documento </th>
                                         <th class="text-uppercase">Acciones </th>
                                     </tr>
@@ -58,7 +58,7 @@
                                     @if ($tdocumentos->count() > 0)
                                         @foreach($tdocumentos as $tdocumento)
                                             <tr>
-                                                <td>{{$tdocumento->id}}</td>
+
                                                 <td>{{$tdocumento->tipo_documento}}</td>
                                                 <td>
                                                     <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Documento({{ $tdocumento->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Documento"></button>

@@ -121,8 +121,8 @@ class InfoController extends Controller
             return redirect()->to('/infoview/'. $id_cli);
         }
         session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-        return view('/dash.infoview');
-        //return redirect('/infoview/'. $id_cli)->with('error', 'Este Período no tiene informes para mostrar');
+        //return view('/dash.infoview');
+        return redirect('/infoview/'. $id_cli);
 
     }
 

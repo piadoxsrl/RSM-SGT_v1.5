@@ -63,8 +63,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/admdocum', Admindocum::class);
         Route::get('/admcontrol', Admincontrol::class);
         Route::get('/admempleados', Adminempleados::class);
-        Route::post('getEmployees', [Adminempleados::class, 'getEmployees'])->name('getEmployees');
-        //Route::get('/getEmployees', [Adminempleados::class, 'getEmployees']);
+        //RUTAS PARA AJAX
+        Route::get('/empleados-data', [Adminempleados::class, 'getData']);
+        Route::get('/empleados-datos', [Adminempleados::class, 'getEmpleados']);
+        //Route::post('/editEmpleado/{id}', [Adminempleados::class, 'editEmpleado']);
+        //
 
         //Otras Rutas
         Route::get('/configempresac/{id}', [ConfigempresaController::class, 'index']);
@@ -169,6 +172,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::post('/periodo',[RolTercerController::class,'periodo']);
         Route::get('/refresh',[RolTercerController::class,'refresh']);
         Route::get('/ctremperterceriza',[RolTercerController::class,'ctremperterceriza']);
+        Route::get('/documenter',[RolTercerController::class,'documenter']);
         Route::post('/periodoconter',[RolTercerController::class,'periodoconter']);
         Route::get('/tercempltercer/{id}', [RolTercerController::class, 'tercempl']);
     });

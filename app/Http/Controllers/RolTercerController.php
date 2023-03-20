@@ -302,4 +302,19 @@ class RolTercerController extends Controller
         $empleadosegre = DB::select($sqlempledosegre);
         return view('/dash.ctremperterceriza', ['tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
     }
+
+    public function documenter()
+    {
+        $id_user = Auth::user()->id;
+        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name,
+        u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha,
+        u.id_empresa, u.id as id_user FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario
+        LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion
+        WHERE u.id='$id_user'
+        GROUP BY t.id_transaccion ORDER BY fecha ASC";
+        $documentos = DB::select($sqldoc);
+        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+        $permisos = DB::select($sqlpermisos);
+        return view('/dash.documentercer',['documentos'=>$documentos, 'permisos'=>$permisos]);
+    }
 }
