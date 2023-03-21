@@ -64,45 +64,45 @@
                               <div class="col-1">
                               </div>
                               <div class="col-6 card" style="margin-top: 10px">
-                              <form action="/storeDoc" name="UpForm" method="POST" enctype="multipart/form-data" class="card-body">
-                              @csrf
+                                <form action="/storeDoc" name="UpForm" method="POST" enctype="multipart/form-data" class="card-body">
+                                    @csrf
 
-                              <div class="mb-3">
-                                  <select name="tip_doc" id="tip_doc" class="form-select">
-                                      <option selected value="">
-                                          Seleccione tipo del documento
-                                      </option>
-                                      @foreach ($tipo_docs as $documento )
-                                       <option value="{{$documento->id}}">
-                                           <p>{{$documento->documento}}</p>
-                                       </option>
-                                      @endforeach
-                                  </select>
-                                  @error('tip_doc')
-                                      <span class="text-danger">{{ $message }}</span>
-                                  @enderror
-                              </div>
-                              <div class="mb-3">
-                                  <label class="form-label" for="file">Documento:</label>
-                                  <input
-                                      type="file"
-                                      name="file"
-                                      id="file"
-                                      class="form-control @error('file') is-invalid @enderror" multiple>
-                                  @if ($message = Session::get('error'))
-                                      <div class="alert alert-success alert-block">
-                                       <strong>{{ $message }}</strong>
-                                      </div>
-                                  @endif
+                                    <div class="mb-3">
+                                        <select name="tip_doc" id="tip_doc" class="form-select">
+                                            <option selected value="">
+                                                Seleccione tipo del documento
+                                            </option>
+                                            @foreach ($tipo_docs as $documento )
+                                            <option value="{{$documento->id}}">
+                                                <p>{{$documento->documento}}</p>
+                                            </option>
+                                            @endforeach
+                                        </select>
+                                        @error('tip_doc')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="file">Documento:</label>
+                                        <input
+                                            type="file"
+                                            name="files[]"
+                                            placeholder="Escoga archivos"
+                                            class="form-control @error('files') is-invalid @enderror" multiple>
+                                        @if ($message = Session::get('error'))
+                                            <div class="alert alert-success alert-block">
+                                            <strong>{{ $message }}</strong>
+                                            </div>
+                                        @endif
 
-                                  @error('file')
-                                      <span class="text-danger">{{ $message }}</span>
-                                  @enderror
-                              </div>
-                              <div class="mb-3">
-                                  <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
-                              </div>
-                              </form>
+                                        @error('files')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="mb-3">
+                                        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                                    </div>
+                                </form>
                               <a href="/refresh"><button class="mdi mdi-sync"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Cambiar Período"></button></a>
                               </div>
                               <div class="col-4">
