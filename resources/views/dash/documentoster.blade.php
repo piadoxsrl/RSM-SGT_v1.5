@@ -44,7 +44,7 @@
                                         <th class="text-uppercase">FECHA</th>
                                         <th class="text-uppercase">EMPRESA | SUBSECCION </th>
                                         <th class="text-uppercase">NOMBRE </th>
-                                        <th class="text-uppercase">ID </th>
+
                                         <th class="text-uppercase">TIPO DOCUMENTO </th>
                                         <th class="text-uppercase">ESTADO </th>
                                         <th class="text-uppercase">ACCIONES </th>
@@ -57,7 +57,7 @@
                                                 <td>{{$documento->mes}}/{{$documento->anio}}</td>
                                                 <td>{{$documento->nombre_empresa}}</td>
                                                 <td>{{$documento->nombre_original}}</td>
-                                                <td>{{$documento->id}}</td>
+
                                                 <td>{{$documento->tipo_documento}}</td>
                                                 <td>@if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
                                                     @else <span class="label label-info">REVISAR</span>

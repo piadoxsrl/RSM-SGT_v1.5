@@ -140,12 +140,12 @@
                             <table id="zero_confige" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">CI </th>
                                         <th class="text-uppercase">Nombre </th>
                                         <th class="text-uppercase">Ingreso </th>
                                         <th class="text-uppercase">Fecha </th>
-                                        <th class="text-uppercase">Cargo </th>
+
                                         <th class="text-uppercase">HAB </th>
 
                                     </tr>
@@ -154,12 +154,12 @@
 
                                         @foreach($empleados as $empleado)
                                             <tr>
-                                                <td>{{$empleado->id}}</td>
+
                                                 <td>{{$empleado->ci}}</td>
                                                 <td>{{$empleado->nombre}}</td>
                                                 <td>{{$empleado->ingreso}}</td>
                                                 <td>{{$empleado->fecha}}</td>
-                                                <td>{{$empleado->cargo}}</td>
+
                                                 <td>
                                                     <form class="form-horizontal" name="hab" id="hab" method="POST" action="/storeformhab">
                                                         {!! csrf_field() !!}
@@ -196,12 +196,12 @@
                             <table id="zero_configc" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">CI </th>
                                         <th class="text-uppercase">Nombre </th>
                                         <th class="text-uppercase">Ingreso </th>
                                         <th class="text-uppercase">Egreso </th>
-                                        <th class="text-uppercase">Cargo </th>
+
                                         <th class="text-uppercase">HAB </th>
                                     </tr>
                                 </thead>
@@ -209,12 +209,12 @@
 
                                         @foreach($empleadosegre as $empleadoe)
                                             <tr>
-                                                <td>{{$empleadoe->id}}</td>
+
                                                 <td>{{$empleadoe->ci}}</td>
                                                 <td>{{$empleadoe->nombre}}</td>
                                                 <td>{{$empleadoe->ingreso}}</td>
                                                 <td>{{$empleadoe->egreso}}</td>
-                                                <td>{{$empleadoe->cargo}}</td>
+
                                                 <td>
                                                     <form class="form-horizontal" name="hab" id="hab" method="POST" action="/storeformhab">
                                                         {!! csrf_field() !!}

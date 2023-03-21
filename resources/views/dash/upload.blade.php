@@ -88,7 +88,7 @@
                                       type="file"
                                       name="file"
                                       id="file"
-                                      class="form-control @error('file') is-invalid @enderror">
+                                      class="form-control @error('file') is-invalid @enderror" multiple>
                                   @if ($message = Session::get('error'))
                                       <div class="alert alert-success alert-block">
                                        <strong>{{ $message }}</strong>
@@ -114,19 +114,19 @@
                                         @foreach ( $check_list as $check)
 
                                             @if ($check->tipo_id != null)
-                                            <div class="form-check">
-                                                <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}"  checked>
-                                                <label class="form-check-label" for="configCheckDom">
-                                                {{ $check->tipo_id }} - {{ $check->tipo_documento }}
-                                                </label>
-                                            </div>
+                                                <div class="form-check">
+                                                    <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}"  checked>
+                                                    <label class="form-check-label" for="configCheckDom">
+                                                        {{ $check->tipo_documento }}
+                                                    </label>
+                                                </div>
                                             @else
-                                            <div class="form-check">
-                                                <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}">
-                                                <label class="form-check-label" for="configCheckDom">
-                                                {{ $check->tipo_id }} - {{ $check->tipo_documento }}
-                                                </label>
-                                            </div>
+                                                <div class="form-check">
+                                                    <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}">
+                                                    <label class="form-check-label" for="configCheckDom">
+                                                        {{ $check->tipo_documento }}
+                                                    </label>
+                                                </div>
                                             @endif
                                         @endforeach
 

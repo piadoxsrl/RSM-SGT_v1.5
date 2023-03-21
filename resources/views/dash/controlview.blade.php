@@ -46,7 +46,7 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-                                        <th class="text-uppercase">Id </th>
+
                                         <th class="text-uppercase">Tipo Control </th>
                                         <th class="text-uppercase">Visual </th>
                                     </tr>
@@ -55,7 +55,7 @@
                                     @if ($controles->count() > 0)
                                         @foreach($controles as $control)
                                             <tr>
-                                                <td>{{$control->id}}</td>
+
                                                 <td>{{$control->tipo_control}}</td>
                                                 <td>{{$control->visual}}</td>
                                             </tr>

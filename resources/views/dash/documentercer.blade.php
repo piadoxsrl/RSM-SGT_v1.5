@@ -63,7 +63,7 @@
                                                 <td>
                                                     @foreach ($permisos as $permiso)
                                                     @if ($permiso->permiso == 'DOC')
-                                                    <a href="/documentoadvi/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
+                                                    <a href="/documentoadter/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
                                                     @endif
                                                 @endforeach
 

@@ -141,13 +141,11 @@
                                         <th class="text-white text-uppercase bg-success"></th>
                                         <th class="text-white text-uppercase bg-success"></th>
                                         <th class="text-white text-uppercase bg-success"></th>
-                                        <th class="text-white text-uppercase bg-success"></th>
                                         <th class="text-white text-uppercase bg-success" align="center" colspan="3">
                                             SUMARIO TRIMESTRAL DE CUMPLIMIENTO
                                         </th>
                                     </tr>
                                     <tr>
-                                        <th class="text-white text-uppercase bg-success" align="center">ID</th>
                                         <th class="text-white text-uppercase bg-success" align="center">RAZÓN</th>
                                         <th class="text-white text-uppercase bg-success" align="center">RUT</th>
                                         <th class="text-white text-uppercase bg-success" align="center">Cantidad de empleados afectados al servicio de
@@ -314,9 +312,7 @@
                                 <tbody>
                                     @foreach($estadoempresas as $estadoempresa)
                                         <tr>
-                                            <td>
-                                                {{$estadoempresa->id}}
-                                            </td>
+
                                             <td>
                                                 {{$estadoempresa->razon}}
                                             </td>
@@ -504,7 +500,7 @@
                                 <table id="zero_configinfo{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
                                     <thead>
                                         <tr style="background-color: #059E2C;">
-                                            <th class="text-white text-uppercase">ID </th>
+
                                             <th class="text-white text-uppercase">Tipo de documentos </th>
                                             <th class="text-white text-uppercase">Observaciones </th>
                                             <th class="text-white text-uppercase">Acciones </th>
@@ -514,7 +510,7 @@
                                         @foreach($documentos as $documento)
                                             @if ($documento->id_ter === $tercerizada->id_ter)
                                                 <tr>
-                                                    <td>{{$documento->id}}</td>
+
                                                     <td>{{$documento->tipo_documento}}</td>
                                                     <td align="center">
                                                         @if ($documento->valor != "OK")
