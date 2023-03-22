@@ -43,13 +43,13 @@ class DocumentoController extends Controller
 
     public function documentos()
     {
-        $sqldoc ="SELECT e.deleted_at, t.id_transaccion, e.nombre AS nombre_empresa, u.name,
+        $sqldoc ="SELECT e.deleted_at, e.id, t.id_transaccion, e.nombre AS nombre_empresa, u.name,
         u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha
         FROM transacciones t
         LEFT JOIN users u ON u.id=t.id_usuario
         LEFT JOIN empresas e ON u.id_empresa=e.id
         JOIN archivos a ON t.id_transaccion=a.id_transaccion
-        WHERE  ISNULL(e.deleted_at)
+        WHERE ISNULL(e.deleted_at) AND e.id!='0'
         GROUP BY t.id_transaccion ORDER BY fecha ASC";
         $documentos = DB::select($sqldoc);
         return view('/dash.documentadmin',['documentos'=>$documentos]);

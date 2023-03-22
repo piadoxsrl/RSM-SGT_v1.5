@@ -4,9 +4,7 @@ Author: Niravjoshi / Wrappixel
 File: scss
 */
 
-
-/*@import url(https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700);*/
-
+@import url(https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700);
 
 /*Theme Colors*/
 
@@ -35,10 +33,8 @@ File: scss
 @import url(assets/dash/assets/icons/themify-icons/themify-icons.css);
 @import url(assets/dash/assets/icons/flag-icon-css/flag-icon.min.css);
 @import url(assets/dash/assets/icons/material-design-iconic-font/css/materialdesignicons.min.css);
-
-/*@import url(https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700);
-@import url(https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700);*/
-
+@import url(https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700);
+@import url(https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700);
 .skin-default .topbar {
     background: #4F5467;
 }

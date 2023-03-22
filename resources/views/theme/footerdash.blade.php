@@ -25,9 +25,10 @@
   <script src="{{ asset('assets/dash/dist/js/waves.js') }}"></script>
   <!--Menu sidebar -->
   <script src="{{ asset('assets/dash/dist/js/sidebarmenu.js') }}"></script>
-  <!--stickey kit -->
+  <!--stickey kit
   <script src="{{ asset('assets/dash/assets/node_modules/sticky-kit-master/dist/sticky-kit.min.js') }}"></script>
   <script src="{{ asset('assets/dash/assets/node_modules/sparkline/jquery.sparkline.min.js') }}"></script>
+  -->
   <!--Custom JavaScript -->
   <script src="{{ asset('assets/dash/dist/js/custom.min.js') }}"></script>
   <!-- Chart JS -->
@@ -42,7 +43,7 @@
     <!-- Clock Plugin JavaScript -->
     <script src="{{ asset('assets/dash/assets/node_modules/clockpicker/dist/jquery-clockpicker.min.js') }}"></script>
     <!-- Color Picker Plugin JavaScript -->
-    <script src="{{ asset('assets/dash/assets/node_modules/jquery-asColor/dist/jquery-asColor.js') }}../"></script>
+    <script src="{{ asset('assets/dash/assets/node_modules/jquery-asColor/dist/jquery-asColor.js') }}"></script>
     <script src="{{ asset('assets/dash/assets/node_modules/jquery-asGradient/dist/jquery-asGradient.js') }}"></script>
     <script src="{{ asset('assets/dash/assets/node_modules/jquery-asColorPicker-master/dist/jquery-asColorPicker.min.js') }}"></script>
     <!-- Date Picker Plugin JavaScript -->
@@ -70,9 +71,7 @@
   <script src="{{ asset('assets/dash/assets/node_modules/footable/js/footable.min.js') }}"></script>
   <!--FooTable init-->
   <script src="{{ asset('assets/dash/dist/js/pages/footable-init.js') }}"></script>
-  <!--stickey kit -->
-  <script src="{{ asset('assets/dash/node_modules/sticky-kit-master/dist/sticky-kit.min.js') }}"></script>
-  <script src="{{ asset('assets/dash/node_modules/sparkline/jquery.sparkline.min.js') }}"></script>
+
   <!-- Chart JS -->
   <script src="{{ asset('assets/dash/assets/node_modules/echarts/echarts-all.js') }}"></script>
   <script src="{{ asset('assets/dash/assets/node_modules/echarts/echarts-init.js') }}"></script>

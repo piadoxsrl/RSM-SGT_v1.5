@@ -58,6 +58,7 @@ class InfoController extends Controller
         $dia_ant = $fechaant->day;
         $anio_ant = $fechaant->year;
         $data = Empresa::where('tipo', 0)
+                ->wherenot('id', 0)
                 ->get();
         $sqlinformespdf = "SELECT * FROM empresas e LEFT JOIN empresa_informes ei ON e.id=ei.id_cli
         WHERE ei.creacion BETWEEN '$anio-1-01' AND '$anio-12-31'";

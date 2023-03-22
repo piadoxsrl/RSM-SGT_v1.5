@@ -28,8 +28,9 @@
         <link href="{{ asset('assets/dash/assets/node_modules/clockpicker/dist/jquery-clockpicker.min.css') }}" rel="stylesheet">
         <!-- Color picker plugins css -->
         <link href="{{ asset('assets/dash/assets/node_modules/jquery-asColorPicker-master/dist/css/asColorPicker.css') }}" rel="stylesheet">
-        <!-- Date picker plugins css -->
-        <link href="{{ asset('assetst/dash/assets/node_modules/bootstrap-datepicker/bootstrap-datepicker.min.css') }}" rel="stylesheet" type="text/css" />
+        <!-- Date picker plugins css-->
+        <link href="{{ asset('assets/dash/assets/node_modules/bootstrap-datepicker/bootstrap-datepicker.min.css') }}" rel="stylesheet" type="text/css" />
+
         <!-- Daterange picker plugins css -->
         <link href="{{ asset('assets/dash/assets/node_modules/timepicker/bootstrap-timepicker.min.css') }}" rel="stylesheet">
         <link href="{{ asset('assets/dash/assets/node_modules/bootstrap-daterangepicker/daterangepicker.css') }}" rel="stylesheet">
@@ -52,7 +53,7 @@
         <!-- page css -->
         <link href="{{ asset('assets/dash/dist/css/pages/footable-page.css') }}" rel="stylesheet">
         <link href="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/css/all.css') }}" rel="stylesheet">
-        <link href="{{ asset('assets/dash/assets/icons/css/material-design-iconic-font/materialdesignicons.min.css') }}" media="all" rel="stylesheet" type="text/css" />
+        <link href="{{ asset('assets/dash/assets/icons/material-design-iconic-font/css/materialdesignicons.min.css') }}" media="all" rel="stylesheet" type="text/css" />
         <!--PIKADAY-->
         <link rel="stylesheet" type="text/css" href="{{asset('assets/css/pikaday.css')}}">
         <!-- DATATABLE-->

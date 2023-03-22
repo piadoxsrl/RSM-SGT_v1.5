@@ -54,7 +54,7 @@
     <!-- page css -->
     <link href="{{ asset('assets/dash/dist/css/pages/footable-page.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/css/all.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/dash/assets/icons/css/material-design-iconic-font/materialdesignicons.min.css') }}" media="all" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/dash/assets/icons/material-design-iconic-font/css/materialdesignicons.min.css') }}" media="all" rel="stylesheet" type="text/css" />
 
 
     <!-- Scripts alpinejs -->
