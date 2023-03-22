@@ -29,6 +29,7 @@ class CtrlController extends Controller
         $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
         session(['hoy' => $hoy]);
         $data = Empresa::where('tipo', 0)
+                ->wherenot('id', 0)
                 ->get();
         return view('/dash.controles',['empresas'=>$data]);
     }

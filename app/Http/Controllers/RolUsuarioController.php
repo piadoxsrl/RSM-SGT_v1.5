@@ -126,9 +126,11 @@ class RolUsuarioController extends Controller
             if (Auth::user()->role_id == 1) {
                 # code...
                 //$data = Empresat::all();
-                $empresas = Empresa::where('tipo', 0)
+                $empresas = DB::table('empresas')
+                    ->where('tipo', 0)
+                    ->whereNull('deleted_at')
                     ->get();
-                $data = Empresat::withTrashed()
+                $data = Empresat::whereNull('empresats.deleted_at')
                     ->join("empresas", "empresas.id", "=", "empresats.id_cli")
                     ->select("empresats.*", "empresas.id as idclie", "empresas.nombre as nombreclie")
                     ->orderby('empresats.id')
@@ -153,13 +155,14 @@ class RolUsuarioController extends Controller
             # code...
             if (Auth::user()->role_id == 1) {
                 # code...
-                $empresas = Empresat::all();
+                $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
                 $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
                     ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->orderby('empleado_empresas.id')
+                    ->whereNull('empresats.deleted_at')
                     ->get();
                 return view('dash.empleadosview', ['empleados'=>$data, 'empresas'=>$empresas]);
             }
@@ -198,7 +201,7 @@ class RolUsuarioController extends Controller
 
     public function documentos()
     {
-        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion GROUP BY t.id_transaccion ORDER BY fecha ASC";
+        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion WHERE ISNULL(e.deleted_at) AND e.id!='0' GROUP BY t.id_transaccion ORDER BY fecha ASC";
         $documentos = DB::select($sqldoc);
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
@@ -227,6 +230,7 @@ class RolUsuarioController extends Controller
     {
         # code...
         $data = Empresa::where('tipo', 0)
+                ->wherenot('id', 0)
                 ->get();
         return view('/dash.controlesview',['empresas'=>$data]);
     }
@@ -349,6 +353,7 @@ class RolUsuarioController extends Controller
         $dia_ant = $fechaant->day;
         $anio_ant = $fechaant->year;
         $data = Empresa::where('tipo', 0)
+                ->wherenot('id', 0)
                 ->get();
         $sqlinformespdf = "SELECT * FROM empresas e LEFT JOIN empresa_informes ei ON e.id=ei.id_cli
         WHERE ei.creacion BETWEEN '$anio-1-01' AND '$anio-12-31'";

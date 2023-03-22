@@ -43,7 +43,7 @@
                                         <th class="text-uppercase">Nombre </th>
                                         <th class="text-uppercase">Apellidos </th>
                                         <th class="text-uppercase">CI </th>
-                                        <th class="text-uppercase">ID EMPRESA </th>
+
                                         <th class="text-uppercase">EMPRESA </th>
                                         <th class="text-uppercase">INGRESO </th>
                                         <th class="text-uppercase">EGRESO </th>
@@ -57,7 +57,7 @@
                                                 <td>{{$empleado->NOMBRE}}</td>
                                                 <td>{{$empleado->APELLIDO}}</td>
                                                 <td>{{$empleado->CI}}</td>
-                                                <td>{{$empleado->ID_EMPRESA}}</td>
+
                                                 <td>{{$empleado->NOMBRE_EMPRESA}}</td>
                                                 <td>{{$empleado->INGRESO}}</td>
                                                 <td>{{$empleado->EGRESO}}</td>

@@ -45,7 +45,6 @@
                                         <th class="text-uppercase">Cliente </th>
                                         <th class="text-uppercase">Rut </th>
                                         <th class="text-uppercase">Razón </th>
-                                        <th class="text-uppercase">Nro Póliza </th>
                                         <th class="text-uppercase">Tipo </th>
                                     </tr>
                                 </thead>
@@ -58,7 +57,6 @@
                                                 <td>{{$empresat->nombreclie}}</td>
                                                 <td>{{$empresat->rut}}</td>
                                                 <td>{{$empresat->razon}}</td>
-                                                <td>{{$empresat->nro_poliza}}</td>
                                                 <td>@if ($empresat->tipo == 0) <span class="label label-success">CLIENTE</span>
                                                     @elseif ($empresat->tipo == 1) <span class="label label-info">TERCERIZADA</span>
                                                     @elseif ($empresat->tipo == 2) <span class="label label-inverse">AMBOS</span>
