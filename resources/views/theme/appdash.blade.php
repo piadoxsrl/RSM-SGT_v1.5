@@ -54,7 +54,7 @@
         <link rel="stylesheet" type="text/css" href="{{asset('assets/css/pikaday.css')}}">
         <!-- DATATABLE-->
         <link rel="stylesheet" type="text/css" href="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.css')}}"/>
-        <script type="text/javascript" language="javascript" src="{{asset('assets/dash/dist/extra-libs/DataTables/dataTables.js')}}"></script>
+        <script type="text/javascript" language="javascript" src="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.js')}}"></script>
 
         <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
         <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
