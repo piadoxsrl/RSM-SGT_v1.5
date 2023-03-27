@@ -46,8 +46,8 @@
                                         <th class="text-uppercase">Cliente </th>
                                         <th class="text-uppercase">Rut </th>
                                         <th class="text-uppercase">Razón </th>
-
                                         <th class="text-uppercase">Tipo </th>
+                                        <th class="text-uppercase">Acciones </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -65,12 +65,15 @@
                                                     @elseif ($empresat->tipo == 2) <span class="label label-inverse">AMBOS</span>
                                                     @endif
                                                 </td>
+                                                <td>
+                                                    <a href="/empleadosterc/{{$empresat->id}}"><button class="mdi mdi-nature-people text-info" data-toggle="tooltip" data-placement="top" title="Ver Empleados Empresa Tercerizada"></button></a>
+                                                </td>
 
                                             </tr>
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de empresas clientes</small></td>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Empresas</small></td>
                                         </tr>
                                     @endif
                                 </tbody>

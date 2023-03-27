@@ -14,6 +14,7 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
+                    <h6 class="font-bold text-info">{{ $nom_empresa }}</h6>
                 </div>
                 <div class="col-md-7 align-self-center text-end">
                     <div class="d-flex justify-content-end align-items-center">
@@ -66,7 +67,7 @@
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Roles</small></td>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Empleados</small></td>
                                         </tr>
                                     @endif
                                 </tbody>

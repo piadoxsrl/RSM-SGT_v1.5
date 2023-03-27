@@ -62,8 +62,11 @@
                                     @if ($empresas->count() > 0)
                                         @foreach($empresas as $empresa)
                                             <tr>
-
-                                                <td><a href="/configempresac/{{ $empresa->id}}" style='color: black'>{{$empresa->nombre}}</a></td>
+                                                @if ($empresa->deleted_at != null)
+                                                    <td>{{$empresa->nombre}}</td>
+                                                @else
+                                                    <td><a href="/empleadosadmcli/{{$empresa->id}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Empleados Empresa Cliente">{{$empresa->nombre}}</a></td>
+                                                @endif
                                                 <td>{{$empresa->rut}}</td>
                                                 <td>{{$empresa->razon}}</td>
                                                 <td>{{$empresa->nro_poliza}}</td>

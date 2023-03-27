@@ -15,6 +15,7 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
+                    <h6 class="font-bold text-info"> {{ $nom_empresa }}</h6>
                 </div>
                 <div class="col-md-7 align-self-center text-end">
                     <div class="d-flex justify-content-end align-items-center">
@@ -47,7 +48,7 @@
                             @endif
                             <!--<table id="zero_config" class="table table-striped table-bordered">-->
                             <div class="table-responsive m-t-40">
-                                <table id="zero_configempl" class="table border display nowrap table-hover table-striped" cellspacing="0" width="100%">
+                                <table id="zero_confige" class="table border display nowrap table-hover table-striped" cellspacing="0" width="100%">
                                     <thead>
                                         <tr>
 
@@ -87,13 +88,7 @@
 
                                 </table>
                             </div>
-                            <!-- Paginate -->
-                            <div class="clearfix"></div>
-                            <div class="row">
-                                <div class="pt-2 col-12 d-flex justify-content-center">
-                                   {{ $empleados->appends(request()->query())->links() }}
-                                </div>
-                            </div>
+
 
                         </div>
                     </div>

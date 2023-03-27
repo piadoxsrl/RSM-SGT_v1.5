@@ -54,7 +54,7 @@ class RolClienteController extends Controller
     }
 
     //Empleados
-    public function empleados()
+    public function empleados(Request $request)
     {
         if (auth()->check()) {
             # code...
@@ -64,9 +64,28 @@ class RolClienteController extends Controller
                     # code...
                     session()->forget('fechainfocli');
                 }
-                $empresas = Empresat::all();
+
+                $tipo =  session()->get('tipo');
                 $empresacli = Auth::user()->id_empresa;
-                $data = Empleado::withTrashed()
+                $idempresa =  session()->get('idempresa');
+
+                if ($tipo == 1)
+                {
+                    $empres = Empresa::find($idempresa);
+                    $nom_empresa = $empres->nombre;
+                    $data = Empleado::withTrashed()
+                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                    ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->where('empleado_empresas.id_ter', $idempresa)
+                    ->orderby('empleado_empresas.id')
+                    ->get();
+                }
+                else{
+                    $cliente = Empresa::find($empresacli);
+                    $nom_empresa = $cliente->nombre;
+                    $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
@@ -74,7 +93,14 @@ class RolClienteController extends Controller
                     ->where('empleado_empresas.id_cli', $empresacli)
                     ->orderby('empleado_empresas.id')
                     ->get();
-                return view('dash.empleadoscli', ['empleados'=>$data, 'empresas'=>$empresas]);
+                }
+                $empresas = Empresat::all();
+                if ($request->session()->has('tipo')) {
+                    # code...
+                    $request->session()->forget('tipo');
+                    $request->session()->forget('idempresa');
+                }
+                return view('dash.empleadoscli', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa]);
             }
             else {
                 # code...
@@ -85,6 +111,15 @@ class RolClienteController extends Controller
             # code...
             return view('/');
         }
+    }
+
+    public function empleadoster($idempresa)
+    {
+        $tipo = '1';
+        session(['tipo' => $tipo]);
+        session(['idempresa' => $idempresa]);
+        return redirect()->to('/empleadoscli');
+
     }
 
     //Bandeja de Entrada

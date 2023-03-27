@@ -12,6 +12,7 @@ use App\Http\Controllers\ConfigempresaController;
 use App\Http\Controllers\PermisosController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\CtrlController;
+use App\Http\Controllers\EmpleadoController;
 
 use App\Http\Controllers\DashController;
 use App\Http\Controllers\RolUsuarioController;
@@ -87,6 +88,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/tercempl/{id}', [CtrlController::class, 'tercempl']);
         Route::post('/storeformhab', [CtrlController::class, 'storeformhab']);
         Route::get('/empleadocont/{id}', [CtrlController::class, 'empleadocont']);
+        Route::get('/empleados', [EmpleadoController::class, 'index']);
+        Route::get('/empresateremp/{idempresa}', [EmpleadoController::class, 'empresateremp']);
+        Route::get('/empleadosadmcli/{idempresa}', [EmpleadoController::class, 'empleadosadmcli']);
+        Route::get('/empleadosadmter/{idempresa}', [EmpleadoController::class, 'empleadosadmter']);
 
         Route::get('/adminfo', [InfoController::class, 'index']);
         Route::get('/newinfo', [InfoController::class,'newinfo']);
@@ -145,6 +150,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/infoviewusuario/{id}', [RolUsuarioController::class,'infoviewusuario']);
         Route::post('/periodoinfoview', [RolUsuarioController::class,'periodoinfoview']);
         Route::get('/infodocumentoview/{id}/{id_doc}', [RolUsuarioController::class,'infodocumento']);
+        Route::get('/empleadoscliu/{idcli}', [RolUsuarioController::class,'empleadoscliu']);
+        Route::get('/empleadosteru/{idter}', [RolUsuarioController::class,'empleadosteru']);
     });
 
     //Rutas para Cliente
@@ -160,6 +167,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/controlemptercli', [RolClienteController::class, 'controlemptercli']);
         Route::post('/periodoconcli',[RolClienteController::class,'periodo']);
         Route::get('/tercemplcli/{id}', [RolClienteController::class, 'tercemplcli']);
+        Route::get('/empleadosterc/{idter}', [RolClienteController::class,'empleadoster']);
     });
 
     //Rutas para Terceriza RolTercerController

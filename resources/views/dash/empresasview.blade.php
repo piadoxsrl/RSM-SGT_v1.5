@@ -45,6 +45,7 @@
                                         <th class="text-uppercase">Razón </th>
                                         <th class="text-uppercase">Nro Póliza </th>
                                         <th class="text-uppercase">Tipo </th>
+                                        <th class="text-uppercase">Acciones </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -60,6 +61,9 @@
                                                     @elseif ($empresa->tipo == 1) <span class="label label-info">TERCERIZADA</span>
                                                     @elseif ($empresa->tipo == 2) <span class="label label-inverse">AMBOS</span>
                                                     @endif
+                                                </td>
+                                                <td>
+                                                    <a href="/empleadoscliu/{{$empresa->id}}"><button class="mdi mdi-nature-people text-info" data-toggle="tooltip" data-placement="top" title="Ver Empleados Empresa Cliente"></button></a>
                                                 </td>
 
                                             </tr>

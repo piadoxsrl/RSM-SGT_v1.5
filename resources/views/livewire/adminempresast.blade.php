@@ -63,8 +63,11 @@
                                     @if ($empresast->count() > 0)
                                         @foreach($empresast as $empresat)
                                             <tr>
-
-                                                <td>{{$empresat->nombre}}</td>
+                                                @if ($empresat->deleted_at != null)
+                                                    <td>{{$empresat->nombre}}</td>
+                                                @else
+                                                    <td><a href="/empleadosadmter/{{$empresat->id}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Empleados Empresa Tercerizada">{{$empresat->nombre}}</a></td>
+                                                @endif
                                                 <td>{{$empresat->nombreclie}}</td>
                                                 <td>{{$empresat->rut}}</td>
                                                 <td>{{$empresat->razon}}</td>

@@ -10,7 +10,7 @@
                   <li>
                     <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-account-settings-variant"></i><span class="hide-menu">Administrar Usuarios <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                       <ul aria-expanded="false" class="collapse">
-                          <li><a href="/adminusers"><i class="icon-people"></i> Usuarios </a></li>
+                          <li><a href="/adminusers"><i class="icon-user"></i> Usuarios </a></li>
                           <li><a href="/roles"><i class="icons-Affiliate"></i> Roles </a></li>
                           <li><a href="/permisos"><i class="icon-lock"></i> Permisos </a></li>
                       </ul>
@@ -25,9 +25,10 @@
                           <li><a href="javascript:void(0)" class="has-arrow waves-effect waves-dark"><i class="icons-Clouds"></i> Tercerizadas </a>
                             <ul aria-expanded="false" class="collapse">
                                 <li><a href="/admempresast">Empresas</a></li>
-                                <li><a href="/admempleados">Empleados</a></li>
                             </ul>
                           </li>
+                          <li><a href="/empleados"><i class="icon-people"></i> Empleados </a></li>
+
                       </ul>
                   </li>
                   <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-credit-card-multiple"></i><span class="hide-menu">Administrar Documentos <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
@@ -77,7 +78,7 @@
               </li>
               <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-account-settings-variant"></i><span class="hide-menu"> Usuarios <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                   <ul aria-expanded="false" class="collapse">
-                      <li><a href="/usersview"><i class="icon-people"></i> Usuarios </a></li>
+                      <li><a href="/usersview"><i class="icon-user"></i> Usuarios </a></li>
                       <li><a href="/rolesview"><i class="icons-Affiliate"></i> Roles </a></li>
                       <li><a href="/permisosview"><i class="icon-lock"></i> Permisos </a></li>
                   </ul>
@@ -86,15 +87,16 @@
                   <ul aria-expanded="false" class="collapse">
                       <li><a href="javascript:void(0)" class="has-arrow waves-effect waves-dark"><i class="icons-Cloud"></i> Clientes </a>
                         <ul aria-expanded="false" class="collapse">
-                            <li><a href="/empresasview">Empresas</a></li>
+                            <li><a href="/empresasview"> Empresas</a></li>
                         </ul>
                       </li>
                       <li><a href="javascript:void(0)" class="has-arrow waves-effect waves-dark"><i class="icons-Clouds"></i> Tercerizadas </a>
                         <ul aria-expanded="false" class="collapse">
-                            <li><a href="/empresastview">Empresas</a></li>
-                            <li><a href="/empleadosview">Empleados</a></li>
+                            <li><a href="/empresastview"> Empresas</a></li>
+
                         </ul>
                       </li>
+                      <li><a href="/empleadosview"><i class="icon-people"></i> Empleados </a></li>
                   </ul>
               </li>
               <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-credit-card-multiple"></i><span class="hide-menu"> Documentos <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
@@ -143,12 +145,9 @@
 
               <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-bank"></i><span class="hide-menu"> Empresas <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                   <ul aria-expanded="false" class="collapse">
-                      <li><a href="javascript:void(0)" class="has-arrow waves-effect waves-dark"><i class="icons-Clouds"></i> Tercerizadas </a>
-                        <ul aria-expanded="false" class="collapse">
-                            <li><a href="/empresastcli">Empresas</a></li>
-                            <li><a href="/empleadoscli">Empleados</a></li>
-                        </ul>
-                      </li>
+
+                      <li><a href="/empresastcli"><i class="icons-Clouds"></i> Tercerizadas </a></li>
+                      <li><a href="/empleadoscli"><i class="icon-people"></i> Empleados </a></li>
                   </ul>
               </li>
               <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-credit-card-multiple"></i><span class="hide-menu"> Documentos <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>

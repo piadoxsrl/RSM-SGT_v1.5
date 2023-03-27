@@ -67,7 +67,7 @@
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Roles</small></td>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
                                         </tr>
                                     @endif
                                 </tbody>

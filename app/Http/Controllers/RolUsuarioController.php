@@ -102,8 +102,7 @@ class RolUsuarioController extends Controller
             # code...
             if (Auth::user()->role_id == 1) {
                 # code...
-                $data = Empresa::withTrashed()
-                ->where('tipo', 0)
+                $data = Empresa::where('tipo', 0)
                 ->get();
             return view('dash.empresasview', ['empresas'=>$data]);
             }
@@ -149,22 +148,66 @@ class RolUsuarioController extends Controller
     }
 
     //Empleados
-    public function empleados()
+    public function empleados(Request $request)
     {
         if (auth()->check()) {
             # code...
             if (Auth::user()->role_id == 1) {
                 # code...
-                $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
-                $data = Empleado::withTrashed()
+
+                $tipo =  session()->get('tipo');
+                $idempresa =  session()->get('idempresa');
+
+                if ($tipo == 1)
+                {
+                    $empres = Empresa::find($idempresa);
+                    $nom_empresa = $empres->nombre;
+                    $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
                     ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->orderby('empleado_empresas.id')
                     ->whereNull('empresats.deleted_at')
+                    ->where('empresats.id_cli', $idempresa)
+                    ->orderby('empleado_empresas.id')
                     ->get();
-                return view('dash.empleadosview', ['empleados'=>$data, 'empresas'=>$empresas]);
+                }
+                elseif($tipo == 2)
+                {
+                    $empres = Empresa::find($idempresa);
+                    $nom_empresa = $empres->nombre;
+                    $data = Empleado::withTrashed()
+                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                    ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->orderby('empleado_empresas.id')
+                    ->whereNull('empresats.deleted_at')
+                    ->where('empresats.id', $idempresa)
+                    ->orderby('empleado_empresas.id')
+                    ->get();
+                }
+                else
+                {
+                    $data = Empleado::withTrashed()
+                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                    ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->orderby('empleado_empresas.id')
+                    ->whereNull('empresats.deleted_at')
+                    ->orderby('empleado_empresas.id')
+                    ->get();
+                    $nom_empresa='TOTALES';
+                }
+                $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
+                if ($request->session()->has('tipo')) {
+                    # code...
+                    $request->session()->forget('tipo');
+                    $request->session()->forget('idempresa');
+                }
+                return view('dash.empleadosview', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa]);
             }
             else {
                 # code...
@@ -175,6 +218,24 @@ class RolUsuarioController extends Controller
             # code...
             return view('/');
         }
+    }
+
+    public function empleadoscliu($idempresa)
+    {
+        $tipo = '1';
+        session(['tipo' => $tipo]);
+        session(['idempresa' => $idempresa]);
+        return redirect()->to('/empleadosview');
+
+    }
+
+    public function empleadosteru($idempresa)
+    {
+        $tipo = '2';
+        session(['tipo' => $tipo]);
+        session(['idempresa' => $idempresa]);
+        return redirect()->to('/empleadosview');
+
     }
 
     //Bandeja de Entrada

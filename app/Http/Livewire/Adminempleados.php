@@ -9,6 +9,7 @@ use App\Models\Empleado;
 use App\Models\Empleado_empresa;
 use App\Models\Empleado_standby;
 use App\Models\Empresat;
+use App\Models\Empresa;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
@@ -138,15 +139,37 @@ class Adminempleados extends Component
                 //$data = Empleado::all();
                 //$empresas = Empresat::all();
                 //$empresas = DB::table('empresats')->get();
-                $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
-                $data = Empleado::withTrashed()
-                ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
-                ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
-                ->whereNull('empresats.deleted_at')
-                ->orderby('empleado_empresas.id')
-                ->paginate(20);
-                return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas])->layout('livewire.layouts.base');
+                $tipo =  session()->get('tipo');
+                $idempresa =  session()->get('idempresa');
+                if ($tipo == 1) {
+                    # code...
+                    $cliente = Empresa::find($idempresa);
+                    $nom_empresa = $cliente->nombre;
+                    $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
+                    $data = Empleado::withTrashed()
+                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->whereNull('empresats.deleted_at')
+                    ->where('empresats.id_cli', $idempresa)
+                    ->orderby('empleado_empresas.id')
+                    ->get();
+                } else {
+                    # code...
+                    $tercerizada = Empresat::find($idempresa);
+                    $nom_empresa = $tercerizada->nombre;
+                    $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
+                    $data = Empleado::withTrashed()
+                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->whereNull('empresats.deleted_at')
+                    ->where('empresats.id', $idempresa)
+                    ->orderby('empleado_empresas.id')
+                    ->get();
+                }
+
+                return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa])->layout('livewire.layouts.base');
             }
             else {
                 # code...
@@ -157,7 +180,6 @@ class Adminempleados extends Component
             # code...
             return view('/');
         }
-
     }
 
     //Registrar Empleado
