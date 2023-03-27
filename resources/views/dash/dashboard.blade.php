@@ -130,7 +130,7 @@
             </div>
 
             <div class="col-lg-3 col-md-6">
-                <a href="/admempleados" style='color: black'>
+                <a href="/empleados" style='color: black'>
                     <div class="border card">
                         <div class="card-body">
                         <div class="row">
