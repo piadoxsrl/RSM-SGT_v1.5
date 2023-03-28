@@ -15,46 +15,16 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>@yield("titulo","Inicio") | RSM-UY SGT</title>
         <!-- Favicon -->
-        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/images/favicon.png') }}">
-        <!-- This page CSS -->
-        <!-- chartist CSS -->
-        <link href="{{ asset('assets/dash/assets/node_modules/morrisjs/morris.css') }}" rel="stylesheet">
-        <!--Toaster Popup message CSS
-        <link href="{{ asset('assets/dash/assets/node_modules/toast-master/css/jquery.toast.css') }}" rel="stylesheet">
--->
-        <!-- DATAPICKER-->
-        <link href="{{ asset('assets/dash/assets/node_modules/bootstrap-material-datetimepicker/css/bootstrap-material-datetimepicker.css') }}" rel="stylesheet">
-        <!-- Page plugins css -->
-        <link href="{{ asset('assets/dash/assets/node_modules/clockpicker/dist/jquery-clockpicker.min.css') }}" rel="stylesheet">
-        <!-- Color picker plugins css -->
-        <link href="{{ asset('assets/dash/assets/node_modules/jquery-asColorPicker-master/dist/css/asColorPicker.css') }}" rel="stylesheet">
-        <!-- Date picker plugins css-->
-        <link href="{{ asset('assets/dash/assets/node_modules/bootstrap-datepicker/bootstrap-datepicker.min.css') }}" rel="stylesheet" type="text/css" />
-
-        <!-- Daterange picker plugins css -->
-        <link href="{{ asset('assets/dash/assets/node_modules/timepicker/bootstrap-timepicker.min.css') }}" rel="stylesheet">
-        <link href="{{ asset('assets/dash/assets/node_modules/bootstrap-daterangepicker/daterangepicker.css') }}" rel="stylesheet">
+        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/images/favicon.png') }}"/>
 
         <!-- Custom CSS -->
-        <link href="{{ asset('assets/dash/dist/css/style.min.css') }}" rel="stylesheet">
-        <!-- Dashboard 1 Page CSS -->
-        <link href="{{ asset('assets/dash/dist/css/pages/dashboard1.css') }}" rel="stylesheet">
-        <!-- page css -->
-        <link href="{{ asset('assets/dash/dist/css/pages/icon-page.css') }}" rel="stylesheet">
-        <link href="{{ asset('assets/dash/dist/css/pages/icon-page.css') }}" rel="stylesheet">
-        <!-- Footable CSS -->
-        <link href="{{ asset('assets/dash/assets/node_modules/footable/css/footable.bootstrap.min.css') }}" rel="stylesheet">
-        <!-- Custom CSS -->
-        <link href="{{ asset('assets/dash/dist/css/style.min.css') }}" rel="stylesheet">
-        <!-- page css -->
-        <link href="{{ asset('assets/dash/dist/css/pages/footable-page.css') }}" rel="stylesheet">
-        <link href="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/css/all.css') }}" rel="stylesheet">
-        <link href="{{ asset('assets/dash/assets/icons/material-design-iconic-font/css/materialdesignicons.min.css') }}" media="all" rel="stylesheet" type="text/css" />
+        <link href="{{ asset('assets/dash/dist/css/style.min.css') }}" rel="stylesheet" />
+
+
         <!--PIKADAY-->
-        <link rel="stylesheet" type="text/css" href="{{asset('assets/css/pikaday.css')}}">
+        <link rel="stylesheet" type="text/css" href="{{asset('assets/css/pikaday.css')}}" />
         <!-- DATATABLE-->
-        <link rel="stylesheet" type="text/css" href="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.css')}}"/>
-        <script type="text/javascript" language="javascript" src="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.js')}}"></script>
+        <link rel="stylesheet" type="text/css" href="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.css')}}" />
 
         <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
         <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
@@ -63,11 +33,11 @@
         <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
         <![endif]-->
 
-        <script src="{{ asset('assets/js/jquery-3.6.1.js') }}"></script>
-        <script src="{{ asset('assets/js/jquery-3.6.1.min.js') }}"></script>
-        <script src="{{ asset('assets/js/jquery-3.6.1.min.map') }}"></script>
 
-        <script src="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/js/all.js') }}"></script>
+        <script src="{{ asset('assets/js/jquery-3.6.1.min.js') }}" ></script>
+        <script src="{{ asset('assets/js/jquery-3.6.1.min.map') }}" ></script>
+
+        <script src="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/js/all.js') }}" ></script>
         @livewireStyles
         <style type="text/css">
             .highcharts-figure,
@@ -121,10 +91,10 @@
 
     </head>
 <body class="horizontal-nav skin-megna fixed-layout">
-    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/highcharts.js') }}"></script>
-    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/modules/exporting.js') }}"></script>
-    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/modules/export-data.js') }}"></script>
-    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/modules/accessibility.js') }}"></script>
+    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/highcharts.js') }}" ></script>
+    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/modules/exporting.js') }}" ></script>
+    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/modules/export-data.js') }}" ></script>
+    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/modules/accessibility.js') }}" ></script>
 
     <!-- ============================================================== -->
     <!-- Preloader - style you can find in spinners.css -->
@@ -178,7 +148,7 @@
         @livewireScripts
         <script src="{{asset('assets/dash/dist/extra-libs/multicheck/datatable-checkbox-init.js')}}"></script>
         <script src="{{asset('assets/dash/dist/extra-libs/multicheck/jquery.multicheck.js')}}"></script>
-        <script src="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.js')}}"></script>
+        <script src="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.js')}}" defer></script>
          <!-- pikaday assets\dash\assets\node_modules\pikaday-->
         <script src="{{asset('assets/dash/assets/node_modules/pikaday/moment.js')}}"></script>
         <script src="{{asset('assets/dash/assets/node_modules/pikaday/pikaday.js')}}"></script>
