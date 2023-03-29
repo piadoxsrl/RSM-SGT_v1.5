@@ -35,7 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            Registrar, editar y eliminar Tipos de Control del Sistema.
+                            <strong>Registrar, editar y eliminar Tipos de Control del Sistema.</strong>
                             <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_control()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Control" > </button></br>
                         </div>
                         <div class="card-body">

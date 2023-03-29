@@ -34,7 +34,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            Revisar, verificar, eliminar o no verificar los Documentos subidos por las Empresas Tercerizadas al Sistema.
+                            <strong>Revisar, verificar, eliminar o no verificar los Documentos subidos por las Empresas Tercerizadas al Sistema.</strong>
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -108,7 +108,7 @@
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Roles</small></td>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
                                         </tr>
                                     @endif
                                 </tbody>

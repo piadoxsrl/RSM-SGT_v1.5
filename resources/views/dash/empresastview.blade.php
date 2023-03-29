@@ -71,7 +71,7 @@
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de empresas clientes</small></td>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Empresas</small></td>
                                         </tr>
                                     @endif
                                 </tbody>

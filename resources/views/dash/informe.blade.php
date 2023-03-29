@@ -32,7 +32,7 @@
             <div class="col-md-12">
                 <div class="card">
                     <div class="card-header">
-                        Debe seleccionar las Imágenes del Informe
+                        <strong>Debe seleccionar las Imágenes del Informe.</strong>
                     </div>
                     <div class="card-body">
                         <div class="form-group row">

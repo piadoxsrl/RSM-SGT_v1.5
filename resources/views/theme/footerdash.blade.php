@@ -59,22 +59,11 @@
   <script src="{{ asset('assets/dash/assets/node_modules/raphael/raphael-min.js') }}"></script>
   <script src="{{ asset('assets/dash/assets/node_modules/morrisjs/morris.min.js') }}"></script>
   <script src="{{ asset('assets/dash/assets/node_modules/jquery-sparkline/jquery.sparkline.min.js') }}"></script>
-  <!-- Popup message jquery -->
-  <!--<script src="{{ asset('assets/dash/assets/node_modules/toast-master/js/jquery.toast.js') }}"></script>
-  -->
+
     <!-- Chart JS -->
   <script src="{{ asset('assets/dash/dist/js/dashboard1.js') }}"></script>
-   <!--<script src="{{ asset('assets/dash/assets/node_modules/toast-master/js/jquery.toast.js') }}"></script>
-  -->
-  <!-- Footable -->
-  <script src="{{ asset('assets/dash/assets/node_modules/moment/moment.js') }}"></script>
-  <script src="{{ asset('assets/dash/assets/node_modules/footable/js/footable.min.js') }}"></script>
-  <!--FooTable init-->
-  <script src="{{ asset('assets/dash/dist/js/pages/footable-init.js') }}"></script>
 
-  <!-- Chart JS -->
-  <script src="{{ asset('assets/dash/assets/node_modules/echarts/echarts-all.js') }}"></script>
-  <script src="{{ asset('assets/dash/assets/node_modules/echarts/echarts-init.js') }}"></script>
+
 
   <script type="text/javascript">
     Highcharts.chart('container', {

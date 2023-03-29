@@ -35,7 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            Registrar, editar, eliminar y restaurar Empresas Tercerizadas del Sistema.
+                            <strong>Registrar, editar, eliminar y restaurar Empresas Tercerizadas del Sistema.</strong>
                             <button class="mdi mdi-cloud-check mdi-18px btn-success" style="float: right;" wire:click="crearempresa()" data-toggle="tooltip" data-placement="top" title="Registrar Empresa Tercerizada" > </button></br>
                         </div>
                         <div class="card-body">

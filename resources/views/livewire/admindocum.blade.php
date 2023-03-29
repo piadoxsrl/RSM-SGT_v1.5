@@ -35,7 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            Registrar, editar y eliminar Tipos de Documentos del Sistema.
+                            <strong>Registrar, editar y eliminar Tipos de Documentos del Sistema.</strong>
                             <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_documento()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Documento" > </button></br>
                         </div>
                         <div class="card-body">
@@ -68,7 +68,7 @@
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Tipo Documento</small></td>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
                                         </tr>
                                     @endif
                                 </tbody>

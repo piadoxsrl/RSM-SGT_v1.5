@@ -34,7 +34,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            Bandeja de Entrada de Documentos de las Empresas Tercerizadas.
+                            <strong>Bandeja de Entrada de Documentos de las Empresas Tercerizadas.</strong>
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))

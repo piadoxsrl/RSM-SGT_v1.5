@@ -35,7 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            Debe seleccionar una Empresa Tercerizada
+                            <strong>Debe seleccionar una Empresa Tercerizada</strong>
                         </div>
                         <div class="card-body">
                             <table id="zero_confige" class="table table-striped table-bordered">

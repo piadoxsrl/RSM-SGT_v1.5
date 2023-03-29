@@ -35,7 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            Registrar, editar y eliminar Permisos del Sistema.
+                            <strong>Registrar, editar y eliminar Permisos del Sistema.</strong>
                             <button class="mdi mdi-account-settings mdi-18px btn-success" style="float: right;" wire:click="crearpermiso()" data-toggle="tooltip" data-placement="top" title="Registrar Permiso" > </button></br>
                         </div>
                         <div class="card-body">

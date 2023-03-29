@@ -34,7 +34,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            Registrar, editar, eliminar, restablecer y establecer permisos a la información del Usuario del Sistema.
+                            <strong>Registrar, editar, eliminar, restablecer y establecer permisos a la información del Usuario del Sistema.</strong>
                             <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" onclick="location.href='/register'" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br>
                         </div>
                         <div class="card-body">
@@ -91,7 +91,7 @@
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de usuarios</small></td>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Usuarios</small></td>
                                         </tr>
                                     @endif
                                 </tbody>
