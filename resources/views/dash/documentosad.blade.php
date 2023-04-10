@@ -50,7 +50,6 @@
                                         <th class="text-uppercase">FECHA</th>
                                         <th class="text-uppercase">EMPRESA | SUBSECCION </th>
                                         <th class="text-uppercase">NOMBRE </th>
-
                                         <th class="text-uppercase">TIPO DOCUMENTO </th>
                                         <th class="text-uppercase">ESTADO </th>
                                         <th class="text-uppercase">ACCIONES </th>
@@ -63,42 +62,29 @@
                                                 <td>{{$documento->mes}}/{{$documento->anio}}</td>
                                                 <td>{{$documento->nombre_empresa}}</td>
                                                 <td>{{$documento->nombre_original}}</td>
-
                                                 <td>{{$documento->tipo_documento}}</td>
                                                 <td>@if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
                                                     @elseif ($documento->revisado == 2) <span class="label label-warning">NO VERIFICADO</span>
-
+                                                    @elseif ($documento->revisado == 3) <span class="label label-danger">ELIMINADO</span>
                                                     @else <span class="label label-info">REVISAR</span>
                                                     @endif</td>
                                                 <td>
                                                     @if ($documento->revisado == 0)
-                                                        @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
-                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                            @endif
-                                                        @endforeach
+                                                        <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
                                                         <a href="/confirmarad/{{$documento->id}}"><button class="mdi mdi-bookmark-check text-success" data-toggle="tooltip" data-placement="top" title="Verificar"></button></a>
                                                         <a href="/noconfirmarad/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-warning" data-toggle="tooltip" data-placement="top" title="No Verificar"></button></a>
                                                         @endif
                                                     @if ($documento->revisado == 1)
-                                                        @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
-                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                            @endif
-                                                        @endforeach
+                                                        <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
                                                         <a href="/noconfirmarad/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-warning" data-toggle="tooltip" data-placement="top" title="No Verificar"></button></a>
                                                         @endif
                                                     @if ($documento->revisado == 2)
-                                                        @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
-                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                            @endif
-                                                        @endforeach
+                                                        <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
                                                         <a href="/confirmarad/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-success" data-toggle="tooltip" data-placement="top" title="Verificar"></button></a>
                                                         <a href="/eliminar/{{$documento->id}}" onclick="
-                                                            return confirm('¿Está seguro de eliminar el fichero?  Si lo elimina no podrá recuperarlo.')"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar"></button></a>
+                                                            return confirm('¿Está seguro de eliminar el fichero?  Si lo elimina no podrá recuperarlo.Esta seguro de eliminar el fichero')"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar"></button></a>
                                                         @endif
-
+                                                    @if ($documento->revisado == 3)
 
                                                     @endif
                                                 </td>
@@ -108,7 +94,7 @@
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Roles</small></td>
                                         </tr>
                                     @endif
                                 </tbody>
