@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Adminusers extends Component
 {
-    public $user_id, $name, $email, $rol, $edit_usuario_id, $edit_usuario_name, $usuario_delete_id, $usuario_restaurar_id;
+    public $user_id, $name, $email, $rol, $estado, $usuario_incluir_id, $edit_usuario_id, $edit_usuario_name, $usuario_delete_id, $usuario_restaurar_id;
     public $role_id = null, $id_empresa = null;
     //public $roles = [];
     //public $empresas = [];
@@ -24,24 +24,24 @@ class Adminusers extends Component
     protected $rulesadd = [
         'name' => 'required|min:3|max:30|unique:App\Models\User,name|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'role_id' => 'required',
-        'email' => 'required|email|min:3|max:30|unique:App\Models\User,email',
+        'email' => 'required|email|min:3|max:150|unique:App\Models\User,email',
         'id_empresa' => 'required',
     ];
     protected $rulesname = [
         'name' => 'required|min:3|max:30|unique:App\Models\User,name|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'email' => 'required|email|min:3|max:30',
+        'email' => 'required|email|min:3|max:150',
         'role_id' => 'required',
         'id_empresa' => 'required',
     ];
     protected $rulesedit = [
         'name' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'email' => 'required|min:3|max:30|email|unique:App\Models\User,email',
+        'email' => 'required|min:3|max:150|email|unique:App\Models\User,email',
         'role_id' => 'required',
         'id_empresa' => 'required',
     ];
     protected $ruleseditmail = [
         'name' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'email' => 'required|email|min:3|max:30',
+        'email' => 'required|email|min:3|max:150',
         'role_id' => 'required',
         'id_empresa' => 'required',
     ];
@@ -79,7 +79,7 @@ class Adminusers extends Component
         $this->validateOnly($fields, [
             'name' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'role_id' => 'required',
-            'email' => 'required|min:3|max:30|email|unique:App\Models\User,email',
+            'email' => 'required|min:3|max:150|email|unique:App\Models\User,email',
             'id_empresa' => 'required',
         ], $message);
     }
@@ -145,6 +145,61 @@ class Adminusers extends Component
     }
 
     public function editUsuarioData()
+    {
+        $usuario = User::where('id', $this->edit_usuario_id)->first();
+        if($this->estado){
+            $estado = '1';
+            $estadoa = 'ACTIVO';
+        }
+        else{
+            $estado = '0';
+            $estadoa = 'INACTIVO';
+        }
+        if($usuario->estado == 1){
+            $estadoaa = 'ACTIVO';
+        }
+        else{
+            $estadoaa = 'INACTIVO';
+        }
+
+        if ($usuario->email === $this->email) {
+            # code...
+            if ($usuario->name === $this->name) {
+                # code...
+                $this->validate($this->ruleseditmail, $this->message);
+            }
+            else {
+                # code...
+                $this->validate($this->rulesname, $this->message);
+            }
+        }
+        else {
+            # code...
+            if ($usuario->name === $this->name) {
+                # code...
+                $this->validate($this->rulesedit, $this->message);
+            }
+            else {
+                # code...
+                $this->validate($this->rulesadd, $this->message);
+            }
+        }
+        $usuario->name = mb_strtoupper($this->name);
+        $usuario->email = $this->email;
+        $usuario->role_id = $this->role_id;
+        $usuario->id_empresa = $this->id_empresa;
+        $usuario->estado = $estado;
+        session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
+        //Adicionar datos de usuario
+        $usuario->save();
+        //Limpiar
+        $this->resetInputs();
+        //Para ocultar la modal
+        $this->dispatchBrowserEvent('close-modal_usuario');
+        return redirect()->to('/adminusers');
+    }
+
+    public function editUsuarioData1()
     {
         $usuario = User::where('id', $this->edit_usuario_id)->first();
         if($this->estado){

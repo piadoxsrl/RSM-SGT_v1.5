@@ -20,8 +20,7 @@ class Adminempresast extends Component
         'nombre' => 'required|min:3|max:30|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
     ];
@@ -30,8 +29,7 @@ class Adminempresast extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
     ];
@@ -40,8 +38,7 @@ class Adminempresast extends Component
         'nombre' => 'required|min:3|max:30|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
     ];
@@ -50,18 +47,17 @@ class Adminempresast extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
     ];
+
 
     protected $rulesusuario = [
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required',
         'id_empresa' => 'required'
     ];
@@ -120,8 +116,7 @@ class Adminempresast extends Component
             'nombre' => 'required|min:3|max:50|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
             'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-            'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+            'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
             'tipo' => 'required',
             'id_empresa' => 'required'
         ], $message);
@@ -180,9 +175,6 @@ class Adminempresast extends Component
             $this->nombre,
             $this->rut,
             $this->razon,
-            $this->seccion,
-            $this->usuario,
-            $this->clave,
             $this->tipo,
             $this->nro_poliza,
             $this->estado,
@@ -196,26 +188,22 @@ class Adminempresast extends Component
             'nombre' =>  mb_strtoupper($this->nombre),
             'rut' =>  $this->rut,
             'razon' =>  mb_strtoupper($this->razon),
-            'seccion' =>  mb_strtoupper($this->seccion),
-
+            'tipo' =>  $this->tipo,
             'nro_poliza' =>  $this->nro_poliza,
             'estado' =>  $this->estado,
-            'id_cli' =>  $this->id_empresa,
-            'user_id' => auth()->user()->id,
         ]);
-        $empresa = Empresa::where('nombre', $this->nombre)->first();
+        $empresa = Empresa::where('rut', $this->rut)->first();
 
         Empresat::create( [
             'id' => $empresa->id,
             'nombre' =>  mb_strtoupper($this->nombre),
             'rut' =>  $this->rut,
             'razon' =>  mb_strtoupper($this->razon),
-
             'tipo' =>  $this->tipo,
-            'nro_poliza' =>  $empresa->id,
+            'nro_poliza' =>  $this->nro_poliza,
             'estado' =>  $this->estado,
             'id_cli' =>  $this->id_empresa,
-            'user_id' => auth()->user()->id,
+
         ]);
         //LOG DE SISTEMA
         /*$name = 'AdminClientes';
@@ -273,6 +261,65 @@ class Adminempresast extends Component
     }
 
     public function editEmpresatData()
+    {
+        $empresa = Empresat::where('id', $this->edit_empresat_id)->first();
+        if($this->estado){
+            $estado = '1';
+        }
+        else{
+            $estado = '0';
+        }
+        if ($empresa->nombre === $this->nombre) {
+            # code...
+            if ($empresa->rut === $this->rut) {
+                # code...
+                $this->validate($this->rulesusuario, $this->message);
+            }
+            else {
+                # code...
+                $this->validate($this->rulesrut, $this->message);
+            }
+        }
+        else {
+            # code...
+            if ($empresa->rut === $this->rut) {
+                # code...
+                $this->validate($this->rulesnombre, $this->message);
+            }
+            else {
+                # code...
+                $this->validate($this->rules, $this->message);
+            }
+        }
+        $empresa->id_cli = $this->id_empresa;
+        $empresa->nombre = $this->nombre;
+        $empresa->razon = $this->razon;
+        $empresa->rut = $this->rut;
+        $empresa->tipo = $this->tipo;
+        $empresa->nro_poliza = $this->nro_poliza;
+        $empresa->estado = $estado;
+
+        //Registrar datos de Empresa
+        $empresa->save();
+
+        //PARA Empresa
+        $empresac = Empresa::where('id', $this->edit_empresat_id)->first();
+        $empresac->nombre = $this->nombre;
+        $empresac->rut = $this->rut;
+        $empresac->razon = $this->razon;
+        $empresac->tipo = $this->tipo;
+        $empresac->nro_poliza = $this->nro_poliza;
+        $empresac->estado = $estado;
+        $empresac->save();
+        session()->flash('message', 'Se ha actualizado correctamente Empresa Tercerizada !!!');
+        //Limpiar
+        $this->resetInputs();
+        //Para ocultar la modal
+        $this->dispatchBrowserEvent('close-modal_empresat');
+        return redirect()->to('/admempresast');
+    }
+
+    public function editEmpresatData1()
     {
         $empresa = Empresat::where('id', $this->edit_empresat_id)->first();
         if($this->estado){

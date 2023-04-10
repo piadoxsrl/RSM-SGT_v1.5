@@ -19,8 +19,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
 
@@ -28,8 +27,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
 
@@ -37,8 +35,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
 
@@ -46,8 +43,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
 
@@ -55,8 +51,7 @@ class Adminempresas extends Component
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
         'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-        'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'tipo' => 'required'
     ];
 
@@ -69,7 +64,6 @@ class Adminempresas extends Component
         'rut.alfanumeric' => 'Solamente pueden ser caracteres numéricos.',
         'razon.required' => 'Campo Razón es requerido.',
         'razon.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-
         'nro_poliza.required' => 'Campo Nro. Póliza es requerido.',
         'nro_poliza.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
         'tipo.required' => 'Campo Tipo es requerido.',
@@ -81,7 +75,6 @@ class Adminempresas extends Component
         $this->nombre = null;
         $this->rut = null;
         $this->razon = null;
-
         $this->tipo = null;
         $this->nro_poliza = null;
         $this->estado = null;
@@ -107,8 +100,7 @@ class Adminempresas extends Component
             'nombre' => 'required|min:3|max:50|unique:App\Models\Empresa,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'rut' => 'required|unique:App\Models\Empresa,rut|regex:/^[0-9]+$/u',
             'razon' => 'required|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-
-            'nro_poliza' => 'required|regex:/^[0-9\s]+$/u',
+            'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
             'tipo' => 'required'
         ], $message);
     }
@@ -119,7 +111,6 @@ class Adminempresas extends Component
         $this->nombre = '';
         $this->rut = '';
         $this->razon = '';
-
         $this->tipo = '';
         $this->nro_poliza = '';
     }
@@ -157,7 +148,6 @@ class Adminempresas extends Component
             $this->nombre,
             $this->rut,
             $this->razon,
-
             $this->tipo,
             $this->nro_poliza,
             $this->estado
@@ -170,7 +160,6 @@ class Adminempresas extends Component
             'nombre' =>  $this->nombre,
             'rut' =>  $this->rut,
             'razon' =>  $this->razon,
-
             'tipo' =>  $this->tipo,
             'nro_poliza' =>  $this->nro_poliza,
             'estado' =>  $this->estado,
@@ -191,12 +180,14 @@ class Adminempresas extends Component
         $this->dispatchBrowserEvent('close-modal-empresa');
         return redirect()->to('/admempresas');
     }
+
     public function crearempresa()
     {
         $this->resetValidation();
         $this->cleanVars();
         $this->dispatchBrowserEvent('show-crear-empresa-modal');
     }
+
     public function cancelcrear()
     {
         $this->cleanVars();

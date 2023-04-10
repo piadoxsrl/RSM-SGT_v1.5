@@ -160,6 +160,7 @@
                                             @if ($empresa->tipo == 0) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->nombre}} - CLIENTE</option>
                                             @elseif ($empresa->tipo == 1) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->nombre}} - TERCERIZADA</option>
                                             @elseif ($empresa->tipo == 2) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->nombre}} - AMBAS</option>
+                                            @elseif ($empresa->tipo == 3) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->nombre}} - EMPRESA</option>
                                             @endif
                                         @endforeach
                                 </select>
@@ -246,9 +247,10 @@
             var emp = document.getElementById("id_empresa");
             var idemp = emp.options[emp.selectedIndex].value;
             var tipo = emp.options[emp.selectedIndex].dataset.tipo;
+            var id = emp.options[emp.selectedIndex].dataset.id;
 
             if (idrole == 0) {
-                if (tipo == 0) {
+                if (tipo == 3) {
                     $("#submit").click();
                 }
                 else{
@@ -256,7 +258,7 @@
                 }
             }
             if (idrole == 1) {
-                if (tipo == 0) {
+                if (tipo == 3) {
                     $("#submit").click();
                 }
                 else{

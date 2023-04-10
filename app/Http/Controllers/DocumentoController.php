@@ -49,8 +49,8 @@ class DocumentoController extends Controller
         LEFT JOIN users u ON u.id=t.id_usuario
         LEFT JOIN empresas e ON u.id_empresa=e.id
         JOIN archivos a ON t.id_transaccion=a.id_transaccion
-        WHERE ISNULL(e.deleted_at) AND e.id!='0'
-        GROUP BY t.id_transaccion ORDER BY fecha ASC";
+        WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01'
+        GROUP BY t.id_transaccion ORDER BY fecha DESC";
         $documentos = DB::select($sqldoc);
         return view('/dash.documentadmin',['documentos'=>$documentos]);
     }
@@ -67,13 +67,16 @@ class DocumentoController extends Controller
 
     public function documento($id, $id_t)
     {
-        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado < '2' GROUP BY a.id";
+        $id_user = Auth::user()->id;
+        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
         $nom_cliente = $documentos[0]->nombre_empresa;
         $empresa_t = Empresat::where('id', $id_t)->first();
         $empresa = $empresa_t->nombre;
+        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+        $permisos = DB::select($sqlpermisos);
         session(['id_t' => $id_t]);
-        return view('/dash.documentos',['documentos'=>$documentos, 'empresa'=>$empresa, 'nom_cliente'=>$nom_cliente]);
+        return view('/dash.documentos',['documentos'=>$documentos, 'empresa'=>$empresa, 'nom_cliente'=>$nom_cliente, 'permisos'=>$permisos]);
     }
 
     public function confirmar($id)
@@ -156,6 +159,26 @@ class DocumentoController extends Controller
             session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
         }
         return redirect()->to('/documentoad/'. $nombre->id_transaccion);
+    }
+
+    public function eliminarbe($id)
+    {
+        $nombre = Archivo::find($id);
+        $file = $nombre->id.'.'.$nombre->extension;
+        $id_t =  session()->get('id_t');
+        if (Storage::disk('public')->exists($file)) {
+            # code...
+            DB::table('archivos')
+              ->where('id', $id)
+              ->update(['revisado' => 3]);
+            Storage::disk('public')->delete($file);
+            session()->flash('message', 'Se ha eliminado correctamente el fichero:'. $nombre->nombre_original);
+        }
+        else {
+            # code...
+            session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+        }
+        return redirect()->to('/documento/'. $nombre->id_transaccion .'/'. $id_t);
     }
 
     public function eliminar($id)

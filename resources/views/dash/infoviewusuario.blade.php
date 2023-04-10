@@ -403,16 +403,16 @@
                                 </tr>
                                 <tr>
                                     <td><div class="estado_3" style='width:30px;height:20px;'></div></td>
-                                    <td style="background-color: #F5FC03;" WIDTH="50" HEIGHT="50"></td>
+                                    <td style="background-color: #E5F504;" WIDTH="50" HEIGHT="50"></td>
                                     <td  WIDTH="10px"></td>
                                     <td><p>Serán señaladas con este color aquellas empresas que hayan reiterado faltas menores o hayan incurrido en faltas consideradas graves.</p>
                                     </td>
                                 </tr>
                                     <tr>
                                         <td><div class="estado_1" style='width:30px;height:20px;'></div></td>
-                                        <td style="background-color: #2CB803;" WIDTH="50" HEIGHT="50"></td>
+                                        <td style="background-color: #FCCA03;" WIDTH="50" HEIGHT="50"></td>
                                         <td  WIDTH="10px"></td>
-                                        <td><p>Serán señaladas con este color aquellas empresas que hayan presentado toda la información exigida y que esta cumpla mayormente (faltas menores) con los requisitos previstos. </p>
+                                        <td><p>Serán señaladas con este color aquellas empresas que hayan reiterado faltas menores o hayan incurrido en faltas de mayor gravedad. </p>
                                         </td>
                                     </tr>
                                     <tr>
@@ -439,16 +439,17 @@
                                 <tr>
                                     <td width="10%">
                                         @if ( $tercerizada->ESTADO  == 0)
+                                            <input type="color" value="#F7F9F6" disabled>
                                             @elseif ($tercerizada->ESTADO  == 1)
                                                 <input type="color" value="#2CB803" disabled>
                                             @elseif ($tercerizada->ESTADO  == 2)
-                                                <input type="color" value="#F5FC03" disabled>
+                                                <input type="color" value="#FCCA03" disabled>
                                             @elseif ($tercerizada->ESTADO  == 3)
                                                 <input type="color" value="#FB1304" disabled>
                                             @elseif ($tercerizada->ESTADO  == 4)
                                                 <input type="color" value="#BE0D02" disabled>
                                             @elseif ($tercerizada->ESTADO  == 5)
-                                                <input type="color" value="#4FF309" disabled>
+                                                <input type="color" value="#E5F504" disabled>
                                         @endif
                                     </td>
                                     <td width="90%">

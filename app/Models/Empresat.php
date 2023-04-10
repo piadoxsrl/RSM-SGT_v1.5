@@ -12,6 +12,7 @@ class Empresat extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'id',
         'nombre',
         'rut',
         'razon',

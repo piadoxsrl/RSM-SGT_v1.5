@@ -62,13 +62,13 @@
                                                             @foreach($tercerempleados as $tercerempleado)
 
                                                                 @if ( $tercerempleado->estado  == 0)
-
+                                                                    <input type="color" value="#F7F9F6" disabled>
                                                                 @elseif ($tercerempleado->estado  == 1)
                                                                     <input type="color" value="#2CB803" disabled>
                                                                 @elseif ($tercerempleado->estado  == 5)
-                                                                    <input type="color" value="#4FF309" disabled>
+                                                                    <input type="color" value="#E5F504" disabled>
                                                                 @elseif ($tercerempleado->estado  == 2)
-                                                                    <input type="color" value="#F5FC03" disabled>
+                                                                    <input type="color" value="#FCCA03" disabled>
                                                                 @elseif ($tercerempleado->estado  == 3)
                                                                     <input type="color" value="#FB1304" disabled>
                                                                 @elseif ($tercerempleado->estado  == 4)

@@ -67,7 +67,7 @@
                                                 <td>{{$documento->tipo_documento}}</td>
                                                 <td>@if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
                                                     @elseif ($documento->revisado == 2) <span class="label label-warning">NO VERIFICADO</span>
-                                                    @elseif ($documento->revisado == 3) <span class="label label-danger">ELIMINADO</span>
+
                                                     @else <span class="label label-info">REVISAR</span>
                                                     @endif</td>
                                                 <td>
@@ -98,7 +98,7 @@
                                                         <a href="/eliminar/{{$documento->id}}" onclick="
                                                             return confirm('¿Está seguro de eliminar el fichero?  Si lo elimina no podrá recuperarlo.')"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar"></button></a>
                                                         @endif
-                                                    @if ($documento->revisado == 3)
+
 
                                                     @endif
                                                 </td>

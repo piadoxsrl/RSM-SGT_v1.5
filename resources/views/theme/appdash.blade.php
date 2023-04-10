@@ -348,9 +348,9 @@
             /****************************************
              *       Basic Table                   *
              ****************************************/
-            $(document).ready(function() {
+             $(document).ready(function() {
                 $('#zero_config').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
                         "paging": true,
                         "searching": true,
                         "ordering": true,
@@ -358,11 +358,7 @@
                         "autoWidth": false,
                         "responsive": true,
                         stateSave: true,
-                        dom: 'Bfrtip',
-                        buttons: [
-                            'copy', 'csv', 'excel'
 
-                        ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -377,7 +373,7 @@
              ****************************************/
             $(document).ready(function() {
                 $('#zero_confige').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
                         "paging": true,
                         "searching": true,
                         "ordering": true,
@@ -385,10 +381,6 @@
                         "autoWidth": false,
                         "responsive": true,
                         stateSave: true,
-                        dom: 'Bfrtip',
-                        buttons: [
-                            'copy', 'csv', 'excel'
-                        ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -403,7 +395,7 @@
              ****************************************/
             $(document).ready(function() {
                 $('#zero_configi').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
                         "paging": true,
                         "searching": true,
                         "ordering": true,
@@ -411,10 +403,6 @@
                         "autoWidth": false,
                         "responsive": true,
                         stateSave: true,
-                        dom: 'Bfrtip',
-                        buttons: [
-                            'copy', 'csv', 'excel'
-                        ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -429,15 +417,13 @@
              ****************************************/
             $(document).ready(function() {
                 $('#zero_configc').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
                         "paging": true,
                         "ordering": true,
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
                         stateSave: true,
-                        dom: 'Bfrtip',
-
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -667,17 +653,13 @@
              ****************************************/
             $(document).ready(function() {
                 $('#zero_configinfo').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
                         "paging": true,
                         "searching": true,
                         "ordering": true,
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
-                        dom: 'Bfrtip',
-                        buttons: [
-                            'copy', 'csv', 'excel'
-                        ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -692,7 +674,7 @@
              ****************************************/
             $(document).ready(function() {
                 $('#zero_configsp').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
                         "paging": false,
                         "searching": true,
                         "ordering": true,
@@ -700,7 +682,6 @@
                         "autoWidth": false,
                         "responsive": true,
                         stateSave: true,
-
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -715,7 +696,7 @@
              ****************************************/
             $(document).ready(function() {
                 $('#zero_configspc').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
                         "paging": false,
                         "searching": true,
                         "ordering": true,
@@ -737,7 +718,7 @@
              ****************************************/
             $(document).ready(function() {
                 $('#zero_configspe').DataTable({
-                        "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
                         "paging": true,
                         "searching": true,
                         "ordering": true,
@@ -745,11 +726,6 @@
                         "autoWidth": true,
                         "responsive": true,
                         stateSave: true,
-                        dom: 'Bfrtip',
-                        buttons: [
-                            'copy', 'csv', 'excel'
-
-                        ],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
