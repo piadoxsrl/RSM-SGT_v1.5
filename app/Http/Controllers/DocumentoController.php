@@ -316,4 +316,23 @@ class DocumentoController extends Controller
         return redirect('/subdocumentos')->with('error', 'Error al subir el documento');
 
     }
+
+    //Documentaciones
+    public function document(Request $request)
+    {
+        # code...
+        /*if ($request->session()->has('fecha')) {
+            # code...
+            $request->session()->forget('fecha');
+            $request->session()->forget('id_cli_control');
+            $request->session()->forget('id_ter_control');
+        }*/
+        $date = Carbon::now();
+        $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+        session(['hoy' => $hoy]);
+        $data = Empresa::where('tipo', 0)
+                ->wherenot('id', 0)
+                ->get();
+        return view('/dash.document',['empresas'=>$data]);
+    }
 }

@@ -1,8 +1,8 @@
 @extends('theme.appdash')
-@section('titulo')
-    Ver Informe
-@endsection
-
+    @section('titulo')
+        Ver Informe
+    @endsection
+    @inject('carbon', 'Carbon\Carbon')
 @section('contenido')
 <!-- ============================================================== -->
         <!-- Container fluid  -->

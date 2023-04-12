@@ -75,6 +75,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/permiso/{id}', [PermisosController::class, 'index']);
         Route::get('/bandent', [DocumentoController::class, 'index']);
         Route::get('/documentos', [DocumentoController::class, 'documentos']);
+        Route::get('/document', [DocumentoController::class, 'document']);
         Route::get('/documento/{id}/{id_t}', [DocumentoController::class, 'documento']);
         Route::get('/documentoad/{id}', [DocumentoController::class, 'documentoad']);
         Route::get('/confirmar/{id}', [DocumentoController::class, 'confirmar']);

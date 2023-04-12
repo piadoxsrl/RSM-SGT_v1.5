@@ -130,6 +130,7 @@
                 font-size: 8px;
                 width: 100px;
                 table-layout: auto;
+                page-break-inside: avoid;
 			}
 
 			th {
@@ -138,7 +139,7 @@
                 font-size: 10px;
                 color:#FFFFFF;
                 background-color:#06BE3A;
-                width: 200px;
+                width: 250px;
                 word-wrap: break-word;
 			}
 
@@ -157,14 +158,6 @@
 
 
         </style>
-        <script type="text/php">
-            if ( isset($pdf) ) {
-                $pdf->page_script('
-                    $font = $fontMetrics->get_font("Arial, Helvetica, sans-serif", "normal");
-                    $pdf->text(270, 730, "Pagina $PAGE_NUM de $PAGE_COUNT", $font, 10);
-                ');
-            }
-        </script>
 
     </head>
     <body>
@@ -173,10 +166,17 @@
         </header>
         </br>
         <footer>
+            <script type="text/php">
+                if ( isset($pdf) ) {
+                    $pdf->page_script('
+                        $font = $fontMetrics->get_font("Arial, Helvetica, sans-serif", "normal");
+                        $color = array(255,255,255);
+                        $pdf->text(270, 820, "$PAGE_NUM", $font, 9, $color);
+                    ');
+                }
+            </script>
             <h6>{{ $nom_cliente }}</h6>
-            <p class="page">
-                Página
-              </p>
+
         </footer>
         <!--LOGO -->
         <img src="{{ ("assets/images/logos/logorsm.png") }}"
@@ -200,7 +200,7 @@
                         @endphp
                     </br>
                         <img src="{{ public_path("storage/images/".$nombre) }}"
-                             style="height: 400px; width:720px;"/>
+                             style="height: 800px; width:720px;"/>
                         <p style="page-break-before: always;"></p>
                     </br>
                      @endforeach
@@ -521,6 +521,7 @@
             <!--FIN REFERENCIAS -->
             <p style="page-break-before: always;"></p>
             <!--RESUMEN TERCERIZADAS -->
+        </br>
             <div class="page-break">
                 @foreach ($tercerizadas as $tercerizada)
                                     <div class="card">
@@ -573,7 +574,6 @@
                                                         @foreach($documentos as $documento)
                                                             @if ($documento->id_ter === $tercerizada->id_ter)
                                                                 <tr>
-
                                                                     <td style="font-size:12px;">{{$documento->tipo_documento}}</td>
                                                                     <td style="font-size:12px;">
                                                                         @if ($documento->valor != "OK")
@@ -590,6 +590,7 @@
                                                 </table>
                                             </div>
                                         </div>
+                                    </br>
                                         <p style="page-break-before: always;"></p>
                                             <div class="page-break">
                                                 <div class="card">
@@ -706,12 +707,14 @@
                                                                         </td>
                                                                     </tr>
                                                                 @endif
+
                                                             @endforeach
                                                         </tbody>
                                                     </table>
                                             </div>
 
                                             <p style="page-break-before: auto;"></p>
+                                        </br></br>
                                             <div class="page-break">
                                                         <div class="card">
                                                             <div class="b">
@@ -747,12 +750,14 @@
                                                             </table>
                                                         </div>
                                             </div>
-                                            <p style="page-break-before: always;"></p>
+                                            @if(end($empleadosegresados))
+                                                <p style="page-break-before: always;"></p>
+                                            @endif
+
                                         </div>
                                     </div>
                 @endforeach
             </div>
-
         </main>
 
     </body>

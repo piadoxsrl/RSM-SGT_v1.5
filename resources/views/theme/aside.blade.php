@@ -35,7 +35,8 @@
                     <ul aria-expanded="false" class="collapse">
                         <li><a href="/bandent"><i class="icon-map"></i> Bandeja de Entrada </a></li>
                         <li><a href="/admdocum"><i class="icon-doc"></i> Tipo Documentos </a></li>
-                        <li><a href="/documentos"><i class="icon-docs"></i> Documentos </a></li>
+                        <li><a href="/documentos"><i class="icon-docs"></i> Administración </a></li>
+                        <!--<li><a href="/document"><i class="icon-book-open"></i> Documentos </a></li>-->
                     </ul>
                   </li>
                   <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-library"></i><span class="hide-menu">Administrar Controles <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
