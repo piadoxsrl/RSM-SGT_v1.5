@@ -84,6 +84,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/noconfirmarad/{id}', [DocumentoController::class, 'noconfirmarad']);
         Route::get('/eliminar/{id}', [DocumentoController::class, 'eliminar']);
         Route::get('/eliminarbe/{id}', [DocumentoController::class, 'eliminarbe']);
+        Route::get('/documempter/{id}', [DocumentoController::class, 'documempter']);
+        Route::post('/periododoc',[DocumentoController::class,'periododoc']);
+        Route::get('/tercdoc/{id}', [DocumentoController::class, 'tercdoc']);
+        Route::post('/storeformdocument', [DocumentoController::class, 'storeformdocument']);
         Route::get('/controles', [CtrlController::class, 'index']);
         Route::get('/controlempter/{id}', [CtrlController::class, 'controlempter']);
         Route::post('/periodocon',[CtrlController::class,'periodo']);

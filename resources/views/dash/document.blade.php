@@ -28,55 +28,56 @@
         <!-- ============================================================== -->
         <!-- Start Page Content EMPRESAS CLIENTES -->
         <!-- ============================================================== -->
+
         <div class="container mt-5">
-
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong>Debe seleccionar una Empresa Cliente.</strong>
-                        </div>
-                        <div class="card-body">
-                            <table id="zero_confige" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-
-                                        <th class="text-uppercase">Empresa </th>
-                                        <th class="text-uppercase">Rut </th>
-                                        <th class="text-uppercase">Razón </th>
-                                        <th class="text-uppercase">Tipo </th>
-                                        <th class="text-uppercase">Acciones </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($empresas->count() > 0)
-                                        @foreach($empresas as $empresa)
-                                            <tr>
-
-                                                <td>{{$empresa->nombre}}</td>
-                                                <td>{{$empresa->rut}}</td>
-                                                <td>{{$empresa->razon}}</td>
-                                                <td>@if ($empresa->tipo == 0) <span class="label label-success">CLIENTE</span>
-                                                    @elseif ($empresa->tipo == 1) <span class="label label-info">TERCERIZADA</span>
-                                                    @elseif ($empresa->tipo == 2) <span class="label label-inverse">AMBOS</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    <a href="/controlempter/{{$empresa->id}}"><button class="mdi mdi-arrange-send-backward text-info" data-toggle="tooltip" data-placement="top" title="Seleccionar Empresa Cliente"></button></a>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @else
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <strong>Debe seleccionar una Empresa Cliente.</strong>
+                            </div>
+                            <div class="card-body">
+                                <table id="zero_confige" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Empresas Clientes</small></td>
+
+                                            <th class="text-uppercase">Empresa </th>
+                                            <th class="text-uppercase">Rut </th>
+                                            <th class="text-uppercase">Razón </th>
+                                            <th class="text-uppercase">Tipo </th>
+                                            <th class="text-uppercase">Acciones </th>
                                         </tr>
-                                    @endif
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @if ($empresas->count() > 0)
+                                            @foreach($empresas as $empresa)
+                                                <tr>
+
+                                                    <td>{{$empresa->nombre}}</td>
+                                                    <td>{{$empresa->rut}}</td>
+                                                    <td>{{$empresa->razon}}</td>
+                                                    <td>@if ($empresa->tipo == 0) <span class="label label-success">CLIENTE</span>
+                                                        @elseif ($empresa->tipo == 1) <span class="label label-info">TERCERIZADA</span>
+                                                        @elseif ($empresa->tipo == 2) <span class="label label-inverse">AMBOS</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        <a href="/documempter/{{$empresa->id}}"><button class="mdi mdi-arrange-send-backward text-info" data-toggle="tooltip" data-placement="top" title="Seleccionar Empresa Cliente"></button></a>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Empresas Clientes</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+
         </div>
 
 @endsection

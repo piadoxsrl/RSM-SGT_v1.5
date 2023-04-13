@@ -8,4 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 class Documento extends Model
 {
     use HasFactory;
+    protected $fillable = [
+        'id_cli',
+        'id_ter',
+        'subseccion',
+        'id_documento',
+        'mes',
+        'anio',
+        'id_tipo_doc',
+        'valor',
+    ];
 }

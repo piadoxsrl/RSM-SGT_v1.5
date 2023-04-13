@@ -144,7 +144,6 @@
                                                 <tr>
                                                     <th class="text-uppercase">ID </th>
                                                     <th class="text-uppercase">TIPO </th>
-                                                    <th class="text-uppercase">ARCHIVO </th>
                                                     <th class="text-uppercase">NOTAS </th>
                                                     <th class="text-uppercase">ACCIONES </th>
                                                 </tr>
@@ -160,9 +159,7 @@
                                                             <td>
                                                                 <label class="form-check-label" name="tipo_control" value="{{ $contemplingresado->tipo_control }}" id="tipo_control">{{ $contemplingresado->tipo_control }}</label>
                                                             </td>
-                                                            <td>
-                                                                <label class="form-check-label" name="dir_img" value="{{ $contemplingresado->dir_img }}" id="dir_img">{{ $contemplingresado->dir_img }}</label>
-                                                            </td>
+
                                                             <td>
                                                                 <input class="form-control" name="comentario[]" id="comentario[]" value="{{ $contemplingresado->valor }}" type="text" required autocomplete="off">
                                                             </td>

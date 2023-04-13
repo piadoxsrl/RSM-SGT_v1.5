@@ -321,12 +321,12 @@ class DocumentoController extends Controller
     public function document(Request $request)
     {
         # code...
-        /*if ($request->session()->has('fecha')) {
+        if ($request->session()->has('fechadocum')) {
             # code...
-            $request->session()->forget('fecha');
-            $request->session()->forget('id_cli_control');
-            $request->session()->forget('id_ter_control');
-        }*/
+            $request->session()->forget('fechadocum');
+            $request->session()->forget('id_cli_docum');
+            $request->session()->forget('id_ter_docum');
+        }
         $date = Carbon::now();
         $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
         session(['hoy' => $hoy]);
@@ -335,4 +335,127 @@ class DocumentoController extends Controller
                 ->get();
         return view('/dash.document',['empresas'=>$data]);
     }
+
+    public function documempter($id)
+    {
+        session(['id_cli_docum' => $id]);
+        $fecha =  session()->get('fechadocum');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $sqlempter = "SELECT * FROM empresas e WHERE id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') ORDER BY razon";
+        $empresas = DB::select($sqlempter);
+        $cliente = Empresa::find($id);
+        $nom_cliente = $cliente->nombre;
+        return view('/dash.documempter',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+
+    }
+
+    public function periododoc(Request $request)
+    {
+        $fecha = $request->input('periodo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        //$user=$request->user();
+        $id_cli = $request->session()->get('id_cli_docum');
+        $tercerizacion = Terceriza::where('id_cli', $id_cli)
+            ->where('anio',$anio)
+            ->where('mes',$mes)
+            ->first();
+        if($tercerizacion)
+        {
+            session(['fechadocum' => $fecha]);
+            return redirect()->to('/documempter/'. $id_cli);
+        }
+        return redirect('/documempter/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
+    }
+
+    public function tercdoc($id_ter)
+    {
+        # code...
+        session(['id_ter_docum' => $id_ter]);
+        $fecha =  session()->get('fechadocum');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $id_cli = session()->get('id_cli_docum');
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->nombre;
+        $tercerizada = Empresat::find($id_ter);
+        $nom_ter = $tercerizada->nombre;
+
+        $sqldocum = "SELECT d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor
+        FROM tipo_documentos t
+        LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
+        AND d.id_cli='$id_cli'
+        AND d.id_ter='$id_ter'
+        AND d.mes='$mes' AND d.anio='$anio'
+        WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')";
+        $docum = DB::select($sqldocum);
+        $sqlarchivos = "SELECT d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor,
+        d.created_at, a.id as idarchivo, a.nombre_original, a.extension
+        FROM tipo_documentos t
+        LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
+        JOIN documento_archivos da ON da.id_documento=d.id_documento
+        JOIN archivos a ON a.id=da.id_archivo
+        AND d.id_cli='$id_cli'
+        AND d.id_ter='$id_ter'
+        AND d.mes='$mes' AND d.anio='$anio'
+        AND a.revisado='1'
+        WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')
+        GROUP BY d.id_tipo_doc";
+        $archivos = DB::select($sqlarchivos);
+        return view('/dash.tercdoc', ['nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
+    }
+
+    public function storeformdocument(Request $request)
+    {
+        # code...
+        $input = $request->all();
+        $mes = $request->mes;
+        $anio = $request->anio;
+        $id_cli = $request->id_cli;
+        $id_ter = $request->id_ter;
+        $input['comentario'] = $request->input('comentario');
+        $input['id_documento'] = $request->input('id_documento');
+        $input['id_tipo_doc'] = $request->input('id_tipo_doc');
+
+        //Insertar documento de Empresa
+        $comentarios=$request->input('comentario');
+        $id_documentos=$request->input('id_documento');
+        $id_tipo_docs=$request->input('id_tipo_doc');
+        for ($i=0; $i < count($id_documentos); $i++) {
+            /*$ids=new Documento();
+            $ids->id_tipo_doc=$id_tipo_docs[$i];
+            $ids->valor=$comentarios[$i];
+            $ids->id_documento=$id_documentos[$i];
+            $ids->mes=$mes;
+            $ids->anio=$anio;
+            $ids->id_cli=$id_cli;
+            $ids->id_ter=$id_ter;
+            $ids->subseccion='';
+            $ids->save();*/
+            Documento::where('id_tipo_doc', $id_tipo_docs[$i])
+                ->where('id_documento', $id_documentos[$i])
+                ->where('id_cli', $id_cli)
+                ->where('id_ter', $id_ter)
+                ->where('mes', $mes)
+                ->where('anio', $anio)
+                ->update(['valor' => $comentarios[$i]]);
+        }
+        session()->flash('messagecont', 'Se ha introducido Notificaciones de Documentos');
+        return redirect()->to('/tercdoc/'. $id_ter);
+    }
+
+
 }
