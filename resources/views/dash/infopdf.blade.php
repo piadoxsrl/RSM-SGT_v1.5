@@ -85,18 +85,18 @@
             .b {
                 font:Arial, Helvetica, sans-serif;
                 font-family:Arial, Helvetica, sans-serif;
-                font-size:18px;
+                font-size:14px;
                 text-decoration:none;
                 color:#FFFFFF;
                 font-weight:bold;
                 border:0;
-                background-color:#070BF1;
+                background-color:#5F61F1;
             }
 
             .b1 {
                 font:Arial, Helvetica, sans-serif;
                 font-family:Arial, Helvetica, sans-serif;
-                font-size:14px;
+                font-size:18px;
                 text-decoration:none;
                 color:#FFFFFF;
                 font-weight:bold;
@@ -156,6 +156,15 @@
                 page-break-after: auto;
             }
 
+            thead:before, thead:after { display: none; }
+            tbody:before, tbody:after { display: none; }
+            main {
+                position: relative;
+                top: 70px;
+                left: 0cm;
+                right: 0cm;
+                margin-bottom: 2cm;
+            }
 
         </style>
 
@@ -163,8 +172,9 @@
     <body>
         <header>
             <h6>INFORME SOBRE RESULTADOS DE HALLAZGOS </h6>
+            <img src="{{ ("assets/images/logos/logorsm.png") }}"
+            style="height: 50px; width:90px;" align="right"/>
         </header>
-        </br>
         <footer>
             <script type="text/php">
                 if ( isset($pdf) ) {
@@ -176,11 +186,9 @@
                 }
             </script>
             <h6>{{ $nom_cliente }}</h6>
-
         </footer>
         <!--LOGO -->
-        <img src="{{ ("assets/images/logos/logorsm.png") }}"
-                            style="height: 50px; width:90px;" align="right"/>
+
         </br>
         <main>
 
@@ -200,13 +208,13 @@
                         @endphp
                     </br>
                         <img src="{{ public_path("storage/images/".$nombre) }}"
-                             style="height: 800px; width:720px;"/>
+                             style="height: 850px; width:720px;"/>
                         <p style="page-break-before: always;"></p>
                     </br>
                      @endforeach
                 </div>
             </div>
-            </br>
+
             <!-- FIN IMAGENES-->
             <!--RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS ok-->
             <div class="page-break">
@@ -475,7 +483,6 @@
             <p style="page-break-before: always;"></p>
             <!--FIN RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS ok-->
             <!--REFERENCIAS -->
-            </br>
             <div class="page-break">
                 <div class="card">
                     <div class="b">
@@ -521,7 +528,6 @@
             <!--FIN REFERENCIAS -->
             <p style="page-break-before: always;"></p>
             <!--RESUMEN TERCERIZADAS -->
-        </br>
             <div class="page-break">
                 @foreach ($tercerizadas as $tercerizada)
                                     <div class="card">
@@ -570,7 +576,7 @@
                                                             <th>Observaciones </th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody>
+                                                    <tbody style="page-break-inside: auto;">
                                                         @foreach($documentos as $documento)
                                                             @if ($documento->id_ter === $tercerizada->id_ter)
                                                                 <tr>
@@ -590,8 +596,8 @@
                                                 </table>
                                             </div>
                                         </div>
-                                    </br>
-                                        <p style="page-break-before: always;"></p>
+                                        <p style="page-break-before: auto;"></p>
+
                                             <div class="page-break">
                                                 <div class="card">
                                                     <div class="b">
@@ -599,6 +605,7 @@
                                                     </div>
                                                 </div>
                                                 </br>
+
                                                 <div class="card-body">
                                                     <table id="tabla5" class="default"  width="100%" border="0">
                                                         <thead>
@@ -618,103 +625,104 @@
                                                                 <th>Identidad </th>
                                                             </tr>
                                                         </thead>
-                                                        <tbody>
+                                                        <tbody style="page-break-inside: auto;">
                                                             @foreach($empleadosactivos as $empleadoactivo)
                                                                 @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
-                                                                    <tr>
-                                                                        <td style="width:9px;height:12px;">{{$empleadoactivo->nombre}}</td>
-                                                                        <td style="width:8px;height:12px;">{{$empleadoactivo->ci}}</td>
-                                                                        <td style="width:7px;height:12px;">{{$empleadoactivo->ingreso}}</td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->Grupo != "OK")
-                                                                                {{$empleadoactivo->Grupo}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->Datos != "OK")
-                                                                                {{$empleadoactivo->Datos}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->Incluido != "OK")
-                                                                                {{$empleadoactivo->Incluido}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->Consistencia != "OK")
-                                                                                {{$empleadoactivo->Consistencia}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->Control != "OK")
-                                                                                {{$empleadoactivo->Control}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->CumpleLaudo != "OK")
-                                                                                {{$empleadoactivo->CumpleLaudo}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->Recibo != "OK")
-                                                                                {{$empleadoactivo->Recibo}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->Categoría != "OK")
-                                                                                {{$empleadoactivo->Categoría}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->Csalud != "OK")
-                                                                                {{$empleadoactivo->Csalud}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                        <td align="center">
-                                                                            @if ($empleadoactivo->Cidentidad != "OK")
-                                                                                {{$empleadoactivo->Cidentidad}}
-                                                                            @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                style="height: 10px; width:10px;">
-                                                                            @endif
-                                                                        </td>
-                                                                    </tr>
-                                                                @endif
+                                                                        <tr>
+                                                                            <td style="width:9px;height:12px;">{{$empleadoactivo->nombre}}</td>
+                                                                            <td style="width:8px;height:12px;">{{$empleadoactivo->ci}}</td>
+                                                                            <td style="width:7px;height:12px;">{{$empleadoactivo->ingreso}}</td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->Grupo != "OK")
+                                                                                    {{$empleadoactivo->Grupo}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->Datos != "OK")
+                                                                                    {{$empleadoactivo->Datos}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->Incluido != "OK")
+                                                                                    {{$empleadoactivo->Incluido}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->Consistencia != "OK")
+                                                                                    {{$empleadoactivo->Consistencia}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->Control != "OK")
+                                                                                    {{$empleadoactivo->Control}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->CumpleLaudo != "OK")
+                                                                                    {{$empleadoactivo->CumpleLaudo}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->Recibo != "OK")
+                                                                                    {{$empleadoactivo->Recibo}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->Categoría != "OK")
+                                                                                    {{$empleadoactivo->Categoría}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->Csalud != "OK")
+                                                                                    {{$empleadoactivo->Csalud}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                            <td align="center">
+                                                                                @if ($empleadoactivo->Cidentidad != "OK")
+                                                                                    {{$empleadoactivo->Cidentidad}}
+                                                                                @else
+                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                        </tr>
 
+                                                                @endif
                                                             @endforeach
                                                         </tbody>
                                                     </table>
+                                                </div>
                                             </div>
 
                                             <p style="page-break-before: auto;"></p>
-                                        </br></br>
+                                            </br></br>
                                             <div class="page-break">
                                                         <div class="card">
                                                             <div class="b">
@@ -734,7 +742,7 @@
                                                                         <th>Baja bps</th>
                                                                     </tr>
                                                                 </thead>
-                                                                <tbody>
+                                                                <tbody style="page-break-inside: auto;">
                                                                     @foreach($empleadosegresados as $empleadosegresado)
                                                                         @if ($empleadosegresado->id_ter === $tercerizada->id_ter)
                                                                             <tr>
@@ -750,13 +758,12 @@
                                                             </table>
                                                         </div>
                                             </div>
-                                            @if(end($empleadosegresados))
-                                                <p style="page-break-before: always;"></p>
-                                            @endif
-
                                         </div>
                                     </div>
+                                    <p style="page-break-before: always;"></p>
+
                 @endforeach
+
             </div>
         </main>
 
