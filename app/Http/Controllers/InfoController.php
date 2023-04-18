@@ -131,7 +131,7 @@ class InfoController extends Controller
         if (empty($tercerizacion)) {
             # code...
             $fecha1 =  session()->get('fechainfo');
-            dd($tercerizacion, $fecha, $mes, $anio, $fecha1);
+            dd($tercerizacion, $fecha, $mes, $anio);
             session()->flash('messaged', 'Este Período no tiene informes para mostrar');
             return redirect('/infoview/'. $id_cli);
         }
