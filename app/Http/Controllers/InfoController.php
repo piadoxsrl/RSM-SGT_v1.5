@@ -26,6 +26,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 //use PDF;
 //use Barryvdh\DomPDF\Facade as PDF;
 use Faker\Factory;
+use PhpParser\Node\Stmt\TryCatch;
+use Exception;
 
 class InfoController extends Controller
 {
@@ -103,6 +105,7 @@ class InfoController extends Controller
 
     public function periodo(Request $request)
     {
+        //code...
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -116,7 +119,6 @@ class InfoController extends Controller
             ->where('anio',$anio)
             ->where('mes',$mes)
             ->first();
-        //dd($tercerizacion, $fecha, $mes, $anio);
         /*if($tercerizacion)
         {
             session(['fechainfo' => $fecha]);
@@ -129,15 +131,15 @@ class InfoController extends Controller
         if (empty($tercerizacion)) {
             # code...
             session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-            //return view('/dash.infoview');
             return redirect('/infoview/'. $id_cli);
         }
         else {
             # code...
             session(['fechainfo' => $fecha]);
+            $fecha1 =  session()->get('fechainfo');
+            dd($tercerizacion, $fecha, $mes, $anio, $fecha1);
             return redirect()->to('/infoview/'. $id_cli);
         }
-
     }
 
     public function periodoinfo(Request $request)
