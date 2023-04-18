@@ -155,7 +155,7 @@
                                     </tr>
                                     <tr>
 
-                                        <th class="text-white text-uppercase bg-success" align="center">RAZÓN</th>
+                                        <th class="text-white text-uppercase bg-success" align="center">RAZÓN SOCIAL</th>
                                         <th class="text-white text-uppercase bg-success" align="center">RUT</th>
                                         <th class="text-white text-uppercase bg-success" align="center">Cantidad de empleados afectados al servicio de
                                             @switch($mes)

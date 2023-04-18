@@ -116,15 +116,23 @@ class InfoController extends Controller
             ->where('anio',$anio)
             ->where('mes',$mes)
             ->first();
-        if($tercerizacion)
+        //dd($tercerizacion, $fecha, $mes, $anio);
+        /*if($tercerizacion)
         {
             session(['fechainfo' => $fecha]);
             return redirect()->to('/infoview/'. $id_cli);
         }
         session()->flash('messaged', 'Este Período no tiene informes para mostrar');
         //return view('/dash.infoview');
-        return redirect('/infoview/'. $id_cli);
-
+        return redirect('/infoview/'. $id_cli);*/
+        if (empty($tercerizacion)) {
+            # code...
+            session()->flash('messaged', 'Este Período no tiene informes para mostrar');
+            //return view('/dash.infoview');
+            return redirect('/infoview/'. $id_cli);
+        }
+        session(['fechainfo' => $fecha]);
+        return redirect()->to('/infoview/'. $id_cli);
     }
 
     public function periodoinfo(Request $request)
@@ -170,7 +178,6 @@ class InfoController extends Controller
             $mes = substr($mes,1);
         }
         return view('/dash.infoview', ['nom_cliente'=>$nom_cliente]);
-        //return redirect()->to('/infoview/'. $id);
     }
 
     public function infoview($id)
