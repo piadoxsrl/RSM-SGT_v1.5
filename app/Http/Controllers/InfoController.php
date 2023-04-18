@@ -125,15 +125,19 @@ class InfoController extends Controller
         session()->flash('messaged', 'Este Período no tiene informes para mostrar');
         //return view('/dash.infoview');
         return redirect('/infoview/'. $id_cli);*/
-        dd($tercerizacion, $fecha, $mes, $anio);
+        //dd($tercerizacion, $fecha, $mes, $anio);
         if (empty($tercerizacion)) {
             # code...
             session()->flash('messaged', 'Este Período no tiene informes para mostrar');
             //return view('/dash.infoview');
             return redirect('/infoview/'. $id_cli);
         }
-        session(['fechainfo' => $fecha]);
-        return redirect()->to('/infoview/'. $id_cli);
+        else {
+            # code...
+            session(['fechainfo' => $fecha]);
+            return redirect()->to('/infoview/'. $id_cli);
+        }
+
     }
 
     public function periodoinfo(Request $request)
