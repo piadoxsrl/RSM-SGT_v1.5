@@ -125,6 +125,7 @@ class InfoController extends Controller
         session()->flash('messaged', 'Este Período no tiene informes para mostrar');
         //return view('/dash.infoview');
         return redirect('/infoview/'. $id_cli);*/
+        dd($tercerizacion, $fecha, $mes, $anio);
         if (empty($tercerizacion)) {
             # code...
             session()->flash('messaged', 'Este Período no tiene informes para mostrar');
