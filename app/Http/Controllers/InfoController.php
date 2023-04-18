@@ -131,15 +131,15 @@ class InfoController extends Controller
         if (empty($tercerizacion)) {
             # code...
             $fecha1 =  session()->get('fechainfo');
-            dd($tercerizacion, $fecha, $mes, $anio);
+            //dd($tercerizacion, $fecha, $mes, $anio);
             session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-            return redirect('/infoview/'. $id_cli);
+            return redirect('/infoper/'. $id_cli);
         }
         else {
             # code...
             session(['fechainfo' => $fecha]);
             $fecha1 =  session()->get('fechainfo');
-            dd($tercerizacion, $fecha, $mes, $anio, $fecha1);
+            //dd($tercerizacion, $fecha, $mes, $anio, $fecha1);
             return redirect()->to('/infoview/'. $id_cli);
         }
     }
@@ -186,7 +186,7 @@ class InfoController extends Controller
         {
             $mes = substr($mes,1);
         }
-        return view('/dash.infoview', ['nom_cliente'=>$nom_cliente]);
+        return view('/dash.infoviewadp', ['nom_cliente'=>$nom_cliente]);
     }
 
     public function infoview($id)
