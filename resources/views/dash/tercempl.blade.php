@@ -168,14 +168,15 @@
                                                     <form class="form-horizontal" name="hab" id="hab" method="POST" action="/storeformhab">
                                                         {!! csrf_field() !!}
                                                         <input type="hidden" id="id" name="id" value="{{$empleado->id}}">
+                                                        <input type="hidden" id="ci" name="ci" value="{{$empleado->ci}}">
                                                         <input type="hidden" id="fecha" name="fecha" value="{{$empleado->fecha}}">
                                                         @if ($empleado->accion == 1)
 
-                                                            <input type="checkbox" value="0" onChange="checkhab()" name="accion" id="accion" checked />
+                                                            <input type="checkbox" value="0" onChange="javascript:this.form.submit()" name="accion" id="accion" checked />
 
                                                         @else
 
-                                                            <input type="checkbox" value="1" onChange="checkhab()"  name="accion" id="accion" />
+                                                            <input type="checkbox" value="1" onChange="javascript:this.form.submit()"  name="accion" id="accion" />
 
                                                         @endif
                                                     </form>
@@ -223,17 +224,17 @@
                                                 <td>{{$empleadoe->egreso}}</td>
 
                                                 <td>
-                                                    <form class="form-horizontal" name="hab" id="hab" method="POST" action="/storeformhab">
+                                                    <form class="form-horizontal" name="habe" id="habe" method="POST" action="/storeformhabe">
                                                         {!! csrf_field() !!}
                                                         <input type="hidden" id="id" name="id" value="{{$empleado->id}}">
                                                         <input type="hidden" id="fecha" name="fecha" value="{{$empleado->fecha}}">
                                                     @if ($empleado->accion == 1)
 
-                                                        <input type="checkbox" value="-1" onChange="checkhab()" name="accion" id="accion" checked />
+                                                        <input type="checkbox" value="0" onChange="javascript:this.form.submit()" name="accion" id="accion" checked />
 
                                                     @else
 
-                                                        <input type="checkbox" value="1" onChange="checkhab()"  name="accion" id="accion" />
+                                                        <input type="checkbox" value="1" onChange="javascript:this.form.submit()"  name="accion" id="accion" />
 
                                                     @endif
                                                     </form>
@@ -254,7 +255,6 @@
 @endsection
 <script>
     function checkhab() {
-
         //obtengo mi formulario por ID
         form = document.getElementById('hab');
         //MUESTRO CONFIRMACION PARA HACER EL SUBMIT
@@ -269,5 +269,22 @@
             return false;
         }
 
+    }
+</script>
+<script>
+    function checkhabe() {
+        //obtengo mi formulario por ID
+        form = document.getElementById('habe');
+        //MUESTRO CONFIRMACION PARA HACER EL SUBMIT
+        confirm = confirm('Desea cambiar habilitación?');
+        if(confirm == true)
+        {
+            //hago el submit
+            form.submit();
+        }else{
+            //no se realiza el submit
+            alert('Los datos no han sido actualizados');
+            return false;
+        }
     }
 </script>

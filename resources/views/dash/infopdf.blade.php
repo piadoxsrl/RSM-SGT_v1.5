@@ -611,16 +611,10 @@
                                                                 <th style="font-size:9px;">Nombre</th>
                                                                 <th style="font-size:9px;">CI</th>
                                                                 <th style="font-size:9px;">Ingreso</th>
-                                                                <th style="font-size:9px;">Grupo </th>
-                                                                <th>Datos en planilla mtss completos</th>
-                                                                <th>Incluido en planilla de control de trabajo </th>
-                                                                <th>Consistencia entre recibos de haberes y nómina </th>
-                                                                <th style="font-size:9px;">Control datos de empresa / empleados en recibo de haberes </th>
-                                                                <th style="font-size:9px;">Cumple laudo </th>
-                                                                <th>Recibo de haberes salariales firmado </th>
-                                                                <th style="font-size:9px;">Cargo </th>
-                                                                <th style="font-size:9px;">Salud </th>
-                                                                <th style="font-size:9px;">Identidad </th>
+                                                                @foreach($listacontroles as $listacontrol)
+                                                                    <th>{{ $listacontrol->tipo_control }}</th>
+                                                                @endforeach
+
                                                             </tr>
                                                         </thead>
                                                         <tbody style="page-break-inside: auto;">
@@ -630,86 +624,18 @@
                                                                             <td style="width:9px;height:12px;">{{$empleadoactivo->nombre}}</td>
                                                                             <td style="width:8px;height:12px;">{{$empleadoactivo->ci}}</td>
                                                                             <td style="width:7px;height:12px;">{{$empleadoactivo->ingreso}}</td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->Grupo != "OK")
-                                                                                    {{$empleadoactivo->Grupo}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->Datos != "OK")
-                                                                                    {{$empleadoactivo->Datos}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->Incluido != "OK")
-                                                                                    {{$empleadoactivo->Incluido}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->Consistencia != "OK")
-                                                                                    {{$empleadoactivo->Consistencia}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->Control != "OK")
-                                                                                    {{$empleadoactivo->Control}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->CumpleLaudo != "OK")
-                                                                                    {{$empleadoactivo->CumpleLaudo}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->Recibo != "OK")
-                                                                                    {{$empleadoactivo->Recibo}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->Categoría != "OK")
-                                                                                    {{$empleadoactivo->Categoría}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->Csalud != "OK")
-                                                                                    {{$empleadoactivo->Csalud}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
-                                                                            <td align="center">
-                                                                                @if ($empleadoactivo->Cidentidad != "OK")
-                                                                                    {{$empleadoactivo->Cidentidad}}
-                                                                                @else
-                                                                                <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                    style="height: 10px; width:10px;">
-                                                                                @endif
-                                                                            </td>
+                                                                            @foreach($listacontroles as $listacontrol)
+                                                                                <?php $idtipo = $listacontrol->id_tipo_control; ?>
+                                                                                <td align="center">
+                                                                                    @if ($empleadoactivo->$idtipo  != "OK")
+                                                                                        {{$empleadoactivo->$idtipo}}
+                                                                                    @else
+                                                                                        <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                            style="height: 10px; width:10px;">
+                                                                                    @endif
+                                                                                </td>
+                                                                            @endforeach
+
                                                                         </tr>
 
                                                                 @endif

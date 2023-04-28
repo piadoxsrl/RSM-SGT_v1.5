@@ -136,6 +136,30 @@ class CtrlController extends Controller
     {
         $input = $request->all();
         $id = $request->id;
+        $ci = $request->ci;
+        $fecha = $request->fecha;
+        $hab = $request->accion;
+        if ($hab == 0) {
+            # code...
+            $hab = -1;
+        }
+        $id_cli = session()->get('id_cli_control');
+        $id_ter = session()->get('id_ter_control');
+        Empleado_standby::where('id_cli', $id_cli)
+        ->where('id_ter', $id_ter)
+        ->where('id_empl', $id)
+        ->where('fecha', $fecha)
+        ->update([
+            'accion' => $hab
+        ]);
+        return redirect('/tercempl/'. $id_ter);
+    }
+
+    public function storeformhabe(Request $request)
+    {
+        $input = $request->all();
+        $id = $request->id;
+        $ci = $request->ci;
         $fecha = $request->fecha;
         $hab = $request->accion;
         if ($hab == 0) {

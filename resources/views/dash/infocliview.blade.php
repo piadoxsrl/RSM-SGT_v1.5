@@ -489,10 +489,7 @@
                                                 "info": true,
                                                 "autoWidth": false,
                                                 "responsive": true,
-                                                dom: 'Bfrtip',
-                                                buttons: [
-                                                    'copy', 'csv', 'excel', 'pdf'
-                                                ],
+
                                                 language: {
                                                             url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                                                 }
@@ -556,10 +553,7 @@
                                                 "info": true,
                                                 "autoWidth": false,
                                                 "responsive": true,
-                                                dom: 'Bfrtip',
-                                                buttons: [
-                                                    'copy', 'csv', 'excel', 'pdf'
-                                                ],
+
                                                 language: {
                                                             url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                                                 }
@@ -575,16 +569,9 @@
                                             <th class="text-white text-uppercase">Nombre</th>
                                             <th class="text-white text-uppercase">CI</th>
                                             <th class="text-white text-uppercase">Ingreso</th>
-                                            <th class="text-white text-uppercase">Grupo/subgrupo</th>
-                                            <th class="text-white text-uppercase">Datos en planilla mtss completos</th>
-                                            <th class="text-white text-uppercase">Incluido en planilla de control de trabajo </th>
-                                            <th class="text-white text-uppercase">Consistencia entre recibos de haberes y nómina </th>
-                                            <th class="text-white text-uppercase">Control datos de empresa/ empleados en recibo de haberes </th>
-                                            <th class="text-white text-uppercase">Cumple laudo </th>
-                                            <th class="text-white text-uppercase">Recibo de haberes salariales firmado </th>
-                                            <th class="text-white text-uppercase">Categoría/cargo </th>
-                                            <th class="text-white text-uppercase">C.salud </th>
-                                            <th class="text-white text-uppercase">C.identidad </th>
+                                            @foreach($listacontroles as $listacontrol)
+                                                <th class="text-white text-uppercase">{{ $listacontrol->tipo_control }}</th>
+                                            @endforeach
 
                                         </tr>
                                     </thead>
@@ -597,76 +584,16 @@
                                                             <td>{{$empleadoactivo->nombre}}</td>
                                                             <td>{{$empleadoactivo->ci}}</td>
                                                             <td>{{$empleadoactivo->ingreso}}</td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->Grupo != "OK")
-                                                                    {{$empleadoactivo->Grupo}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->Datos != "OK")
-                                                                    {{$empleadoactivo->Datos}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->Incluido != "OK")
-                                                                    {{$empleadoactivo->Incluido}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->Consistencia != "OK")
-                                                                    {{$empleadoactivo->Consistencia}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->Control != "OK")
-                                                                    {{$empleadoactivo->Control}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->CumpleLaudo != "OK")
-                                                                    {{$empleadoactivo->CumpleLaudo}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->Recibo != "OK")
-                                                                    {{$empleadoactivo->Recibo}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->Categoría != "OK")
-                                                                    {{$empleadoactivo->Categoría}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->Csalud != "OK")
-                                                                    {{$empleadoactivo->Csalud}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @if ($empleadoactivo->Cidentidad != "OK")
-                                                                    {{$empleadoactivo->Cidentidad}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
+                                                            @foreach($listacontroles as $listacontrol)
+                                                                <?php $idtipo = $listacontrol->id_tipo_control; ?>
+                                                                <td align="center">
+                                                                    @if ($empleadoactivo->$idtipo  != "OK")
+                                                                        {{$empleadoactivo->$idtipo}}
+                                                                    @else
+                                                                        <i class="far fa-check-circle text-success"></i>
+                                                                    @endif
+                                                                </td>
+                                                            @endforeach
                                                         </tr>
                                                     @endif
                                                 @endforeach
