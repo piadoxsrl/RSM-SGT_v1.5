@@ -145,7 +145,9 @@ class Adminempleados extends Component
                     # code...
                     $cliente = Empresa::find($idempresa);
                     $nom_empresa = $cliente->nombre;
-                    $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
+                    $empresas = DB::table('empresas')->where('tipo', '>=', 1)
+                                                     ->where('tipo', '!=', 3)
+                                                     ->whereNull('deleted_at')->get();
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
@@ -158,7 +160,9 @@ class Adminempleados extends Component
                     # code...
                     $tercerizada = Empresat::find($idempresa);
                     $nom_empresa = $tercerizada->nombre;
-                    $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
+                    $empresas = DB::table('empresas')->where('tipo', '>=', 1)
+                                                     ->where('tipo', '!=', 3)
+                                                     ->whereNull('deleted_at')->get();
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
