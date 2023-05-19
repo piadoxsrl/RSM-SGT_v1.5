@@ -226,8 +226,8 @@
                                                 <td>
                                                     <form class="form-horizontal" name="habe" id="habe" method="POST" action="/storeformhabe">
                                                         {!! csrf_field() !!}
-                                                        <input type="hidden" id="id" name="id" value="{{$empleado->id}}">
-                                                        <input type="hidden" id="fecha" name="fecha" value="{{$empleado->fecha}}">
+                                                        <input type="hidden" id="id" name="id" value="{{$empleadoe->id}}">
+                                                        <input type="hidden" id="fecha" name="fecha" value="{{$empleadoe->fecha}}">
                                                     @if ($empleado->accion == 1)
 
                                                         <input type="checkbox" value="0" onChange="javascript:this.form.submit()" name="accion" id="accion" checked />

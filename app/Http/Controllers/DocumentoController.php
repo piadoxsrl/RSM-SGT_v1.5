@@ -403,7 +403,7 @@ class DocumentoController extends Controller
         WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')";
         $docum = DB::select($sqldocum);
         $sqlarchivos = "SELECT d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor,
-        d.created_at, a.id as idarchivo, a.nombre_original, a.extension
+        d.created_at, a.id as idarchivo, a.id_transaccion, a.nombre_original, a.extension
         FROM tipo_documentos t
         LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
         JOIN documento_archivos da ON da.id_documento=d.id_documento
@@ -416,6 +416,27 @@ class DocumentoController extends Controller
         GROUP BY d.id_tipo_doc";
         $archivos = DB::select($sqlarchivos);
         return view('/dash.tercdoc', ['nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
+    }
+
+    public function archivoview($id_tipo_doc)
+    {
+        $fecha =  session()->get('fechadocum');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $id_cli = session()->get('id_cli_docum');
+        $id_ter = session()->get('id_ter_docum');
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->nombre;
+        $tercerizada = Empresat::find($id_ter);
+        $nom_ter = $tercerizada->nombre;
+        $sqlarchivos = "SELECT a.id, a.id_transaccion, a.nombre_original, a.extension FROM archivos a LEFT OUTER JOIN documento_archivos da ON a.id=da.id_archivo
+        LEFT OUTER JOIN documentos d ON da.id_documento=d.id_documento WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND d.anio='$anio' AND d.mes='$mes' AND d.id_tipo_doc='$id_tipo_doc' AND a.revisado='1'";
+        $archivos = DB::select($sqlarchivos);
+        return view('/dash.tercdocview', ['nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'archivos'=>$archivos]);
     }
 
     public function storeformdocument(Request $request)
@@ -435,16 +456,7 @@ class DocumentoController extends Controller
         $id_documentos=$request->input('id_documento');
         $id_tipo_docs=$request->input('id_tipo_doc');
         for ($i=0; $i < count($id_documentos); $i++) {
-            /*$ids=new Documento();
-            $ids->id_tipo_doc=$id_tipo_docs[$i];
-            $ids->valor=$comentarios[$i];
-            $ids->id_documento=$id_documentos[$i];
-            $ids->mes=$mes;
-            $ids->anio=$anio;
-            $ids->id_cli=$id_cli;
-            $ids->id_ter=$id_ter;
-            $ids->subseccion='';
-            $ids->save();*/
+
             Documento::where('id_tipo_doc', $id_tipo_docs[$i])
                 ->where('id_documento', $id_documentos[$i])
                 ->where('id_cli', $id_cli)

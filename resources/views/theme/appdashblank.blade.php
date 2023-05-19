@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
+
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <!-- Tell the browser to be responsive to screen width -->
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="keywords"
+            content="RSM SGT, admin dashboard, Sistema de Gestión de Tercerización">
+        <meta name="description"
+            content="RSM SGT, admin dashboard, Sistema de Gestión de Tercerización">
+        <meta name="robots" content="noindex,nofollow">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <title>@yield("titulo","Inicio") | RSM-UY SGT</title>
+        <!-- Favicon -->
+        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/images/favicon.png') }}"/>
+
+        <!-- Custom CSS -->
+        <link href="{{ asset('assets/dash/dist/css/style.min.css') }}" rel="stylesheet" />
+
+
+        <!--PIKADAY-->
+        <link rel="stylesheet" type="text/css" href="{{asset('assets/css/pikaday.css')}}" />
+        <!-- DATATABLE-->
+        <link rel="stylesheet" type="text/css" href="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.css')}}" />
+
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+        <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+        <![endif]-->
+
+
+        <script src="{{ asset('assets/js/jquery-3.6.1.min.js') }}" ></script>
+        <script src="{{ asset('assets/js/jquery-3.6.1.min.map') }}" ></script>
+
+        <script src="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/js/all.js') }}" ></script>
+        @livewireStyles
+        <style type="text/css">
+            .highcharts-figure,
+            .highcharts-data-table table {
+                min-width: 310px;
+                max-width: 800px;
+                margin: 1em auto;
+            }
+
+            #container {
+                height: 400px;
+            }
+
+            .highcharts-data-table table {
+                font-family: Verdana, sans-serif;
+                border-collapse: collapse;
+                border: 1px solid #ebebeb;
+                margin: 10px auto;
+                text-align: center;
+                width: 100%;
+                max-width: 500px;
+            }
+
+            .highcharts-data-table caption {
+                padding: 1em 0;
+                font-size: 1.2em;
+                color: #555;
+            }
+
+            .highcharts-data-table th {
+                font-weight: 600;
+                padding: 0.5em;
+            }
+
+            .highcharts-data-table td,
+            .highcharts-data-table th,
+            .highcharts-data-table caption {
+                padding: 0.5em;
+            }
+
+            .highcharts-data-table thead tr,
+            .highcharts-data-table tr:nth-child(even) {
+                background: #f8f8f8;
+            }
+
+            .highcharts-data-table tr:hover {
+                background: #f1f7ff;
+            }
+
+        </style>
+
+    </head>
+<body class="horizontal-nav skin-megna fixed-layout">
+    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/highcharts.js') }}" ></script>
+    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/modules/exporting.js') }}" ></script>
+    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/modules/export-data.js') }}" ></script>
+    <script src="{{ asset('assets/dash/assets/node_modules/highcharts/code/modules/accessibility.js') }}" ></script>
+
+    <!-- ============================================================== -->
+    <!-- Preloader - style you can find in spinners.css -->
+
+    <!-- ==============================================================
+    <div class="preloader">
+        <div class="loader">
+            <div class="loader__figure"></div>
+            <p class="loader__label">RSM-UY SGT SYSTEM</p>
+        </div>
+    </div>
+    -->
+
+    <!-- ============================================================== -->
+    <!-- Main wrapper - style you can find in pages.scss -->
+    <!-- ============================================================== -->
+    <div id="main-wrapper">
+        <!-- ============================================================== -->
+        <!-- Topbar header - style you can find in pages.scss -->
+        <!-- ============================================================== -->
+
+        <!-- ============================================================== -->
+        <!-- End Topbar header -->
+        <!-- ============================================================== -->
+        <!-- ============================================================== -->
+        <!-- Left Sidebar - style you can find in sidebar.scss  -->
+        <!-- ============================================================== -->
+
+
+        <!-- ============================================================== -->
+        <!-- End Left Sidebar - style you can find in sidebar.scss  -->
+        <!-- ============================================================== -->
+        <!-- ============================================================== -->
+        <!-- Page wrapper  -->
+        <!-- ============================================================== -->
+
+        <!-- ============================================================== -->
+        <!-- End Page wrapper  -->
+        <!-- ============================================================== -->
+
+
+        @yield("contenido")
+
+        <!-- ============================================================== -->
+        <!-- footer -->
+        <!-- ============================================================== -->
+
+
+
+        @stack('modals')
+        @livewireScripts
+        <script src="{{asset('assets/dash/dist/extra-libs/multicheck/datatable-checkbox-init.js')}}"></script>
+        <script src="{{asset('assets/dash/dist/extra-libs/multicheck/jquery.multicheck.js')}}"></script>
+        <script src="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.js')}}" defer></script>
+         <!-- pikaday assets\dash\assets\node_modules\pikaday-->
+        <script src="{{asset('assets/dash/assets/node_modules/pikaday/moment.js')}}"></script>
+        <script src="{{asset('assets/dash/assets/node_modules/pikaday/pikaday.js')}}"></script>
+        <script type="text/javascript">
+               //Usuarios
+               window.addEventListener('close-modal_usuario', event =>{
+                   $('#editUsuarioModal').modal('hide');
+                   $('#deleteUsuarioModal').modal('hide');
+                   $('#restaurarUsuarioModal').modal('hide');
+                   $('#permisosUsuarioModal').modal('hide');
+               });
+               window.addEventListener('show-edit-usuario-modal', event =>{
+                   $('#editUsuarioModal').modal('show');
+               });
+               window.addEventListener('show-deleteusuario-confirmation-modal', event =>{
+                   $('#deleteUsuarioModal').modal('show');
+               });
+               window.addEventListener('show-restaurarusuario-confirmation-modal', event =>{
+                   $('#restaurarUsuarioModal').modal('show');
+               });
+               window.addEventListener('show-permisosusuario-confirmation-modal', event =>{
+                   $('#permisosUsuarioModal').modal('show');
+               });
+               window.addEventListener('show-view-usuario-modal', event =>{
+                   $('#viewUsuarioModal').modal('show');
+               });
+
+               //Roles
+                window.addEventListener('close-modal_rol', event =>{
+                        $('#addRolModal').modal('hide');
+                        $('#editRolModal').modal('hide');
+                        $('#deleteRolModal').modal('hide');
+                        $('#restaurarRolModal').modal('hide');
+                    });
+                window.addEventListener('show-crear-rol-modal', event =>{
+                            $('#addRolModal').modal('show');
+                    });
+                window.addEventListener('show-edit-rol-modal', event =>{
+                            $('#editRolModal').modal('show');
+                    });
+                window.addEventListener('show-deleterol-confirmation-modal', event =>{
+                            $('#deleteRolModal').modal('show');
+                    });
+                window.addEventListener('show-restaurarrol-confirmation-modal', event =>{
+                            $('#restaurarRolModal').modal('show');
+                    });
+                window.addEventListener('show-view-rol-modal', event =>{
+                            $('#viewRolModal').modal('show');
+                    });
+
+                //Permisos
+                window.addEventListener('close-modal_rol', event =>{
+                        $('#addPermisoModal').modal('hide');
+                        $('#editPermisoModal').modal('hide');
+                        $('#deletePermisoModal').modal('hide');
+                        $('#restaurarPermisoModal').modal('hide');
+                    });
+                window.addEventListener('show-crear-permiso-modal', event =>{
+                            $('#addPermisoModal').modal('show');
+                    });
+                window.addEventListener('show-edit-permiso-modal', event =>{
+                            $('#editPermisoModal').modal('show');
+                    });
+                window.addEventListener('show-deletepermiso-confirmation-modal', event =>{
+                            $('#deletePermisoModal').modal('show');
+                    });
+                window.addEventListener('show-restaurarpermiso-confirmation-modal', event =>{
+                            $('#restaurarPermisoModal').modal('show');
+                    });
+                window.addEventListener('show-view-permiso-modal', event =>{
+                            $('#viewPermisoModal').modal('show');
+                    });
+
+                //Empresa Cliente
+                window.addEventListener('close-modal_empresa', event =>{
+                            $('#addEmpresaModal').modal('hide');
+                            $('#editEmpresaModal').modal('hide');
+                            $('#deleteEmpresaModal').modal('hide');
+                            $('#restaurarEmpresaModal').modal('hide');
+                });
+                window.addEventListener('show-crear-empresa-modal', event =>{
+                            $('#addEmpresaModal').modal('show');
+                });
+                window.addEventListener('show-edit-empresa-modal', event =>{
+                            $('#editEmpresaModal').modal('show');
+                });
+                window.addEventListener('show-deleteempresa-confirmation-modal', event =>{
+                            $('#deleteEmpresaModal').modal('show');
+                });
+                window.addEventListener('show-restaurarempresa-confirmation-modal', event =>{
+                            $('#restaurarEmpresaModal').modal('show');
+                    });
+                window.addEventListener('show-view-empresa-modal', event =>{
+                            $('#viewEmpresaModal').modal('show');
+                });
+
+                //Empresa Tercerizada
+                window.addEventListener('close-modal_empresat', event =>{
+                            $('#addEmpresatModal').modal('hide');
+                            $('#editEmpresatModal').modal('hide');
+                            $('#deleteEmpresatModal').modal('hide');
+                            $('#restaurarEmpresatModal').modal('hide');
+                });
+                window.addEventListener('show-crear-empresat-modal', event =>{
+                            $('#addEmpresatModal').modal('show');
+                });
+                window.addEventListener('show-edit-empresat-modal', event =>{
+                            $('#editEmpresatModal').modal('show');
+                });
+                window.addEventListener('show-deleteempresat-confirmation-modal', event =>{
+                            $('#deleteEmpresatModal').modal('show');
+                });
+                window.addEventListener('show-restaurarempresat-confirmation-modal', event =>{
+                            $('#restaurarEmpresatModal').modal('show');
+                    });
+                window.addEventListener('show-view-empresat-modal', event =>{
+                            $('#viewEmpresatModal').modal('show');
+                });
+
+                //Tipo Control
+                window.addEventListener('close-modal_tipo_control', event =>{
+                            $('#addTipo_ControlModal').modal('hide');
+                            $('#editTipo_ControlModal').modal('hide');
+                            $('#deleteTipo_ControlModal').modal('hide');
+                            $('#restaurarTipo_ControlModal').modal('hide');
+                });
+                window.addEventListener('show-crear-tipo_control-modal', event =>{
+                            $('#addTipo_ControlModal').modal('show');
+                });
+                window.addEventListener('show-edit-tipo_control-modal', event =>{
+                            $('#editTipo_ControlModal').modal('show');
+                });
+                window.addEventListener('show-deletetipo_control-confirmation-modal', event =>{
+                            $('#deleteTipo_ControlModal').modal('show');
+                });
+                window.addEventListener('show-restaurartipo_control-confirmation-modal', event =>{
+                            $('#restaurarTipo_ControlModal').modal('show');
+                    });
+                window.addEventListener('show-view-tipo_control-modal', event =>{
+                            $('#viewTipo_ControlModal').modal('show');
+                });
+
+                //Tipo Documento
+                window.addEventListener('close-modal_tipo_documento', event =>{
+                            $('#addTipo_DocumentoModal').modal('hide');
+                            $('#editTipo_DocumentoModal').modal('hide');
+                            $('#deleteTipo_DocumentoModal').modal('hide');
+                            $('#restaurarTipo_DocumentoModal').modal('hide');
+                });
+                window.addEventListener('show-crear-tipo_documento-modal', event =>{
+                            $('#addTipo_DocumentoModal').modal('show');
+                });
+                window.addEventListener('show-edit-tipo_documento-modal', event =>{
+                            $('#editTipo_DocumentoModal').modal('show');
+                });
+                window.addEventListener('show-deletetipo_documento-confirmation-modal', event =>{
+                            $('#deleteTipo_DocumentoModal').modal('show');
+                });
+                window.addEventListener('show-restaurartipo_documento-confirmation-modal', event =>{
+                            $('#restaurarTipo_DocumentoModal').modal('show');
+                    });
+                window.addEventListener('show-view-tipo_documento-modal', event =>{
+                            $('#viewTipo_DocumentoModal').modal('show');
+                });
+
+                //Empleado
+                window.addEventListener('close-modal_empleado', event =>{
+                            $('#addEmpleadoModal').modal('hide');
+                            $('#editEmpleadoModal').modal('hide');
+                            $('#deleteEmpleadoModal').modal('hide');
+                            $('#restaurarEmpleadoModal').modal('hide');
+                });
+                window.addEventListener('show-crear-empleado-modal', event =>{
+                            $('#addEmpleadoModal').modal('show');
+                });
+                window.addEventListener('show-edit-empleado-modal', event =>{
+                            $('#editEmpleadoModal').modal('show');
+                });
+                window.addEventListener('show-deleteempleado-confirmation-modal', event =>{
+                            $('#deleteEmpleadoModal').modal('show');
+                });
+                window.addEventListener('show-restaurarempleado-confirmation-modal', event =>{
+                            $('#restaurarEmpleadoModal').modal('show');
+                    });
+                window.addEventListener('show-view-empleado-modal', event =>{
+                            $('#viewEmpleadoModal').modal('show');
+                });
+
+                //Windows
+                window.onscroll = function(ev) {
+                        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight) {
+                            window.livewire.emit('load-more');
+                        }
+            };
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+             $(document).ready(function() {
+                $('#zero_config').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_confige').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configi').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configc').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            // Material Date picker
+            $('#mdate').bootstrapMaterialDatePicker({ weekStart: 0, time: false });
+            $('#timepicker').bootstrapMaterialDatePicker({ format: 'HH:mm', time: true, date: false });
+            $('#date-format').bootstrapMaterialDatePicker({ format: 'dddd DD MMMM YYYY - HH:mm' });
+
+            $('#min-date').bootstrapMaterialDatePicker({ format: 'DD/MM/YYYY HH:mm', minDate: new Date() });
+            // Clock pickers
+            $('#single-input').clockpicker({
+                placement: 'bottom',
+                align: 'left',
+                autoclose: true,
+                'default': 'now'
+            });
+            $('.clockpicker').clockpicker({
+                donetext: 'Done',
+            }).find('input').change(function() {
+                console.log(this.value);
+            });
+            $('#check-minutes').click(function(e) {
+                // Have to stop propagation here
+                e.stopPropagation();
+                input.clockpicker('show').clockpicker('toggleView', 'minutes');
+            });
+            if (/mobile/i.test(navigator.userAgent)) {
+                $('input').prop('readOnly', true);
+            }
+            // Colorpicker
+            $(".colorpicker").asColorPicker();
+            $(".complex-colorpicker").asColorPicker({
+                mode: 'complex'
+            });
+            $(".gradient-colorpicker").asColorPicker({
+                mode: 'gradient'
+            });
+            // Date Picker
+            jQuery('.mydatepicker, #datepicker').datepicker();
+            jQuery('#datepicker-autoclose').datepicker({
+                autoclose: true,
+                todayHighlight: true
+            });
+            jQuery('#date-range').datepicker({
+                toggleActive: true
+            });
+            jQuery('#datepicker-inline').datepicker({
+                todayHighlight: true
+            });
+            // -------------------------------
+            // Start Date Range Picker
+            // -------------------------------
+
+            // Basic Date Range Picker
+            $('.daterange').daterangepicker();
+
+            // Date & Time
+            $('.datetime').daterangepicker({
+                timePicker: true,
+                timePickerIncrement: 30,
+                locale: {
+                    format: 'MM/DD/YYYY h:mm A'
+                }
+            });
+
+            //Calendars are not linked
+            $('.timeseconds').daterangepicker({
+                timePicker: true,
+                timePickerIncrement: 30,
+                timePicker24Hour: true,
+                timePickerSeconds: true,
+                locale: {
+                    format: 'MM-DD-YYYY h:mm:ss'
+                }
+            });
+
+            // Single Date Range Picker
+            $('.singledate').daterangepicker({
+                singleDatePicker: true,
+                showDropdowns: true
+            });
+
+            // Auto Apply Date Range
+            $('.autoapply').daterangepicker({
+                autoApply: true,
+            });
+
+            // Calendars are not linked
+            $('.linkedCalendars').daterangepicker({
+                linkedCalendars: false,
+            });
+
+            // Date Limit
+            $('.dateLimit').daterangepicker({
+                dateLimit: {
+                    days: 7
+                },
+            });
+
+            // Show Dropdowns
+            $('.showdropdowns').daterangepicker({
+                showDropdowns: true,
+            });
+
+            // Show Week Numbers
+            $('.showweeknumbers').daterangepicker({
+                showWeekNumbers: true,
+            });
+
+            $('.dateranges').daterangepicker({
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                }
+            });
+
+            // Always Show Calendar on Ranges
+            $('.shawCalRanges').daterangepicker({
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                },
+                alwaysShowCalendars: true,
+            });
+
+            // Top of the form-control open alignment
+            $('.drops').daterangepicker({
+                drops: "up" // up/down
+            });
+
+            // Custom button options
+            $('.buttonClass').daterangepicker({
+                drops: "up",
+                buttonClasses: "btn",
+                applyClass: "btn-info",
+                cancelClass: "btn-danger"
+            });
+
+            jQuery('#date-range').datepicker({
+                toggleActive: true
+            });
+            jQuery('#datepicker-inline').datepicker({
+                todayHighlight: true
+            });
+
+            // Daterange picker
+            $('.input-daterange-datepicker').daterangepicker({
+                buttonClasses: ['btn', 'btn-sm'],
+                applyClass: 'btn-danger',
+                cancelClass: 'btn-inverse'
+            });
+            $('.input-daterange-timepicker').daterangepicker({
+                timePicker: true,
+                format: 'MM/DD/YYYY h:mm A',
+                timePickerIncrement: 30,
+                timePicker12Hour: true,
+                timePickerSeconds: false,
+                buttonClasses: ['btn', 'btn-sm'],
+                applyClass: 'btn-danger',
+                cancelClass: 'btn-inverse'
+            });
+            $('.input-limit-datepicker').daterangepicker({
+                format: 'MM/DD/YYYY',
+                minDate: '06/01/2015',
+                maxDate: '06/30/2015',
+                buttonClasses: ['btn', 'btn-sm'],
+                applyClass: 'btn-danger',
+                cancelClass: 'btn-inverse',
+                dateLimit: {
+                    days: 6
+                }
+            });
+        </script>
+        <script>
+            var picker = new Pikaday({
+            field: document.getElementById('fecha_ingreso'),
+            i18n: {
+                previousMonth : 'Anterior',
+                nextMonth     : 'Siguiente',
+                months        : ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
+                weekdays      : ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],
+                weekdaysShort : ['Dom','Lun','Mar','Mie','Jue','Vie','Sáb']
+            },
+            firstDay: 1,
+            minDate: new Date(),
+            format: 'YYYY-MM-DD',
+            onSelect: function(date) {
+                field.value = this.getMoment().format('YYYY-MM-DD');
+            }
+            });
+        </script>
+        <script>
+            var picker = new Pikaday({
+            field: document.getElementById('periodo'),
+            format: 'MM-yyyy',
+            selectMonths:true,
+            selectYears:true,
+            onSelect: function(date) {
+                field.value = this.getMoment().format('MM-yyyy');
+            }
+            });
+        </script>
+        <script>
+            $(function(){
+                $('#seleccionar-todos').change(function() {
+                    $('#listado > input[type=checkbox]').prop('checked', $(this).is(':checked'));
+                });
+            });
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configinfo').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configsp').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": false,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configspc').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": false,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configspe').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": true,
+                        "responsive": true,
+                        stateSave: true,
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+
+</body>
+
+</html>

@@ -17,6 +17,7 @@
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/dashboard">{{ __('Home') }}</a></li>
                     <li class="breadcrumb-item active">@yield("titulo") </li>
+
                 </ol>
             </div>
         </div>
@@ -87,7 +88,7 @@
                                         <input
                                             type="file"
                                             name="files[]"
-                                            placeholder="Escoga archivos"
+                                            placeholder="Escoja archivos"
                                             class="form-control @error('files') is-invalid @enderror" multiple>
                                         @if ($message = Session::get('error'))
                                             <div class="alert alert-success alert-block">

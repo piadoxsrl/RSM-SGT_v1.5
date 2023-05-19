@@ -111,7 +111,6 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-uppercase">Tipo </th>
-                                                    <th class="text-uppercase">Nombre </th>
                                                     <th class="text-uppercase">Acciones</th>
                                                 </tr>
                                             </thead>
@@ -120,8 +119,8 @@
                                                     @foreach($archivos as $archivo)
                                                         <tr>
                                                             <td>{{$archivo->tipo_documento}}</td>
-                                                            <td>{{$archivo->nombre_original}}</td>
-                                                            <td><a href="/storage/{{$archivo->idarchivo}}.{{$archivo->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a></td>
+                                                            <td><a href="/archivoview/{{$archivo->id_tipo_doc}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Archivos"></button></a></td>
+                                                            <!--<td><a href="/storage/{{$archivo->idarchivo}}.{{$archivo->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a></td>-->
                                                         </tr>
                                                     @endforeach
 

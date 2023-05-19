@@ -87,6 +87,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/documempter/{id}', [DocumentoController::class, 'documempter']);
         Route::post('/periododoc',[DocumentoController::class,'periododoc']);
         Route::get('/tercdoc/{id}', [DocumentoController::class, 'tercdoc']);
+        Route::get('/archivoview/{id_tipo_doc}', [DocumentoController::class, 'archivoview']);
         Route::post('/storeformdocument', [DocumentoController::class, 'storeformdocument']);
         Route::get('/controles', [CtrlController::class, 'index']);
         Route::get('/controlempter/{id}', [CtrlController::class, 'controlempter']);
@@ -175,6 +176,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::post('/periodoconcli',[RolClienteController::class,'periodo']);
         Route::get('/tercemplcli/{id}', [RolClienteController::class, 'tercemplcli']);
         Route::get('/empleadosterc/{idter}', [RolClienteController::class,'empleadoster']);
+        Route::get('/infodocumentocli/{id}/{id_doc}/{mes}/{anio}', [RolClienteController::class,'infodocumento']);
     });
 
     //Rutas para Terceriza RolTercerController

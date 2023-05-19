@@ -43,7 +43,7 @@ class RolTercerController extends Controller
         }
         return redirect('/subdocumentos')->with('error', 'No hay trabajo planificado para ese Período');
     }
-
+/*
     public function subirDocumentos(Request $request)
     {
         if (auth()->check()) {
@@ -63,6 +63,56 @@ class RolTercerController extends Controller
                 $db_transaccion->save();
                 $id= $empresa->id;
 
+                $checkList = [];
+                if($request->session()->get('fecha'))
+                {
+                    $fecha = $request->session()->get('fecha');
+                    $anio = substr($fecha,3);
+                    $mes = substr($fecha,0,2);
+                    if(substr($mes,0,1)==0)
+                    {
+                        $mes = substr($mes,1);
+                    }
+                    $sqlcon="SELECT DISTINCT d.id_tipo_doc as tipo_id, t.tipo_documento, d.id_ter FROM tipo_documentos t
+                    LEFT JOIN documentos d ON t.id=d.id_tipo_doc
+                    AND d.id_cli='$id' AND d.id_ter='$id_ter' AND d.mes='$mes' AND anio='$anio'
+                    JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
+                    AND et.id ='$id' order by t.id ASC";
+                    $checkList = DB::select($sqlcon);
+                }
+
+                $sqldoc ="SELECT t.id as id, t.tipo_documento as documento FROM tipo_documentos t
+                JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
+                AND et.id ='$id' order by t.id ASC";
+                $tipos = DB::select($sqldoc);
+                //return response()->json($checkList);
+                return view('/dash.upload',['tipo_docs'=>$tipos, 'check_list'=>$checkList]);
+            }
+            else {
+                # code...
+                return view('error.403');
+            }
+        }
+        else {
+            # code...
+            return view('/');
+        }
+
+    }
+    */
+    public function subirDocumentos(Request $request)
+    {
+        if (auth()->check()) {
+            # code...
+            if (Auth::user()->role_id == 3) {
+                # code...
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
+                $id_ter=$request->user()->id_empresa;
+                $tercerizacion = Terceriza::where('id_ter', $id_ter)->first();
+                $empresa = Empresa::find($tercerizacion->id_cli);
+                $id= $empresa->id;
                 $checkList = [];
                 if($request->session()->get('fecha'))
                 {
@@ -236,6 +286,92 @@ class RolTercerController extends Controller
             ->first();
         $tipo_doc = Tipo_documento::find($tipo_id);
         $cliente = $tercerizacion->id_cli;
+        $db_transaccion = Transaccione::firstOrCreate(['id_transaccion'=>$transaccion]);
+        $db_transaccion->id_usuario = $request->user()->id;
+        $db_transaccion->fecha= Carbon::now();
+        $db_transaccion->save();
+        $relacion = Empresa_tipo_documento::where('id',$cliente)
+        ->where('id_tipo_doc',$tipo_id)
+        ->first();
+
+        $files = $request->file('files');
+        if ($relacion) {
+        foreach($files as $file){
+            $extension = $file->extension();
+            $name = $file->getClientOriginalName();
+                if($extension == 'pdf' || $extension == 'xls' ||  $extension == 'xlsx' || $extension == 'jpg')
+                {
+                    $archivo = new Archivo;
+
+                    $doc_archivo = new Documento_archivo;
+
+                    $archivo->extension = $extension;
+                    $archivo->nombre_original = $name;
+                    $archivo->id_transaccion = $transaccion;
+                    $archivo->save();
+                    $ar_id = $archivo->id;
+                    $org_name = $ar_id.".".$extension;
+                    $path = $file->storeAs('public',$org_name);
+                    $size = Storage::size($path);
+                    $size_format = $size/1024;
+                    $archivo->tamano = $size_format."K";
+                    $archivo->save();
+
+                    $documento = Documento::where('id_tipo_doc', $tipo_id)
+                    ->where('id_ter', $id_ter)
+                    ->where('mes', $mes)
+                    ->where('anio', $anio)
+                    ->first();
+                    if(!$documento){
+                    $documento = new Documento;
+                    $documento->id_cli = $cliente;
+                    $documento->id_ter = $id_ter;
+                    $documento->mes = $mes;
+                    $documento->anio = $anio;
+                    $documento->id_tipo_doc = $tipo_id;
+                    $documento->valor = "";
+                    $documento->save();
+                    $documento->id_documento = $documento->id;
+                    $documento->save();
+                    }
+                    $doc_archivo->id_documento =  $documento->id;
+                    $doc_archivo->id_archivo = $archivo->id;
+                    $doc_archivo->save();
+
+                } else { return redirect('/subdocumentos')->with('error', 'Tipo de archivo incorrecto');
+
+                 }
+            }
+            return redirect('/subdocumentos')->with('success', 'Documento subido con éxito');
+        }
+
+        return redirect('/subdocumentos')->with('error', 'Error al subir el documento');
+    }
+    /*
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'files'=>'required',
+            'tip_doc'=>'required',
+        ]);
+
+        $transaccion =  $request->session()->get('id_transaccion');
+        $tipo_id= $request->input('tip_doc');
+        $fecha = $request->session()->get('fecha');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $user=$request->user();
+        $id_ter = $user->id_empresa;
+        $tercerizacion = Terceriza::where('id_ter', $id_ter)
+            ->where('anio',$anio)
+            ->where('mes',$mes)
+            ->first();
+        $tipo_doc = Tipo_documento::find($tipo_id);
+        $cliente = $tercerizacion->id_cli;
         $relacion = Empresa_tipo_documento::where('id',$cliente)
         ->where('id_tipo_doc',$tipo_id)
         ->first();
@@ -286,6 +422,7 @@ class RolTercerController extends Controller
 
         return redirect('/subdocumentos')->with('error', 'Error al subir el documento');
     }
+    */
 
     public function refresh(Request $request)
     {

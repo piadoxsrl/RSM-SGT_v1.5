@@ -21,6 +21,8 @@ class Empresat extends Model
         'clave',
         'tipo',
         'nro_poliza',
+        'nro_licit',
+        'nro_pedido',
         'estado',
         'id_cli',
     ];

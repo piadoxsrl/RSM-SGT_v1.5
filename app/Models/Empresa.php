@@ -20,6 +20,8 @@ class Empresa extends Model
         'clave',
         'tipo',
         'nro_poliza',
+        'nro_licit',
+        'nro_pedido',
         'estado',
     ];
 }

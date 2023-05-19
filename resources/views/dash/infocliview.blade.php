@@ -14,6 +14,12 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
+                    @if (session()->has('fechainfocli'))
+                        <h6 class="text-info"> FECHA DE TRABAJO: {{ Session::get('fechainfocli') }}</h6>
+                    @else
+
+                    @endif
+
                 </div>
                 <div class="col-md-7 align-self-center text-end">
                     <div class="d-flex justify-content-end align-items-center">
@@ -523,7 +529,7 @@
                                                     <td align="center">
                                                         @foreach ($permisos as $permiso)
                                                             @if ($permiso->permiso == 'DOC')
-                                                                <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                        <a href="/infodocumentocli/{{$documento->id_ter}}/{{$documento->id}}/{{$mes}}/{{$anio}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
                                                             @endif
                                                         @endforeach
 

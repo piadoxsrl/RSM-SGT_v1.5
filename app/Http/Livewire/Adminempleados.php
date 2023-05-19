@@ -231,7 +231,7 @@ class Adminempleados extends Component
             'id_empl' => $empleado->id,
             'subseccion' => '',
             'ingreso' => $this->fecha_ingreso,
-            'fecha' => $hoy,
+            'fecha' => $this->fecha_ingreso,
             'accion' => '-1',
         ]);
         //LOG DE SISTEMA
