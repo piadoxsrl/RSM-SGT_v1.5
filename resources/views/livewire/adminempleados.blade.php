@@ -76,7 +76,7 @@
                                                         @if ($empleado->deleted_at != null)
                                                             <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Restaurar Empleado"></button>
                                                         @else
-                                                            <button class="mdi mdi-account-key text-info" wire:click="editEmpleado({{ $empleado->ID_EMPLEADO }})"  data-toggle="tooltip" data-placement="top" title="Editar Empleado"></button>
+                                                            <button class="mdi mdi-account-key text-info" wire:click="editEmpleado({{ $empleado->ID_EMPLEADO }}, {{ $empleado->ID_EMPRESA }}, {{ $empleado->ID_CLI }})"  data-toggle="tooltip" data-placement="top" title="Editar Empleado"></button>
                                                             <button class="mdi mdi-account-off text-danger" wire:click="deleteConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Eliminar Empleado"></button>
                                                         @endif
 

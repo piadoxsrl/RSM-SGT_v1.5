@@ -46,6 +46,18 @@ class Adminempleados extends Component
         'id_empresa' => 'required',
     ];
 
+    protected $rulesregister = [
+        'ci' => 'required|min:3|max:30|regex:/^[0-9\s]+$/u',
+        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'sug_laudo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'sug_carne_salud' => 'max:30|nullable|regex:/^[0-9\s]+$/u',
+        'sug_lic_conducir' => 'max:30|nullable|regex:/^[[0-9\s]+$/u',
+        'fecha_ingreso' => 'required',
+        'id_empresa' => 'required',
+    ];
+
     protected $rulesci = [
         'ci' => 'required|min:3|max:30|regex:/^[0-9\s]+$/u',
         'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
@@ -114,7 +126,7 @@ class Adminempleados extends Component
             'id_empresa.required' => 'Campo Fecha Ingreso es requerido.',
         ];
         $this->validateOnly($fields, [
-            'ci' => 'required|min:3|max:30|unique:App\Models\Empleado,ci|regex:/^[0-9\s]+$/u',
+            'ci' => 'required|min:3|max:30|regex:/^[0-9\s]+$/u',
             'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
@@ -136,9 +148,7 @@ class Adminempleados extends Component
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
-                //$data = Empleado::all();
-                //$empresas = Empresat::all();
-                //$empresas = DB::table('empresats')->get();
+
                 $tipo =  session()->get('tipo');
                 $idempresa =  session()->get('idempresa');
                 if ($tipo == 1) {
@@ -151,7 +161,7 @@ class Adminempleados extends Component
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->whereNull('empresats.deleted_at')
                     ->where('empresats.id_cli', $idempresa)
                     ->orderby('empleado_empresas.id')
@@ -166,9 +176,9 @@ class Adminempleados extends Component
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->whereNull('empresats.deleted_at')
-                    ->where('empresats.id', $idempresa)
+                    ->where('empresats.id', $tercerizada->id)
                     ->orderby('empleado_empresas.id')
                     ->get();
                 }
@@ -204,36 +214,55 @@ class Adminempleados extends Component
             $this->fecha_ingreso = $fechaing,
             $this->id_empresa
         ];
-        $this->validate($this->rules, $this->message, $data);
+        $this->validate($this->rulesregister, $this->message, $data);
         $empresacliente = Empresat::where('id', $this->id_empresa)->first();
         //Registrar datos de Empleado
-        Empleado::create( [
-            'ci' => $this->ci,
-            'nombre' => mb_strtoupper($this->nombre),
-            'apellido' => mb_strtoupper($this->apellido),
-            'sug_laudo' => mb_strtoupper($this->sug_laudo),
-            'sug_carne_salud' => mb_strtoupper($this->sug_carne_salud),
-            'sug_lic_conducir' => mb_strtoupper($this->sug_lic_conducir),
-        ]);
+        $save_empleado = Empleado::firstOrCreate(
+            [
+                'ci' => $this->ci
+            ],
+            [
+                'nombre' => mb_strtoupper($this->nombre),
+                'apellido' => mb_strtoupper($this->apellido),
+                'sug_laudo' => mb_strtoupper($this->sug_laudo),
+                'sug_carne_salud' => mb_strtoupper($this->sug_carne_salud),
+                'sug_lic_conducir' => mb_strtoupper($this->sug_lic_conducir),
+            ]
+        );
+
         $empleado = Empleado::where('ci', $this->ci)->first();
-        //Registrar Empleado a empresa_empleado
-        Empleado_empresa::create( [
-            'cargo' => mb_strtoupper($this->cargo),
-            'ingreso' => $this->fecha_ingreso,
-            'egreso' => '0000-00-00',
-            'id_cli' => $empresacliente->id_cli,
-            'id_ter' => $this->id_empresa,
-            'id_empl' => $empleado->id,
-        ]);
-        Empleado_standby::create( [
-            'id_cli' => $empresacliente->id_cli,
-            'id_ter' => $this->id_empresa,
-            'id_empl' => $empleado->id,
-            'subseccion' => '',
-            'ingreso' => $this->fecha_ingreso,
-            'fecha' => $this->fecha_ingreso,
-            'accion' => '-1',
-        ]);
+        //Registrar Empleado a Empleado_empresa
+        $empl_empresa = Empleado_empresa::where('id_empl', $empleado->id)
+            ->where('id_cli', $empresacliente->id_cli)
+            ->where('id_ter', $this->id_empresa)
+            ->first();
+        if (is_null($empl_empresa)) {
+            # code... Registrar Empleado a Empleado_empresa
+            Empleado_empresa::create( [
+                'cargo' => mb_strtoupper($this->cargo),
+                'ingreso' => $this->fecha_ingreso,
+                'egreso' => '0000-00-00',
+                'id_cli' => $empresacliente->id_cli,
+                'id_ter' => $this->id_empresa,
+                'id_empl' => $empleado->id,
+            ]);
+            #code ... Registrar Empleado a Empleado_standby
+            Empleado_standby::create( [
+                'id_cli' => $empresacliente->id_cli,
+                'id_ter' => $this->id_empresa,
+                'id_empl' => $empleado->id,
+                'subseccion' => '',
+                'ingreso' => $this->fecha_ingreso,
+                'fecha' => $this->fecha_ingreso,
+                'accion' => '-1',
+            ]);
+            session()->flash('message', 'Nuevo Empleado ha sido registrado correctamente !!!');
+        }
+        else {
+            # code...
+            session()->flash('messaged', 'Este Empleado ya trabaja en la Empresa '. $empresacliente->nombre);
+        }
+
         //LOG DE SISTEMA
         /*$name = 'AdminClientes';
         $descrip = auth()->user()->name.' ha creado el Cliente '.$this->name.', Dirección - '.$this->direccion.', Teléfono - '.$this->telefono.', Representante - '.$this->representante;
@@ -241,8 +270,7 @@ class Adminempleados extends Component
         $datoupd = '';
         $oper = 'INSERTAR DATOS';
         $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-        //
-        session()->flash('message', 'Nuevo Empleado ha sido registrado correctamente !!!');
+
         //Limpiar
         $this->cleanVars();
         //Para ocultar la modal
@@ -265,13 +293,14 @@ class Adminempleados extends Component
     //Fin Registrar Empleado
 
     //Editar Empleado
-    public function editEmpleado($id)
+    public function editEmpleado($id, $id_ter, $id_cli)
     {
-        //$empleado = Empleado::where('id', $id)->first();
+        session(['id_ter' => $id_ter]);
+        session(['id_cli' => $id_cli]);
         $sqlempleado = "SELECT e.id, e.ci, e.nombre, e.apellido, e.sug_laudo, e.sug_carne_salud, e.sug_lic_conducir, ee.cargo, ee.egreso, ee.ingreso, ee.id_ter
         FROM empleados e INNER JOIN empleado_empresas ee ON e.id=ee.id_empl
         INNER JOIN empresas em ON ee.id_cli=em.id
-        WHERE e.id='$id'";
+        WHERE e.id='$id' AND ee.id_ter='$id_ter'";
         $empleado = DB::select($sqlempleado);
         $this->edit_empleado_id = $empleado[0]->id;
         $this->edit_empleado_nombre = $empleado[0]->nombre;
@@ -287,43 +316,101 @@ class Adminempleados extends Component
         $this->fecha_egreso = $empleado[0]->egreso;
         $this->id_empresa = $empleado[0]->id_ter;
         //
-        /*$empleado_emp = Empleado_empresa::where('id_empl', $id)->first();
-        $this->cargo = mb_strtoupper($empleado_emp->cargo);
-        $this->fecha_ingreso = $empleado_emp->ingreso;
-        $this->fecha_egreso = $empleado_emp->egreso;
-        $this->id_empresa = $empleado_emp->id_ter;*/
+
         $this->dispatchBrowserEvent('show-edit-empleado-modal');
     }
 
     public function editEmpleadoData()
     {
         $empleado = Empleado::where('id', $this->edit_empleado_id)->first();
-
+        $id_cli =  session()->get('id_cli');
+        $id_ter =  session()->get('id_ter');
+        if ($empleado->ci === $this->ci) {
             # code...
+            $this->validate($this->rulesci, $this->message);
             $empleado->ci = $this->ci;
             $empleado->nombre = $this->nombre;
             $empleado->apellido = $this->apellido;
             $empleado->sug_laudo = $this->sug_laudo;
             $empleado->sug_carne_salud = $this->sug_carne_salud;
             $empleado->sug_lic_conducir = $this->sug_lic_conducir;
-            $empleado_emp = Empleado_empresa::where('id_empl', $this->edit_empleado_id)->first();
+        }
+        else {
+            # code...
+            $this->validate($this->rules, $this->message);
+            $empleado->ci = $this->ci;
+            $empleado->nombre = $this->nombre;
+            $empleado->apellido = $this->apellido;
+            $empleado->sug_laudo = $this->sug_laudo;
+            $empleado->sug_carne_salud = $this->sug_carne_salud;
+            $empleado->sug_lic_conducir = $this->sug_lic_conducir;
+        }
+
+        if ($id_ter === $this->id_empresa) {
+            # code...
+            //$empleado_emp = Empleado_empresa::where('id_empl', $this->edit_empleado_id)->first();
+            $empleado_emp = Empleado_empresa::where('id_empl', $this->edit_empleado_id)
+            ->where('id_cli', $id_cli)
+            ->where('id_ter', $this->id_empresa)
+            ->first();
             $empleado_emp->cargo = $this->cargo;
             $empleado_emp->ingreso = $this->fecha_ingreso;
             $empleado_emp->egreso = $this->fecha_egreso;
             $empleado_emp->id_ter = $this->id_empresa;
             $empresacliente = Empresat::where('id', $this->id_empresa)->first();
             $empleado_emp->id_cli = $empresacliente->id_cli;
-            $empleadostb = Empleado_standby::where('id_empl', $this->edit_empleado_id)->first();
+            //$empleadostb = Empleado_standby::where('id_empl', $this->edit_empleado_id)->first();
+            $empleadostb = Empleado_standby::where('id_empl', $this->edit_empleado_id)
+            ->where('id_cli', $id_cli)
+            ->where('id_ter', $this->id_empresa)
+            ->first();
             $empleadostb->id_cli = $empresacliente->id_cli;
             $empleadostb->id_ter = $this->id_empresa;
             $empleadostb->ingreso = $this->fecha_ingreso;
-            $this->validate($this->rulesci, $this->message);
+            $empleadostb->fecha = $this->fecha_ingreso;
+            $empleado->save();
+            $empleado_emp->save();
+            $empleadostb->save();
+            session()->flash('message', '1 - Se ha actualizado correctamente datos del Empleado!!!');
+        }
+        else {
+            # code...
+            $empleado_emp = Empleado_empresa::where('id_empl', $empleado->id)
+            ->where('id_cli', $id_cli)
+            ->where('id_ter', $this->id_empresa)
+            ->first();
+            if (is_null($empleado_emp)) {
+                # code...
+                $empleado_emp = Empleado_empresa::where('id_empl', $this->edit_empleado_id)
+                    ->where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->first();
+                $empleado_emp->cargo = $this->cargo;
+                $empleado_emp->ingreso = $this->fecha_ingreso;
+                $empleado_emp->egreso = $this->fecha_egreso;
+                $empleado_emp->id_ter = $this->id_empresa;
+                $empresacliente = Empresat::where('id', $this->id_empresa)->first();
+                $empleado_emp->id_cli = $empresacliente->id_cli;
+                $empleadostb = Empleado_standby::where('id_empl', $this->edit_empleado_id)
+                    ->where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->first();
+                $empleadostb->id_cli = $empresacliente->id_cli;
+                $empleadostb->id_ter = $this->id_empresa;
+                $empleadostb->ingreso = $this->fecha_ingreso;
+                $empleadostb->fecha = $this->fecha_ingreso;
+                $empleado->save();
+                $empleado_emp->save();
+                $empleadostb->save();
+                session()->flash('message', '2 - Se ha actualizado correctamente datos del Empleado!!!');
+            }
+            else {
+                # code...
+                $empresacliente = Empresat::where('id', $this->id_empresa)->first();
+                session()->flash('messaged', 'Este Empleado ya trabaja en la Empresa '. $empresacliente->nombre);
+            }
+        }
 
-        session()->flash('message', 'Se ha actualizado correctamente datos del Empleado!!!');
-        //Actualizar datos de Empleado
-        $empleado->save();
-        $empleado_emp->save();
-        $empleadostb->save();
         //Limpiar
         $this->resetInputs();
         //Para ocultar la modal

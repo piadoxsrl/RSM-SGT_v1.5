@@ -54,7 +54,8 @@
                                         <th class="text-uppercase">Cliente </th>
                                         <th class="text-uppercase">Rut </th>
                                         <th class="text-uppercase">Razón </th>
-                                        <th class="text-uppercase">Nro Póliza </th>
+                                        <th class="text-uppercase">Nro Pedido </th>
+                                        <th class="text-uppercase">Nro Licitación </th>
                                         <th class="text-uppercase">Tipo </th>
                                         <th class="text-uppercase">Acciones </th>
                                     </tr>
@@ -71,7 +72,8 @@
                                                 <td>{{$empresat->nombreclie}}</td>
                                                 <td>{{$empresat->rut}}</td>
                                                 <td>{{$empresat->razon}}</td>
-                                                <td>{{$empresat->nro_poliza}}</td>
+                                                <td>{{$empresat->nro_pedido}}</td>
+                                                <td>{{$empresat->nro_licit}}</td>
                                                 <td>@if ($empresat->tipo == 0) <span class="label label-success">CLIENTE</span>
                                                     @elseif ($empresat->tipo == 1) <span class="label label-info">TERCERIZADA</span>
                                                     @elseif ($empresat->tipo == 2) <span class="label label-inverse">AMBOS</span>
@@ -179,6 +181,24 @@
                         </div>
                     </div>
                     <div class="form-group row">
+                        <label for="nro_pedido" class="col-3">Nro Pedido:</label>
+                        <div class="col-9">
+                            <input type="text" id="nro_pedido" autocomplete="off" class="form-control" wire:model.lazy="nro_pedido">
+                            @error('nro_pedido')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="nro_licit" class="col-3">Nro Licitación:</label>
+                        <div class="col-9">
+                            <input type="text" id="nro_licit" autocomplete="off" class="form-control" wire:model.lazy="nro_licit">
+                            @error('nro_licit')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
                         <label for="" class="col-3"></label>
                         <div class="col-9">
                             <button class="btn btn-dark" wire:click="cancel()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
@@ -269,7 +289,24 @@
                             @enderror
                         </div>
                     </div>
-
+                    <div class="form-group row">
+                        <label for="nro_pedido" class="col-3">Nro Pedido:</label>
+                        <div class="col-9">
+                            <input type="text" id="nro_pedido" autocomplete="off" class="form-control" wire:model.lazy="nro_pedido">
+                            @error('nro_pedido')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="nro_licit" class="col-3">Nro Licitación:</label>
+                        <div class="col-9">
+                            <input type="text" id="nro_licit" autocomplete="off" class="form-control" wire:model.lazy="nro_licit">
+                            @error('nro_licit')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
                     <div >
                          <div>
                              <label for="estado">Estado:</label>

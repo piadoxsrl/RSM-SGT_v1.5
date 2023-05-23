@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 
 class Adminempresas extends Component
 {
-    public $nombre, $rut, $razon, $seccion, $empresa_restaurar_id, $usuario, $clave, $tipo, $nro_poliza, $estado, $edit_empresa_id, $edit_empresa_name, $empresa_delete_id, $empresa_restaura_id, $empresa_config_id;
+    public $nombre, $rut, $razon, $seccion, $empresa_restaurar_id, $usuario, $clave, $tipo, $nro_poliza, $nro_licit, $nro_pedido, $estado, $edit_empresa_id, $edit_empresa_name, $empresa_delete_id, $empresa_restaura_id, $empresa_config_id;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
@@ -64,7 +64,6 @@ class Adminempresas extends Component
         'rut.alfanumeric' => 'Solamente pueden ser caracteres numéricos.',
         'razon.required' => 'Campo Razón es requerido.',
         'razon.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'nro_poliza.required' => 'Campo Nro. Póliza es requerido.',
         'nro_poliza.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
         'tipo.required' => 'Campo Tipo es requerido.',
     ];
@@ -91,8 +90,6 @@ class Adminempresas extends Component
         'rut.alfanumeric' => 'Solamente pueden ser caracteres numéricos.',
         'razon.required' => 'Campo Razón es requerido.',
         'razon.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-
-        'nro_poliza.required' => 'Campo Nro. Póliza es requerido.',
         'nro_poliza.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
         'tipo.required' => 'Campo Tipo es requerido.',
         ];
