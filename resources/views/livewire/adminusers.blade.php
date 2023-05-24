@@ -70,7 +70,7 @@
                                                     @elseif ($user->idrol == 3) <span class="label label-danger">{{$user->nombre}}</span>
                                                     @endif
                                                 </td>
-                                                <td>{{$user->nombreemp}}</td>
+                                                <td>{{$user->razonemp}}</td>
 
                                                 <td>@if ($user->estado == 1) ACTIVO
                                                     @else INACTIVO
@@ -157,10 +157,10 @@
                                 <select wire:model.lazy="id_empresa" class="form-select" name="id_empresa" id="id_empresa" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
                                     <option selected value="">Seleccione Empresa</option>
                                         @foreach( $empresas as $empresa )
-                                            @if ($empresa->tipo == 0) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->nombre}} - CLIENTE</option>
-                                            @elseif ($empresa->tipo == 1) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->nombre}} - TERCERIZADA</option>
-                                            @elseif ($empresa->tipo == 2) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->nombre}} - AMBAS</option>
-                                            @elseif ($empresa->tipo == 3) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->nombre}} - EMPRESA</option>
+                                            @if ($empresa->tipo == 0) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->razon}} - CLIENTE</option>
+                                            @elseif ($empresa->tipo == 1) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->razon}} - TERCERIZADA</option>
+                                            @elseif ($empresa->tipo == 2) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->razon}} - AMBAS</option>
+                                            @elseif ($empresa->tipo == 3) <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->razon}} - EMPRESA</option>
                                             @endif
                                         @endforeach
                                 </select>

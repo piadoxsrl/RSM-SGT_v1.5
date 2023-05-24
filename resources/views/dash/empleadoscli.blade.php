@@ -62,7 +62,7 @@
                                                 <td>{{$empleado->APELLIDO}}</td>
                                                 <td>{{$empleado->CI}}</td>
 
-                                                <td>{{$empleado->NOMBRE_EMPRESA}}</td>
+                                                <td>{{$empleado->RAZON_EMPRESA}}</td>
                                                 <td>{{$empleado->INGRESO}}</td>
                                                 <td>{{$empleado->EGRESO}}</td>
 

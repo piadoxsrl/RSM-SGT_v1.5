@@ -62,7 +62,7 @@
                                                     @elseif ($user->idrol == 3) <span class="label label-danger">{{$user->nombre}}</span>
                                                     @endif
                                                 </td>
-                                                <td>{{$user->nombreemp}}</td>
+                                                <td>{{$user->razonemp}}</td>
 
                                                 <td>@if ($user->estado == 1) ACTIVO
                                                     @else INACTIVO

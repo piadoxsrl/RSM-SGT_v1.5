@@ -15,7 +15,7 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
-                    <h6 class="font-bold text-info"> {{ $nom_empresa }}</h6>
+                    <h6 class="font-bold text-info"> {{ $raz_empresa }}</h6>
                 </div>
                 <div class="col-md-7 align-self-center text-end">
                     <div class="d-flex justify-content-end align-items-center">
@@ -69,7 +69,7 @@
                                                     <td>{{$empleado->APELLIDO}}</td>
                                                     <td>{{$empleado->CI}}</td>
 
-                                                    <td>{{$empleado->NOMBRE_EMPRESA}}</td>
+                                                    <td>{{$empleado->RAZON_EMPRESA}}</td>
                                                     <td>{{$empleado->INGRESO}}</td>
                                                     <td>{{$empleado->EGRESO}}</td>
                                                     <td>
@@ -185,7 +185,7 @@
                             <select wire:model.lazy="id_empresa" class="form-select" name="id_empresa" id="id_empresa" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
                                 <option selected value="0">Seleccione Empresa</option>
                                     @foreach( $empresas as $empresa )
-                                         <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{ $empresa->id }} - {{$empresa->nombre}}</option>
+                                         <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}">{{$empresa->razon}}</option>
                                     @endforeach
                             </select>
                                 @error('id_empresa')
@@ -308,7 +308,7 @@
                             <select wire:model.lazy="id_empresa" class="form-select" name="id_empresa" id="id_empresa" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
                                 <option selected value="">Seleccione Empresa</option>
                                     @foreach( $empresas as $empresa )
-                                         <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}"> {{$empresa->nombre}}</option>
+                                         <option value= "{{ $empresa->id }}" data-tipo="{{ $empresa->tipo }}"> {{$empresa->razon}}</option>
                                     @endforeach
                             </select>
                                 @error('id_empresa')

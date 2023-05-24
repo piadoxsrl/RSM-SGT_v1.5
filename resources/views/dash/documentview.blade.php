@@ -59,7 +59,7 @@
                                             <tr>
                                                 <td>{{$documento->fecha}}</td>
                                                 <td>{{$documento->name}}</td>
-                                                <td>{{$documento->nombre_empresa}}</td>
+                                                <td>{{$documento->razon_empresa}}</td>
                                                 <td>
                                                     <a href="/documentoadvi/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
                                                 </td>

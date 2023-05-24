@@ -104,7 +104,7 @@ class Adminusers extends Component
                 $data = User::withTrashed()
                     ->join("roles", "roles.id", "=", "users.role_id")
                     ->join('empresas', 'empresas.id', '=', 'users.id_empresa')
-                    ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp")
+                    ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
                     ->orderby('users.id')
                     ->get();
                 return view('livewire.adminusers', ['usuarios'=>$data, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');

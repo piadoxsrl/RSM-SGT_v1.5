@@ -201,7 +201,7 @@ class InfoController extends Controller
             $mes = substr($mes,1);
         }
         //EMPRESAS TERCERIZADAS DEL CLIENTE
-        $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
+        $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE, e.razon AS RAZON FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
         WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id'";
         $tercerizadas = DB::select($sqltercerizadas);
         //MESES ANTERIORES
@@ -497,7 +497,7 @@ class InfoController extends Controller
             $mes = $mesc;
         }
         //EMPRESAS TERCERIZADAS DEL CLIENTE
-        $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
+        $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE, e.razon AS RAZON FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
         WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id' order by e.nombre";
         $tercerizadas = DB::select($sqltercerizadas);
         //MESES ANTERIORES

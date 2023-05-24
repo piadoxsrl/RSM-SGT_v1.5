@@ -32,7 +32,7 @@ class DocumentoController extends Controller
         $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
         session(['hoy' => $hoy]);
         $id_user = Auth::user()->id;
-        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id,
+        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id,
         DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha, e.id FROM transacciones t
         LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
         $documentos = DB::select($sqldoc);
@@ -43,7 +43,7 @@ class DocumentoController extends Controller
 
     public function documentos()
     {
-        $sqldoc ="SELECT e.deleted_at, e.id, t.id_transaccion, e.nombre AS nombre_empresa, u.name,
+        $sqldoc ="SELECT e.deleted_at, e.id, t.id_transaccion, e.nombre AS nombre_empresa, u.name, e.razon AS razon_empresa,
         u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha
         FROM transacciones t
         LEFT JOIN users u ON u.id=t.id_usuario
@@ -58,7 +58,7 @@ class DocumentoController extends Controller
     public function documentoad($id)
     {
         $id_user = Auth::user()->id;
-        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
+        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
@@ -68,11 +68,11 @@ class DocumentoController extends Controller
     public function documento($id, $id_t)
     {
         $id_user = Auth::user()->id;
-        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
+        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
-        $nom_cliente = $documentos[0]->nombre_empresa;
+        $nom_cliente = $documentos[0]->razon_empresa;
         $empresa_t = Empresat::where('id', $id_t)->first();
-        $empresa = $empresa_t->nombre;
+        $empresa = $empresa_t->razon;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
         session(['id_t' => $id_t]);
@@ -390,9 +390,9 @@ class DocumentoController extends Controller
         }
         $id_cli = session()->get('id_cli_docum');
         $cliente = Empresa::find($id_cli);
-        $nom_cliente = $cliente->nombre;
+        $nom_cliente = $cliente->razon;
         $tercerizada = Empresat::find($id_ter);
-        $nom_ter = $tercerizada->nombre;
+        $nom_ter = $tercerizada->razon;
 
         $sqldocum = "SELECT d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor
         FROM tipo_documentos t

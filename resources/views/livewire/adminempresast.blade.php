@@ -211,7 +211,7 @@
     </div>
 </div>
 <!-- Modal Editar -->
-<div wire:ignore.self class="modal fade" id="editEmpresatModal" tabindex="-1" data-backdrop="static" data-keyboard="false" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
+<div wire:ignore.self class="modal fade" id="editEmpresatModal" data-backdrop="static" data-keyboard="false" tabindex="-1"role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">

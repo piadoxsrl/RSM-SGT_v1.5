@@ -412,7 +412,7 @@
                                     </td>
                                     <td width="90%">
                                         <div class="p-3 mb-2 text-white card-header" style="background-color: #160894;">
-                                            {{ $tercerizada->NOMBRE }}
+                                            {{ $tercerizada->RAZON }}
                                         </div>
                                     </td>
                                 </tr>

@@ -35,7 +35,7 @@ class RolUsuarioController extends Controller
                 $data = User::withTrashed()
                     ->join("roles", "roles.id", "=", "users.role_id")
                     ->join('empresas', 'empresas.id', '=', 'users.id_empresa')
-                    ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp")
+                    ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
                     ->orderby('users.id')
                     ->get();
                 return view('/dash.usersview',['usuarios'=>$data]);
@@ -161,12 +161,12 @@ class RolUsuarioController extends Controller
                 if ($tipo == 1)
                 {
                     $empres = Empresa::find($idempresa);
-                    $nom_empresa = $empres->nombre;
+                    $nom_empresa = $empres->razon;
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->orderby('empleado_empresas.id')
                     ->whereNull('empresats.deleted_at')
                     ->where('empresats.id_cli', $idempresa)
@@ -176,12 +176,12 @@ class RolUsuarioController extends Controller
                 elseif($tipo == 2)
                 {
                     $empres = Empresa::find($idempresa);
-                    $nom_empresa = $empres->nombre;
+                    $nom_empresa = $empres->razon;
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->orderby('empleado_empresas.id')
                     ->whereNull('empresats.deleted_at')
                     ->where('empresats.id', $idempresa)
@@ -194,7 +194,7 @@ class RolUsuarioController extends Controller
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->orderby('empleado_empresas.id')
                     ->whereNull('empresats.deleted_at')
                     ->orderby('empleado_empresas.id')
@@ -241,7 +241,7 @@ class RolUsuarioController extends Controller
     //Bandeja de Entrada
     public function bandent()
     {
-        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
+        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
         $documentos = DB::select($sqldoc);
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
@@ -262,7 +262,7 @@ class RolUsuarioController extends Controller
 
     public function documentos()
     {
-        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01' GROUP BY t.id_transaccion ORDER BY fecha ASC";
+        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01' GROUP BY t.id_transaccion ORDER BY fecha ASC";
         $documentos = DB::select($sqldoc);
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
@@ -272,7 +272,7 @@ class RolUsuarioController extends Controller
 
     public function documentoad($id)
     {
-        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
+        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
@@ -332,7 +332,7 @@ class RolUsuarioController extends Controller
         $sqlempter = "SELECT * FROM empresas e WHERE id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') ORDER BY razon";
         $empresas = DB::select($sqlempter);
         $cliente = Empresa::find($id);
-        $nom_cliente = $cliente->nombre;
+        $nom_cliente = $cliente->razon;
         return view('/dash.controlempterview',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
     }
 
@@ -348,7 +348,7 @@ class RolUsuarioController extends Controller
         }
         $id_cli = session()->get('id_cli_control');
         $cliente = Empresa::find($id_cli);
-        $nom_cliente = $cliente->nombre;
+        $nom_cliente = $cliente->razon;
         $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
         $terempl = DB::select($sqlter);
         $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
@@ -484,7 +484,7 @@ class RolUsuarioController extends Controller
             $mes = substr($mes,1);
         }
         //EMPRESAS TERCERIZADAS DEL CLIENTE
-        $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
+        $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE, e.razon AS RAZON FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
         WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id'";
         $tercerizadas = DB::select($sqltercerizadas);
         //MESES ANTERIORES
@@ -539,120 +539,7 @@ class RolUsuarioController extends Controller
         GROUP BY td.id, d.id_ter";
         $documentos = DB::select($sqldocumentos);
         //EMPLEADOS ACTIVOS
-        /*$sqlempleadosactivos = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
-        ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha,
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='213'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Grupo',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='249'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Datos',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='219'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Incluido',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='218'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Consistencia',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='217'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Control',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='216'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'CumpleLaudo',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='215'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Recibo',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='214'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Categoría',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='225'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Csalud',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='224'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Cidentidad',
-        ee.id_ter, accion
-        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
-        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
-        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
-        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
-        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-        WHERE ee.id_cli='$id'
-        AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
-        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
-        */
+
         $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
         ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
         $sqlempleadosactivos2 = "";

@@ -548,7 +548,7 @@
                                                         @endif
 
                                                     <td class="b1" COLSPAN=8>
-                                                            {{ $tercerizada->NOMBRE }}
+                                                            {{ $tercerizada->RAZON }}
                                                     </td>
                                                 </tr>
                                             </table>

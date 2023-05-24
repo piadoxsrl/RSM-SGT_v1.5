@@ -155,13 +155,14 @@ class Adminempleados extends Component
                     # code...
                     $cliente = Empresa::find($idempresa);
                     $nom_empresa = $cliente->nombre;
+                    $raz_empresa = $cliente->razon;
                     $empresas = DB::table('empresas')->where('tipo', '>=', 1)
                                                      ->where('tipo', '!=', 3)
                                                      ->whereNull('deleted_at')->get();
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->whereNull('empresats.deleted_at')
                     ->where('empresats.id_cli', $idempresa)
                     ->orderby('empleado_empresas.id')
@@ -170,20 +171,21 @@ class Adminempleados extends Component
                     # code...
                     $tercerizada = Empresat::find($idempresa);
                     $nom_empresa = $tercerizada->nombre;
+                    $raz_empresa = $tercerizada->razon;
                     $empresas = DB::table('empresas')->where('tipo', '>=', 1)
                                                      ->where('tipo', '!=', 3)
                                                      ->whereNull('deleted_at')->get();
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->whereNull('empresats.deleted_at')
                     ->where('empresats.id', $tercerizada->id)
                     ->orderby('empleado_empresas.id')
                     ->get();
                 }
 
-                return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa])->layout('livewire.layouts.base');
+                return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa, 'raz_empresa'=>$raz_empresa])->layout('livewire.layouts.base');
             }
             else {
                 # code...
@@ -367,7 +369,7 @@ class Adminempleados extends Component
             $empleadostb->id_cli = $empresacliente->id_cli;
             $empleadostb->id_ter = $this->id_empresa;
             $empleadostb->ingreso = $this->fecha_ingreso;
-            $empleadostb->fecha = $this->fecha_ingreso;
+
             $empleado->save();
             $empleado_emp->save();
             $empleadostb->save();
@@ -398,7 +400,7 @@ class Adminempleados extends Component
                 $empleadostb->id_cli = $empresacliente->id_cli;
                 $empleadostb->id_ter = $this->id_empresa;
                 $empleadostb->ingreso = $this->fecha_ingreso;
-                $empleadostb->fecha = $this->fecha_ingreso;
+
                 $empleado->save();
                 $empleado_emp->save();
                 $empleadostb->save();

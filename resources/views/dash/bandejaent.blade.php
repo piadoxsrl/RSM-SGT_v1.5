@@ -59,7 +59,7 @@
                                             <tr>
                                                 <td>{{$documento->fecha}}</td>
                                                 <td>{{$documento->name}}</td>
-                                                <td>{{$documento->nombre_empresa}}</td>
+                                                <td>{{$documento->razon_empresa}}</td>
                                                 <td>
                                                     @foreach ($permisos as $permiso)
                                                         @if ($permiso->permiso == 'DOC')

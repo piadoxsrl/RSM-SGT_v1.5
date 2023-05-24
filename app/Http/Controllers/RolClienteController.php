@@ -72,24 +72,24 @@ class RolClienteController extends Controller
                 if ($tipo == 1)
                 {
                     $empres = Empresa::find($idempresa);
-                    $nom_empresa = $empres->nombre;
+                    $nom_empresa = $empres->razon;
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->where('empleado_empresas.id_ter', $idempresa)
                     ->orderby('empleado_empresas.id')
                     ->get();
                 }
                 else{
                     $cliente = Empresa::find($empresacli);
-                    $nom_empresa = $cliente->nombre;
+                    $nom_empresa = $cliente->razon;
                     $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->where('empleado_empresas.id_cli', $empresacli)
                     ->orderby('empleado_empresas.id')
                     ->get();
@@ -135,7 +135,7 @@ class RolClienteController extends Controller
                 }
                 $empresacli = Auth::user()->id_empresa;
                 //$sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 WHERE e.id='$id' GROUP BY t.id_transaccion ORDER BY fecha ASC";
-                $sqldoc = "SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id, u.id, u.name, e.id AS IDEMPRESA, e.id_cli, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha
+                $sqldoc = "SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id, u.id, u.name, e.id AS IDEMPRESA, e.id_cli, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha
                 FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresats e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0
                 WHERE e.id_cli='$id' GROUP BY t.id_transaccion ORDER BY fecha ASC";
                 $documentos = DB::select($sqldoc);
@@ -159,7 +159,7 @@ class RolClienteController extends Controller
             # code...
             session()->forget('fechainfocli');
         }
-        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado < '2' GROUP BY a.id";
+        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado < '2' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
@@ -175,7 +175,7 @@ class RolClienteController extends Controller
             session()->forget('fechainfocli');
         }
         $empresacli = Auth::user()->id_empresa;
-        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha,
+        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha,
         e.id_cli
         FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario
         LEFT JOIN empresats e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion
@@ -229,7 +229,7 @@ class RolClienteController extends Controller
         else
         {
             $cliente = Empresa::find($id);
-            $nom_cliente = $cliente->nombre;
+            $nom_cliente = $cliente->razon;
             $fecha =  session()->get('fechainfocli');
             $anio = substr($fecha,3);
             $mes = substr($fecha,0,2);
@@ -238,7 +238,7 @@ class RolClienteController extends Controller
                 $mes = substr($mes,1);
             }
             //EMPRESAS TERCERIZADAS DEL CLIENTE
-            $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
+            $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE, e.razon AS RAZON FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
             WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id'";
             $tercerizadas = DB::select($sqltercerizadas);
             //MESES ANTERIORES
@@ -428,7 +428,7 @@ class RolClienteController extends Controller
         $sqlempter = "SELECT * FROM empresas e WHERE id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') ORDER BY razon";
         $empresas = DB::select($sqlempter);
         $cliente = Empresa::find($id);
-        $nom_cliente = $cliente->nombre;
+        $nom_cliente = $cliente->razon;
         return view('/dash.controlemptercli',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
     }
 
@@ -467,7 +467,7 @@ class RolClienteController extends Controller
         }
         $id_cli = Auth::user()->id_empresa;
         $cliente = Empresa::find($id_cli);
-        $nom_cliente = $cliente->nombre;
+        $nom_cliente = $cliente->razon;
         $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
         $terempl = DB::select($sqlter);
         $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
