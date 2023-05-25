@@ -143,10 +143,7 @@
                                         <th class="text-uppercase">CI </th>
                                         <th class="text-uppercase">Nombre </th>
                                         <th class="text-uppercase">Ingreso </th>
-                                        <th class="text-uppercase">Fecha </th>
-
                                         <th class="text-uppercase">HAB </th>
-
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -157,8 +154,6 @@
                                                 <td>{{$empleado->ci}}</td>
                                                 <td>{{$empleado->nombre}}</td>
                                                 <td>{{$empleado->ingreso}}</td>
-                                                <td>{{$empleado->fecha}}</td>
-
                                                 <td>
                                                     <form class="form-horizontal" name="hab" id="hab" method="POST" action="/storeformhab">
                                                         {!! csrf_field() !!}

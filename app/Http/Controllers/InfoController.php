@@ -113,25 +113,17 @@ class InfoController extends Controller
         {
             $mes = substr($mes,1);
         }
-        //$user=$request->user();
+
         $id_cli = $request->session()->get('id_cli_info');
         $tercerizacion = Terceriza::where('id_cli', $id_cli)
             ->where('anio',$anio)
             ->where('mes',$mes)
             ->first();
-        /*if($tercerizacion)
-        {
-            session(['fechainfo' => $fecha]);
-            return redirect()->to('/infoview/'. $id_cli);
-        }
-        session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-        //return view('/dash.infoview');
-        return redirect('/infoview/'. $id_cli);*/
-        //dd($tercerizacion, $fecha, $mes, $anio);
+
         if (empty($tercerizacion)) {
             # code...
             $fecha1 =  session()->get('fechainfo');
-            //dd($tercerizacion, $fecha, $mes, $anio);
+
             session()->flash('messaged', 'Este Período no tiene informes para mostrar');
             return redirect('/infoper/'. $id_cli);
         }
@@ -139,7 +131,7 @@ class InfoController extends Controller
             # code...
             session(['fechainfo' => $fecha]);
             $fecha1 =  session()->get('fechainfo');
-            //dd($tercerizacion, $fecha, $mes, $anio, $fecha1);
+
             return redirect()->to('/infoview/'. $id_cli);
         }
     }
@@ -153,7 +145,7 @@ class InfoController extends Controller
         {
             $mes = substr($mes,1);
         }
-        //$user=$request->user();
+
         $id_cli = $request->session()->get('id_cli_newinfo');
         $cliente = Empresa::find($id_cli);
         $nom_cliente = $cliente->nombre;
@@ -168,8 +160,7 @@ class InfoController extends Controller
             $images = Storage::files('public/images');
             return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
         }
-        //session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-        //return view('/dash.infoview');
+
         return redirect('/mensajeper/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
 
     }
@@ -256,119 +247,7 @@ class InfoController extends Controller
         GROUP BY td.id, d.id_ter";
         $documentos = DB::select($sqldocumentos);
         //EMPLEADOS ACTIVOS
-        /*$sqlempleadosactivos = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
-        ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha,
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='213'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Grupo',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='249'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Datos',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='219'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Incluido',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='218'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Consistencia',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='217'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Control',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='216'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'CumpleLaudo',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='215'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Recibo',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='214'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Categoría',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='225'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Csalud',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='224'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Cidentidad',
-        ee.id_ter, accion
-        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
-        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
-        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
-        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
-        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-        WHERE ee.id_cli='$id'
-        AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
-        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";*/
+
         $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
         ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
         $sqlempleadosactivos2 = "";
@@ -476,7 +355,6 @@ class InfoController extends Controller
         $images = Storage::files('public/images');
         $emp = '3';
         return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
-        //return  redirect('/newinfo');
     }
 
     public function generarInfo(Request $request)
@@ -552,120 +430,7 @@ class InfoController extends Controller
         GROUP BY td.id, d.id_ter";
         $documentos = DB::select($sqldocumentos);
         //EMPLEADOS ACTIVOS
-        /*$sqlempleadosactivos = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
-        ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha,
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='213'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Grupo',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='249'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Datos',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='219'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Incluido',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='218'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Consistencia',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='217'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Control',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='216'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'CumpleLaudo',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='215'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Recibo',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='214'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Categoría',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='225'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Csalud',
-        (SELECT MAX(valor) FROM control_empleados ce
-            WHERE ce.id_cli=ee.id_cli
-            AND ce.id_ter=ee.id_ter
-            AND ce.subseccion=ee.subseccion
-            AND ce.id_empl=ee.id_empl
-            AND id_tipo_control='224'
-            AND mes='$mes'
-            AND anio='$anio'
-            AND ee.id_cli='$id'
-            AND ee.subseccion='' ) AS 'Cidentidad',
-        ee.id_ter, accion
-        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
-        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
-        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
-        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
-        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-        WHERE ee.id_cli='$id'
-        AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
-        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
-        $empleadosactivos = DB::select($sqlempleadosactivos);*/
+
         $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
         ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
         $sqlempleadosactivos2 = "";
