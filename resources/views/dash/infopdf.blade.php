@@ -289,79 +289,79 @@
 
                                         @switch($num_mes_2)
                                             @case('1')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ENERO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ENERO  </th>
                                                 @break
                                             @case('2')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">FEBRERO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">FEBRERO  </th>
                                                 @break
                                             @case('3')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MARZO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MARZO  </th>
                                                 @break
                                             @case('4')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ABRIL {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ABRIL  </th>
                                                 @break
                                             @case('5')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MAYO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MAYO  </th>
                                                 @break
                                             @case('6')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JUNIO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JUNIO  </th>
                                                 @break
                                             @case('7')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JULIO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JULIO  </th>
                                                 @break
                                             @case('8')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">AGOSTO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">AGOSTO  </th>
                                                 @break
                                             @case('9')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">SEPTIEMBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">SEPTIEMBRE  </th>
                                                 @break
                                             @case('10')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">OCTUBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">OCTUBRE  </th>
                                                 @break
                                             @case('11')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">NOVIEMBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">NOVIEMBRE  </th>
                                                 @break
                                             @case('12')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">DICIEMBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">DICIEMBRE  </th>
                                                 @break
                                         @endswitch
 
                                         @switch($num_mes_1)
                                             @case('1')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ENERO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ENERO  </th>
                                             @break
                                             @case('2')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">FEBRERO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">FEBRERO  </th>
                                                 @break
                                             @case('3')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MARZO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MARZO  </th>
                                                 @break
                                             @case('4')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ABRIL {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ABRIL  </th>
                                                 @break
                                             @case('5')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MAYO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MAYO  </th>
                                                 @break
                                             @case('6')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JUNIO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JUNIO  </th>
                                                 @break
                                             @case('7')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JULIO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JULIO  </th>
                                                 @break
                                             @case('8')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">AGOSTO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">AGOSTO  </th>
                                                 @break
                                             @case('9')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">SEPTIEMBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">SEPTIEMBRE  </th>
                                                 @break
                                             @case('10')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">OCTUBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">OCTUBRE  </th>
                                                 @break
                                             @case('11')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">NOVIEMBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">NOVIEMBRE  </th>
                                                 @break
                                             @case('12')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">DICIEMBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">DICIEMBRE  </th>
                                                 @break
                                         @endswitch
 
@@ -417,7 +417,17 @@
                                                 {{$estadoempresa->rut}}
                                             </td>
                                             <td align="center">
-                                                {{$estadoempresa->accion}}
+                                                <?php $cantidad = 0;?>
+                                                @foreach ($cantidadempleados as $cantidadempleado)
+                                                    @if ($cantidadempleado->id_ter === $estadoempresa->id)
+                                                        <?php
+                                                            $cantidad = $cantidad + 1;
+                                                        ?>
+
+                                                    @endif
+                                                @endforeach
+                                                {{ $cantidad }}
+
                                             </td>
 
                                                 @if ( $estadoempresa->hace_2  == 0)
@@ -469,6 +479,22 @@
 
                                         </tr>
                                     @endforeach
+                                    <tr>
+                                        <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center;">TOTAL EMPLEADOS</th>
+                                        <th></th>
+                                        <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center;">
+                                            <?php $total = 0; ?>
+                                            @foreach ($cantidadempleados as $cantidadempleado)
+                                                <?php
+                                                        $total = $total + 1;
+                                                    ?>
+                                            @endforeach
+                                            {{ $total }}
+                                        </th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
                                 </tbody>
                             </table>
                             <p aling="justify" class="texto">
@@ -607,46 +633,71 @@
                                                 <div class="card-body">
                                                     <table id="tabla5" class="default"  width="100%" border="0">
                                                         <thead>
-                                                            <tr>
-                                                                <th style="font-size:9px;">Nombre</th>
-                                                                <th style="font-size:9px;">CI</th>
-                                                                <th style="font-size:9px;">Ingreso</th>
-                                                                @foreach($listacontroles as $listacontrol)
-                                                                    <th>{{ $listacontrol->tipo_control }}</th>
-                                                                @endforeach
-
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody style="page-break-inside: auto;">
-                                                            @foreach($empleadosactivos as $empleadoactivo)
-                                                                @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
-                                                                        <tr>
-                                                                            <td style="width:9px;height:12px;">{{$empleadoactivo->nombre}}</td>
-                                                                            <td style="width:8px;height:12px;">{{$empleadoactivo->ci}}</td>
-                                                                            <td style="width:7px;height:12px;">{{$empleadoactivo->ingreso}}</td>
-                                                                            @foreach($listacontroles as $listacontrol)
-                                                                                <?php $idtipo = $listacontrol->id_tipo_control; ?>
-                                                                                <td align="center">
-                                                                                    @if ($empleadoactivo->$idtipo  != "OK")
-                                                                                        {{$empleadoactivo->$idtipo}}
-                                                                                    @else
-                                                                                        <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                            style="height: 10px; width:10px;">
-                                                                                    @endif
-                                                                                </td>
-                                                                            @endforeach
-
-                                                                        </tr>
+                                                            <?php $cantidad = 0;?>
+                                                            @foreach ($cantidadempleados as $cantidadempleado)
+                                                                @if ($cantidadempleado->id_ter === $tercerizada->id_ter)
+                                                                    <?php
+                                                                        $cantidad = $cantidad + 1;
+                                                                    ?>
 
                                                                 @endif
                                                             @endforeach
+                                                            <?php
+                                                                if ($cantidad == 0) {
+                                                                    # code...
+                                                                    ?>
+                                                                        <tr>
+                                                                            <td style="font-size:12px; background-color: rgb(105, 105, 105);">
+                                                                                <font color="white"> NO HAY PERSONAL AFECTADO ESTE MES</font>
+                                                                            </td>
+                                                                        </tr>
+                                                                    <?php
+                                                                }else {
+                                                                    # code...
+                                                                    ?>
+                                                                        <tr>
+                                                                            <th style="font-size:9px;">Nombre</th>
+                                                                            <th style="font-size:9px;">CI</th>
+                                                                            <th style="font-size:9px;">Ingreso</th>
+                                                                            @foreach($listacontroles as $listacontrol)
+                                                                                <th>{{ $listacontrol->tipo_control }}</th>
+                                                                            @endforeach
+
+                                                                        </tr>
+                                                                    <?php
+                                                                }
+                                                            ?>
+
+                                                        </thead>
+                                                        <tbody style="page-break-inside: auto;">
+                                                            @foreach($empleadosactivos as $empleadoactivo)
+                                                                    @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
+                                                                            <tr>
+                                                                                <td style="width:9px;height:12px;">{{$empleadoactivo->nombre}}</td>
+                                                                                <td style="width:8px;height:12px;">{{$empleadoactivo->ci}}</td>
+                                                                                <td style="width:7px;height:12px;">{{$empleadoactivo->ingreso}}</td>
+                                                                                @foreach($listacontroles as $listacontrol)
+                                                                                    <?php $idtipo = $listacontrol->id_tipo_control; ?>
+                                                                                    <td align="center">
+                                                                                        @if ($empleadoactivo->$idtipo  != "OK")
+                                                                                            {{$empleadoactivo->$idtipo}}
+                                                                                        @else
+                                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                                style="height: 10px; width:10px;">
+                                                                                        @endif
+                                                                                    </td>
+                                                                                @endforeach
+                                                                            </tr>
+                                                                    @endif
+                                                            @endforeach
+
                                                         </tbody>
                                                     </table>
                                                 </div>
                                             </div>
 
                                             <p style="page-break-before: auto;"></p>
-                                            </br></br>
+                                            </br>
                                             <div class="page-break">
                                                         <div class="card">
                                                             <div class="b">
@@ -655,16 +706,42 @@
                                                         </div>
                                                         </br>
                                                         <div class="card-body">
-                                                            </br>
                                                             <table id="tabla6" class="default"  width="100%" border="0">
                                                                 <thead>
-                                                                    <tr class="a">
-                                                                        <th style="font-size:9px;">Nombre</th>
-                                                                        <th style="font-size:9px;">CI</th>
-                                                                        <th style="font-size:9px;">Ingreso</th>
-                                                                        <th style="font-size:9px;">Egreso</th>
-                                                                        <th style="font-size:9px;">Baja bps</th>
-                                                                    </tr>
+                                                                    <?php $cantidad = 0;?>
+                                                            @foreach ($cantidadempleadosegre as $cantidadempleadoegre)
+                                                                @if ($cantidadempleadoegre->id_ter === $tercerizada->id_ter)
+                                                                    <?php
+                                                                        $cantidad = $cantidad + 1;
+                                                                    ?>
+
+                                                                @endif
+                                                            @endforeach
+                                                            <?php
+                                                                if ($cantidad == 0) {
+                                                                    # code...
+                                                                    ?>
+                                                                        <tr>
+                                                                            <td style="font-size:12px; background-color: rgb(105, 105, 105);">
+                                                                                <font color="white"> NO HAY EGRESOS ESTE MES</font>
+                                                                            </td>
+                                                                        </tr>
+                                                                    <?php
+                                                                }else {
+                                                                    # code...
+                                                                    ?>
+                                                                        <tr class="a">
+                                                                            <th style="font-size:9px;">Nombre</th>
+                                                                            <th style="font-size:9px;">CI</th>
+                                                                            <th style="font-size:9px;">Ingreso</th>
+                                                                            <th style="font-size:9px;">Egreso</th>
+                                                                            <th style="font-size:9px;">Baja bps</th>
+                                                                        </tr>
+                                                                    <?php
+                                                                }
+                                                            ?>
+
+
                                                                 </thead>
                                                                 <tbody style="page-break-inside: auto;">
                                                                     @foreach($empleadosegresados as $empleadosegresado)

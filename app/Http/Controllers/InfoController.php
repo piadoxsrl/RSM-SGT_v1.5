@@ -214,6 +214,20 @@ class InfoController extends Controller
         $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
         FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01'";
         $informespdf = DB::select($sqlinformespdf);
+        //CANTIDAD DE EMPLEADOS AL SERVICIOS
+        $sqlcantidadempleados = "SELECT *
+        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
+        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
+        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
+        WHERE ee.id_cli='$id'
+        AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
+        $cantidadempleados = DB::select($sqlcantidadempleados);
+
         //LISTA DE CONTROLES
         $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
         FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
@@ -310,7 +324,7 @@ class InfoController extends Controller
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.infoview', ['informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos]);
+        return view('/dash.infoview', ['informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados]);
     }
 
     public function infodocumento($id_ter, $id_documento)
@@ -397,6 +411,32 @@ class InfoController extends Controller
         $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
         FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01'";
         $informespdf = DB::select($sqlinformespdf);
+        //CANTIDAD DE EMPLEADOS AL SERVICIOS
+        $sqlcantidadempleados = "SELECT *
+        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
+        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
+        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
+        WHERE ee.id_cli='$id'
+        AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
+        $cantidadempleados = DB::select($sqlcantidadempleados);
+        //CANTIDAD DE EMPLEADOS EGRESADOS
+        $sqlcantidadempleadosegre = "SELECT *
+        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
+        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
+        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
+        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
+        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
+        WHERE ee.id_cli='$id'
+        AND ee.subseccion='' AND  (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
+        $cantidadempleadosegre = DB::select($sqlcantidadempleadosegre);
         //LISTA DE CONTROLES
         $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
         FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
@@ -497,8 +537,8 @@ class InfoController extends Controller
         $faker = Factory::create();
         $informe = new Empresa_informe;
         $images = Storage::files('public/images');
-        view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados]);
-        $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos]);
+        view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre]);
+        $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre]);
 
         $pdf->setPaper('A4', 'portrait');
         $pdf->set_option('defaultFont', 'Courier');
