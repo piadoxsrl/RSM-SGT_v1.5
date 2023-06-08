@@ -89,6 +89,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/tercdoc/{id}', [DocumentoController::class, 'tercdoc']);
         Route::get('/archivoview/{id_tipo_doc}', [DocumentoController::class, 'archivoview']);
         Route::post('/storeformdocument', [DocumentoController::class, 'storeformdocument']);
+        Route::post('/storeformvencim', [DocumentoController::class, 'storeformvencim']);
+        Route::post('/bpsvencimiento', [DocumentoController::class, 'bpsvencimiento']);
+        Route::post('/dgivencimiento', [DocumentoController::class, 'dgivencimiento']);
+        Route::get('/empleadosvencim/{id_cli}/{id_ter}/{id_tipo_doc}', [DocumentoController::class, 'empleadosvencim']);
         Route::get('/controles', [CtrlController::class, 'index']);
         Route::get('/controlempter/{id}', [CtrlController::class, 'controlempter']);
         Route::post('/periodocon',[CtrlController::class,'periodo']);
@@ -127,6 +131,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::post('/storeformempconting', [CtrlController::class, 'storeformempconting']);
         Route::post('/storecomentestad', [CtrlController::class, 'storeformcomentestad']);
         Route::post('/storeformuploadImage', [InfoController::class, 'storeformuploadImage']);
+
         //MARCO
         Route::post('/storeimage', [InfoController::class, 'subImagen']);
         Route::post('/generarinfo', [InfoController::class, 'generarInfo']);

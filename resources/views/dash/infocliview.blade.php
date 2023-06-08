@@ -603,7 +603,11 @@
                                                                 <?php $idtipo = $listacontrol->id_tipo_control; ?>
                                                                 <td align="center">
                                                                     @if ($empleadoactivo->$idtipo  != "OK")
-                                                                        {{$empleadoactivo->$idtipo}}
+                                                                        @if ($empleadoactivo->$idtipo  != "FALTA")
+                                                                            {{$empleadoactivo->$idtipo}}
+                                                                        @else
+                                                                            <i class="fas fa-times-circle text-danger"></i>
+                                                                        @endif
                                                                     @else
                                                                         <i class="far fa-check-circle text-success"></i>
                                                                     @endif

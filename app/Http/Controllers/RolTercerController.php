@@ -299,7 +299,7 @@ class RolTercerController extends Controller
         foreach($files as $file){
             $extension = $file->extension();
             $name = $file->getClientOriginalName();
-                if($extension == 'pdf' || $extension == 'xls' ||  $extension == 'xlsx' || $extension == 'jpg')
+                if($extension == 'pdf' || $extension == 'xls' ||  $extension == 'xlsx' || $extension == 'jpg' || $extension == 'zip' || $extension == 'rar')
                 {
                     $archivo = new Archivo;
 

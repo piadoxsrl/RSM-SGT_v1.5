@@ -80,7 +80,7 @@
                                                             <td>{{$documento->tipo_documento}}</td>
 
                                                             <td>
-                                                                <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="{{$documento->valor}}"required autocomplete="off">
+                                                                <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="{{$documento->valor}}" required autocomplete="off">
                                                             </td>
                                                         </tr>
                                                     @endforeach
@@ -103,7 +103,8 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <strong>Archivos por Tipos de Documentos.</strong>
+                            <strong>Archivos por Tipos de Documentos.</strong></br>
+                            <strong style='color: rgb(245, 8, 8)'>* Si no aparecen datos en este listado la Empresa Tercerizada no ha subido documentos en el período.</strong>
                         </div>
                         <div class="card-body">
                             <div class="card-body">
@@ -111,6 +112,7 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-uppercase">Tipo </th>
+                                                    <th class="text-uppercase">Fecha vencimiento </th>
                                                     <th class="text-uppercase">Acciones</th>
                                                 </tr>
                                             </thead>
@@ -118,9 +120,49 @@
 
                                                     @foreach($archivos as $archivo)
                                                         <tr>
-                                                            <td>{{$archivo->tipo_documento}}</td>
+                                                            <td>
+                                                                @if ($archivo->id_tipo_doc == 229)
+                                                                    <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Alta BPS de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
+                                                                @elseif ($archivo->id_tipo_doc == 232)
+                                                                    <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Carné de Salud de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
+                                                                @elseif ($archivo->id_tipo_doc == 233)
+                                                                    <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Documento de Identidad de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
+                                                                @elseif ($archivo->id_tipo_doc == 236)
+                                                                    <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Certificado Buan Conducta de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
+                                                                @elseif ($archivo->id_tipo_doc == 245)
+                                                                    <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Libreta de Conducir de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
+                                                                @else
+                                                                    {{$archivo->tipo_documento}}
+                                                                @endif
+
+                                                            </td>
+                                                            <td>
+                                                                @if ($archivo->id_tipo_doc == 226)
+                                                                    @if ($archivo->fecha_bps == null)
+                                                                    <button class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#BPSModal" data-whatever="@fat"></button>
+                                                                        <span class="label label-warning">FALTA</span>
+                                                                    @elseif ($archivo->fecha_bps > Carbon\Carbon::now())
+                                                                    <button class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#BPSModal" data-whatever="@fat"></button>
+                                                                        <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($archivo->fecha_bps)->format('d-m-Y')}}
+                                                                    @else
+                                                                    <button class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#BPSModal" data-whatever="@fat"></button>
+                                                                        <span class="label label-danger">VENCIDO</span> {{ \Carbon\Carbon::parse($archivo->fecha_bps)->format('d-m-Y')}}
+                                                                    @endif
+
+                                                                @elseif ($archivo->id_tipo_doc == 228)
+                                                                    @if ($archivo->fecha_dgi == null)
+                                                                    <button  class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#DGIModal" data-whatever="@fat"></button>
+                                                                        <span class="label label-warning">FALTA</span>
+                                                                    @elseif ($archivo->fecha_dgi > Carbon\Carbon::now())
+                                                                    <button  class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#DGIModal" data-whatever="@fat"></button>
+                                                                        <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($archivo->fecha_dgi)->format('d-m-Y')}}
+                                                                    @else
+                                                                    <button  class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#DGIModal" data-whatever="@fat"></button>
+                                                                        <span class="label label-danger">VENCIDO</span> {{ \Carbon\Carbon::parse($archivo->fecha_dgi)->format('d-m-Y')}}
+                                                                    @endif
+                                                                @endif
+                                                            </td>
                                                             <td><a href="/archivoview/{{$archivo->id_tipo_doc}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Archivos"></button></a></td>
-                                                            <!--<td><a href="/storage/{{$archivo->idarchivo}}.{{$archivo->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a></td>-->
                                                         </tr>
                                                     @endforeach
 
@@ -134,7 +176,62 @@
                 </div>
             </div>
         </div>
+        <!-- modal BPS-->
+        <div class="modal" id="BPSModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel1">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="exampleModalLabel1">Fecha Vencimiento BPS</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true"></span></button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="POST" action="/bpsvencimiento">
+                            @csrf
+                            <input type="hidden" id="id_cli" name="id_cli" value="{{ $id_cli }}">
+                            <input type="hidden" id="id_ter" name="id_ter" value="{{ $id_ter }}">
+                            <div class="mb-3">
+                                <input autocomplete="off" type="date" class="form-control" name="fecha" id="singledate" required>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">
+                                    <i class="mdi mdi-close"></i>Cancelar</button>
+                                <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                            </div>
+                        </form>
+                    </div>
 
+                </div>
+            </div>
+        </div>
+        <!-- /.modal -->
+        <!-- modal DGI -->
+        <div class="modal" id="DGIModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel1">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="exampleModalLabel1">Fecha Vencimiento DGI</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true"></span></button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="POST" action="/dgivencimiento">
+                            @csrf
+                            <input type="hidden" id="id_cli" name="id_cli" value="{{ $id_cli }}">
+                            <input type="hidden" id="id_ter" name="id_ter" value="{{ $id_ter }}">
+                            <div class="mb-3">
+                                <input autocomplete="off" type="date" class="form-control" name="fecha" id="singledate" required>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">
+                                    <i class="mdi mdi-close"></i>Cancelar</button>
+                                <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- /.modal -->
 @endsection
 <script>
     function guardardoc() {

@@ -22,6 +22,8 @@ class Empresa extends Model
         'nro_poliza',
         'nro_licit',
         'nro_pedido',
+        'fecha_bps',
+        'fecha_dgi',
         'estado',
     ];
 }

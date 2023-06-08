@@ -11,6 +11,8 @@ use App\Models\Terceriza;
 use App\Models\Empresat;
 use App\Models\Documento;
 use App\Models\Documento_archivo;
+use App\Models\Empleado;
+use App\Models\Empleado_empresa;
 use App\Models\Tipo_documento;
 use App\Models\Empresa_tipo_documento;
 use Illuminate\Support\Facades\Date;
@@ -402,12 +404,13 @@ class DocumentoController extends Controller
         AND d.mes='$mes' AND d.anio='$anio'
         WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')";
         $docum = DB::select($sqldocum);
-        $sqlarchivos = "SELECT d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor,
+        $sqlarchivos = "SELECT d.id_documento, d.id_cli, d.id_ter, e.razon, e.fecha_bps, e.fecha_dgi, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor,
         d.created_at, a.id as idarchivo, a.id_transaccion, a.nombre_original, a.extension
         FROM tipo_documentos t
         LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
         JOIN documento_archivos da ON da.id_documento=d.id_documento
         JOIN archivos a ON a.id=da.id_archivo
+        JOIN empresas e ON d.id_ter=e.id
         AND d.id_cli='$id_cli'
         AND d.id_ter='$id_ter'
         AND d.mes='$mes' AND d.anio='$anio'
@@ -469,5 +472,463 @@ class DocumentoController extends Controller
         return redirect()->to('/tercdoc/'. $id_ter);
     }
 
+    public function bpsvencimiento(Request $request)
+    {
+        # code...
+        $input = $request->all();
+        //$fecha = $request->fecha;
+        $fecha = Carbon::parse($request->fecha);
+        $fechavenc = $fecha->format('Y-m-d');
+        $id_cli = $request->id_cli;
+        $id_ter = $request->id_ter;
+        Empresa::where('id', $id_ter)
+                ->update(['fecha_bps' => $fechavenc]);
+        return redirect()->to('/tercdoc/'. $id_ter);
+    }
+
+    public function dgivencimiento(Request $request)
+    {
+        # code...
+        $input = $request->all();
+        //$fecha = $request->fecha;
+        $fecha = Carbon::parse($request->fecha);
+        $fechavenc = $fecha->format('Y-m-d');
+        $id_cli = $request->id_cli;
+        $id_ter = $request->id_ter;
+        Empresa::where('id', $id_ter)
+                ->update(['fecha_dgi' => $fechavenc]);
+        return redirect()->to('/tercdoc/'. $id_ter);
+    }
+
+    public function empleadosvencim($id_cli, $id_ter, $id_tipo_doc)
+    {
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->razon;
+        $tercerizada = Empresat::find($id_ter);
+        $nom_ter = $tercerizada->razon;
+        $date = Carbon::now();
+        $date = $date->format('Y-m-d');
+        $data = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->orderby('empleados.id')
+                    ->get();
+        if ($id_tipo_doc == 229) {
+            # code...
+            $tipo = 'Alta BPS';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_altabps', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_altabps', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_altabps', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+        elseif ($id_tipo_doc == 232) {
+            # code...
+            $tipo = 'Carné de Salud';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_csalud', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_csalud', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_csalud', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+        elseif ($id_tipo_doc == 233) {
+            # code...
+            $tipo = 'Documento de Identidad';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_didentidad', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_didentidad', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_didentidad', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+        elseif ($id_tipo_doc == 236) {
+            # code...
+            $tipo = 'Certificado de buena conducta';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_cbconducta', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_cbconducta', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_cbconducta', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+        else {
+            # code...
+            $tipo = 'Libreta de conducir';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_lconducir', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_lconducir', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_lconducir', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+    }
+
+    public function storeformvencim(Request $request)
+    {
+        # code...
+        $input = $request->all();
+        $id_cli = $request->id_cli;
+        $id_ter = $request->id_ter;
+        $tipo = $request->tipo;
+        $date = Carbon::now();
+        $date = $date->format('Y-m-d');
+        // Actualizar fecha Empleado
+        if ($tipo == 'Alta BPS') {
+            $input['fecha'] = $request->input('fecha');
+            $input['id_empl'] = $request->input('id_empl');
+            $fecha=$request->input('fecha');
+            $id_empl=$request->input('id_empl');
+
+            # code...
+            for ($i=0; $i < count($id_empl); $i++) {
+                if ($fecha[$i] == '') {
+                    # code...
+                }else {
+                    # code...
+                    Empleado_empresa::where('id_empl', $id_empl[$i])
+                    ->where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->update(['fecha_altabps' => $fecha[$i]]);
+                }
+
+            }
+
+        }
+        elseif ($tipo == 'Carné de Salud') {
+            # code...
+            $input['fecha'] = $request->input('fecha');
+            $input['id_empl'] = $request->input('id_empl');
+            $fecha=$request->input('fecha');
+            $id_empl=$request->input('id_empl');
+            for ($i=0; $i < count($id_empl); $i++) {
+                if ($fecha[$i] == '') {
+                    # code...
+                }else {
+                    # code...
+                    Empleado_empresa::where('id_empl', $id_empl[$i])
+                        ->where('id_cli', $id_cli)
+                        ->where('id_ter', $id_ter)
+                        ->update(['fecha_csalud' => $fecha[$i]]);
+                }
+            }
+
+        }
+        elseif ($tipo == 'Documento de Identidad') {
+            # code...
+            $input['fecha'] = $request->input('fecha');
+            $input['id_empl'] = $request->input('id_empl');
+            $fecha=$request->input('fecha');
+            $id_empl=$request->input('id_empl');
+            for ($i=0; $i < count($id_empl); $i++) {
+                if ($fecha[$i] == '') {
+                    # code...
+                }
+                else {
+
+                    Empleado_empresa::where('id_empl', $id_empl[$i])
+                    ->where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->update(['fecha_didentidad' => $fecha[$i]]);
+                }
+
+            }
+
+        }
+        elseif ($tipo == 'Certificado de buena conducta') {
+            # code...
+            $input['fecha'] = $request->input('fecha');
+            $input['id_empl'] = $request->input('id_empl');
+            $fecha=$request->input('fecha');
+            $id_empl=$request->input('id_empl');
+            for ($i=0; $i < count($id_empl); $i++) {
+                if ($fecha[$i] == '') {
+                    # code...
+                }
+                else {
+
+                    Empleado_empresa::where('id_empl', $id_empl[$i])
+                    ->where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->update(['fecha_cbconducta' => $fecha[$i]]);
+                }
+
+            }
+
+        }
+        else {
+            # code...
+            $input['fecha'] = $request->input('fecha');
+            $input['id_empl'] = $request->input('id_empl');
+            $fecha=$request->input('fecha');
+            $id_empl=$request->input('id_empl');
+            for ($i=0; $i < count($id_empl); $i++) {
+                if ($fecha[$i] == '') {
+                    # code...
+                }
+                else {
+                    # code...
+                    Empleado_empresa::where('id_empl', $id_empl[$i])
+                    ->where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->update(['fecha_lconducir' => $fecha[$i]]);
+                }
+            }
+
+        }
+            $cliente = Empresa::find($id_cli);
+            $nom_cliente = $cliente->razon;
+            $tercerizada = Empresat::find($id_ter);
+            $nom_ter = $tercerizada->razon;
+            $data = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*")
+                        ->where('id_cli',$id_cli)
+                        ->where('id_ter',$id_ter)
+                        ->orderby('empleados.id')
+                        ->get();
+
+        if ($tipo == 'Alta BPS') {
+            # code...
+            $tipo = 'Alta BPS';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_altabps', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_altabps', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_altabps', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+        elseif ($tipo == 'Carné de Salud') {
+            # code...
+            $tipo = 'Carné de Salud';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_csalud', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_csalud', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_csalud', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+        elseif ($tipo == 'Documento de Identidad') {
+            # code...
+            $tipo = 'Documento de Identidad';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_didentidad', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_didentidad', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_didentidad', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+        elseif ($tipo == 'Certificado de buena conducta') {
+            # code...
+            $tipo = 'Certificado de buena conducta';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_cbconducta', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_cbconducta', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_cbconducta', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+        else {
+            # code...
+            $tipo = 'Libreta de conducir';
+            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_lconducir', null)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_lconducir', '>', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*")
+                    ->where('id_cli',$id_cli)
+                    ->where('id_ter',$id_ter)
+                    ->where('fecha_lconducir', '<', $date)
+                    ->orderby('empleados.id')
+                    ->get()
+                    ->count();
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+        }
+    }
 
 }

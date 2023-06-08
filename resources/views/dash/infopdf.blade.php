@@ -680,7 +680,12 @@
                                                                                     <?php $idtipo = $listacontrol->id_tipo_control; ?>
                                                                                     <td align="center">
                                                                                         @if ($empleadoactivo->$idtipo  != "OK")
-                                                                                            {{$empleadoactivo->$idtipo}}
+                                                                                            @if ($empleadoactivo->$idtipo  != "FALTA")
+                                                                                                {{$empleadoactivo->$idtipo}}
+                                                                                            @else
+                                                                                                <img src="{{ ("assets/images/off_check.png") }}"
+                                                                                                style="height: 10px; width:10px;">
+                                                                                            @endif
                                                                                         @else
                                                                                             <img src="{{ ("assets/images/ok_check.png") }}"
                                                                                                 style="height: 10px; width:10px;">
