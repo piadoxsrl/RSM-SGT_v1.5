@@ -8,6 +8,7 @@ use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\Empleado;
 use App\Models\Empleado_standby;
+use App\Models\Mensaje;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
@@ -369,17 +370,26 @@ class DashController extends Controller
             ->select(DB::raw('count(*) as user_count'))
             ->first();
         session(['dic1a' => $dic1a->user_count]);
+        /*MENSAJES*/
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
         if (auth()->check())
         {
             if(Auth::user()->role_id == 0){
                 # code...Admin
                 $rolcode = 0;
-                return view("dash/dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados, 'rolcode'=>$rolcode]);
+                return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados, 'rolcode'=>$rolcode]);
             }
             elseif (Auth::user()->role_id == 1) {
                 # code...User
                 $rolcode = 1;
-                return view("dash/dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados, 'rolcode'=>$rolcode]);
+                return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados, 'rolcode'=>$rolcode]);
             }
             elseif (Auth::user()->role_id == 2) {
                 # code...Cliente
@@ -402,7 +412,7 @@ class DashController extends Controller
                     ->where('empleado_empresas.id_cli', $empresa)
                     ->where('empleado_empresas.egreso', '!=', '0000-00-00')
                     ->count();
-                return view("dash/dashboard", ['egresadoter'=>$egresadoter, 'empclientes'=>$empclientes, 'clitercerizadas'=>$clitercerizadas, 'empleadoter'=>$empleadoter, 'rolcode'=>$rolcode]);
+                return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'egresadoter'=>$egresadoter, 'empclientes'=>$empclientes, 'clitercerizadas'=>$clitercerizadas, 'empleadoter'=>$empleadoter, 'rolcode'=>$rolcode]);
             }
             elseif (Auth::user()->role_id == 3) {
                 # code...Tercerizado
@@ -415,16 +425,323 @@ class DashController extends Controller
                     ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->where('empleado_empresas.id_ter', $empresa)
                     ->count();
-                return view("dash/dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleadoter, 'rolcode'=>$rolcode]);
+                return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleadoter, 'rolcode'=>$rolcode]);
             }
         }
         else {
             # code...
             return view("policy");
         }
+    }
 
-        //return view("dash/dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados]);
+    /**
+     * MAIL BANDEJA DE CORREO
+     */
+    public function mail()
+    {
+        $bandejaentrada = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $banentcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        return view('/dash.mailadm', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'bentmensajes'=>$bandejaentrada, 'banentcount'=>$banentcount]);
+    }
 
+    public function redactar()
+    {
+        $banentcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $destinatarios = User::all()
+                            ->where('id', '!=', Auth::user()->id);
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        return view('/dash.redactar', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'destinatarios'=>$destinatarios, 'banentcount'=>$banentcount]);
+    }
+
+    public function reenviar($id_destinatario, $subject)
+    {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $banentcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $destinatario = User::where('id', $id_destinatario)->first();
+        return view('/dash.reenviar', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'destinatario'=>$destinatario, 'banentcount'=>$banentcount, 'subject'=>$subject]);
+    }
+
+    public function basuramail($id_mensaje)
+    {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $mensaje = Mensaje::where('id', $id_mensaje)->first();
+        $mensaje->delete();
+        if ($mensaje) {
+            # code...
+            session()->flash('message', 'Mensaje pasado a Basura Correctamente.');
+        }
+        else {
+            # code...
+            session()->flash('messaged', 'Mensaje no ha pasado a Basura Correctamente.');
+        }
+        return redirect()->to('/mailadm/');
+    }
+
+    public function restoremail($id_mensaje)
+    {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $mensaje = Mensaje::withTrashed()->where('id', $id_mensaje)->first();
+        $mensaje->restore();
+        if ($mensaje) {
+            # code...
+            session()->flash('message', 'Mensaje restaurado Correctamente.');
+        }
+        else {
+            # code...
+            session()->flash('messaged', 'Mensaje no ha sido restaurado Correctamente.');
+        }
+        return redirect()->to('/mailadm/');
+    }
+
+    public function destruir($id_mensaje)
+    {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $mensaje = Mensaje::withTrashed()->where('id', $id_mensaje)->first();
+        $mensaje->forceDelete();
+        if ($mensaje) {
+            # code...
+            session()->flash('message', 'Mensaje ha sido borrado Correctamente.');
+        }
+        else {
+            # code...
+            session()->flash('messaged', 'Mensaje no ha sido borrado Correctamente.');
+        }
+
+        return redirect()->to('/basura/');
+    }
+
+    protected $rulesmensajeenv = [
+        'subject' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'body' => 'required|min:3|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+    ];
+
+    protected $message = [
+        'subject.required' => 'Campo Nombre es requerido.',
+        'subject.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
+        'subject.min' => 'No puede tener menos de 3 caracteres.',
+        'subject.max' => 'No puede tener más de 100 caracteres.',
+        'body.required' => 'Campo Nombre es requerido.',
+        'body.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
+        'body.min' => 'No puede tener menos de 3 caracteres.',
+        'body.max' => 'No puede tener más de 100 caracteres.',
+    ];
+
+    public function storemensaje(Request $request)
+    {
+        # code...
+
+        $input = $request->all();
+        $id_userE = Auth::user()->id;
+        $id_userR = $request->destinatario;
+        $fecha_env = Carbon::now();
+        $fecha_rec = Carbon::now();
+        $subject = $request->subject;
+        $body = $request->body;
+        $estado = '1';
+        $request->validate([
+            'subject' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'body' => 'required|min:3|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        ]);
+        $enviado = Mensaje::create( [
+            'id_userE' => $id_userE,
+            'id_userR' => $id_userR,
+            'fecha_env' => $fecha_env,
+            'fecha_rec' => $fecha_rec,
+            'subject' => $subject,
+            'body' => $body,
+            'estado' => $estado,
+            ]);
+            if ($enviado) {
+                # code...
+                session()->flash('messages', 'Mensaje enviado correctamente.');
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Mensaje no se ha enviado correctamente.');
+            }
+        return redirect('/redactar');
+    }
+
+    public function storemensajer(Request $request)
+    {
+        # code...
+        $input = $request->all();
+        $id_userE = Auth::user()->id;
+        $id_userR = $request->id_destinatario;
+        $fecha_env = Carbon::now();
+        $fecha_rec = Carbon::now();
+        $subject = $request->subject;
+        $body = $request->body;
+        $estado = '1';
+        $request->validate([
+            'subject' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-_.:ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'body' => 'required|min:3|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        ]);
+        $enviado = Mensaje::create( [
+            'id_userE' => $id_userE,
+            'id_userR' => $id_userR,
+            'fecha_env' => $fecha_env,
+            'fecha_rec' => $fecha_rec,
+            'subject' => $subject,
+            'body' => $body,
+            'estado' => $estado,
+            ]);
+        if ($enviado) {
+            # code...
+            session()->flash('messages', 'Mensaje re-enviado correctamente.');
+        }
+        else {
+            # code...
+            session()->flash('messaged', 'Mensaje no se ha re-enviado correctamente.');
+        }
+        return redirect('/enviados');
+    }
+
+    public function destacados()
+    {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $bandejadestacados = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('destacado', '=', '0')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $banentcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        return view('/dash.destacados', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'bentmensajes'=>$bandejadestacados, 'banentcount'=>$banentcount]);
+    }
+
+    public function destacado($id_men, $destacado)
+    {
+        Mensaje::where('id', $id_men)
+                ->update(['destacado' => $destacado]);
+        return redirect()->to('/mailadm/');
+    }
+
+    public function enviados()
+    {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $bandejadestacados = Mensaje::join("users", "mensajes.id_userR", "=", "users.id")
+                    ->where('id_userE', Auth::user()->id)
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $banentcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        return view('/dash.enviados', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'bentmensajes'=>$bandejadestacados, 'banentcount'=>$banentcount]);
+    }
+
+    public function basura()
+    {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $banentcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        $basuramensajes = Mensaje::onlyTrashed()
+                    ->join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        //$basuramensajes = Mensaje::onlyTrashed();
+        return view('/dash.basura', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'basuramensajes'=>$basuramensajes, 'banentcount'=>$banentcount]);
+    }
+
+    public function leermensaje($id_mensaje)
+    {
+        $estado = 0;
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+        Mensaje::where('id', $id_mensaje)
+                ->update(['estado' => $estado]);
+        $banentcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
+        $leermensaje = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('mensajes.id', $id_mensaje)
+                    ->where('id_userR', Auth::user()->id)
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre", "users.email")
+                    ->first();
+
+        return view('/dash.leermensaje', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'mensaje'=>$leermensaje, 'banentcount'=>$banentcount]);
     }
 
     /**
@@ -434,6 +751,14 @@ class DashController extends Controller
      */
     public function contacto(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
         $request->validate([
             'name' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'email' => 'required|email',
@@ -444,7 +769,7 @@ class DashController extends Controller
             'email'      =>  $request->input('email'),
             'message'   =>   $request->input('message')
         );
-        $emailatx = 'director.general@piadox.com';
+        $emailatx = 'tranys.ortega@rsm.uy';
         if (Mail::to($emailatx)->send(new MessageRecievedContact($data)) instanceof SentMessage) {
             // mail sent OK
             return redirect()->to('/dashboard')->with('success', 'Mensaje enviado correctamente');

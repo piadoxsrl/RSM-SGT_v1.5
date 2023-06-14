@@ -17,5 +17,10 @@ class Empleado_empresa extends Model
         'egreso',
         'cargo',
         'standby',
+        'fecha_csalud',
+        'fecha_didentidad',
+        'fecha_altabps',
+        'fecha_lconducir',
+        'fecha_cbconducta',
     ];
 }

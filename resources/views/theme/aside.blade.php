@@ -51,6 +51,11 @@
                         <li><a href="/adminfo"><i class="icons-Inbox-Full"></i> Informes </a></li>
                     </ul>
                   </li>
+                  <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-mailbox"></i><span class="hide-menu">Mensajes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
+                    <ul aria-expanded="false" class="collapse">
+                        <li><a href="/mailadm"><i class="icons-Mail-Inbox"></i> Bandeja de Correo </a></li>
+                    </ul>
+                  </li>
 
             </ul>
         </nav>
@@ -117,7 +122,11 @@
                     <li><a href="/informeview"><i class="icons-Inbox-Full"></i> Ver Informes </a></li>
                 </ul>
               </li>
-
+              <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-mailbox"></i><span class="hide-menu">Mensajes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
+                <ul aria-expanded="false" class="collapse">
+                    <li><a href="/mailadm"><i class="icons-Mail-Inbox"></i> Bandeja de Correo </a></li>
+                </ul>
+              </li>
         </ul>
     </nav>
 
@@ -168,6 +177,11 @@
 
                 </ul>
               </li>
+              <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-mailbox"></i><span class="hide-menu">Mensajes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
+                <ul aria-expanded="false" class="collapse">
+                    <li><a href="/mailadm"><i class="icons-Mail-Inbox"></i> Bandeja de Correo </a></li>
+                </ul>
+              </li>
         </ul>
     </nav>
 
@@ -202,6 +216,11 @@
               <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-library"></i><span class="hide-menu"> Controles <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                 <ul aria-expanded="false" class="collapse">
                     <li><a href="/ctremperterceriza"><i class="icon-docs"></i> Controles </a></li>
+                </ul>
+              </li>
+              <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-mailbox"></i><span class="hide-menu">Mensajes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
+                <ul aria-expanded="false" class="collapse">
+                    <li><a href="/mailadm"><i class="icons-Mail-Inbox"></i> Bandeja de Correo </a></li>
                 </ul>
               </li>
         </ul>

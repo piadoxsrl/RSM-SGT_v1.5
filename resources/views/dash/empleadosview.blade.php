@@ -61,7 +61,12 @@
 
                                                 <td>{{$empleado->RAZON_EMPRESA}}</td>
                                                 <td>{{$empleado->INGRESO}}</td>
-                                                <td>{{$empleado->EGRESO}}</td>
+                                                @if ($empleado->EGRESO == '0000-00-00')
+                                                    <td></td>
+                                                @else
+                                                    <td>{{$empleado->EGRESO}}</td>
+                                                @endif
+
 
                                             </tr>
                                         @endforeach

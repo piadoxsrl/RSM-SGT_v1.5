@@ -10,8 +10,10 @@ use App\Models\Tipo_documento;
 use App\Models\Tipo_control;
 use App\Models\Empresa_tipo_documento;
 use App\Models\Terceriza;
+use App\Models\Mensaje;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class ConfigempresaController extends Controller
 {
@@ -42,7 +44,15 @@ class ConfigempresaController extends Controller
         //$mes = DB::select($sqlmes);
         $sqlper = "SELECT distinct mes, anio FROM tercerizas WHERE tercerizas.id_cli='$id'";
         $periodos = DB::select($sqlper);
-        return view('/dash.config',['empresas'=>$empresa, 'documentos'=>$documentos, 'controles'=>$controles, 'empresasper'=>$data, 'periodos'=>$periodos, 'anio'=>$anio, 'mes'=>$mes]);
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
+        return view('/dash.config',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$empresa, 'documentos'=>$documentos, 'controles'=>$controles, 'empresasper'=>$data, 'periodos'=>$periodos, 'anio'=>$anio, 'mes'=>$mes]);
     }
 
     public function storeformdoc(Request $request)

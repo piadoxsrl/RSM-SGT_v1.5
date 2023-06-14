@@ -11,6 +11,8 @@ use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\Terceriza;
 use App\Models\Control_empleado;
+use App\Models\Mensaje;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Session\Session;
 
 class CtrlController extends Controller
@@ -19,6 +21,14 @@ class CtrlController extends Controller
     public function index(Request $request)
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         if ($request->session()->has('fecha')) {
             # code...
             $request->session()->forget('fecha');
@@ -31,11 +41,19 @@ class CtrlController extends Controller
         $data = Empresa::where('tipo', 0)
                 ->wherenot('id', 0)
                 ->get();
-        return view('/dash.controles',['empresas'=>$data]);
+        return view('/dash.controles',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data]);
     }
 
     public function periodo(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -59,6 +77,14 @@ class CtrlController extends Controller
 
     public function controlempter($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         session(['id_cli_control' => $id]);
         $fecha =  session()->get('fecha');
         $anio = substr($fecha,3);
@@ -71,11 +97,19 @@ class CtrlController extends Controller
         $empresas = DB::select($sqlempter);
         $cliente = Empresa::find($id);
         $nom_cliente = $cliente->razon;
-        return view('/dash.controlempter',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+        return view('/dash.controlempter',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
     }
 
     public function tercempl($id_ter)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         session(['id_ter_control' => $id_ter]);
         $fecha =  session()->get('fecha');
         $anio = substr($fecha,3);
@@ -129,11 +163,19 @@ class CtrlController extends Controller
         AND (ee.subseccion='' OR ee.subseccion=NULL)
         ORDER BY nombre, e.ci";
         $empleadosegre = DB::select($sqlempledosegre);
-        return view('/dash.tercempl', ['tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+        return view('/dash.tercempl', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
     }
 
     public function storeformhab(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $input = $request->all();
         $id = $request->id;
         $ci = $request->ci;
@@ -215,6 +257,14 @@ class CtrlController extends Controller
 
     public function storeformhabe(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $input = $request->all();
         $id = $request->id;
         $ci = $request->ci;
@@ -238,6 +288,14 @@ class CtrlController extends Controller
 
     public function empleadocont($id_empl)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $id_cli = session()->get('id_cli_control');
         $id_ter = session()->get('id_ter_control');
         $fecha =  session()->get('fecha');
@@ -282,7 +340,7 @@ class CtrlController extends Controller
         $nom_cliente = $cliente->nombre;
         $tercerizada = Empresat::find($id_ter);
         $nom_ter = $tercerizada->nombre;
-        return view('/dash.contempleado', ['contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
+        return view('/dash.contempleado', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
     }
 
     public function reingresar()

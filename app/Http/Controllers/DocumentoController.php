@@ -15,6 +15,7 @@ use App\Models\Empleado;
 use App\Models\Empleado_empresa;
 use App\Models\Tipo_documento;
 use App\Models\Empresa_tipo_documento;
+use App\Models\Mensaje;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
@@ -26,6 +27,14 @@ class DocumentoController extends Controller
     //
     public function index(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         if ($request->session()->has('id_t')) {
             # code...
             $request->session()->forget('id_t');
@@ -40,11 +49,19 @@ class DocumentoController extends Controller
         $documentos = DB::select($sqldoc);
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.bandejaent',['documentos'=>$documentos, 'permisos'=>$permisos]);
+        return view('/dash.bandejaent',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
     public function documentos()
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $sqldoc ="SELECT e.deleted_at, e.id, t.id_transaccion, e.nombre AS nombre_empresa, u.name, e.razon AS razon_empresa,
         u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha
         FROM transacciones t
@@ -54,21 +71,37 @@ class DocumentoController extends Controller
         WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01'
         GROUP BY t.id_transaccion ORDER BY fecha DESC";
         $documentos = DB::select($sqldoc);
-        return view('/dash.documentadmin',['documentos'=>$documentos]);
+        return view('/dash.documentadmin',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos]);
     }
 
     public function documentoad($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $id_user = Auth::user()->id;
         $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.documentosad',['documentos'=>$documentos, 'permisos'=>$permisos]);
+        return view('/dash.documentosad',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
     public function documento($id, $id_t)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $id_user = Auth::user()->id;
         $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
@@ -78,11 +111,19 @@ class DocumentoController extends Controller
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
         session(['id_t' => $id_t]);
-        return view('/dash.documentos',['documentos'=>$documentos, 'empresa'=>$empresa, 'nom_cliente'=>$nom_cliente, 'permisos'=>$permisos]);
+        return view('/dash.documentos',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'empresa'=>$empresa, 'nom_cliente'=>$nom_cliente, 'permisos'=>$permisos]);
     }
 
     public function confirmar($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $nombre = Archivo::find($id);
         $id_t =  session()->get('id_t');
         $file = $nombre->id.'.'.$nombre->extension;
@@ -102,7 +143,14 @@ class DocumentoController extends Controller
 
     public function confirmarad($id)
     {
-        //UPDATE archivos SET revisado=1 WHERE id_archivo=$id_archivo
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $nombre = Archivo::find($id);
         $file = $nombre->id.'.'.$nombre->extension;
         if (Storage::disk('public')->exists($file)) {
@@ -121,6 +169,14 @@ class DocumentoController extends Controller
 
     public function noconfirmar($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $nombre = Archivo::find($id);
         $id_t =  session()->get('id_t');
         $file = $nombre->id.'.'.$nombre->extension;
@@ -143,7 +199,14 @@ class DocumentoController extends Controller
 
     public function noconfirmarad($id)
     {
-        //UPDATE archivos SET revisado=2 WHERE id_archivo=$id_archivo
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $nombre = Archivo::find($id);
         $file = $nombre->id.'.'.$nombre->extension;
         if (Storage::disk('public')->exists($file)) {
@@ -165,6 +228,14 @@ class DocumentoController extends Controller
 
     public function eliminarbe($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $nombre = Archivo::find($id);
         $file = $nombre->id.'.'.$nombre->extension;
         $id_t =  session()->get('id_t');
@@ -185,6 +256,14 @@ class DocumentoController extends Controller
 
     public function eliminar($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $nombre = Archivo::find($id);
         $file = $nombre->id.'.'.$nombre->extension;
         if (Storage::disk('public')->exists($file)) {
@@ -204,6 +283,14 @@ class DocumentoController extends Controller
 
     public function periodo(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -227,6 +314,14 @@ class DocumentoController extends Controller
 
     public function subirDocumentos(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $id_ter=$request->user()->id_empresa;
         $tercerizacion = Terceriza::where('id_ter', $id_ter)->first();
         $empresa = Empresa::find($tercerizacion->id_cli);
@@ -242,11 +337,19 @@ class DocumentoController extends Controller
         WHERE empresas.id = ".$id;
         $tipos = DB::select($sqldoc);
         //return response()->json($tipos);
-        return view('/dash.upload',['tipo_docs'=>$tipos]);
+        return view('/dash.upload',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tipo_docs'=>$tipos]);
     }
 
     public function store(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $validated = $request->validate([
             'file'=>'required',
             'tip_doc'=>'required',
@@ -323,6 +426,14 @@ class DocumentoController extends Controller
     public function document(Request $request)
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         if ($request->session()->has('fechadocum')) {
             # code...
             $request->session()->forget('fechadocum');
@@ -335,11 +446,19 @@ class DocumentoController extends Controller
         $data = Empresa::where('tipo', 0)
                 ->wherenot('id', 0)
                 ->get();
-        return view('/dash.document',['empresas'=>$data]);
+        return view('/dash.document',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data]);
     }
 
     public function documempter($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         session(['id_cli_docum' => $id]);
         $fecha =  session()->get('fechadocum');
         $anio = substr($fecha,3);
@@ -352,12 +471,20 @@ class DocumentoController extends Controller
         $empresas = DB::select($sqlempter);
         $cliente = Empresa::find($id);
         $nom_cliente = $cliente->nombre;
-        return view('/dash.documempter',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+        return view('/dash.documempter',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
 
     }
 
     public function periododoc(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -382,6 +509,14 @@ class DocumentoController extends Controller
     public function tercdoc($id_ter)
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         session(['id_ter_docum' => $id_ter]);
         $fecha =  session()->get('fechadocum');
         $anio = substr($fecha,3);
@@ -418,11 +553,19 @@ class DocumentoController extends Controller
         WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')
         GROUP BY d.id_tipo_doc";
         $archivos = DB::select($sqlarchivos);
-        return view('/dash.tercdoc', ['nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
+        return view('/dash.tercdoc', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
     }
 
     public function archivoview($id_tipo_doc)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $fecha =  session()->get('fechadocum');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -439,12 +582,20 @@ class DocumentoController extends Controller
         $sqlarchivos = "SELECT a.id, a.id_transaccion, a.nombre_original, a.extension FROM archivos a LEFT OUTER JOIN documento_archivos da ON a.id=da.id_archivo
         LEFT OUTER JOIN documentos d ON da.id_documento=d.id_documento WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND d.anio='$anio' AND d.mes='$mes' AND d.id_tipo_doc='$id_tipo_doc' AND a.revisado='1'";
         $archivos = DB::select($sqlarchivos);
-        return view('/dash.tercdocview', ['nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'archivos'=>$archivos]);
+        return view('/dash.tercdocview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'archivos'=>$archivos]);
     }
 
     public function storeformdocument(Request $request)
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $input = $request->all();
         $mes = $request->mes;
         $anio = $request->anio;
@@ -475,6 +626,14 @@ class DocumentoController extends Controller
     public function bpsvencimiento(Request $request)
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $input = $request->all();
         //$fecha = $request->fecha;
         $fecha = Carbon::parse($request->fecha);
@@ -489,6 +648,14 @@ class DocumentoController extends Controller
     public function dgivencimiento(Request $request)
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $input = $request->all();
         //$fecha = $request->fecha;
         $fecha = Carbon::parse($request->fecha);
@@ -502,6 +669,14 @@ class DocumentoController extends Controller
 
     public function empleadosvencim($id_cli, $id_ter, $id_tipo_doc)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $cliente = Empresa::find($id_cli);
         $nom_cliente = $cliente->razon;
         $tercerizada = Empresat::find($id_ter);
@@ -664,6 +839,14 @@ class DocumentoController extends Controller
     public function storeformvencim(Request $request)
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $input = $request->all();
         $id_cli = $request->id_cli;
         $id_ter = $request->id_ter;

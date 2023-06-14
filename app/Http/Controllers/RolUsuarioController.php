@@ -12,6 +12,7 @@ use App\Models\Empleado;
 use App\Models\Permission;
 use App\Models\Tipo_control;
 use App\Models\Terceriza;
+use App\Models\Mensaje;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 
@@ -24,6 +25,14 @@ class RolUsuarioController extends Controller
             # code...
             if (Auth::user()->role_id == 1) {
                 # code...
+                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
                 $roles = Role::all();
                 $empresasc = null;
                 $empresas = Empresa::all();
@@ -38,7 +47,7 @@ class RolUsuarioController extends Controller
                     ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
                     ->orderby('users.id')
                     ->get();
-                return view('/dash.usersview',['usuarios'=>$data]);
+                return view('/dash.usersview',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'usuarios'=>$data]);
             }
             else {
                 # code...
@@ -58,9 +67,16 @@ class RolUsuarioController extends Controller
             # code...
             if (Auth::user()->role_id == 1) {
                 # code...
-               // $data = Role::all();
+                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
                $data = Role::withTrashed()->get();
-                return view('dash.rolesview', ['roles'=>$data]);
+                return view('dash.rolesview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'roles'=>$data]);
             }
             else {
                 # code...
@@ -82,7 +98,15 @@ class RolUsuarioController extends Controller
             if (Auth::user()->role_id == 1) {
                 # code...
                 $data = Permission::all();
-                return view('dash.permisosview', ['permisos'=>$data]);
+                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
+                return view('dash.permisosview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'permisos'=>$data]);
             }
             else {
                 # code...
@@ -102,9 +126,17 @@ class RolUsuarioController extends Controller
             # code...
             if (Auth::user()->role_id == 1) {
                 # code...
+                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
                 $data = Empresa::where('tipo', 0)
                 ->get();
-            return view('dash.empresasview', ['empresas'=>$data]);
+            return view('dash.empresasview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data]);
             }
             else {
                 # code...
@@ -124,7 +156,14 @@ class RolUsuarioController extends Controller
             # code...
             if (Auth::user()->role_id == 1) {
                 # code...
-                //$data = Empresat::all();
+                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
                 $empresas = DB::table('empresas')
                     ->where('tipo', 0)
                     ->whereNull('deleted_at')
@@ -134,7 +173,7 @@ class RolUsuarioController extends Controller
                     ->select("empresats.*", "empresas.id as idclie", "empresas.nombre as nombreclie")
                     ->orderby('empresats.id')
                     ->get();
-                return view('dash.empresastview', ['empresast'=>$data, 'empresas'=>$empresas]);
+                return view('dash.empresastview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresast'=>$data, 'empresas'=>$empresas]);
             }
             else {
                 # code...
@@ -154,7 +193,14 @@ class RolUsuarioController extends Controller
             # code...
             if (Auth::user()->role_id == 1) {
                 # code...
-
+                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
                 $tipo =  session()->get('tipo');
                 $idempresa =  session()->get('idempresa');
 
@@ -207,7 +253,7 @@ class RolUsuarioController extends Controller
                     $request->session()->forget('tipo');
                     $request->session()->forget('idempresa');
                 }
-                return view('dash.empleadosview', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa]);
+                return view('dash.empleadosview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa]);
             }
             else {
                 # code...
@@ -241,59 +287,107 @@ class RolUsuarioController extends Controller
     //Bandeja de Entrada
     public function bandent()
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
         $documentos = DB::select($sqldoc);
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.bandejaentview',['documentos'=>$documentos, 'permisos'=>$permisos]);
+        return view('/dash.bandejaentview',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
     //Documentos
     public function documento($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado < '2' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.documentosview',['documentos'=>$documentos, 'permisos'=>$permisos]);
+        return view('/dash.documentosview',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
     public function documentos()
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01' GROUP BY t.id_transaccion ORDER BY fecha ASC";
         $documentos = DB::select($sqldoc);
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.documentview',['documentos'=>$documentos, 'permisos'=>$permisos]);
+        return view('/dash.documentview',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
     public function documentoad($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
         $documentos = DB::select($sqldoc);
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.documentosadview',['documentos'=>$documentos, 'permisos'=>$permisos]);
+        return view('/dash.documentosadview',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
     public function controlview()
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $data = Tipo_control::all();
-        return view('/dash.controlview',['controles'=>$data]);
+        return view('/dash.controlview',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'controles'=>$data]);
     }
 
     public function controlesview()
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $data = Empresa::where('tipo', 0)
                 ->wherenot('id', 0)
                 ->get();
-        return view('/dash.controlesview',['empresas'=>$data]);
+        return view('/dash.controlesview',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data]);
     }
 
     public function periodo(Request $request)
@@ -321,6 +415,14 @@ class RolUsuarioController extends Controller
 
     public function controlempterview($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         session(['id_cli_control' => $id]);
         $fecha =  session()->get('fecha');
         $anio = substr($fecha,3);
@@ -333,11 +435,19 @@ class RolUsuarioController extends Controller
         $empresas = DB::select($sqlempter);
         $cliente = Empresa::find($id);
         $nom_cliente = $cliente->razon;
-        return view('/dash.controlempterview',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+        return view('/dash.controlempterview',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
     }
 
     public function tercemplview($id_ter)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         session(['id_ter_control' => $id_ter]);
         $fecha =  session()->get('fecha');
         $anio = substr($fecha,3);
@@ -389,7 +499,7 @@ class RolUsuarioController extends Controller
         AND (ee.subseccion='' OR ee.subseccion=NULL)
         ORDER BY nombre, e.ci";
         $empleadosegre = DB::select($sqlempledosegre);
-        return view('/dash.tercemplview', ['tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+        return view('/dash.tercemplview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
     }
 
     public function informeview(Request $request)
@@ -400,6 +510,14 @@ class RolUsuarioController extends Controller
             $request->session()->forget('fechainfo');
             $request->session()->forget('id_cli_info');
         }
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $date = Carbon::now();
         $date = $date->format('Y-m-d');
         $fecha = Carbon::parse($date);
@@ -425,12 +543,20 @@ class RolUsuarioController extends Controller
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.admininfoview',['empresas'=>$data, 'informespdf'=>$informespdf, 'informespdfa'=>$informespdfa, 'afecha'=>$anio, 'aafecha'=>$anio_ant, 'permisos'=>$permisos]);
+        return view('/dash.admininfoview',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data, 'informespdf'=>$informespdf, 'informespdfa'=>$informespdfa, 'afecha'=>$anio, 'aafecha'=>$anio_ant, 'permisos'=>$permisos]);
 
     }
 
     public function infoperview($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         session(['id_cli_info' => $id]);
         $fecha =  session()->get('fechainfo');
         $anio = substr($fecha,3);
@@ -442,12 +568,20 @@ class RolUsuarioController extends Controller
         {
             $mes = substr($mes,1);
         }
-        return view('/dash.infoviewusuario');
+        return view('/dash.infoviewusuario', ['bandejas'=>$bandeja, 'emails'=>$mailcount]);
         //return redirect()->to('/infoviewusuario/'. $id);
     }
 
     public function periodoinfoview(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -467,13 +601,21 @@ class RolUsuarioController extends Controller
             return redirect()->to('/infoviewusuario/'. $id_cli);
         }
         session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-        return view('/dash.infoviewusuario');
+        return view('/dash.infoviewusuario', ['bandejas'=>$bandeja, 'emails'=>$mailcount]);
         //return redirect('/infoviewusuario/'. $id_cli)->with('error', 'Este Período no tiene informes para mostrar');
 
     }
 
     public function infoviewusuario($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $cliente = Empresa::find($id);
         $nom_cliente = $cliente->nombre;
         $fecha =  session()->get('fechainfo');
@@ -645,12 +787,20 @@ class RolUsuarioController extends Controller
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.infoviewusuario', ['informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados]);
+        return view('/dash.infoviewusuario', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados]);
     }
 
     public function infodocumento($id_ter, $id_documento)
     {
         # code...
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
         $fecha =  session()->get('fechainfo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -664,6 +814,6 @@ class RolUsuarioController extends Controller
         LEFT JOIN archivos a ON da.id_archivo=a.id
         WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND t.id='$id_documento' AND d.mes='$mes' AND d.anio='$anio'";
         $doctercerizadas = DB::select($sqldocter);
-        return view('/dash.doctercerview', ['doctercerizadas'=>$doctercerizadas]);
+        return view('/dash.doctercerview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'doctercerizadas'=>$doctercerizadas]);
     }
 }

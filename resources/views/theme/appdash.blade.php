@@ -19,6 +19,7 @@
 
         <!-- Custom CSS -->
         <link href="{{ asset('assets/dash/dist/css/style.min.css') }}" rel="stylesheet" />
+        <link href="{{ asset('assets/dash/dist/css/pages/inbox.css') }}" rel="stylesheet">
 
 
         <!--PIKADAY-->

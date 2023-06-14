@@ -48,6 +48,47 @@
                 <!-- ============================================================== -->
                 <!-- Messages -->
                 <!-- ============================================================== -->
+                @if ($emails > 0)
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle waves-effect waves-dark" href="" id="2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="icon-note"></i>
+                            <div class="notify"> <span class="heartbit"></span> <span class="point"></span> </div>
+                        </a>
+
+                        <div class="dropdown-menu mailbox dropdown-menu-end animated bounceInDown" aria-labelledby="2">
+                            <ul>
+                                <li>
+                                    @if ($emails > 1)
+                                        <div class="drop-title">Tienes {{ $emails }} mensajes</div>
+                                    @else
+                                        <div class="drop-title">Tienes {{ $emails }} mensaje </div>
+                                    @endif
+
+                                </li>
+
+                                <li>
+                                    <div class="message-center">
+                                        <!-- Message -->
+                                        @foreach($bandejas as $bandeja)
+                                            <a href="/leermensaje/{{ $bandeja->id }}">
+                                                <div class="mail-contnet">
+                                                    <h5>{{ $bandeja->nombre }}</h5> <span class="mail-desc">{{ $bandeja->subject }}</span> <span class="time">{{ $bandeja->fecha_env }}</span>
+                                                </div>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </li>
+
+                                <li>
+                                    <a class="text-center nav-link link" href="/mailadm"> <strong>Ver todos los mensajes</strong> <i class="fa fa-angle-right"></i> </a>
+                                </li>
+                            </ul>
+                        </div>
+
+
+                    </li>
+                @else
+
+                @endif
 
                 <!-- ============================================================== -->
                 <!-- End Messages -->

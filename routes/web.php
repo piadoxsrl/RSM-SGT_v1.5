@@ -52,6 +52,21 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     //Rutas para controladores
     Route::get('/dashboard', [DashController::class, 'dashboard']);
     Route::post('contacto', [DashController::class, 'contacto']);
+    Route::get('/mailadm', [DashController::class, 'mail']);
+    Route::get('/redactar', [DashController::class, 'redactar']);
+    Route::get('/enviados', [DashController::class, 'enviados']);
+    Route::get('/basura', [DashController::class, 'basura']);
+    Route::get('/destacado/{id_mens}/{destacado}', [DashController::class, 'destacado']);
+    Route::get('/destacados', [DashController::class, 'destacados']);
+    Route::get('/enviados', [DashController::class, 'enviados']);
+    Route::get('/leermensaje/{id_mens}', [DashController::class, 'leermensaje']);
+    Route::get('/basuramail/{id_mens}', [DashController::class, 'basuramail']);
+    Route::get('/restoremail/{id_mens}', [DashController::class, 'restoremail']);
+    Route::get('/destruir/{id_mens}', [DashController::class, 'destruir']);
+    Route::post('/storemensaje', [DashController::class, 'storemensaje']);
+    Route::get('/reenviar/{id_destinatario}/{subject}', [DashController::class, 'reenviar']);
+    Route::post('/storemensajer', [DashController::class, 'storemensajer']);
+
 
     //Rutas para Admin utilizando componentes livewire
     Route::group(['middleware' => ['admin']], function() {

@@ -12,6 +12,7 @@ use App\Models\Documento;
 use App\Models\Documento_archivo;
 use App\Models\Tipo_documento;
 use App\Models\Empresa_tipo_documento;
+use App\Models\Mensaje;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
@@ -106,6 +107,14 @@ class RolTercerController extends Controller
             # code...
             if (Auth::user()->role_id == 3) {
                 # code...
+                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                        ->where('estado', '=', '1')
+                        ->count();
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
@@ -136,7 +145,7 @@ class RolTercerController extends Controller
                 AND et.id ='$id' order by t.id ASC";
                 $tipos = DB::select($sqldoc);
                 //return response()->json($checkList);
-                return view('/dash.upload',['tipo_docs'=>$tipos, 'check_list'=>$checkList]);
+                return view('/dash.upload',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tipo_docs'=>$tipos, 'check_list'=>$checkList]);
             }
             else {
                 # code...
@@ -149,119 +158,7 @@ class RolTercerController extends Controller
         }
 
     }
-    /*
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'file'=>'required',
-            'tip_doc'=>'required',
-        ]);
-        $file = $request->file('file');
-        $transaccion =  $request->session()->get('id_transaccion');
-        $extension = $file->extension();
-        $name = $file->getClientOriginalName();
-        $tipo_id= $request->input('tip_doc');
-        $fecha = $request->session()->get('fecha');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        $user=$request->user();
-        $id_ter = $user->id_empresa;
-        $tercerizacion = Terceriza::where('id_ter', $id_ter)
-            ->where('anio',$anio)
-            ->where('mes',$mes)
-            ->first();
-        $tipo_doc = Tipo_documento::find($tipo_id);
-            if($tipo_id=="220")
-            {
-                if ($extension == 'xls' || $extension == 'xlsx' )
-                {
-                    $cliente = $tercerizacion->id_cli;
-                $relacion = Empresa_tipo_documento::where('id',$cliente)
-                ->where('id_tipo_doc',$tipo_id)
-                ->first();
-                if($relacion)
-                {
-                    $archivo = new Archivo;
-                    $documento = new Documento;
-                    $doc_archivo = new Documento_archivo;
 
-                    $archivo->extension = $extension;
-                    $archivo->nombre_original = $name;
-                    $archivo->id_transaccion = $transaccion;
-                    $archivo->save();
-                    $ar_id = $archivo->id;
-                    $org_name = $ar_id.".".$extension;
-                    $path = $file->storeAs('public',$org_name);
-                    $size = Storage::size($path);
-                    $size_format = $size/1024;
-                    $archivo->tamano = $size_format."K";
-                    $archivo->save();
-
-                    $documento->id_cli = $cliente;
-                    $documento->id_ter = $id_ter;
-                    $documento->mes = $mes;
-                    $documento->anio = $anio;
-                    $documento->id_tipo_doc = $tipo_id;
-                    $documento->valor = "Pendiente";
-                    $documento->save();
-                    $documento->id_documento = $documento->id;
-                    $documento->save();
-
-                    $doc_archivo->id_documento =  $documento->id;
-                    $doc_archivo->id_archivo = $archivo->id;
-                    $doc_archivo->save();
-                    return redirect('/subdocumentos')->with('success', 'Documento subido con éxito');
-                }
-                }
-            }elseif($extension == 'pdf' || $extension == 'xls' ||  $extension == 'xlsx' || $extension == 'jpg' || $extension == 'png')
-            {
-                $cliente = $tercerizacion->id_cli;
-                $relacion = Empresa_tipo_documento::where('id',$cliente)
-                ->where('id_tipo_doc',$tipo_id)
-                ->first();
-                if($relacion)
-                {
-                    $archivo = new Archivo;
-                    $documento = new Documento;
-                    $doc_archivo = new Documento_archivo;
-
-                    $archivo->extension = $extension;
-                    $archivo->nombre_original = $name;
-                    $archivo->id_transaccion = $transaccion;
-                    $archivo->save();
-                    $ar_id = $archivo->id;
-                    $org_name = $ar_id.".".$extension;
-                    $path = $file->storeAs('public',$org_name);
-                    $size = Storage::size($path);
-                    $size_format = $size/1024;
-                    $archivo->tamano = $size_format."K";
-                    $archivo->save();
-
-                    $documento->id_cli = $cliente;
-                    $documento->id_ter = $id_ter;
-                    $documento->mes = $mes;
-                    $documento->anio = $anio;
-                    $documento->id_tipo_doc = $tipo_id;
-                    $documento->valor = "Pendiente";
-                    $documento->save();
-                    $documento->id_documento = $documento->id;
-                    $documento->save();
-
-                    $doc_archivo->id_documento =  $documento->id;
-                    $doc_archivo->id_archivo = $archivo->id;
-                    $doc_archivo->save();
-                    return redirect('/subdocumentos')->with('success', 'Documento subido con éxito');
-                }
-
-
-            }
-        return redirect('/subdocumentos')->with('error', 'Error al subir el documento');
-    }
-    */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -432,12 +329,28 @@ class RolTercerController extends Controller
 
     public function ctremperterceriza()
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $id_terceriza = Auth::user()->id_empresa;
-        return view('/dash.ctremperterceriza');
+        return view('/dash.ctremperterceriza', ['bandejas'=>$bandeja, 'emails'=>$mailcount]);
     }
 
     public function periodoconter(Request $request)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -457,11 +370,19 @@ class RolTercerController extends Controller
             return redirect()->to('/tercempltercer/' .$id_ter);
         }
         session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-        return view('/dash.ctremperterceriza');
+        return view('/dash.ctremperterceriza', ['bandejas'=>$bandeja, 'emails'=>$mailcount]);
     }
 
     public function tercempl($id_ter)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         session(['id_ter_control' => $id_ter]);
         $fecha =  session()->get('fechater');
         $anio = substr($fecha,3);
@@ -512,11 +433,19 @@ class RolTercerController extends Controller
         AND (ee.subseccion='' OR ee.subseccion=NULL)
         ORDER BY nombre, e.ci";
         $empleadosegre = DB::select($sqlempledosegre);
-        return view('/dash.ctremperterceriza', ['tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+        return view('/dash.ctremperterceriza', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
     }
 
     public function documenter()
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         $id_user = Auth::user()->id;
         $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name,
         u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha,
@@ -527,11 +456,19 @@ class RolTercerController extends Controller
         $documentos = DB::select($sqldoc);
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.documentercer',['documentos'=>$documentos, 'permisos'=>$permisos]);
+        return view('/dash.documentercer',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
     public function documento($id)
     {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         if (session()->has('fechater')) {
             # code...
             session()->forget('fechater');
@@ -541,6 +478,6 @@ class RolTercerController extends Controller
         $id_user = Auth::user()->id;
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
-        return view('/dash.documentosempter',['documentos'=>$documentos, 'permisos'=>$permisos]);
+        return view('/dash.documentosempter',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 }

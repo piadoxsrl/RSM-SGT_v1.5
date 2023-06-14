@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use App\Models\Mensaje;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -71,7 +72,15 @@ class Roles extends Component
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
                $data = Role::withTrashed()->get();
-                return view('livewire.roles', ['roles'=>$data])->layout('livewire.layouts.base');
+               $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+                return view('livewire.roles', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'roles'=>$data])->layout('livewire.layouts.base');
             }
             else {
                 # code...

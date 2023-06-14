@@ -1,4 +1,4 @@
-@extends('theme.appdash')
+@extends('theme.appdashblank')
     @section('titulo')
       Fecha de Vencimiento
     @endsection

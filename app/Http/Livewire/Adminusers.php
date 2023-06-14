@@ -8,6 +8,7 @@ use Livewire\Component;
 use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\Permiso;
+use App\Models\Mensaje;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -93,11 +94,14 @@ class Adminusers extends Component
                 # code...
                 $roles = Role::all();
                 $empresasc = null;
-                /*$empresas = Empresa::withTrashed()
-                    ->join('empresats', 'empresas.id', '=', 'empresats.id_cli')
-                    ->select("empresas.*", "empresas.id as idcliente", "empresas.nombre as cliente", "empresas.tipo as tipocli")
-                    ->orderby('empresats.id')
-                    ->get();*/
+                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                        ->where('id_userR', Auth::user()->id)
+                        ->where('mensajes.estado', '=', '1')
+                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                        ->get();
+                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
                 $empresas = Empresa::all();
                 $empresats = Empresa::all()->where('tipo', 1);
                 $empresacs = Empresa::all()->where('tipo', 0);
@@ -107,7 +111,7 @@ class Adminusers extends Component
                     ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
                     ->orderby('users.id')
                     ->get();
-                return view('livewire.adminusers', ['usuarios'=>$data, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');
+                return view('livewire.adminusers', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'usuarios'=>$data, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');
             }
             else {
                 # code...
