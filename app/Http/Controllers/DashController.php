@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\MessageRecievedContact;
+use App\Mail\MessageRecievedNotification;
 use Illuminate\Mail\SentMessage;
 
 
@@ -563,11 +564,13 @@ class DashController extends Controller
     }
 
     protected $rulesmensajeenv = [
+        'destinatario' => 'required',
         'subject' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'body' => 'required|min:3|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
     ];
 
     protected $message = [
+        'destinatario.required' => 'Campo Para es requerido.',
         'subject.required' => 'Campo Nombre es requerido.',
         'subject.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
         'subject.min' => 'No puede tener menos de 3 caracteres.',
@@ -584,7 +587,10 @@ class DashController extends Controller
 
         $input = $request->all();
         $id_userE = Auth::user()->id;
-        $id_userR = $request->destinatario;
+        $input['destinatario'] = $request->input('destinatario');
+        $destinatario=$request->input('destinatario');
+        $count = count($destinatario);
+        //$id_userR = $request->destinatario;
         $fecha_env = Carbon::now();
         $fecha_rec = Carbon::now();
         $subject = $request->subject;
@@ -594,23 +600,40 @@ class DashController extends Controller
             'subject' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'body' => 'required|min:3|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         ]);
-        $enviado = Mensaje::create( [
-            'id_userE' => $id_userE,
-            'id_userR' => $id_userR,
-            'fecha_env' => $fecha_env,
-            'fecha_rec' => $fecha_rec,
-            'subject' => $subject,
-            'body' => $body,
-            'estado' => $estado,
-            ]);
-            if ($enviado) {
-                # code...
-                session()->flash('messages', 'Mensaje enviado correctamente.');
-            }
-            else {
-                # code...
-                session()->flash('messaged', 'Mensaje no se ha enviado correctamente.');
-            }
+        for ($i=0; $i < count($destinatario); $i++) {
+            # code...
+            $enviado = Mensaje::create( [
+                'id_userE' => $id_userE,
+                'id_userR' => $destinatario[$i],
+                'fecha_env' => $fecha_env,
+                'fecha_rec' => $fecha_rec,
+                'subject' => $subject,
+                'body' => $body,
+                'estado' => $estado,
+                ]);
+                if ($enviado) {
+                    # code...
+                    session()->flash('messages', 'Mensaje enviado correctamente.');
+                }
+                else {
+                    # code...
+                    session()->flash('messaged', 'Mensaje no se ha enviado correctamente.');
+                    $i = count($destinatario);
+                }
+                //Destinatario
+                $userR = User::where('id', $destinatario[$i])->first();
+                //Remitente
+                $userE = User::where('id', $id_userE)->first();
+
+                //Enviar mensaje
+                $data = array(
+                    'name'      =>  $userE->name,
+                    'email'      =>  $userE->email,
+                    'message'   =>   'Ha recibido una notificacion de mensaje en el Sistema SGT-RSM Uruguay.'
+                );
+                $emailatx = $userR->email;
+                Mail::to($emailatx)->send(new MessageRecievedNotification($data));
+        }
         return redirect('/redactar');
     }
 
@@ -760,7 +783,7 @@ class DashController extends Controller
                     ->where('estado', '=', '1')
                     ->count();
         $request->validate([
-            'name' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'email' => 'required|email',
             'message' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         ]);
@@ -769,7 +792,7 @@ class DashController extends Controller
             'email'      =>  $request->input('email'),
             'message'   =>   $request->input('message')
         );
-        $emailatx = 'tranys.ortega@rsm.uy';
+        $emailatx = 'juan.santana@rsm.uy';
         if (Mail::to($emailatx)->send(new MessageRecievedContact($data)) instanceof SentMessage) {
             // mail sent OK
             return redirect()->to('/dashboard')->with('success', 'Mensaje enviado correctamente');

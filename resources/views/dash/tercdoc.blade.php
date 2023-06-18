@@ -122,7 +122,7 @@
                                                         <tr>
                                                             <td>
                                                                 @if ($archivo->id_tipo_doc == 229)
-                                                                    <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Alta BPS de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
+                                                                    {{$archivo->tipo_documento}}
                                                                 @elseif ($archivo->id_tipo_doc == 232)
                                                                     <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Carné de Salud de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
                                                                 @elseif ($archivo->id_tipo_doc == 233)

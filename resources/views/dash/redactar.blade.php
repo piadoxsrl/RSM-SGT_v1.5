@@ -70,8 +70,8 @@
                                 <form action="/storemensaje" method="POST" class="form-horizontal">
                                     {!! csrf_field() !!}
                                     <div class="form-group">
-                                        <select class="form-control" name="destinatario" id="destinatario" required>
-                                            <option selected value="">Para:</option>
+                                        <select class="form-control multi-select" name="destinatario[]" id="destinatario" multiple required>
+                                            <option value="">Para:</option>
                                             @foreach( $destinatarios as $destinatario )
                                                <option value= "{{ $destinatario->id }}" >{{$destinatario->name}} </option>
                                             @endforeach

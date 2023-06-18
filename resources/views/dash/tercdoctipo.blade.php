@@ -159,7 +159,7 @@
                                     <div class="card-body">
                                         <div class="row page-titles">
                                             <div class="col-md-5 align-self-center">
-                                                <h6 class="font-bold">SIN FECHAS = {{$datafalta}}</h6>
+                                                <h6 class="font-bold">FALTANTE = {{$datafalta}}</h6>
                                                 <h6 class="font-bold">VENCIDOS = {{$datavencido}}</h6>
                                                 <h6 class="font-bold">VIGENTES = {{$datavigente}}</h6>
 
