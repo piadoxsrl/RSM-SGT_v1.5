@@ -207,7 +207,7 @@ class InfoController extends Controller
             session(['fechanewinfo' => $fecha]);
             $emp = '3';
             $images = Storage::files('public/images');
-            return view('/dash.newinfo', ['emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
+            return view('/dash.newinfo', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
         }
 
         return redirect('/mensajeper/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
@@ -469,6 +469,14 @@ class InfoController extends Controller
             # code...
             $mes = $mesc;
         }
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
         //EMPRESAS TERCERIZADAS DEL CLIENTE
         $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE, e.razon AS RAZON FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
         WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id' order by e.nombre";
