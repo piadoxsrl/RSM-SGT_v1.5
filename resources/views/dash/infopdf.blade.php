@@ -431,12 +431,12 @@
                                             </td>
 
                                                 @if ( $estadoempresa->hace_2  == 0)
-                                                    <td style="background-color: #f6f9f7;"></td>
+                                                    <td style="background-color: #F7F9F6;"></td>
                                                 @elseif ($estadoempresa->hace_2  == 1)
                                                     <td style="background-color: #2CB803;"></td>
 
                                                 @elseif ($estadoempresa->hace_2  == 2)
-                                                    <td style="background-color: #F5FC03;"></td>
+                                                    <td style="background-color: #FCCA03;"></td>
 
                                                 @elseif ($estadoempresa->hace_2  == 3)
                                                     <td style="background-color: #FB1304;"></td>
@@ -444,37 +444,37 @@
                                                 @elseif ($estadoempresa->hace_2  == 4)
                                                     <td style="background-color: #BE0D02;"></td>
                                                 @elseif ($estadoempresa->hace_2  == 5)
-                                                    <td style="background-color: #4FF309;"></td>
+                                                    <td style="background-color: #E5F504;"></td>
                                                 @endif
 
                                                 @if ( $estadoempresa->hace_1  == 0)
-                                                    <td style="background-color: #f6f9f7;"></td>
+                                                    <td style="background-color: #F7F9F6;"></td>
                                                 @elseif ($estadoempresa->hace_1  == 1)
                                                     <td style="background-color: #2CB803;"></td>
                                                 @elseif ($estadoempresa->hace_1  == 2)
-                                                    <td style="background-color: #F5FC03;"></td>
+                                                    <td style="background-color: #FCCA03;"></td>
                                                 @elseif ($estadoempresa->hace_1  == 3)
                                                     <td style="background-color: #FB1304;"></td>
                                                 @elseif ($estadoempresa->hace_1  == 4)
                                                     <td style="background-color: #BE0D02;"></td>
                                                 @elseif ($estadoempresa->hace_1  == 5)
-                                                    <td style="background-color: #4FF309;"></td>
+                                                    <td style="background-color: #E5F504;"></td>
 
                                                 @endif
 
                                                 @if ( $estadoempresa->estado  == 0)
-                                                    <td style="background-color: #f6f9f7;"></td>
+                                                    <td style="background-color: #F7F9F6;"></td>
                                                 @elseif ($estadoempresa->estado  == 1)
                                                     <td style="background-color: #2CB803;"></td>
                                                 @elseif ($estadoempresa->estado  == 2)
-                                                    <td style="background-color: #F5FC03;"></td>
+                                                    <td style="background-color: #FCCA03;"></td>
                                                 @elseif ($estadoempresa->estado  == 3)
                                                     <td style="background-color: #FB1304;"></td>
                                                 @elseif ($estadoempresa->estado  == 4)
                                                     <td style="background-color: #BE0D02;"></td>
                                                 @elseif ($estadoempresa->estado  == 5)
-                                                    <td style="background-color: #4FF309;"></td>
-                                            @endif
+                                                    <td style="background-color: #E5F504;"></td>
+                                                @endif
 
 
                                         </tr>
@@ -564,13 +564,13 @@
                                                         @elseif ($tercerizada->ESTADO  == 1)
                                                             <td style="background-color: #2CB803; width: 10%; higth: 10%;" ></td>
                                                         @elseif ($tercerizada->ESTADO  == 2)
-                                                            <td style="background-color: #F5FC03; width: 10%; higth: 10%;" ></td>
+                                                            <td style="background-color: #FCCA03; width: 10%; higth: 10%;" ></td>
                                                         @elseif ($tercerizada->ESTADO  == 3)
                                                             <td style="background-color: #FB1304; width: 10%; higth: 10%;" ></td>
                                                         @elseif ($tercerizada->ESTADO  == 4)
                                                             <td style="background-color: #BE0D02; width: 10%; higth: 10%;" ></td>
                                                         @elseif ($tercerizada->ESTADO  == 5)
-                                                            <td style="background-color: #4FF309; width: 10%; higth: 10%;" ></td>
+                                                            <td style="background-color: #E5F504; width: 10%; higth: 10%;" ></td>
                                                         @endif
 
                                                     <td class="b1" COLSPAN=8>
