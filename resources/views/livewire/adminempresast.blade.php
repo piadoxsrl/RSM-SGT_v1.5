@@ -35,7 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <strong>Registrar, editar, eliminar y restaurar Empresas Tercerizadas del Sistema.</strong>
+                            <strong>Registrar, editar, eliminar Empresas Tercerizadas del Sistema.</strong>
                             <button class="mdi mdi-cloud-check mdi-18px btn-success" style="float: right;" wire:click="crearempresa()" data-toggle="tooltip" data-placement="top" title="Registrar Empresa Tercerizada" > </button></br>
                         </div>
                         <div class="card-body">
@@ -85,6 +85,73 @@
                                                     @else
                                                         <button class="mdi mdi-table-edit text-info" wire:click="editEmpresat({{ $empresat->id }})" data-toggle="tooltip" data-placement="top" title="Editar Empresa Tercerizada"></button>
                                                         <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $empresat->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Empresa Tercerizada"></button>
+                                                    @endif
+
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Empresas Tercerizadas</small></td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container mt-5">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>Restaurar Empresas Tercerizadas del Sistema.</strong>
+
+                        </div>
+                        <div class="card-body">
+
+                            <table id="zero_confige" class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+
+                                        <th class="text-uppercase">Empresa </th>
+                                        <th class="text-uppercase">Cliente </th>
+                                        <th class="text-uppercase">Rut </th>
+                                        <th class="text-uppercase">Razón </th>
+                                        <th class="text-uppercase">Nro Pedido </th>
+                                        <th class="text-uppercase">Nro Licitación </th>
+                                        <th class="text-uppercase">Tipo </th>
+                                        <th class="text-uppercase">Acciones </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if ($empresasr->count() > 0)
+                                        @foreach($empresasr as $empresar)
+                                            <tr>
+                                                @if ($empresar->deleted_at != null)
+                                                    <td>{{$empresar->nombre}}</td>
+                                                @else
+                                                    <td><a href="/empleadosadmter/{{$empresar->id}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Empleados Empresa Tercerizada">{{$empresar->nombre}}</a></td>
+                                                @endif
+                                                <td>{{$empresar->nombreclie}}</td>
+                                                <td>{{$empresar->rut}}</td>
+                                                <td>{{$empresar->razon}}</td>
+                                                <td>{{$empresar->nro_pedido}}</td>
+                                                <td>{{$empresar->nro_licit}}</td>
+                                                <td>@if ($empresar->tipo == 0) <span class="label label-success">CLIENTE</span>
+                                                    @elseif ($empresar->tipo == 1) <span class="label label-info">TERCERIZADA</span>
+                                                    @elseif ($empresar->tipo == 2) <span class="label label-inverse">AMBOS</span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @if ($empresar->deleted_at != null)
+                                                        <button class="mdi mdi-restore text-success" wire:click="restaurarConfirmation({{ $empresar->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Empresa Tercerizada"></button>
+                                                    @else
+                                                        <button class="mdi mdi-table-edit text-info" wire:click="editEmpresat({{ $empresar->id }})" data-toggle="tooltip" data-placement="top" title="Editar Empresa Tercerizada"></button>
+                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $empresar->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Empresa Tercerizada"></button>
                                                     @endif
 
                                                 </td>

@@ -104,7 +104,7 @@
                                                         <td>Comentarios:</td>
                                                         @foreach($tercerempleados as $tercerempleado)
                                                         <td>
-                                                            <textarea class="form-control" rows="4" cols="30" name="comentarios_estado" id="comentarios_estado" >{{ $tercerempleado->coment_emp }}</textarea>
+                                                            <textarea class="form-control" rows="10" cols="100" name="comentarios_estado" id="comentarios_estado" >{{ $tercerempleado->coment_emp }}</textarea>
                                                         </td>
                                                         @endforeach
                                                     </tr>
@@ -183,7 +183,12 @@
                                                 </td>
                                             </tr>
                                         @endforeach
-
+                                        <div class="mb-3">
+                                            <a href="/storeformhaball"><button type="button" class="btn btn-success" data-toggle="tooltip" data-placement="top" title="Habilitar todos los empleados">ACTIVAR</button></a>
+                                        </div>
+                                        <div class="mb-3">
+                                            <a href="/storeformhabnot"><button type="button" class="btn btn-danger" data-toggle="tooltip" data-placement="top" title="Deshabilitar todos los empleados">DESACTIVAR</button></a>
+                                        </div>
                                 </tbody>
                             </table>
                         </div>

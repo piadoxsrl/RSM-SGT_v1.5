@@ -122,10 +122,12 @@ class Adminempresas extends Component
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
-                $data = Empresa::withTrashed()
+                $data = Empresa::where('tipo', 0)
+                ->get();
+                $data1 = Empresa::onlyTrashed()
                 ->where('tipo', 0)
                 ->get();
-            return view('livewire.adminempresas', ['empresas'=>$data])->layout('livewire.layouts.base');
+                return view('livewire.adminempresas', ['empresas'=>$data, 'empresasr'=>$data1])->layout('livewire.layouts.base');
             }
             else {
                 # code...

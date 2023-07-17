@@ -255,6 +255,74 @@ class CtrlController extends Controller
         return redirect('/tercempl/'. $id_ter);
     }
 
+    public function storeformhaball()
+    {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
+
+        $fechacon =  session()->get('fecha');
+        $anio = substr($fechacon,3);
+        $mes = substr($fechacon,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
+
+
+        $id_cli = session()->get('id_cli_control');
+        $id_ter = session()->get('id_ter_control');
+        # code...
+        $hab = 1;
+        Empleado_standby::where('id_cli', $id_cli)
+                ->where('id_ter', $id_ter)
+                ->where('fecha', $fechacontrol)
+                ->update([
+                    'accion' => $hab
+                ]);
+        return redirect('/tercempl/'. $id_ter);
+    }
+
+    public function storeformhabnot()
+    {
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                ->where('id_userR', Auth::user()->id)
+                ->where('mensajes.estado', '=', '1')
+                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                ->get();
+        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                ->where('estado', '=', '1')
+                ->count();
+
+        $fechacon =  session()->get('fecha');
+        $anio = substr($fechacon,3);
+        $mes = substr($fechacon,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
+
+
+        $id_cli = session()->get('id_cli_control');
+        $id_ter = session()->get('id_ter_control');
+        # code...
+        $hab = -1;
+        Empleado_standby::where('id_cli', $id_cli)
+                ->where('id_ter', $id_ter)
+                ->where('fecha', $fechacontrol)
+                ->update([
+                    'accion' => $hab
+                ]);
+        return redirect('/tercempl/'. $id_ter);
+    }
+
     public function storeformhabe(Request $request)
     {
         $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")

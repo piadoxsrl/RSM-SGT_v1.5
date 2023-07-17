@@ -35,7 +35,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <strong>Registrar, editar, eliminar, restaurar y configurar Empresa Cliente.</strong>
+                            <strong>Registrar, editar, eliminar y configurar Empresa Cliente.</strong>
                             <button class="mdi mdi-cloud-check mdi-18px btn-success" style="float: right;" wire:click="crearempresa()" data-toggle="tooltip" data-placement="top" title="Registrar Empresa Cliente" > </button></br>
                         </div>
                         <div class="card-body">
@@ -46,7 +46,7 @@
                                 <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
                             @endif
 
-                            <table id="zero_confige" class="table table-striped table-bordered">
+                            <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
 
@@ -103,7 +103,75 @@
                     </div>
                 </div>
             </div>
-         </div>
+        </div>
+        <div class="container mt-5">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>Restaurar Empresa Cliente.</strong>
+                        </div>
+                        <div class="card-body">
+
+                            <table id="zero_confige" class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+
+                                        <th class="text-uppercase">Empresa </th>
+                                        <th class="text-uppercase">Rut </th>
+                                        <th class="text-uppercase">Razón </th>
+                                        <th class="text-uppercase">Nro Póliza </th>
+                                        <th class="text-uppercase">Tipo </th>
+                                        <th class="text-uppercase">Acciones </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if ($empresasr->count() > 0)
+                                        @foreach($empresasr as $empresar)
+                                            <tr>
+                                                @if ($empresa->deleted_at != null)
+                                                    <td>{{$empresar->nombre}}</td>
+                                                @else
+                                                    <td><a href="/empleadosadmcli/{{$empresar->id}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Empleados Empresa Cliente">{{$empresar->nombre}}</a></td>
+                                                @endif
+                                                <td>{{$empresar->rut}}</td>
+                                                <td>{{$empresar->razon}}</td>
+                                                <td>{{$empresar->nro_poliza}}</td>
+                                                <td>@if ($empresar->tipo == 0) <span class="label label-success">CLIENTE</span>
+                                                    @elseif ($empresar->tipo == 1) <span class="label label-info">TERCERIZADA</span>
+                                                    @elseif ($empresar->tipo == 2) <span class="label label-inverse">AMBOS</span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @if ($empresar->deleted_at != null)
+                                                        <button class="mdi mdi-restore text-success" wire:click="restaurarConfirmation({{ $empresar->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Empresa Cliente"></button>
+                                                    @else
+                                                        <button class="mdi mdi-table-edit text-info" wire:click="editEmpresa({{ $empresar->id }})" data-toggle="tooltip" data-placement="top" title="Editar Empresa Cliente"></button>
+                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $empresar->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Empresa Cliente"></button>
+                                                        @if ($empresar->tipo == 0)
+                                                        <a href="/configempresac/{{ $empresar->id}}" style='color: black'><button class="mdi mdi-cloud-upload text-dark" data-toggle="tooltip" data-placement="top" title="Configurar Empresa Cliente"></button></a>
+                                                        @endif
+
+                                                    @endif
+
+
+
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Empresas Clientes</small></td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 <!-- Modal Registrar -->
 <div wire:ignore.self class="modal fade" id="addEmpresaModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">

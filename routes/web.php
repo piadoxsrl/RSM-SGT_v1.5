@@ -114,6 +114,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/tercempl/{id}', [CtrlController::class, 'tercempl']);
         Route::post('/storeformhab', [CtrlController::class, 'storeformhab']);
         Route::post('/storeformhabe', [CtrlController::class, 'storeformhabe']);
+        Route::get('/storeformhaball', [CtrlController::class, 'storeformhaball']);
+        Route::get('/storeformhabnot', [CtrlController::class, 'storeformhabnot']);
         Route::get('/empleadocont/{id}', [CtrlController::class, 'empleadocont']);
         Route::get('/empleados', [EmpleadoController::class, 'index']);
         Route::get('/empresateremp/{idempresa}', [EmpleadoController::class, 'empresateremp']);

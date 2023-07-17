@@ -279,12 +279,16 @@ class Adminempresast extends Component
                     ->where('tipo', 0)
                     ->whereNull('deleted_at')
                     ->get();
-                $data = Empresat::withTrashed()
+                $data = Empresat::join("empresas", "empresas.id", "=", "empresats.id_cli")
+                    ->select("empresats.*", "empresas.id as idclie", "empresas.nombre as nombreclie")
+                    ->orderby('empresats.id')
+                    ->get();
+                $data1 = Empresat::onlyTrashed()
                     ->join("empresas", "empresas.id", "=", "empresats.id_cli")
                     ->select("empresats.*", "empresas.id as idclie", "empresas.nombre as nombreclie")
                     ->orderby('empresats.id')
                     ->get();
-                return view('livewire.adminempresast', ['empresast'=>$data, 'empresas'=>$empresas])->layout('livewire.layouts.base');
+                return view('livewire.adminempresast', ['empresast'=>$data, 'empresas'=>$empresas, 'empresasr'=>$data1])->layout('livewire.layouts.base');
             }
             else {
                 # code...

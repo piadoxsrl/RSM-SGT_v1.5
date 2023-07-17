@@ -107,7 +107,15 @@ class DocumentoController extends Controller
         $documentos = DB::select($sqldoc);
         $nom_cliente = $documentos[0]->razon_empresa;
         $empresa_t = Empresat::where('id', $id_t)->first();
-        $empresa = $empresa_t->razon;
+        if (is_null($empresa_t)) {
+            # code...
+            $empresa = '_';
+        }
+        else {
+            # code...
+            $empresa = $empresa_t->razon;
+        }
+
         $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
         $permisos = DB::select($sqlpermisos);
         session(['id_t' => $id_t]);
