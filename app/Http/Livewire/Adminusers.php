@@ -11,13 +11,13 @@ use App\Models\Permiso;
 use App\Models\Mensaje;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Carbon;
 
 class Adminusers extends Component
 {
-    public $user_id, $name, $email, $rol, $estado, $usuario_incluir_id, $edit_usuario_id, $edit_usuario_name, $usuario_delete_id, $usuario_restaurar_id;
+    public $user_id, $name, $email, $password, $rol, $estado, $usuario_incluir_id, $edit_usuario_id, $edit_usuario_name, $usuario_delete_id, $usuario_restaurar_id;
     public $role_id = null, $id_empresa = null;
-    //public $roles = [];
-    //public $empresas = [];
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
@@ -46,13 +46,18 @@ class Adminusers extends Component
         'role_id' => 'required',
         'id_empresa' => 'required',
     ];
+    protected $rulespass = [
+        'password' => 'min:8|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+    ];
     protected $message = [
         'name.required' => 'Campo Nombre es requerido.',
         'name.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
         'name.unique' => 'El Nombre de usuario ya existe.',
+        'name.min' => 'Nombre debe tener mínimo 3 caracteres',
         'email.required' => 'Campo Email es requerido.',
         'email.unique' => 'El Email ya existe.',
         'email.email' => 'Campo Email no tiene un formato establecido.',
+        'password.min' => 'Contraseña debe tener mínimo 8 caracteres',
         'role_id.required' => 'Campo Rol es requerido.',
         'id_empresa.required' => 'Campo Empresa es requerido.',
     ];
@@ -71,14 +76,17 @@ class Adminusers extends Component
             'name.required' => 'Campo Nombre es requerido.',
             'name.unique' => 'El Nombre de usuario ya existe.',
             'name.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
+            'name.min' => 'Nombre debe tener mínimo 3 caracteres',
             'email.required' => 'Campo Email es requerido.',
             'email.unique' => 'El Email ya existe.',
             'email.email' => 'Campo Email no tiene un formato establecido.',
+            'password.min' => 'Contraseña debe tener mínimo 8 caracteres',
             'role_id.required' => 'Campo Rol es requerido.',
             'id_empresa.required' => 'Campo Empresa es requerido.',
         ];
         $this->validateOnly($fields, [
             'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'password' => 'min:8|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'role_id' => 'required',
             'email' => 'required|min:3|max:150|email|unique:App\Models\User,email',
             'id_empresa' => 'required',
@@ -188,14 +196,36 @@ class Adminusers extends Component
                 $this->validate($this->rulesadd, $this->message);
             }
         }
-        $usuario->name = mb_strtoupper($this->name);
-        $usuario->email = $this->email;
-        $usuario->role_id = $this->role_id;
-        $usuario->id_empresa = $this->id_empresa;
-        $usuario->estado = $estado;
-        session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
-        //Adicionar datos de usuario
-        $usuario->save();
+        if (is_null($this->password)) {
+            # code...
+            $usuario->name = mb_strtoupper($this->name);
+            $usuario->email = $this->email;
+            $usuario->role_id = $this->role_id;
+            $usuario->id_empresa = $this->id_empresa;
+            $usuario->estado = $estado;
+            session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
+            //Adicionar datos de usuario
+            $usuario->save();
+        }
+        else {
+            # code...
+            $this->validate($this->rulespass, $this->message);
+            $date = Carbon::now();
+            $fecha = Carbon::parse($date);
+
+            $usuario->name = mb_strtoupper($this->name);
+            $usuario->email = $this->email;
+            $usuario->role_id = $this->role_id;
+            $usuario->id_empresa = $this->id_empresa;
+            $usuario->estado = $estado;
+            $usuario->email_verified_at = $fecha;
+            $usuario->password =  Hash::make($this->password);
+            session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
+            //Adicionar datos de usuario
+            $usuario->save();
+
+        }
+
         //Limpiar
         $this->resetInputs();
         //Para ocultar la modal

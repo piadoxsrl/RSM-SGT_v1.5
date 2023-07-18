@@ -137,6 +137,15 @@
                         </div>
                     </div>
                     <div class="form-group row">
+                        <label for="password" class="col-3">Contraseña:</label>
+                        <div class="col-9">
+                            <input type="password" autocomplete="off" id="password" class="form-control" wire:model.lazy="password">
+                            @error('password')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
                         <label for="rol" class="col-3">Rol:</label>
                         <div class="col-9">
                             <select wire:model.lazy="role_id" name="role_id" class="form-select" id="role_id" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
