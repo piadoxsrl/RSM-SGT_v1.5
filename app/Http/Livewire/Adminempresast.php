@@ -17,9 +17,9 @@ class Adminempresast extends Component
     ];
 
     protected $rules = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -28,9 +28,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesnull = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -39,9 +39,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesnombre = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -50,9 +50,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesrut = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -61,9 +61,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulespedido = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -72,9 +72,9 @@ class Adminempresast extends Component
     ];
 
     protected $ruleslicit = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -83,9 +83,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulespedlic = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -94,9 +94,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesrutlic = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -105,9 +105,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesrutpedido = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -116,9 +116,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesrutpedlic = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -127,9 +127,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesnombrelic = [
-        'nombre' => 'required|min:3|max:50||regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|unique:App\Models\Empresa,razon|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|unique:App\Models\Empresa,razon|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -138,9 +138,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesnombreped = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -149,9 +149,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesnombrepedlic = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -160,9 +160,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesnombrerut = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -171,9 +171,9 @@ class Adminempresast extends Component
     ];
 
     protected $rulesusuario = [
-        'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'rut' => 'required|regex:/^[0-9]+$/u',
-        'razon' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'razon' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_pedido' => 'nullable|regex:/^[0-9\s]+$/u',
         'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
@@ -240,9 +240,9 @@ class Adminempresast extends Component
         'id_empresa.required' => 'Campo Empresa es requerido.',
         ];
         $this->validateOnly($fields, [
-            'nombre' => 'required|min:3|max:50|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'rut' => 'required|regex:/^[0-9]+$/u',
-            'razon' => 'required|min:3|max:50|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'razon' => 'required|min:3|max:150|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
             'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
             'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',

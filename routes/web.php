@@ -134,6 +134,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/infoper/{id}', [InfoController::class,'infoper']);
         Route::get('/infodocumento/{id}/{id_doc}', [InfoController::class,'infodocumento']);
 
+        Route::get('/adminsegur', [InfoController::class, 'index']);
+
         // INFORME PDF
         Route::get('/informe', [InfoController::class, 'informeForm']);
         Route::get('/deleteimg/{name}', [InfoController::class, 'deleteImg']);

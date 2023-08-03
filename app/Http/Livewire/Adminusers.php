@@ -23,31 +23,31 @@ class Adminusers extends Component
         'reviewSectionRefresh' => '$refresh',
     ];
     protected $rulesadd = [
-        'name' => 'required|min:3|max:150|unique:App\Models\User,name|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'name' => 'required|min:3|max:150|unique:App\Models\User,name|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'role_id' => 'required',
         'email' => 'required|email|min:3|max:150|unique:App\Models\User,email',
         'id_empresa' => 'required',
     ];
     protected $rulesname = [
-        'name' => 'required|min:3|max:150|unique:App\Models\User,name|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'name' => 'required|min:3|max:150|unique:App\Models\User,name|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'email' => 'required|email|min:3|max:150',
         'role_id' => 'required',
         'id_empresa' => 'required',
     ];
     protected $rulesedit = [
-        'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'email' => 'required|min:3|max:150|email|unique:App\Models\User,email',
         'role_id' => 'required',
         'id_empresa' => 'required',
     ];
     protected $ruleseditmail = [
-        'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'email' => 'required|email|min:3|max:150',
         'role_id' => 'required',
         'id_empresa' => 'required',
     ];
     protected $rulespass = [
-        'password' => 'min:8|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'password' => 'min:8|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
     ];
     protected $message = [
         'name.required' => 'Campo Nombre es requerido.',
@@ -85,8 +85,8 @@ class Adminusers extends Component
             'id_empresa.required' => 'Campo Empresa es requerido.',
         ];
         $this->validateOnly($fields, [
-            'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'password' => 'min:8|max:150|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'password' => 'min:8|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'role_id' => 'required',
             'email' => 'required|min:3|max:150|email|unique:App\Models\User,email',
             'id_empresa' => 'required',

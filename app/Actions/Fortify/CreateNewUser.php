@@ -21,8 +21,8 @@ class CreateNewUser implements CreatesNewUsers
     public function create(array $input)
     {
         Validator::make($input, [
-            'name' => ['required', 'string', 'max:30', 'regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u'],
-            'email' => ['required', 'string', 'email', 'max:30', 'unique:users'],
+            'name' => ['required', 'string', 'max:150', 'regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u'],
+            'email' => ['required', 'string', 'email', 'max:150', 'unique:users'],
             'password' => $this->passwordRules(),
             'rol'=> ['required'],
             //'permiso'=> ['required'],

@@ -73,7 +73,14 @@
                                         <select class="form-control multi-select" name="destinatario[]" id="destinatario" multiple required>
                                             <option value="">Para:</option>
                                             @foreach( $destinatarios as $destinatario )
-                                               <option value= "{{ $destinatario->id }}" >{{$destinatario->name}} </option>
+                                                @if (Auth::user()->role_id  > 1)
+                                                    @if ($destinatario->role_id == 0)
+                                                        <option value= "{{ $destinatario->id }}" >{{$destinatario->name}} </option>
+                                                    @endif
+                                                @else
+                                                    <option value= "{{ $destinatario->id }}" >{{$destinatario->name}} </option>
+                                                @endif
+
                                             @endforeach
                                        </select>
                                            @error('destinatario')

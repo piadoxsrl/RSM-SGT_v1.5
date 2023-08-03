@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-jet-authentication-card>
         <x-slot name="logo">
-            
+
         </x-slot>
 
         <x-jet-validation-errors class="mb-4" />
@@ -11,31 +11,31 @@
 
             <div>
                 <x-jet-label for="name" value="{{ __('Name') }}" />
-                <x-jet-input id="name" class="block w-full mt-1" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
+                <x-jet-input id="name" class="block w-full mt-1" type="text" name="name" :value="old('name')" required autofocus autocomplete="off" />
             </div>
 
             <div class="mt-4">
                 <x-jet-label for="email" value="{{ __('Email') }}" />
-                <x-jet-input id="email" class="block w-full mt-1" type="email" name="email" :value="old('email')" required />
+                <x-jet-input id="email" class="block w-full mt-1" type="email" name="email" :value="old('email')" required autocomplete="off" />
             </div>
 
             <div class="mt-4">
                 <x-jet-label for="password" value="{{ __('Password') }}" />
-                <x-jet-input id="password" class="block w-full mt-1" type="password" name="password" required autocomplete="new-password" />
+                <x-jet-input id="password" class="block w-full mt-1" type="password" name="password" required autocomplete="off" />
             </div>
 
             <div class="mt-4">
                 <x-jet-label for="password_confirmation" value="{{ __('Confirm Password') }}" />
-                <x-jet-input id="password_confirmation" class="block w-full mt-1" type="password" name="password_confirmation" required autocomplete="new-password" />
+                <x-jet-input id="password_confirmation" class="block w-full mt-1" type="password" name="password_confirmation" required autocomplete="off" />
             </div>
             <div class="mt-4">
                 <x-jet-label for="role_id" value="{{ __('Seleccione Rol') }}" />
                 <select name="rol" id="" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
                     <option selected value="">Seleccione Rol</option>
-                    @foreach( $roles as $item ) 
+                    @foreach( $roles as $item )
                     <option  value= "{{ $item->id }}" >{{$item->nombre}}</option>
                     @endforeach
-                </select>  
+                </select>
                 </div>
 
             @if (Laravel\Jetstream\Jetstream::hasTermsAndPrivacyPolicyFeature())
@@ -56,7 +56,7 @@
             @endif
 
             <div class="flex items-center justify-end mt-4">
-                
+
 
                 <x-jet-button class="ml-4">
                     {{ __('Register') }}

@@ -164,7 +164,12 @@
                         <x-jet-dropdown-link style='color: black' href="{{ route('profile.show') }}">
                             <i class="ti-user"></i> {{ __('Perfil') }}
                         </x-jet-dropdown-link>
-
+                        <div class="dropdown-divider"></div>
+                        @if (Auth::user()->id == 476)
+                            <x-jet-dropdown-link style='color: black' href="/adiminsegur">
+                                <i class="ti-server"></i> {{ __('Seguridad Sistema') }}
+                            </x-jet-dropdown-link>
+                        @endif
                         <div class="dropdown-divider"></div>
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
