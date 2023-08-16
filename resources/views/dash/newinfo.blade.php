@@ -85,60 +85,60 @@
                     </div>
                 </div>
             @elseif ($emp == 2)
-            <!-- Seleccionar Período para generar informe -->
-            <div class="container mt-5">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-header">
-                                 Debe escoger un Período para el Informe
-                            </div>
-                            <div class="card-body">
-                                <div class="panel panel-primary">
-                                    <div class="panel-heading">
+                <!-- Seleccionar Período para generar informe -->
+                <div class="container mt-5">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    Debe escoger un Período para el Informe
+                                </div>
+                                <div class="card-body">
+                                    <div class="panel panel-primary">
+                                        <div class="panel-heading">
 
-                                    </div>
-                                    <div class="panel-body">
-                                        @if ($message = Session::get('success'))
-                                            <div class="alert alert-success alert-block">
-                                                <strong>{{ $message }}</strong>
-                                            </div>
-                                        @endif
-
-                                        @if (!session()->has('fechanewinfo'))
-                                            <div class="form-group row">
-                                                <div class="col-3"></div>
-                                                <div class="col-4">
-                                                    <form method="POST" action="/periodonewinfo">
-                                                        @csrf
-                                                        <div class="mb-3">
-                                                            <label class="form-label" for="datepicker">Escoja un Período </label>
-                                                            <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo" required>
-                                                        </div>
-                                                            <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                                @if ($message = Session::get('error'))
-                                                    <div class="alert alert-danger alert-block">
+                                        </div>
+                                        <div class="panel-body">
+                                            @if ($message = Session::get('success'))
+                                                <div class="alert alert-success alert-block">
                                                     <strong>{{ $message }}</strong>
+                                                </div>
+                                            @endif
+
+                                            @if (!session()->has('fechanewinfo'))
+                                                <div class="form-group row">
+                                                    <div class="col-3"></div>
+                                                    <div class="col-4">
+                                                        <form method="POST" action="/periodonewinfo">
+                                                            @csrf
+                                                            <div class="mb-3">
+                                                                <label class="form-label" for="datepicker">Escoja un Período </label>
+                                                                <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo" required>
+                                                            </div>
+                                                                <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                                                        </form>
                                                     </div>
-                                                @endif
-                                        @else
+                                                </div>
+                                                    @if ($message = Session::get('error'))
+                                                        <div class="alert alert-danger alert-block">
+                                                        <strong>{{ $message }}</strong>
+                                                        </div>
+                                                    @endif
+                                            @else
 
-                                        @endif
+                                            @endif
 
+
+                                        </div>
 
                                     </div>
 
                                 </div>
-
-                            </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
             @elseif ($emp == 3)
                 <div class="container mt-5">

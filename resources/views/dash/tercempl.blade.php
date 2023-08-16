@@ -138,7 +138,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                           Listado de Empleados que trabajan en la Empresa. Debe seleccionar un Empelado para aplicar Controles
+                           Listado de Empleados que trabajan en la Empresa. Debe seleccionar un Empleado para aplicar Controles
                         </div>
                         <div class="card-body">
                             <table id="zero_configsp" class="table table-striped table-bordered">
@@ -210,7 +210,7 @@
                                         <th class="text-uppercase">Nombre </th>
                                         <th class="text-uppercase">Ingreso </th>
                                         <th class="text-uppercase">Egreso </th>
-
+                                        <th class="text-uppercase">Fecha </th>
                                         <th class="text-uppercase">HAB </th>
                                         <th class="text-uppercase">Acciones </th>
                                     </tr>
@@ -224,13 +224,13 @@
                                                 <td>{{$empleadoe->nombre}}</td>
                                                 <td>{{$empleadoe->ingreso}}</td>
                                                 <td>{{$empleadoe->egreso}}</td>
-
+                                                <td>{{$empleadoe->fecha}}</td>
                                                 <td>
                                                     <form class="form-horizontal" name="habe" id="habe" method="POST" action="/storeformhabe">
                                                         {!! csrf_field() !!}
                                                         <input type="hidden" id="id" name="id" value="{{$empleadoe->id}}">
                                                         <input type="hidden" id="fecha" name="fecha" value="{{$empleadoe->fecha}}">
-                                                    @if ($empleado->accion == 1)
+                                                    @if ($empleadoe->accion == 1)
 
                                                         <input type="checkbox" value="0" onChange="javascript:this.form.submit()" name="accion" id="accion" checked />
 

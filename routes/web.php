@@ -19,6 +19,7 @@ use App\Http\Controllers\RolUsuarioController;
 use App\Http\Controllers\RolClienteController;
 use App\Http\Controllers\RolTercerController;
 use App\Http\Controllers\InfoController;
+use App\Http\Controllers\SegurityController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -134,7 +135,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/infoper/{id}', [InfoController::class,'infoper']);
         Route::get('/infodocumento/{id}/{id_doc}', [InfoController::class,'infodocumento']);
 
-        Route::get('/adminsegur', [InfoController::class, 'index']);
+        Route::get('/adminsegur', [SegurityController::class, 'index']);
 
         // INFORME PDF
         Route::get('/informe', [InfoController::class, 'informeForm']);
@@ -150,6 +151,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::post('/storeformempconting', [CtrlController::class, 'storeformempconting']);
         Route::post('/storecomentestad', [CtrlController::class, 'storeformcomentestad']);
         Route::post('/storeformuploadImage', [InfoController::class, 'storeformuploadImage']);
+        Route::post('/storedsecurity', [SegurityController::class, 'storedsecurity']);
 
         //MARCO
         Route::post('/storeimage', [InfoController::class, 'subImagen']);

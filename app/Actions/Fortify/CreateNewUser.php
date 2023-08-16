@@ -2,11 +2,14 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\Security;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Laravel\Jetstream\Jetstream;
+use Illuminate\Support\Carbon;
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -28,7 +31,23 @@ class CreateNewUser implements CreatesNewUsers
             //'permiso'=> ['required'],
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();
-
+        //LOG
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'REGISTRAR';
+        $modulo = 'USUARIOS';
+        $descrip = 'Se ha registrado el usuario '. mb_strtoupper($input['name']) .' con Email: '. $input['email'] .'';
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
+        //
         return User::create([
             'name' => mb_strtoupper($input['name']),
             'email' => $input['email'],
@@ -36,5 +55,6 @@ class CreateNewUser implements CreatesNewUsers
             'role_id'=> $input['rol'],
             //'role_id'=> $input['rol'],
         ]);
+
     }
 }

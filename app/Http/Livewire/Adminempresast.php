@@ -7,6 +7,8 @@ use App\Models\Empresat;
 use App\Models\Empresa;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
+use App\Models\Security;
 
 class Adminempresast extends Component
 {
@@ -344,14 +346,21 @@ class Adminempresast extends Component
             'id_cli' =>  $this->id_empresa,
 
         ]);
-        //LOG DE SISTEMA
-        /*$name = 'AdminClientes';
-        $descrip = auth()->user()->name.' ha creado el Cliente '.$this->name.', Dirección - '.$this->direccion.', Teléfono - '.$this->telefono.', Representante - '.$this->representante;
-        $datoact = '';
-        $datoupd = '';
-        $oper = 'INSERTAR DATOS';
-        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-        //
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'REGISTRAR';
+        $modulo = 'EMPRESAS';
+        $descrip = 'Se ha creado la Empresa Tercerizada: '. mb_strtoupper($this->nombre) .'';
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         session()->flash('message', 'Empresa Tercerizada ha sido registrada correctamente !!!');
         //Limpiar
         $this->cleanVars();
@@ -405,10 +414,28 @@ class Adminempresast extends Component
         $empresa = Empresat::where('id', $this->edit_empresat_id)->first();
         if($this->estado){
             $estado = '1';
+            $estadoa = 'ACTIVO';
         }
         else{
             $estado = '0';
+            $estadoa = 'INACTIVO';
         }
+        $empresacli = Empresa::where('id', $empresa->id_cli)->first();
+        $empresaclia = Empresa::where('id', $this->id_empresa)->first();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'EMPRESAS';
+        $nombre = 'ACTUALIZADO, Empresa: '. $empresa->nombre .' -> '. $this->nombre .' - ';
+        $rut = ' Rut: '. $empresa->rut .' -> '. $this->rut .' - ';
+        $razon = ' Razón: '. $empresa->razon .' -> '. $this->razon .' - ';
+        $cliente = ' Cliente: '. $empresacli->razon .' -> '. $empresaclia->razon .' - ';
+        $poliza = ' Nro. Póliza: '. $empresa->nro_poliza .' -> '. $this->nro_poliza .' - ';
+        $licit = ' Nro. Licitación: '. $empresa->nro_licit .' -> '. $this->nro_licit .' - ';
+        $pedido = ' Nro. Pedido: '. $empresa->nro_pedido .' -> '. $this->nro_pedido .' - ';
+        $descrip = $nombre.''.$rut.''.$razon.''.$cliente.''.$poliza.''.$licit.''.$pedido.' Estado: '.$estadoa;
         if ($empresa->razon === $this->razon) {
             # code...
             if ($empresa->rut === $this->rut) {
@@ -537,6 +564,14 @@ class Adminempresast extends Component
         $empresac->nro_licit = $this->nro_licit;
         $empresac->estado = $estado;
         $empresac->save();
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         session()->flash('message', 'Se ha actualizado correctamente Empresa Tercerizada !!!');
         //Limpiar
         $this->resetInputs();
@@ -577,14 +612,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             session()->flash('message', 'Se ha actualizado correctamente el Estado de Empresa !!!');
@@ -600,14 +628,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -742,14 +763,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -768,14 +782,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -926,14 +933,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $empresa->estado = $estado;
                                             $empresa->seccion = mb_strtoupper($this->seccion);
                                             $this->validate($this->rulesnull, $this->message);
@@ -952,14 +952,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->seccion = mb_strtoupper($this->seccion);
@@ -1108,14 +1101,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $empresa->estado = $estado;
                                             $empresa->usuario = mb_strtoupper($this->usuario);
                                             $this->validate($this->rulesnull, $this->message);
@@ -1132,14 +1118,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->usuario = mb_strtoupper($this->usuario);
@@ -1291,14 +1270,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->razon = mb_strtoupper($this->razon);
@@ -1315,14 +1287,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1471,14 +1436,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = mb_strtoupper($this->usuario);
@@ -1497,14 +1455,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1668,14 +1619,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->seccion = mb_strtoupper($this->seccion);
@@ -1695,14 +1639,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1863,14 +1800,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->razon = mb_strtoupper($this->razon);
@@ -1889,14 +1819,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2065,14 +1988,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $empresa->estado = $estado;
                                             $empresa->rut = $this->rut;
                                             $this->validate($this->rulesrut, $this->message);
@@ -2090,14 +2006,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2246,14 +2155,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -2271,14 +2173,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2442,14 +2337,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->seccion = $this->seccion;
@@ -2469,14 +2357,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2636,14 +2517,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -2662,14 +2536,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2835,14 +2702,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->razon = $this->razon;
@@ -2861,14 +2721,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3030,14 +2883,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -3058,14 +2904,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3242,14 +3081,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->seccion = $this->seccion;
@@ -3271,14 +3103,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3452,14 +3277,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -3480,14 +3298,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3670,14 +3481,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nombre = $this->nombre;
@@ -3694,14 +3498,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3850,14 +3647,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -3875,14 +3665,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4045,14 +3828,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->seccion = $this->seccion;
@@ -4072,14 +3848,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4240,14 +4009,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -4265,14 +4027,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4438,14 +4193,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->razon = $this->razon;
@@ -4464,14 +4212,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4633,14 +4374,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -4661,14 +4395,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4845,14 +4572,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->seccion = $this->seccion;
@@ -4874,14 +4594,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5054,14 +4767,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -5082,14 +4788,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5270,14 +4969,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->rut = $this->rut;
@@ -5296,14 +4988,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5465,14 +5150,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -5492,14 +5170,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5676,14 +5347,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->seccion = $this->seccion;
@@ -5705,14 +5369,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5885,14 +5542,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -5913,14 +5563,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -6099,14 +5742,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->razon = $this->razon;
@@ -6127,14 +5763,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -6309,14 +5938,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -6339,14 +5961,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -6536,14 +6151,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->seccion = $this->seccion;
@@ -6567,14 +6175,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -6761,14 +6362,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -6791,14 +6385,7 @@ class Adminempresast extends Component
                                         }
                                         else {
                                             # code...
-                                            //LOG DE SISTEMA - ESTADO DIFF
-                                            /*$name = 'AdminUser';
-                                            $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                                            $datoact = 'Estado - '.$estadoaa;
-                                            $datoupd = 'Estado - '.$estadoa;
-                                            $oper = 'ACTUALIZAR DATOS';
-                                            $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                                            //
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -7016,19 +6603,24 @@ class Adminempresast extends Component
         $empresa = Empresat::where('id', $this->empresat_delete_id)->first();
         $empresac = Empresa::where('id', $this->empresat_delete_id)->first();
         //REVISAR PARA COMPROBAR EFECTIVIDAD DE BORRADO DE TERCERIZADA.
-           $empresa->delete();
-           $empresac->delete();
-           /*
-           //LOG DE SISTEMA
-           $name = 'AdminUser';
-           $descrip = auth()->user()->name.' ha borrado el usuario '.$usuario->name.' con id de usuario '.$usuario->id;
-           $datoact = '';
-           $datoupd = '';
-           $oper = 'BORRAR DATOS';
-           $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);
-           //
-           */
-           session()->flash('message', 'Empresa Borrada Correctamente.');
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'DELETE';
+        $modulo = 'EMPRESAS';
+        $descrip = 'Se ha borrado Empresa: '. $empresa->nombre .'';
+        $empresa->delete();
+        $empresac->delete();
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
+        session()->flash('message', 'Empresa Borrada Correctamente.');
 
         $this->dispatchBrowserEvent('close-modal_empresat');
         $this->empresa_delete_id = '';
@@ -7057,19 +6649,24 @@ class Adminempresast extends Component
             ->where('id', $this->empresat_restaurar_id)->first();
         $empresac = Empresa::withTrashed()
             ->where('id', $this->empresat_restaurar_id)->first();
-           $empresa->restore();
-           $empresac->restore();
-           /*
-           //LOG DE SISTEMA
-           $name = 'AdminUser';
-           $descrip = auth()->user()->name.' ha borrado el usuario '.$usuario->name.' con id de usuario '.$usuario->id;
-           $datoact = '';
-           $datoupd = '';
-           $oper = 'BORRAR DATOS';
-           $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);
-           //
-           */
-           session()->flash('message', 'Empresa Restaurada Correctamente.');
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'DELETE';
+        $modulo = 'EMPRESAS';
+        $descrip = 'Se ha restaurado Empresa: '. $empresa->nombre .'';
+        $empresa->restore();
+        $empresac->restore();
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
+        session()->flash('message', 'Empresa Restaurada Correctamente.');
 
         $this->dispatchBrowserEvent('close-modal_empresat');
         $this->empresat_restaurar_id = '';
@@ -7085,20 +6682,5 @@ class Adminempresast extends Component
     }
 
     //Fin restaurar Empresa
-
-    //LOG SISTEMA
-    public function logSystem($name, $descrip, $datoact, $datoupd, $oper)
-    {
-       /* Logsystem::create( [
-            'name' =>  $name,
-            'descrip' =>  $descrip,
-            'datoact' => $datoact,
-            'datoupd' => $datoupd,
-            'oper' =>$oper,
-            'id_usuario' => auth()->user()->id,
-        ]);  */
-    }
-
-    //
 
 }

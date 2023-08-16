@@ -9,6 +9,7 @@ use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\Permiso;
 use App\Models\Mensaje;
+use App\Models\Security;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -198,6 +199,22 @@ class Adminusers extends Component
         }
         if (is_null($this->password)) {
             # code...
+            //LOG SISTEMA
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'UPDATE';
+            $modulo = 'USUARIOS';
+            $email = 'ACTUALIZADO, Email: '. $usuario->email .' -> '. $this->email .' - ';
+            $name = ' Nombre: '. $usuario->name .' -> '. $this->name .' - ';
+            $empresaA = Empresa::where('id', $usuario->id_empresa)->first();
+            $empresaD = Empresa::where('id', $this->id_empresa)->first();
+            $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
+            $roleA = Role::where('id', $usuario->role_id)->first();
+            $roleD = Role::where('id', $this->role_id)->first();
+            $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
+            //
             $usuario->name = mb_strtoupper($this->name);
             $usuario->email = $this->email;
             $usuario->role_id = $this->role_id;
@@ -206,12 +223,37 @@ class Adminusers extends Component
             session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
             //Adicionar datos de usuario
             $usuario->save();
+            $descrip = $email.''.$name.''.$empresa.''.$role.' Estado: '.$estadoa;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
         }
         else {
             # code...
+
             $this->validate($this->rulespass, $this->message);
             $date = Carbon::now();
             $fecha = Carbon::parse($date);
+            //LOG SISTEMA
+            $id_user = Auth::user()->id;
+            $fechalog = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'UPDATE';
+            $modulo = 'USUARIOS';
+            $email = 'ACTUALIZADO, Email: '. $usuario->email .' -> '. $this->email .' - ';
+            $name = ' Nombre: '. $usuario->name .' -> '. $this->name .' - ';
+            $empresaA = Empresa::where('id', $usuario->id_empresa)->first();
+            $empresaD = Empresa::where('id', $this->id_empresa)->first();
+            $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
+            $roleA = Role::where('id', $usuario->role_id)->first();
+            $roleD = Role::where('id', $this->role_id)->first();
+            $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
+            //
 
             $usuario->name = mb_strtoupper($this->name);
             $usuario->email = $this->email;
@@ -223,7 +265,15 @@ class Adminusers extends Component
             session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
             //Adicionar datos de usuario
             $usuario->save();
-
+            $descrip = $email.''.$name.' Password modificado, '.$empresa.''.$role.' Estado: '.$estadoa;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fechalog,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
         }
 
         //Limpiar
@@ -1032,18 +1082,25 @@ class Adminusers extends Component
     {
         $usuario = User::where('id', $this->usuario_delete_id)->first();
 
-           $usuario->delete();
-           /*
-           //LOG DE SISTEMA
-           $name = 'AdminUser';
-           $descrip = auth()->user()->name.' ha borrado el usuario '.$usuario->name.' con id de usuario '.$usuario->id;
-           $datoact = '';
-           $datoupd = '';
-           $oper = 'BORRAR DATOS';
-           $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);
-           //
-           */
-           session()->flash('message', 'Usuario Borrado Correctamente.');
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'DELETE';
+        $modulo = 'USUARIOS';
+        $email = 'Se ha borrado el usuario: '. $usuario->email .' - ';
+        $name = ' Nombre: '. $usuario->name .'';
+        $descrip = $email.''.$name.'';
+        Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+        ]);
+        $usuario->delete();
+        session()->flash('message', 'Usuario Borrado Correctamente.');
 
         $this->dispatchBrowserEvent('close-modal_usuario');
         $this->usuario_delete_id = '';
@@ -1069,19 +1126,25 @@ class Adminusers extends Component
     {
         $usuario = User::withTrashed()
             ->where('id', $this->usuario_restaurar_id)->first();
-
-           $usuario->restore();
-           /*
-           //LOG DE SISTEMA
-           $name = 'AdminUser';
-           $descrip = auth()->user()->name.' ha borrado el usuario '.$usuario->name.' con id de usuario '.$usuario->id;
-           $datoact = '';
-           $datoupd = '';
-           $oper = 'BORRAR DATOS';
-           $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);
-           //
-           */
-           session()->flash('message', 'Usuario Restaurado Correctamente.');
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'RESTAURAR';
+        $modulo = 'USUARIOS';
+        $email = 'Se ha restaurado el usuario: '. $usuario->email .' - ';
+        $name = ' Nombre: '. $usuario->name .'';
+        $descrip = $email.''.$name.'';
+        Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+        ]);
+        $usuario->restore();
+        session()->flash('message', 'Usuario Restaurado Correctamente.');
 
         $this->dispatchBrowserEvent('close-modal_usuario');
         $this->usuario_incluir_id = '';
@@ -1095,19 +1158,4 @@ class Adminusers extends Component
         $this->dispatchBrowserEvent('close-modal_usuario');
         return redirect()->to('/adminusers');
     }
-    //
-    //LOG SISTEMA
-    public function logSystem($name, $descrip, $datoact, $datoupd, $oper)
-    {
-       /* Logsystem::create( [
-            'name' =>  $name,
-            'descrip' =>  $descrip,
-            'datoact' => $datoact,
-            'datoupd' => $datoupd,
-            'oper' =>$oper,
-            'id_usuario' => auth()->user()->id,
-        ]);  */
-    }
-
-    //
 }

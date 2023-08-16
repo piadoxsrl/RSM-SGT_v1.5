@@ -735,6 +735,30 @@
             } );
 
         </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+             $(document).ready(function() {
+                $('#zero_configsec').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        buttons: [ 'pdf' ],
+                        dom: 'Blfrtip',
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
 
 </body>
 

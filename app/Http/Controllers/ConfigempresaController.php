@@ -8,6 +8,7 @@ use App\Models\Empresat;
 use App\Models\Empresa_tipo_control;
 use App\Models\Tipo_documento;
 use App\Models\Tipo_control;
+use App\Models\Security;
 use App\Models\Empresa_tipo_documento;
 use App\Models\Terceriza;
 use App\Models\Mensaje;
@@ -39,9 +40,9 @@ class ConfigempresaController extends Controller
         $mes = Terceriza::where('id_cli', $id)
             ->where('anio', $anio)
             ->max('mes');
-        //$anio = DB::select($sqlanio);
+
         $sqlmes = "SELECT distinct mes FROM tercerizas WHERE tercerizas.id_cli='$id' AND tercerizas.anio='$anio'";
-        //$mes = DB::select($sqlmes);
+
         $sqlper = "SELECT distinct mes, anio FROM tercerizas WHERE tercerizas.id_cli='$id'";
         $periodos = DB::select($sqlper);
         $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
@@ -73,8 +74,22 @@ class ConfigempresaController extends Controller
             $ids->save();
         }
         $empresa = Empresa::find($id_empresa);
-        //return dd($id_empresa)->json_encode();
-        session()->flash('message', 'Se ha configurado los Tipo de Documentos a la Empresa Cliente: '. $empresa->nombre);
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'EMPRESAS';
+        $descrip = 'Se ha configurado los Tipos de Documentos a la Empresa Cliente: '. $empresa->nombre;
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
+        session()->flash('message', 'Se ha configurado los Tipos de Documentos a la Empresa Cliente: '. $empresa->nombre);
         return redirect()->to('/configempresac/'. $id_empresa);
     }
 
@@ -96,7 +111,21 @@ class ConfigempresaController extends Controller
             $ids->save();
         }
         $empresa = Empresa::find($id_empresa);
-        //return dd($id_empresa)->json_encode();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'EMPRESAS';
+        $descrip = 'Se ha configurado los Tipos de Controles a la Empresa Cliente: '. $empresa->nombre;
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         session()->flash('message', 'Se ha configurado los Tipo de Controles a la Empresa Cliente: '. $empresa->nombre);
         return redirect()->to('/configempresac/'. $id_empresa);
     }
@@ -123,6 +152,21 @@ class ConfigempresaController extends Controller
                             ->where('mes', $mes)
                             ->where('anio', $anio)
                             ->delete();
+                $date = Carbon::now();
+                $id_user = Auth::user()->id;
+                $fecha = $date->format('Y-m-d');
+                $hora = $date->format('h:i:s');
+                $oper = 'UPDATE';
+                $modulo = 'EMPRESAS';
+                $descrip = 'Se ha desasignado el Período a las Empresas Tercerizadas de:  '. $empresa->nombre;
+                Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fecha,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                ]);
                 session()->flash('message', 'Se ha desasignado el Período a las Empresas Tercerizadas de: '. $empresa->nombre);
             }
         }
@@ -154,22 +198,25 @@ class ConfigempresaController extends Controller
                     $ids->estado=0;
                     $ids->save();
                 }
+                $date = Carbon::now();
+                $id_user = Auth::user()->id;
+                $fecha = $date->format('Y-m-d');
+                $hora = $date->format('h:i:s');
+                $oper = 'UPDATE';
+                $modulo = 'EMPRESAS';
+                $descrip = 'Se ha configurado los el Período a las Empresas Tercerizadas de:  '. $empresa->nombre;
+                Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+                ]);
                 session()->flash('message', 'Se ha configurado el Período a las Empresas Tercerizadas de: '. $empresa->nombre);
             }
         }
         return redirect()->to('/admempresas');
     }
 
-    //LOG SISTEMA
-    public function logSystem($name, $descrip, $datoact, $datoupd, $oper)
-    {
-       /* Logsystem::create( [
-            'name' =>  $name,
-            'descrip' =>  $descrip,
-            'datoact' => $datoact,
-            'datoupd' => $datoupd,
-            'oper' =>$oper,
-            'id_usuario' => auth()->user()->id,
-        ]);  */
-    }
 }

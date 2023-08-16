@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\User;
 use App\Models\Tipo_control;
 use App\Models\Control_empleado;
+use App\Models\Security;
 use App\Models\Empresa_tipo_documento;
 use App\Models\Tipo_documento;
 use Illuminate\Support\Facades\DB;
@@ -85,14 +86,21 @@ class Admindocum extends Component
         Tipo_documento::create( [
             'tipo_documento' =>  $this->tipo_documento,
         ]);
-        //LOG DE SISTEMA
-        /*$name = 'AdminClientes';
-        $descrip = auth()->user()->name.' ha creado el Cliente '.$this->name.', Dirección - '.$this->direccion.', Teléfono - '.$this->telefono.', Representante - '.$this->representante;
-        $datoact = '';
-        $datoupd = '';
-        $oper = 'INSERTAR DATOS';
-        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-        //
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'REGISTRAR';
+        $modulo = 'DOCUMENTOS';
+        $descrip = 'Registrado Tipo de Documento: '. $this->tipo_documento;
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         session()->flash('message', 'Nuevo Tipo de Documento ha sido registrado correctamente !!!');
         //Limpiar
         $this->cleanVars();
@@ -127,6 +135,13 @@ class Admindocum extends Component
     public function editTipo_DocumentoData()
     {
         $documento = Tipo_documento::where('id', $this->edit_tipo_documento_id)->first();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'DOCUMENTOS';
+        $descrip = 'Se ha actualizado Tipo de Documento: '. $documento->tipo_documento.' -> '.$this->tipo_documento;
         if ($documento->tipo_documento === $this->tipo_documento) {
             # code...
             session()->flash('message', 'No se han cambiado datos del Tipo de Documento !!!');
@@ -140,6 +155,14 @@ class Admindocum extends Component
         }
         //Registrar datos de Tipo de Documento
         $documento->save();
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         f:
         //Limpiar
         $this->resetInputs();
@@ -183,18 +206,24 @@ class Admindocum extends Component
         }
         else{
             $documento->delete();
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'DELETE';
+            $modulo = 'DOCUMENTOS';
+            $descrip = 'Se ha borrado Tipo de Documento: '. $documento->tipo_documento;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
             session()->flash('message', 'Tipo de Control Borrado Correctamente.');
         }
-           /*
-           //LOG DE SISTEMA
-           $name = 'AdminUser';
-           $descrip = auth()->user()->name.' ha borrado el usuario '.$usuario->name.' con id de usuario '.$usuario->id;
-           $datoact = '';
-           $datoupd = '';
-           $oper = 'BORRAR DATOS';
-           $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);
-           //
-           */
+
 
 
         $this->dispatchBrowserEvent('close-modal_tipo_documento');
@@ -208,19 +237,5 @@ class Admindocum extends Component
         $this->cleanVars();
         $this->dispatchBrowserEvent('close-modal_tipo_documento');
         return redirect()->to('/admdocum');
-    }
-    //
-
-    //LOG SISTEMA
-    public function logSystem($name, $descrip, $datoact, $datoupd, $oper)
-    {
-       /* Logsystem::create( [
-            'name' =>  $name,
-            'descrip' =>  $descrip,
-            'datoact' => $datoact,
-            'datoupd' => $datoupd,
-            'oper' =>$oper,
-            'id_usuario' => auth()->user()->id,
-        ]);  */
     }
 }

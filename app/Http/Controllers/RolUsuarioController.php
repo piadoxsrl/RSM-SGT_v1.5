@@ -203,7 +203,6 @@ class RolUsuarioController extends Controller
                         ->count();
                 $tipo =  session()->get('tipo');
                 $idempresa =  session()->get('idempresa');
-
                 if ($tipo == 1)
                 {
                     $empres = Empresa::find($idempresa);
@@ -456,50 +455,59 @@ class RolUsuarioController extends Controller
         {
             $mes = substr($mes,1);
         }
-        $id_cli = session()->get('id_cli_control');
-        $cliente = Empresa::find($id_cli);
-        $nom_cliente = $cliente->razon;
-        $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
-        $terempl = DB::select($sqlter);
-        $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
-        FROM empleado_empresas ee
-        LEFT OUTER JOIN empleado_standbies s
-        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
-        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
-        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
-        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-        AND s.subseccion=s1.subseccion
-        AND fecha <= '$anio-$mes-01')
-        LEFT OUTER JOIN empleados e
-        ON e.id=ee.id_empl
-        WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
-        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
-        AND ee.id_cli='$id_cli'
-        AND ee.id_ter='$id_ter'
-        AND (ee.subseccion='' OR ee.subseccion=NULL)
-        ORDER BY nombre, e.ci";
-        $empleados = DB::select($sqlempledos);
-        $sqlempledosegre = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.egreso, cargo, fecha, accion
-        FROM empleado_empresas ee
-        LEFT OUTER JOIN empleado_standbies s
-        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
-        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
-        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
-        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-        AND s.subseccion=s1.subseccion
-        AND fecha <= '$anio-$mes-01')
-        LEFT OUTER JOIN empleados e
-        ON e.id=ee.id_empl
-        WHERE (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
-        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
-        AND ee.id_cli='$id_cli'
-        AND ee.id_ter='$id_ter'
-        AND (ee.subseccion='' OR ee.subseccion=NULL)
-        ORDER BY nombre, e.ci";
-        $empleadosegre = DB::select($sqlempledosegre);
-        return view('/dash.tercemplview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+        if (session()->has('id_cli_control')) {
+            # code...
+            $id_cli = session()->get('id_cli_control');
+            $cliente = Empresa::find($id_cli);
+            $nom_cliente = $cliente->razon;
+            $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
+            $terempl = DB::select($sqlter);
+            $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
+            FROM empleado_empresas ee
+            LEFT OUTER JOIN empleado_standbies s
+            ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+            AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+            AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+            FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+            AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+            AND s.subseccion=s1.subseccion
+            AND fecha <= '$anio-$mes-01')
+            LEFT OUTER JOIN empleados e
+            ON e.id=ee.id_empl
+            WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+            AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+            AND ee.id_cli='$id_cli'
+            AND ee.id_ter='$id_ter'
+            AND (ee.subseccion='' OR ee.subseccion=NULL)
+            ORDER BY nombre, e.ci";
+            $empleados = DB::select($sqlempledos);
+            $sqlempledosegre = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.egreso, cargo, fecha, accion
+            FROM empleado_empresas ee
+            LEFT OUTER JOIN empleado_standbies s
+            ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+            AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+            AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+            FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+            AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+            AND s.subseccion=s1.subseccion
+            AND fecha <= '$anio-$mes-01')
+            LEFT OUTER JOIN empleados e
+            ON e.id=ee.id_empl
+            WHERE (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+            AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+            AND ee.id_cli='$id_cli'
+            AND ee.id_ter='$id_ter'
+            AND (ee.subseccion='' OR ee.subseccion=NULL)
+            ORDER BY nombre, e.ci";
+            $empleadosegre = DB::select($sqlempledosegre);
+            return view('/dash.tercemplview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+
+
+	    }
+        else {
+            # code...
+            return redirect('/dashboard/');
+        }
     }
 
     public function informeview(Request $request)
@@ -569,7 +577,6 @@ class RolUsuarioController extends Controller
             $mes = substr($mes,1);
         }
         return view('/dash.infoviewusuario', ['bandejas'=>$bandeja, 'emails'=>$mailcount]);
-        //return redirect()->to('/infoviewusuario/'. $id);
     }
 
     public function periodoinfoview(Request $request)
@@ -589,21 +596,25 @@ class RolUsuarioController extends Controller
         {
             $mes = substr($mes,1);
         }
-        //$user=$request->user();
-        $id_cli = $request->session()->get('id_cli_info');
-        $tercerizacion = Terceriza::where('id_cli', $id_cli)
-            ->where('anio',$anio)
-            ->where('mes',$mes)
-            ->first();
-        if($tercerizacion)
-        {
-            session(['fechainfo' => $fecha]);
-            return redirect()->to('/infoviewusuario/'. $id_cli);
+        if (session()->has('id_cli_info')) {
+            # code...
+            $id_cli = $request->session()->get('id_cli_info');
+            $tercerizacion = Terceriza::where('id_cli', $id_cli)
+                ->where('anio',$anio)
+                ->where('mes',$mes)
+                ->first();
+            if($tercerizacion)
+            {
+                session(['fechainfo' => $fecha]);
+                return redirect()->to('/infoviewusuario/'. $id_cli);
+            }
+            session()->flash('messaged', 'Este Período no tiene informes para mostrar');
+            return view('/dash.infoviewusuario', ['bandejas'=>$bandeja, 'emails'=>$mailcount]);
+	    }
+        else {
+            # code...
+            return redirect('/dashboard/');
         }
-        session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-        return view('/dash.infoviewusuario', ['bandejas'=>$bandeja, 'emails'=>$mailcount]);
-        //return redirect('/infoviewusuario/'. $id_cli)->with('error', 'Este Período no tiene informes para mostrar');
-
     }
 
     public function infoviewusuario($id)
@@ -808,12 +819,19 @@ class RolUsuarioController extends Controller
         {
             $mes = substr($mes,1);
         }
-        $id_cli = session('id_cli_info');
-        $sqldocter = "SELECT * from tipo_documentos t LEFT JOIN documentos d ON t.id=d.id_tipo_doc
-        LEFT JOIN documento_archivos da ON d.id_documento=da.id_documento
-        LEFT JOIN archivos a ON da.id_archivo=a.id
-        WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND t.id='$id_documento' AND d.mes='$mes' AND d.anio='$anio'";
-        $doctercerizadas = DB::select($sqldocter);
-        return view('/dash.doctercerview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'doctercerizadas'=>$doctercerizadas]);
+        if (session()->has('id_cli_info')) {
+            # code...
+            $id_cli = session('id_cli_info');
+            $sqldocter = "SELECT * from tipo_documentos t LEFT JOIN documentos d ON t.id=d.id_tipo_doc
+            LEFT JOIN documento_archivos da ON d.id_documento=da.id_documento
+            LEFT JOIN archivos a ON da.id_archivo=a.id
+            WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND t.id='$id_documento' AND d.mes='$mes' AND d.anio='$anio'";
+            $doctercerizadas = DB::select($sqldocter);
+            return view('/dash.doctercerview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'doctercerizadas'=>$doctercerizadas]);
+	    }
+        else {
+            # code...
+            return redirect('/dashboard/');
+        }
     }
 }

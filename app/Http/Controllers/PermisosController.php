@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Permiso;
 use App\Models\Permission;
+use App\Models\Security;
 use App\Models\User;
 use App\Models\Mensaje;
 use Illuminate\Support\Facades\Auth;
@@ -56,8 +57,24 @@ class PermisosController extends Controller
                 $ids->save();
             }
         }
-
         $usuario = User::find($usuario);
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'PERMISOS';
+        $email = ' Se han actualizado los permisos al Usuario. Email: '. $usuario->email .' - ';
+        $name = ' Nombre: '. $usuario->name .'';
+        $descrip = $email.''.$name.'';
+        Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+        ]);
         session()->flash('message', 'Se ha configurado Permisos al Usuario: '. $usuario->name);
         return redirect()->to('/adminusers');
     }

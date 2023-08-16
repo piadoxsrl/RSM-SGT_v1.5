@@ -51,7 +51,7 @@
                                     <tr>
 
                                         <th class="text-uppercase">Tipo Control </th>
-                                        <th class="text-uppercase">Visual </th>
+
                                         <th class="text-uppercase">Acciones </th>
                                     </tr>
                                 </thead>
@@ -61,7 +61,7 @@
                                             <tr>
 
                                                 <td>{{$tcontrol->tipo_control}}</td>
-                                                <td>{{$tcontrol->visual}}</td>
+
                                                 <td>
                                                     <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Control({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Control"></button>
                                                     <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Control"></button>
@@ -103,15 +103,7 @@
                             @enderror
                         </div>
                     </div>
-                    <div class="form-group row">
-                        <label for="orden" class="col-3">Orden:</label>
-                        <div class="col-9">
-                            <input type="text" id="orden" placeholder="99" readonly autocomplete="off" class="form-control" wire:model.lazy="orden">
-                            @error('orden')
-                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
+
                     <div class="form-group row">
                         <label for="visual" id="visual" class="col-3">Visual:</label>
                         <div class="col-9">

@@ -16,6 +16,7 @@ use App\Models\Empleado_empresa;
 use App\Models\Tipo_documento;
 use App\Models\Empresa_tipo_documento;
 use App\Models\Mensaje;
+use App\Models\Security;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
@@ -140,7 +141,22 @@ class DocumentoController extends Controller
             DB::table('archivos')
               ->where('id', $id)
               ->update(['revisado' => 1]);
-           session()->flash('message', 'Se ha verificado el fichero:'. $nombre->nombre_original);
+            session()->flash('message', 'Se ha verificado el fichero:'. $nombre->nombre_original);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'UPDATE';
+            $modulo = 'DOCUMENTOS';
+            $descrip = 'Se ha verificado el Documento '.$nombre->nombre_original;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
         }
         else {
             # code...
@@ -166,6 +182,21 @@ class DocumentoController extends Controller
             DB::table('archivos')
               ->where('id', $id)
               ->update(['revisado' => 1]);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'UPDATE';
+            $modulo = 'DOCUMENTOS';
+            $descrip = 'Se ha verificado el Documento '.$nombre->nombre_original;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
            session()->flash('message', 'Se ha verificado el fichero:'. $nombre->nombre_original);
         }
         else {
@@ -190,13 +221,27 @@ class DocumentoController extends Controller
         $file = $nombre->id.'.'.$nombre->extension;
         if (Storage::disk('public')->exists($file)) {
             # code...
-            //$pathSource = storage_path('app/public/'. $nombre->nombre_original);
-           // $pathDestination = storage_path('app/'. $nombre->nombre_original);
+
             DB::table('archivos')
               ->where('id', $id)
               ->update(['revisado' => 2]);
            // Storage::move($pathSource, $pathDestination);
            session()->flash('message', 'No se ha verificado el fichero:'. $nombre->nombre_original);
+           $date = Carbon::now();
+           $id_user = Auth::user()->id;
+           $fecha = $date->format('Y-m-d');
+           $hora = $date->format('h:i:s');
+           $oper = 'UPDATE';
+           $modulo = 'DOCUMENTOS';
+           $descrip = 'No se ha verificado el Documento '.$nombre->nombre_original;
+           Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+           ]);
         }
         else {
             # code...
@@ -219,12 +264,24 @@ class DocumentoController extends Controller
         $file = $nombre->id.'.'.$nombre->extension;
         if (Storage::disk('public')->exists($file)) {
             # code...
-            //$pathSource = storage_path('app/public/'. $nombre->nombre_original);
-           // $pathDestination = storage_path('app/'. $nombre->nombre_original);
             DB::table('archivos')
               ->where('id', $id)
               ->update(['revisado' => 2]);
-           // Storage::move($pathSource, $pathDestination);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'UPDATE';
+            $modulo = 'DOCUMENTOS';
+            $descrip = 'No se ha verificado el Documento '.$nombre->nombre_original;
+            Security::create( [
+                 'id_user' =>  $id_user,
+                 'fecha' => $fecha,
+                 'hora' => $hora,
+                 'operacion' => $oper,
+                 'modulo' => $modulo,
+                 'descrip' =>  $descrip,
+            ]);
            session()->flash('message', 'No se ha verificado el fichero:'. $nombre->nombre_original);
         }
         else {
@@ -254,6 +311,21 @@ class DocumentoController extends Controller
               ->update(['revisado' => 3]);
             Storage::disk('public')->delete($file);
             session()->flash('message', 'Se ha eliminado correctamente el fichero:'. $nombre->nombre_original);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'DELETE';
+            $modulo = 'DOCUMENTOS';
+            $descrip = 'Se ha eliminado el Documento '.$nombre->nombre_original;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
         }
         else {
             # code...
@@ -280,6 +352,21 @@ class DocumentoController extends Controller
               ->where('id', $id)
               ->update(['revisado' => 3]);
             Storage::disk('public')->delete($file);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'DELETE';
+            $modulo = 'DOCUMENTOS';
+            $descrip = 'Se ha eliminado el Documento '.$nombre->nombre_original;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
             session()->flash('message', 'Se ha eliminado correctamente el fichero:'. $nombre->nombre_original);
         }
         else {
@@ -475,7 +562,7 @@ class DocumentoController extends Controller
         {
             $mes = substr($mes,1);
         }
-        $sqlempter = "SELECT * FROM empresas e WHERE id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') ORDER BY razon";
+        $sqlempter = "SELECT * FROM empresas e WHERE e.id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') AND e.deleted_at IS NULL ORDER BY razon";
         $empresas = DB::select($sqlempter);
         $cliente = Empresa::find($id);
         $nom_cliente = $cliente->nombre;
@@ -533,35 +620,44 @@ class DocumentoController extends Controller
         {
             $mes = substr($mes,1);
         }
-        $id_cli = session()->get('id_cli_docum');
-        $cliente = Empresa::find($id_cli);
-        $nom_cliente = $cliente->razon;
-        $tercerizada = Empresat::find($id_ter);
-        $nom_ter = $tercerizada->razon;
+        if (session()->has('id_cli_docum')) {
+            # code...
+            $id_cli = session()->get('id_cli_docum');
+            $cliente = Empresa::find($id_cli);
+            $nom_cliente = $cliente->razon;
+            $tercerizada = Empresat::find($id_ter);
+            $nom_ter = $tercerizada->razon;
 
-        $sqldocum = "SELECT d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor
-        FROM tipo_documentos t
-        LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
-        AND d.id_cli='$id_cli'
-        AND d.id_ter='$id_ter'
-        AND d.mes='$mes' AND d.anio='$anio'
-        WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')";
-        $docum = DB::select($sqldocum);
-        $sqlarchivos = "SELECT d.id_documento, d.id_cli, d.id_ter, e.razon, e.fecha_bps, e.fecha_dgi, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor,
-        d.created_at, a.id as idarchivo, a.id_transaccion, a.nombre_original, a.extension
-        FROM tipo_documentos t
-        LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
-        JOIN documento_archivos da ON da.id_documento=d.id_documento
-        JOIN archivos a ON a.id=da.id_archivo
-        JOIN empresas e ON d.id_ter=e.id
-        AND d.id_cli='$id_cli'
-        AND d.id_ter='$id_ter'
-        AND d.mes='$mes' AND d.anio='$anio'
-        AND a.revisado='1'
-        WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')
-        GROUP BY d.id_tipo_doc";
-        $archivos = DB::select($sqlarchivos);
-        return view('/dash.tercdoc', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
+            $sqldocum = "SELECT d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor
+            FROM tipo_documentos t
+            LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
+            AND d.id_cli='$id_cli'
+            AND d.id_ter='$id_ter'
+            AND d.mes='$mes' AND d.anio='$anio'
+            WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')";
+            $docum = DB::select($sqldocum);
+            $sqlarchivos = "SELECT d.id_documento, d.id_cli, d.id_ter, e.razon, e.fecha_bps, e.fecha_dgi, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor,
+            d.created_at, a.id as idarchivo, a.id_transaccion, a.nombre_original, a.extension
+            FROM tipo_documentos t
+            LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
+            JOIN documento_archivos da ON da.id_documento=d.id_documento
+            JOIN archivos a ON a.id=da.id_archivo
+            JOIN empresas e ON d.id_ter=e.id
+            AND d.id_cli='$id_cli'
+            AND d.id_ter='$id_ter'
+            AND d.mes='$mes' AND d.anio='$anio'
+            AND a.revisado='1'
+            WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')
+            GROUP BY d.id_tipo_doc";
+            $archivos = DB::select($sqlarchivos);
+            return view('/dash.tercdoc', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
+
+
+	    }
+        else {
+            # code...
+            return redirect('/dashboard/');
+        }
     }
 
     public function archivoview($id_tipo_doc)
@@ -581,16 +677,23 @@ class DocumentoController extends Controller
         {
             $mes = substr($mes,1);
         }
-        $id_cli = session()->get('id_cli_docum');
-        $id_ter = session()->get('id_ter_docum');
-        $cliente = Empresa::find($id_cli);
-        $nom_cliente = $cliente->nombre;
-        $tercerizada = Empresat::find($id_ter);
-        $nom_ter = $tercerizada->nombre;
-        $sqlarchivos = "SELECT a.id, a.id_transaccion, a.nombre_original, a.extension FROM archivos a LEFT OUTER JOIN documento_archivos da ON a.id=da.id_archivo
-        LEFT OUTER JOIN documentos d ON da.id_documento=d.id_documento WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND d.anio='$anio' AND d.mes='$mes' AND d.id_tipo_doc='$id_tipo_doc' AND a.revisado='1'";
-        $archivos = DB::select($sqlarchivos);
-        return view('/dash.tercdocview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'archivos'=>$archivos]);
+        if (session()->has('id_cli_docum')) {
+            # code...
+            $id_cli = session()->get('id_cli_docum');
+            $id_ter = session()->get('id_ter_docum');
+            $cliente = Empresa::find($id_cli);
+            $nom_cliente = $cliente->nombre;
+            $tercerizada = Empresat::find($id_ter);
+            $nom_ter = $tercerizada->nombre;
+            $sqlarchivos = "SELECT a.id, a.id_transaccion, a.nombre_original, a.extension FROM archivos a LEFT OUTER JOIN documento_archivos da ON a.id=da.id_archivo
+            LEFT OUTER JOIN documentos d ON da.id_documento=d.id_documento WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND d.anio='$anio' AND d.mes='$mes' AND d.id_tipo_doc='$id_tipo_doc' AND a.revisado='1'";
+            $archivos = DB::select($sqlarchivos);
+            return view('/dash.tercdocview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'archivos'=>$archivos]);
+	    }
+        else {
+            # code...
+            return redirect('/dashboard/');
+        }
     }
 
     public function storeformdocument(Request $request)
@@ -626,7 +729,24 @@ class DocumentoController extends Controller
                 ->where('mes', $mes)
                 ->where('anio', $anio)
                 ->update(['valor' => $comentarios[$i]]);
+
         }
+        $empresa = Empresat::where('id', $id_ter)->first();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'DOCUMENTOS';
+        $descrip = 'Se han actualizado el Control de Documentos de la Empresa '.$empresa->razon;
+        Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+        ]);
         session()->flash('messagecont', 'Se ha introducido Notificaciones de Documentos');
         return redirect()->to('/tercdoc/'. $id_ter);
     }
@@ -700,7 +820,7 @@ class DocumentoController extends Controller
         }
         $accion = 1;
         $fechaanalisis = $anio.'-'.$mes.'-01';
-        //$fechaanalisis = '2023-03-01';
+
         $data = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")

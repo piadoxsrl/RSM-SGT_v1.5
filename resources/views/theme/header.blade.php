@@ -165,8 +165,8 @@
                             <i class="ti-user"></i> {{ __('Perfil') }}
                         </x-jet-dropdown-link>
                         <div class="dropdown-divider"></div>
-                        @if (Auth::user()->id == 476)
-                            <x-jet-dropdown-link style='color: black' href="/adiminsegur">
+                        @if (Auth::user()->role_id == 0)
+                            <x-jet-dropdown-link style='color: black' href="/adminsegur">
                                 <i class="ti-server"></i> {{ __('Seguridad Sistema') }}
                             </x-jet-dropdown-link>
                         @endif

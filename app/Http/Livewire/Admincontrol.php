@@ -5,6 +5,7 @@ namespace App\Http\Livewire;
 use Livewire\Component;
 use App\Models\User;
 use App\Models\Tipo_control;
+use App\Models\Security;
 use App\Models\Control_empleado;
 use App\Models\Empresa_tipo_control;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +21,6 @@ class Admincontrol extends Component
 
     protected $rules = [
         'tipo_control' => 'required|min:3|max:200|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'orden' => 'required|regex:/^[0-9]+$/u',
         'visual' => 'required',
     ];
 
@@ -37,7 +37,6 @@ class Admincontrol extends Component
     public function cleanVars()
     {
         $this->tipo_control = null;
-        $this->orden = null;
         $this->visual = null;
     }
 
@@ -55,7 +54,6 @@ class Admincontrol extends Component
         ];
         $this->validateOnly($fields, [
             'tipo_control' => 'required|min:3|max:200|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'orden' => 'required|regex:/^[0-9]+$/u',
             'visual' => 'required',
         ], $message);
     }
@@ -89,24 +87,29 @@ class Admincontrol extends Component
     {
         $data = [
             $this->tipo_control,
-            $this->orden,
             $this->visual
         ];
         $this->validate($this->rules, $this->message, $data);
         //Registrar datos de tipo de control
         Tipo_control::create( [
             'tipo_control' =>  $this->tipo_control,
-            'orden' =>  $this->orden,
             'visual' => $this->visual,
         ]);
-        //LOG DE SISTEMA
-        /*$name = 'AdminClientes';
-        $descrip = auth()->user()->name.' ha creado el Cliente '.$this->name.', Dirección - '.$this->direccion.', Teléfono - '.$this->telefono.', Representante - '.$this->representante;
-        $datoact = '';
-        $datoupd = '';
-        $oper = 'INSERTAR DATOS';
-        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-        //
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'REGISTRAR';
+        $modulo = 'CONTROLES';
+        $descrip = 'Registrado Tipo de Control: '. $this->tipo_control;
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         session()->flash('message', 'Nuevo Tipo de Control ha sido registrado correctamente !!!');
         //Limpiar
         $this->cleanVars();
@@ -143,6 +146,13 @@ class Admincontrol extends Component
     public function editTipo_ControlData()
     {
         $control = Tipo_control::where('id', $this->edit_tipo_control_id)->first();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'CONTROLES';
+        $descrip = 'Se ha actualizado Tipo de Control: '. $control->tipo_control.' -> '.$this->tipo_control;
         if ($control->tipo_control === $this->tipo_control) {
             # code...
             if ($control->orden === $this->orden) {
@@ -154,14 +164,7 @@ class Admincontrol extends Component
                 }
                 else {
                     # code...
-                    //LOG DE SISTEMA - ESTADO DIFF
-                    /*$name = 'AdminUser';
-                    $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                    $datoact = 'Estado - '.$estadoaa;
-                    $datoupd = 'Estado - '.$estadoa;
-                    $oper = 'ACTUALIZAR DATOS';
-                    $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                    //
+
                     $this->validate($this->rules, $this->message);
                     $control->visual = $this->visual;
                     session()->flash('message', 'Se ha actualizado correctamente la Visual del Tipo de Control !!!');
@@ -171,28 +174,14 @@ class Admincontrol extends Component
                 # code...
                 if ($control->visual === $this->visual) {
                     # code...
-                     //LOG DE SISTEMA - ESTADO DIFF
-                    /*$name = 'AdminUser';
-                    $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                    $datoact = 'Estado - '.$estadoaa;
-                    $datoupd = 'Estado - '.$estadoa;
-                    $oper = 'ACTUALIZAR DATOS';
-                    $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                    //
+
                     $this->validate($this->rules, $this->message);
                     $control->orden = $this->orden;
                     session()->flash('message', 'Se ha actualizado correctamente la Orden del Tipo de Control !!!');
                 }
                 else {
                     # code...
-                     //LOG DE SISTEMA - ESTADO DIFF
-                    /*$name = 'AdminUser';
-                    $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                    $datoact = 'Estado - '.$estadoaa;
-                    $datoupd = 'Estado - '.$estadoa;
-                    $oper = 'ACTUALIZAR DATOS';
-                    $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                    //
+
                     $this->validate($this->rules, $this->message);
                     $control->orden = $this->orden;
                     $control->visual = $this->visual;
@@ -207,28 +196,14 @@ class Admincontrol extends Component
                 if ($control->visual === $this->visual) {
                     # code...
                     # code...
-                    //LOG DE SISTEMA - ESTADO DIFF
-                    /*$name = 'AdminUser';
-                    $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                    $datoact = 'Estado - '.$estadoaa;
-                    $datoupd = 'Estado - '.$estadoa;
-                    $oper = 'ACTUALIZAR DATOS';
-                    $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                    //
+
                     $this->validate($this->rules, $this->message);
                     $control->tipo_control = $this->tipo_control;
                     session()->flash('message', 'Se ha actualizado correctamente la Nombre del Tipo de Control !!!');
                 }
                 else {
                     # code...
-                    //LOG DE SISTEMA - ESTADO DIFF
-                    /*$name = 'AdminUser';
-                    $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                    $datoact = 'Estado - '.$estadoaa;
-                    $datoupd = 'Estado - '.$estadoa;
-                    $oper = 'ACTUALIZAR DATOS';
-                    $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                    //
+
                     $this->validate($this->rules, $this->message);
                     $control->visual = $this->visual;
                     $control->tipo_control = $this->tipo_control;
@@ -238,14 +213,7 @@ class Admincontrol extends Component
             else{
                 if ($control->visual === $this->visual) {
                     # code...
-                    //LOG DE SISTEMA - ESTADO DIFF
-                    /*$name = 'AdminUser';
-                    $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                    $datoact = 'Estado - '.$estadoaa;
-                    $datoupd = 'Estado - '.$estadoa;
-                    $oper = 'ACTUALIZAR DATOS';
-                    $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                    //
+
                     $this->validate($this->rules, $this->message);
                     $control->orden = $this->orden;
                     $control->tipo_control = $this->tipo_control;
@@ -253,14 +221,7 @@ class Admincontrol extends Component
                 }
                 else {
                     # code...
-                    //LOG DE SISTEMA - ESTADO DIFF
-                    /*$name = 'AdminUser';
-                    $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                    $datoact = 'Estado - '.$estadoaa;
-                    $datoupd = 'Estado - '.$estadoa;
-                    $oper = 'ACTUALIZAR DATOS';
-                    $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                    //
+
                     $this->validate($this->rules, $this->message);
                     $control->orden = $this->orden;
                     $control->visual = $this->visual;
@@ -271,6 +232,14 @@ class Admincontrol extends Component
         }
         //Adicionar datos de Tipo de Control
         $control->save();
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         f:
         //Limpiar
         $this->resetInputs();
@@ -318,20 +287,23 @@ class Admincontrol extends Component
         else{
 
             $control->delete();
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'DELETE';
+            $modulo = 'CONTROLES';
+            $descrip = 'Se ha borrado Tipo de Control: '. $control->tipo_control;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
             session()->flash('message', 'Tipo de Control Borrado Correctamente.');
         }
-           /*
-           //LOG DE SISTEMA
-           $name = 'AdminUser';
-           $descrip = auth()->user()->name.' ha borrado el usuario '.$usuario->name.' con id de usuario '.$usuario->id;
-           $datoact = '';
-           $datoupd = '';
-           $oper = 'BORRAR DATOS';
-           $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);
-           //
-           */
-
-
         $this->dispatchBrowserEvent('close-modal_tipo_control');
         $this->tipo_control_delete_id = '';
         return redirect()->to('/admcontrol');

@@ -4,6 +4,7 @@ namespace App\Http\Livewire;
 
 use App\Models\Permiso;
 use App\Models\Permission;
+use App\Models\Security;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
@@ -91,14 +92,21 @@ class Permisos extends Component
             'permiso' => mb_strtoupper($this->permiso),
             'descrip' => mb_strtoupper($this->descrip),
         ]);
-        //LOG DE SISTEMA
-        /*$name = 'AdminClientes';
-        $descrip = auth()->user()->name.' ha creado el Cliente '.$this->name.', Dirección - '.$this->direccion.', Teléfono - '.$this->telefono.', Representante - '.$this->representante;
-        $datoact = '';
-        $datoupd = '';
-        $oper = 'INSERTAR DATOS';
-        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-        //
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'REGISTRAR';
+        $modulo = 'PERMISOS';
+        $descrip = 'Se ha creado el Permiso: '. mb_strtoupper($this->permiso) .'';
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         session()->flash('message', 'Nuevo Permiso ha sido registrado correctamente !!!');
         //Limpiar
         $this->cleanVars();
@@ -134,6 +142,14 @@ class Permisos extends Component
     public function editPermisoData()
     {
         $permiso = Permission::where('id', $this->edit_permiso_id)->first();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'PERMISOS';
+        $descrip = 'ACTUALIZADO Permiso: '. $permiso->permiso .' -> '.$this->permiso.' - Descripción: '. $permiso->descrip .' -> '.$this->descrip.'';
+
         if ($permiso->permiso === $this->permiso) {
             # code...
             if ($permiso->descrip === $this->descrip) {
@@ -143,14 +159,7 @@ class Permisos extends Component
             }
             else {
                 # code...
-                //LOG DE SISTEMA - ESTADO DIFF
-                /*$name = 'AdminUser';
-                $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                $datoact = 'Estado - '.$estadoaa;
-                $datoupd = 'Estado - '.$estadoa;
-                $oper = 'ACTUALIZAR DATOS';
-                $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                //
+
                 $this->validate($this->rules, $this->message);
                 $permiso->descrip = mb_strtoupper($this->descrip);
                 session()->flash('message', 'Se ha actualizado correctamente la Descripción del Permiso!!!');
@@ -160,28 +169,14 @@ class Permisos extends Component
             # code...
             if ($permiso->descrip === $this->descrip) {
                 # code...
-               //LOG DE SISTEMA - ESTADO DIFF
-                /*$name = 'AdminUser';
-                $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                $datoact = 'Estado - '.$estadoaa;
-                $datoupd = 'Estado - '.$estadoa;
-                $oper = 'ACTUALIZAR DATOS';
-                $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                //
+
                 $this->validate($this->rules, $this->message);
                 $permiso->permiso = mb_strtoupper($this->permiso);
                 session()->flash('message', 'Se ha actualizado correctamente el Nombre del Permiso !!!');
             }
             else {
                 # code...
-                //LOG DE SISTEMA - ESTADO DIFF
-                /*$name = 'AdminUser';
-                $descrip = auth()->user()->name.' ha actualizado el usuario '.$usuario->name.', Estado - '.$estadoa;
-                $datoact = 'Estado - '.$estadoaa;
-                $datoupd = 'Estado - '.$estadoa;
-                $oper = 'ACTUALIZAR DATOS';
-                $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
-                //
+
                 $permiso->descrip = mb_strtoupper($this->descrip);
                 $permiso->permiso = mb_strtoupper($this->permiso);
                 $this->validate($this->rules, $this->message);
@@ -190,6 +185,14 @@ class Permisos extends Component
         }
         //Adicionar datos de Permisos
         $permiso->save();
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         f:
         //Limpiar
         $this->resetInputs();
@@ -227,7 +230,14 @@ class Permisos extends Component
     public function delete()
     {
         $permiso = Permission::where('id', $this->permiso_delete_id)->first();
-        $permisoact = Permiso::where('id', $permiso->permiso)->first();
+        $permisoact = Permiso::where('permiso', $permiso->permiso)->first();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'DELETE';
+        $modulo = 'PERMISOS';
+        $descrip = 'Se ha borrado Permiso: '. $permiso->permiso .'';
         if (isset($permisoact)) {
             # code...
             session()->flash('messaged', 'Existen Permisos activos, no puede borrarse. !!!');
@@ -235,20 +245,16 @@ class Permisos extends Component
         }
         else{
             $permiso->delete();
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
             session()->flash('message', 'Permiso Borrado Correctamente.');
         }
-           /*
-           //LOG DE SISTEMA
-           $name = 'AdminUser';
-           $descrip = auth()->user()->name.' ha borrado el usuario '.$usuario->name.' con id de usuario '.$usuario->id;
-           $datoact = '';
-           $datoupd = '';
-           $oper = 'BORRAR DATOS';
-           $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);
-           //
-           */
-
-
         $this->dispatchBrowserEvent('close-modal_permiso');
         $this->permiso_delete_id = '';
         return redirect()->to('/permisos');
@@ -261,19 +267,4 @@ class Permisos extends Component
         $this->dispatchBrowserEvent('close-modal_permiso');
         return redirect()->to('/permisos');
     }
-    //
-
-    //LOG SISTEMA
-    public function logSystem($name, $descrip, $datoact, $datoupd, $oper)
-    {
-       /* Logsystem::create( [
-            'name' =>  $name,
-            'descrip' =>  $descrip,
-            'datoact' => $datoact,
-            'datoupd' => $datoupd,
-            'oper' =>$oper,
-            'id_usuario' => auth()->user()->id,
-        ]);  */
-    }
-    //
 }

@@ -25,13 +25,13 @@ class RolClienteController extends Controller
             if (Auth::user()->role_id == 2) {
                 # code...
                 $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
                 $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
+                    ->where('estado', '=', '1')
+                    ->count();
                 if (session()->has('fechainfocli')) {
                     # code...
                     session()->forget('fechainfocli');
@@ -70,13 +70,13 @@ class RolClienteController extends Controller
             if (Auth::user()->role_id == 2) {
                 # code...
                 $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
                 $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
+                    ->where('estado', '=', '1')
+                    ->count();
                 if (session()->has('fechainfocli')) {
                     # code...
                     session()->forget('fechainfocli');
@@ -136,7 +136,6 @@ class RolClienteController extends Controller
         session(['tipo' => $tipo]);
         session(['idempresa' => $idempresa]);
         return redirect()->to('/empleadoscli');
-
     }
 
     //Bandeja de Entrada
@@ -534,7 +533,7 @@ class RolClienteController extends Controller
         {
             $mes = substr($mes,1);
         }
-        //$user=$request->user();
+
         $id_cli = Auth::user()->id_empresa;
         $tercerizacion = Terceriza::where('id_cli', $id_cli)
             ->where('anio',$anio)

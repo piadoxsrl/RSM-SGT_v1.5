@@ -10,6 +10,7 @@ use App\Models\Empleado_empresa;
 use App\Models\Empleado_standby;
 use App\Models\Empresat;
 use App\Models\Empresa;
+use App\Models\Security;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
@@ -258,20 +259,27 @@ class Adminempleados extends Component
                 'fecha' => $this->fecha_ingreso,
                 'accion' => '-1',
             ]);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'REGISTRAR';
+            $modulo = 'EMPLEADOS';
+            $descrip = 'Se ha creado el Empleado: '. mb_strtoupper($this->nombre) .' '. mb_strtoupper($this->apellido) .'';
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
             session()->flash('message', 'Nuevo Empleado ha sido registrado correctamente !!!');
         }
         else {
             # code...
             session()->flash('messaged', 'Este Empleado ya trabaja en la Empresa '. $empresacliente->nombre);
         }
-
-        //LOG DE SISTEMA
-        /*$name = 'AdminClientes';
-        $descrip = auth()->user()->name.' ha creado el Cliente '.$this->name.', Dirección - '.$this->direccion.', Teléfono - '.$this->telefono.', Representante - '.$this->representante;
-        $datoact = '';
-        $datoupd = '';
-        $oper = 'INSERTAR DATOS';
-        $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);*/
 
         //Limpiar
         $this->cleanVars();
@@ -327,12 +335,39 @@ class Adminempleados extends Component
         $empleado = Empleado::where('id', $this->edit_empleado_id)->first();
         $id_cli =  session()->get('id_cli');
         $id_ter =  session()->get('id_ter');
+
+        $empleado_emp = Empleado_empresa::where('id_empl', $this->edit_empleado_id)
+                ->first();
+        $empresater = Empresat::where('id', $empleado_emp->id_ter)->first();
+        $empresatera = Empresat::where('id', $this->id_empresa)->first();
+        $empleadostb = Empleado_standby::where('id_empl', $this->edit_empleado_id)
+                ->where('id_cli', $id_cli)
+                ->where('id_ter', $id_ter)
+                ->first();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'EMPLEADOS';
+        $ci = 'ACTUALIZADO, C.I.: '. $empleado->ci .' -> '. $this->ci .' - ';
+        $nombre = ' Nombre: '.  mb_strtoupper($empleado->nombre) .' -> '.  mb_strtoupper($this->nombre) .' - ';
+        $apellidos = ' Apellidos: '.  mb_strtoupper($empleado->apellido) .' -> '.  mb_strtoupper($this->apellido) .' - ';
+        $cargo = ' Cargo: '.  mb_strtoupper($empleado_emp->cargo) .' -> '.  mb_strtoupper($this->cargo) .' - ';
+        $laudo = ' Laudo: '. $empleado->sug_laudo .' -> '. $this->sug_laudo .' - ';
+        $csalud = ' C. Salud: '. $empleado->sug_carne_salud .' -> '. $empleado->sug_carne_salud .' - ';
+        $cconducir = ' C. Conducir: '. $empleado->sug_lic_conducir .' -> '. $this->sug_lic_conducir .' - ';
+        $empresa = ' Empresa: '. $empresater->razon .' -> '. $empresatera->razon .' - ';
+        $fechain = ' Fecha Ingreso: '. $empleado_emp->ingreso .' -> '. $this->fecha_ingreso .' - ';
+        $fechaeg = ' Fecha Egreso: '. $empleado_emp->egreso .' -> '. $this->fecha_egreso .'';
+        $descrip = $ci.''.$nombre.' '.$apellidos.''.$cargo.''.$laudo.''.$csalud.''.$cconducir.''.$empresa.''.$fechain.''.$fechaeg.'';
+
         if ($empleado->ci === $this->ci) {
             # code...
             $this->validate($this->rulesci, $this->message);
             $empleado->ci = $this->ci;
-            $empleado->nombre = $this->nombre;
-            $empleado->apellido = $this->apellido;
+            $empleado->nombre =  mb_strtoupper($this->nombre);
+            $empleado->apellido =  mb_strtoupper($this->apellido);
             $empleado->sug_laudo = $this->sug_laudo;
             $empleado->sug_carne_salud = $this->sug_carne_salud;
             $empleado->sug_lic_conducir = $this->sug_lic_conducir;
@@ -341,8 +376,8 @@ class Adminempleados extends Component
             # code...
             $this->validate($this->rules, $this->message);
             $empleado->ci = $this->ci;
-            $empleado->nombre = $this->nombre;
-            $empleado->apellido = $this->apellido;
+            $empleado->nombre =  mb_strtoupper($this->nombre);
+            $empleado->apellido =  mb_strtoupper($this->apellido);
             $empleado->sug_laudo = $this->sug_laudo;
             $empleado->sug_carne_salud = $this->sug_carne_salud;
             $empleado->sug_lic_conducir = $this->sug_lic_conducir;
@@ -350,22 +385,20 @@ class Adminempleados extends Component
 
         if ($id_ter === $this->id_empresa) {
             # code...
-            //$empleado_emp = Empleado_empresa::where('id_empl', $this->edit_empleado_id)->first();
             $empleado_emp = Empleado_empresa::where('id_empl', $this->edit_empleado_id)
-            ->where('id_cli', $id_cli)
-            ->where('id_ter', $this->id_empresa)
-            ->first();
-            $empleado_emp->cargo = $this->cargo;
+                ->where('id_cli', $id_cli)
+                ->where('id_ter', $this->id_empresa)
+                ->first();
+            $empleado_emp->cargo =  mb_strtoupper($this->cargo);
             $empleado_emp->ingreso = $this->fecha_ingreso;
             $empleado_emp->egreso = $this->fecha_egreso;
             $empleado_emp->id_ter = $this->id_empresa;
             $empresacliente = Empresat::where('id', $this->id_empresa)->first();
             $empleado_emp->id_cli = $empresacliente->id_cli;
-            //$empleadostb = Empleado_standby::where('id_empl', $this->edit_empleado_id)->first();
             $empleadostb = Empleado_standby::where('id_empl', $this->edit_empleado_id)
-            ->where('id_cli', $id_cli)
-            ->where('id_ter', $this->id_empresa)
-            ->first();
+                ->where('id_cli', $id_cli)
+                ->where('id_ter', $this->id_empresa)
+                ->first();
             $empleadostb->id_cli = $empresacliente->id_cli;
             $empleadostb->id_ter = $this->id_empresa;
             $empleadostb->ingreso = $this->fecha_ingreso;
@@ -373,6 +406,14 @@ class Adminempleados extends Component
             $empleado->save();
             $empleado_emp->save();
             $empleadostb->save();
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
             session()->flash('message', '1 - Se ha actualizado correctamente datos del Empleado!!!');
         }
         else {
@@ -387,7 +428,7 @@ class Adminempleados extends Component
                     ->where('id_cli', $id_cli)
                     ->where('id_ter', $id_ter)
                     ->first();
-                $empleado_emp->cargo = $this->cargo;
+                $empleado_emp->cargo =  mb_strtoupper($this->cargo);
                 $empleado_emp->ingreso = $this->fecha_ingreso;
                 $empleado_emp->egreso = $this->fecha_egreso;
                 $empleado_emp->id_ter = $this->id_empresa;
@@ -404,6 +445,14 @@ class Adminempleados extends Component
                 $empleado->save();
                 $empleado_emp->save();
                 $empleadostb->save();
+                Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+                ]);
                 session()->flash('message', '2 - Se ha actualizado correctamente datos del Empleado!!!');
             }
             else {
@@ -465,20 +514,24 @@ class Adminempleados extends Component
         }
         else{
             $empleado->delete();
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'DELETE';
+            $modulo = 'EMPLEADOS';
+            $descrip = 'Se ha borrado Empleado: '. $empleado->nombre .' '. $empleado->apellido .'';
+
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
             session()->flash('message', 'Empleado Borrado Correctamente.');
         }
-           /*
-           //LOG DE SISTEMA
-           $name = 'AdminUser';
-           $descrip = auth()->user()->name.' ha borrado el usuario '.$usuario->name.' con id de usuario '.$usuario->id;
-           $datoact = '';
-           $datoupd = '';
-           $oper = 'BORRAR DATOS';
-           $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);
-           //
-           */
-
-
         $this->dispatchBrowserEvent('close-modal_empleado');
         $this->empleado_delete_id = '';
         return redirect()->to('/admempleados');
@@ -504,18 +557,23 @@ class Adminempleados extends Component
         $empleado = Empleado::withTrashed()
             ->where('id', $this->empleado_restaurar_id)->first();
 
-           $empleado->restore();
-           /*
-           //LOG DE SISTEMA
-           $name = 'AdminUser';
-           $descrip = auth()->user()->name.' ha borrado el usuario '.$usuario->name.' con id de usuario '.$usuario->id;
-           $datoact = '';
-           $datoupd = '';
-           $oper = 'BORRAR DATOS';
-           $this->logSystem($name, $descrip, $datoact, $datoupd, $oper);
-           //
-           */
-           session()->flash('message', 'Empleado Restaurado Correctamente.');
+        $empleado->restore();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'DELETE';
+        $modulo = 'EMPLEADOS';
+        $descrip = 'Se ha restaurado Empresa: '. $empleado->nombre .' '. $empleado->apellido .'';
+        Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+        session()->flash('message', 'Empleado Restaurado Correctamente.');
 
         $this->dispatchBrowserEvent('close-modal_empleado');
         $this->empleado_restaurar_id = '';
