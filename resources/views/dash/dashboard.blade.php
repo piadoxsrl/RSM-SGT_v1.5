@@ -510,13 +510,20 @@
     <!-- Info box -->
     <!-- ============================================================== -->
     <div class="row g-0">
-
+        @if (session()->has('message'))
+        <div class="text-center alert alert-success">{{ session('message') }}</div>
+    @endif
+    @if (session()->has('messaged'))
+        <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+    @endif
         <div class="col-lg-3 col-md-6">
             <div class="border card">
+
                 <div class="card-body">
                 <div class="row">
                     <div class="col-md-12">
                     <div class="d-flex no-block align-items-center">
+
                         <div>
                         <h3><i class="icon-people"></i></h3>
                         <p class="text-muted">EMPLEADOS</p>

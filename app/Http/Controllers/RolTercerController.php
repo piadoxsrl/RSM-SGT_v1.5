@@ -64,32 +64,40 @@ class RolTercerController extends Controller
                 session(['hoy' => $hoy]);
                 $id_ter=$request->user()->id_empresa;
                 $tercerizacion = Terceriza::where('id_ter', $id_ter)->first();
-                $empresa = Empresa::find($tercerizacion->id_cli);
-                $id= $empresa->id;
-                $checkList = [];
-                if($request->session()->get('fecha'))
-                {
-                    $fecha = $request->session()->get('fecha');
-                    $anio = substr($fecha,3);
-                    $mes = substr($fecha,0,2);
-                    if(substr($mes,0,1)==0)
+                if (is_null($tercerizacion)) {
+                    # code...
+                    session()->flash('messaged', 'No se ha activado ningún Período de Control.');
+                    return redirect()->to('/dashboard');
+                }
+                else{
+                    $empresa = Empresa::find($tercerizacion->id_cli);
+                    $id= $empresa->id;
+                    $checkList = [];
+                    if($request->session()->get('fecha'))
                     {
-                        $mes = substr($mes,1);
+                        $fecha = $request->session()->get('fecha');
+                        $anio = substr($fecha,3);
+                        $mes = substr($fecha,0,2);
+                        if(substr($mes,0,1)==0)
+                        {
+                            $mes = substr($mes,1);
+                        }
+                        $sqlcon="SELECT DISTINCT d.id_tipo_doc as tipo_id, t.tipo_documento, d.id_ter FROM tipo_documentos t
+                        LEFT JOIN documentos d ON t.id=d.id_tipo_doc
+                        AND d.id_cli='$id' AND d.id_ter='$id_ter' AND d.mes='$mes' AND anio='$anio'
+                        JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
+                        AND et.id ='$id' order by t.id ASC";
+                        $checkList = DB::select($sqlcon);
                     }
-                    $sqlcon="SELECT DISTINCT d.id_tipo_doc as tipo_id, t.tipo_documento, d.id_ter FROM tipo_documentos t
-                    LEFT JOIN documentos d ON t.id=d.id_tipo_doc
-                    AND d.id_cli='$id' AND d.id_ter='$id_ter' AND d.mes='$mes' AND anio='$anio'
+
+                    $sqldoc ="SELECT t.id as id, t.tipo_documento as documento FROM tipo_documentos t
                     JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
                     AND et.id ='$id' order by t.id ASC";
-                    $checkList = DB::select($sqlcon);
+                    $tipos = DB::select($sqldoc);
+
+                    return view('/dash.upload',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tipo_docs'=>$tipos, 'check_list'=>$checkList]);
                 }
 
-                $sqldoc ="SELECT t.id as id, t.tipo_documento as documento FROM tipo_documentos t
-                JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
-                AND et.id ='$id' order by t.id ASC";
-                $tipos = DB::select($sqldoc);
-
-                return view('/dash.upload',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tipo_docs'=>$tipos, 'check_list'=>$checkList]);
             }
             else {
                 # code...

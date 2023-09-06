@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\Security;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
 
@@ -6257,6 +6258,8 @@ class Adminempresas extends Component
     {
         $empresa = Empresa::where('id', $this->empresa_delete_id)->first();
         $tercerizact = Empresat::where('id_cli', $this->empresa_delete_id)->first();
+        //$deleted = DB::table('users')->where('votes', '>', 100)->delete();
+        User::where('id_empresa', $this->empresa_delete_id)->delete();
         $date = Carbon::now();
         $id_user = Auth::user()->id;
         $fecha = $date->format('Y-m-d');

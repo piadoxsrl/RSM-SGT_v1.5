@@ -114,13 +114,18 @@ class Adminusers extends Component
                 $empresas = Empresa::all();
                 $empresats = Empresa::all()->where('tipo', 1);
                 $empresacs = Empresa::all()->where('tipo', 0);
-                $data = User::withTrashed()
+                $data = User::join("roles", "roles.id", "=", "users.role_id")
+                    ->join('empresas', 'empresas.id', '=', 'users.id_empresa')
+                    ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                    ->orderby('users.id')
+                    ->get();
+                $data1 = User::onlyTrashed()
                     ->join("roles", "roles.id", "=", "users.role_id")
                     ->join('empresas', 'empresas.id', '=', 'users.id_empresa')
                     ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
                     ->orderby('users.id')
                     ->get();
-                return view('livewire.adminusers', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'usuarios'=>$data, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');
+                return view('livewire.adminusers', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'usuarios'=>$data, 'usuariosr'=>$data1, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');
             }
             else {
                 # code...
@@ -208,8 +213,8 @@ class Adminusers extends Component
             $modulo = 'USUARIOS';
             $email = 'ACTUALIZADO, Email: '. $usuario->email .' -> '. $this->email .' - ';
             $name = ' Nombre: '. $usuario->name .' -> '. $this->name .' - ';
-            $empresaA = Empresa::where('id', $usuario->id_empresa)->first();
-            $empresaD = Empresa::where('id', $this->id_empresa)->first();
+            $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
+            $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
             $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
             $roleA = Role::where('id', $usuario->role_id)->first();
             $roleD = Role::where('id', $this->role_id)->first();
@@ -247,8 +252,8 @@ class Adminusers extends Component
             $modulo = 'USUARIOS';
             $email = 'ACTUALIZADO, Email: '. $usuario->email .' -> '. $this->email .' - ';
             $name = ' Nombre: '. $usuario->name .' -> '. $this->name .' - ';
-            $empresaA = Empresa::where('id', $usuario->id_empresa)->first();
-            $empresaD = Empresa::where('id', $this->id_empresa)->first();
+            $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
+            $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
             $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
             $roleA = Role::where('id', $usuario->role_id)->first();
             $roleD = Role::where('id', $this->role_id)->first();
@@ -1126,29 +1131,41 @@ class Adminusers extends Component
     {
         $usuario = User::withTrashed()
             ->where('id', $this->usuario_restaurar_id)->first();
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'RESTAURAR';
-        $modulo = 'USUARIOS';
-        $email = 'Se ha restaurado el usuario: '. $usuario->email .' - ';
-        $name = ' Nombre: '. $usuario->name .'';
-        $descrip = $email.''.$name.'';
-        Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-        ]);
-        $usuario->restore();
-        session()->flash('message', 'Usuario Restaurado Correctamente.');
+        $comempresa = Empresa::find($usuario->id_empresa);
+        if (is_null($comempresa)) {
+            # code...
+            session()->flash('messaged', 'Debe restaurar la Empresa a la que pertenece.');
+            $this->dispatchBrowserEvent('close-modal_usuario');
+            $this->usuario_incluir_id = '';
+            return redirect()->to('/adminusers');
+        }
+        else{
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'RESTAURAR';
+            $modulo = 'USUARIOS';
+            $email = 'Se ha restaurado el usuario: '. $usuario->email .' - ';
+            $name = ' Nombre: '. $usuario->name .'';
+            $descrip = $email.''.$name.'';
+            Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+            ]);
+            $usuario->restore();
+            session()->flash('message', 'Usuario Restaurado Correctamente.');
 
-        $this->dispatchBrowserEvent('close-modal_usuario');
-        $this->usuario_incluir_id = '';
-        return redirect()->to('/adminusers');
+            $this->dispatchBrowserEvent('close-modal_usuario');
+            $this->usuario_incluir_id = '';
+            return redirect()->to('/adminusers');
+
+        }
+
     }
 
     public function canceli()

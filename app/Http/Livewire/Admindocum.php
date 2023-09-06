@@ -202,7 +202,7 @@ class Admindocum extends Component
         $documentoact = Empresa_tipo_documento::where('id_tipo_doc', $documento->id)->first();
         if (isset($documentoact)) {
             # code...
-            session()->flash('messaged', 'Tipo de Control activos, no puede borrarse. !!!');
+            session()->flash('messaged', 'Tipo de Documento activo, no puede borrarse. !!!');
         }
         else{
             $documento->delete();
@@ -221,7 +221,7 @@ class Admindocum extends Component
                 'modulo' => $modulo,
                 'descrip' =>  $descrip,
             ]);
-            session()->flash('message', 'Tipo de Control Borrado Correctamente.');
+            session()->flash('message', 'Tipo de Documento Borrado Correctamente.');
         }
 
 

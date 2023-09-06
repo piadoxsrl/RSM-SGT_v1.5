@@ -195,15 +195,12 @@ class Admincontrol extends Component
                 # code...
                 if ($control->visual === $this->visual) {
                     # code...
-                    # code...
-
                     $this->validate($this->rules, $this->message);
                     $control->tipo_control = $this->tipo_control;
                     session()->flash('message', 'Se ha actualizado correctamente la Nombre del Tipo de Control !!!');
                 }
                 else {
                     # code...
-
                     $this->validate($this->rules, $this->message);
                     $control->visual = $this->visual;
                     $control->tipo_control = $this->tipo_control;
@@ -213,7 +210,6 @@ class Admincontrol extends Component
             else{
                 if ($control->visual === $this->visual) {
                     # code...
-
                     $this->validate($this->rules, $this->message);
                     $control->orden = $this->orden;
                     $control->tipo_control = $this->tipo_control;
@@ -221,7 +217,6 @@ class Admincontrol extends Component
                 }
                 else {
                     # code...
-
                     $this->validate($this->rules, $this->message);
                     $control->orden = $this->orden;
                     $control->visual = $this->visual;
@@ -282,7 +277,7 @@ class Admincontrol extends Component
         $controlEact = Empresa_tipo_control::where('id_tipo_control', $control->id)->first();
         if (isset($controlact) || isset($controlEact)) {
             # code...
-            session()->flash('messaged', 'Tipo de Control activos, no puede borrarse. !!!');
+            session()->flash('messaged', 'Tipo de Control activo, no puede borrarse. !!!');
         }
         else{
 
@@ -317,17 +312,4 @@ class Admincontrol extends Component
         return redirect()->to('/admcontrol');
     }
     //
-
-    //LOG SISTEMA
-    public function logSystem($name, $descrip, $datoact, $datoupd, $oper)
-    {
-       /* Logsystem::create( [
-            'name' =>  $name,
-            'descrip' =>  $descrip,
-            'datoact' => $datoact,
-            'datoupd' => $datoupd,
-            'oper' =>$oper,
-            'id_usuario' => auth()->user()->id,
-        ]);  */
-    }
 }

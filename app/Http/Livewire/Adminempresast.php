@@ -5,6 +5,9 @@ namespace App\Http\Livewire;
 use Livewire\Component;
 use App\Models\Empresat;
 use App\Models\Empresa;
+use App\Models\User;
+use App\Models\Empleado_empresa;
+use App\Models\Empleado_standby;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
@@ -420,8 +423,8 @@ class Adminempresast extends Component
             $estado = '0';
             $estadoa = 'INACTIVO';
         }
-        $empresacli = Empresa::where('id', $empresa->id_cli)->first();
-        $empresaclia = Empresa::where('id', $this->id_empresa)->first();
+        $empresacli = Empresa::withTrashed()->where('id', $empresa->id_cli)->first();
+        $empresaclia = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
         $date = Carbon::now();
         $id_user = Auth::user()->id;
         $fecha = $date->format('Y-m-d');
@@ -572,6 +575,10 @@ class Adminempresast extends Component
             'modulo' => $modulo,
             'descrip' =>  $descrip,
         ]);
+        Empleado_empresa::where('id_ter', $this->edit_empresat_id)
+            ->update(['id_cli' => $this->id_empresa]);
+        Empleado_standby::where('id_ter', $this->edit_empresat_id)
+            ->update(['id_cli' => $this->id_empresa]);
         session()->flash('message', 'Se ha actualizado correctamente Empresa Tercerizada !!!');
         //Limpiar
         $this->resetInputs();
@@ -6603,6 +6610,7 @@ class Adminempresast extends Component
         $empresa = Empresat::where('id', $this->empresat_delete_id)->first();
         $empresac = Empresa::where('id', $this->empresat_delete_id)->first();
         //REVISAR PARA COMPROBAR EFECTIVIDAD DE BORRADO DE TERCERIZADA.
+        User::where('id_empresa', $this->empresat_delete_id)->delete();
         $date = Carbon::now();
         $id_user = Auth::user()->id;
         $fecha = $date->format('Y-m-d');
@@ -6649,28 +6657,39 @@ class Adminempresast extends Component
             ->where('id', $this->empresat_restaurar_id)->first();
         $empresac = Empresa::withTrashed()
             ->where('id', $this->empresat_restaurar_id)->first();
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'DELETE';
-        $modulo = 'EMPRESAS';
-        $descrip = 'Se ha restaurado Empresa: '. $empresa->nombre .'';
-        $empresa->restore();
-        $empresac->restore();
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        session()->flash('message', 'Empresa Restaurada Correctamente.');
+        $comempresa = Empresa::find($empresa->id_cli);
+        if(is_null($comempresa))
+        {
+            session()->flash('messaged', 'Debe restaurar la Empresa Cliente que pertenece.');
+            $this->dispatchBrowserEvent('close-modal_empresat');
+            $this->empresat_restaurar_id = '';
+            return redirect()->to('/admempresast');
+        }
+        else{
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'RESTORE';
+            $modulo = 'EMPRESAS';
+            $descrip = 'Se ha restaurado Empresa: '. $empresa->nombre .'';
+            $empresa->restore();
+            $empresac->restore();
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            session()->flash('message', 'Empresa Restaurada Correctamente.');
 
-        $this->dispatchBrowserEvent('close-modal_empresat');
-        $this->empresat_restaurar_id = '';
-        return redirect()->to('/admempresast');
+            $this->dispatchBrowserEvent('close-modal_empresat');
+            $this->empresat_restaurar_id = '';
+            return redirect()->to('/admempresast');
+        }
+
     }
 
     public function canceli()

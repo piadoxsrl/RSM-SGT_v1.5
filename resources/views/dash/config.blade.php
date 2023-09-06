@@ -171,7 +171,7 @@
                                                 @enderror
                                             </div>
                                             <div class="col-6">
-                                                <label for="nombre">Último Período de:</label>
+                                                <label for="nombre">Último Período de Control:</label>
                                                 <div class="form-check">
                                                         <label class="form-check-label" for="config">
                                                             {{ $mes }} - {{ $anio }}
@@ -187,7 +187,7 @@
                                                     <div class="form-check" id="listado">
                                                         <input class="checkbox checkbox-primary" name="empresasp[]" type="checkbox" value="{{ $empresasp->id }}" id=".empresasp[]">
                                                         <label class="form-check-label" for="configCheckPer">
-                                                            {{ $empresasp->nombre }}
+                                                            {{ $empresasp->razon }}
                                                         </label>
                                                     </div>
 

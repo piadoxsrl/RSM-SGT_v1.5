@@ -154,7 +154,7 @@ class Adminempleados extends Component
                 $idempresa =  session()->get('idempresa');
                 if ($tipo == 1) {
                     # code...
-                    $cliente = Empresa::find($idempresa);
+                    $cliente = Empresa::withTrashed()->find($idempresa);
                     $nom_empresa = $cliente->nombre;
                     $raz_empresa = $cliente->razon;
                     $empresas = DB::table('empresas')->where('tipo', '>=', 1)
@@ -170,7 +170,7 @@ class Adminempleados extends Component
                     ->get();
                 } else {
                     # code...
-                    $tercerizada = Empresat::find($idempresa);
+                    $tercerizada = Empresat::withTrashed()->find($idempresa);
                     $nom_empresa = $tercerizada->nombre;
                     $raz_empresa = $tercerizada->razon;
                     $empresas = DB::table('empresas')->where('tipo', '>=', 1)
@@ -521,7 +521,6 @@ class Adminempleados extends Component
             $oper = 'DELETE';
             $modulo = 'EMPLEADOS';
             $descrip = 'Se ha borrado Empleado: '. $empleado->nombre .' '. $empleado->apellido .'';
-
             Security::create( [
                 'id_user' =>  $id_user,
                 'fecha' => $fecha,
@@ -562,9 +561,9 @@ class Adminempleados extends Component
         $id_user = Auth::user()->id;
         $fecha = $date->format('Y-m-d');
         $hora = $date->format('h:i:s');
-        $oper = 'DELETE';
+        $oper = 'RESTORE';
         $modulo = 'EMPLEADOS';
-        $descrip = 'Se ha restaurado Empresa: '. $empleado->nombre .' '. $empleado->apellido .'';
+        $descrip = 'Se ha restaurado Empleado: '. $empleado->nombre .' '. $empleado->apellido .'';
         Security::create( [
                 'id_user' =>  $id_user,
                 'fecha' => $fecha,
@@ -587,19 +586,4 @@ class Adminempleados extends Component
         $this->dispatchBrowserEvent('close-modal_empleado');
         return redirect()->to('/admempleados');
     }
-    //
-    //LOG SISTEMA
-    public function logSystem($name, $descrip, $datoact, $datoupd, $oper)
-    {
-       /* Logsystem::create( [
-            'name' =>  $name,
-            'descrip' =>  $descrip,
-            'datoact' => $datoact,
-            'datoupd' => $datoupd,
-            'oper' =>$oper,
-            'id_usuario' => auth()->user()->id,
-        ]);  */
-    }
-    //
-
 }

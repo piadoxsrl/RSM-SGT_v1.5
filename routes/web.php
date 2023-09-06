@@ -35,111 +35,101 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-/*Route::get('/', function () {
-    return view('welcome');
-});*/
 Route::get('/', function () {
     return view('inicio');
-});
+})->name('inicio');
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
-    /*Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');*/
-    /*Route::get('/dashboard', function () {
-        return view('dash.dashboard');
-    })->name('dashboard');*/
 
     //Rutas para controladores
-    Route::get('/dashboard', [DashController::class, 'dashboard']);
-    Route::post('contacto', [DashController::class, 'contacto']);
-    Route::get('/mailadm', [DashController::class, 'mail']);
-    Route::get('/redactar', [DashController::class, 'redactar']);
-    Route::get('/enviados', [DashController::class, 'enviados']);
-    Route::get('/basura', [DashController::class, 'basura']);
-    Route::get('/destacado/{id_mens}/{destacado}', [DashController::class, 'destacado']);
-    Route::get('/destacados', [DashController::class, 'destacados']);
-    Route::get('/enviados', [DashController::class, 'enviados']);
-    Route::get('/leermensaje/{id_mens}', [DashController::class, 'leermensaje']);
-    Route::get('/basuramail/{id_mens}', [DashController::class, 'basuramail']);
-    Route::get('/restoremail/{id_mens}', [DashController::class, 'restoremail']);
-    Route::get('/destruir/{id_mens}', [DashController::class, 'destruir']);
-    Route::post('/storemensaje', [DashController::class, 'storemensaje']);
-    Route::get('/reenviar/{id_destinatario}/{subject}', [DashController::class, 'reenviar']);
-    Route::post('/storemensajer', [DashController::class, 'storemensajer']);
+    Route::get('/dashboard', [DashController::class, 'dashboard'])->name('dashboard');
+    Route::post('contacto', [DashController::class, 'contacto'])->name('contacto');
+    Route::get('/mailadm', [DashController::class, 'mail'])->name('mail');
+    Route::get('/redactar', [DashController::class, 'redactar'])->name('redactar');
+    Route::get('/enviados', [DashController::class, 'enviados'])->name('enviados');
+    Route::get('/basura', [DashController::class, 'basura'])->name('basura');
+    Route::get('/destacado/{id_mens}/{destacado}', [DashController::class, 'destacado'])->name('destacado');
+    Route::get('/destacados', [DashController::class, 'destacados'])->name('destacados');
+    Route::get('/enviados', [DashController::class, 'enviados'])->name('enviados');
+    Route::get('/leermensaje/{id_mens}', [DashController::class, 'leermensaje'])->name('leermensaje');
+    Route::get('/basuramail/{id_mens}', [DashController::class, 'basuramail'])->name('basuramail');
+    Route::get('/restoremail/{id_mens}', [DashController::class, 'restoremail'])->name('restoremail');
+    Route::get('/destruir/{id_mens}', [DashController::class, 'destruir'])->name('destruir');
+    Route::post('/storemensaje', [DashController::class, 'storemensaje'])->name('storemensaje');
+    Route::get('/reenviar/{id_destinatario}/{subject}', [DashController::class, 'reenviar'])->name('reenviar');
+    Route::post('/storemensajer', [DashController::class, 'storemensajer'])->name('storemensajer');
 
 
     //Rutas para Admin utilizando componentes livewire
     Route::group(['middleware' => ['admin']], function() {
         //Rutas Livewire
-        Route::get('/adminusers', Adminusers::class);
-        Route::get('/roles', Roles::class);
-        Route::get('/permisos', Permisos::class);
-        Route::get('/admempresas', Adminempresas::class);
-        Route::get('/admempresast', Adminempresast::class);
-        Route::get('/admdocum', Admindocum::class);
-        Route::get('/admcontrol', Admincontrol::class);
-        Route::get('/admempleados', Adminempleados::class);
+        Route::get('/adminusers', Adminusers::class)->name('adminusers');
+        Route::get('/roles', Roles::class)->name('roles');
+        Route::get('/permisos', Permisos::class)->name('permisos');
+        Route::get('/admempresas', Adminempresas::class)->name('admempresas');
+        Route::get('/admempresast', Adminempresast::class)->name('admempresast');
+        Route::get('/admdocum', Admindocum::class)->name('admdocum');
+        Route::get('/admcontrol', Admincontrol::class)->name('admcontrol');
+        Route::get('/admempleados', Adminempleados::class)->name('admempleados');
         //RUTAS PARA AJAX
         Route::get('/empleados-data', [Adminempleados::class, 'getData']);
         Route::get('/empleados-datos', [Adminempleados::class, 'getEmpleados']);
-        //Route::post('/editEmpleado/{id}', [Adminempleados::class, 'editEmpleado']);
-        //
 
         //Otras Rutas
-        Route::get('/configempresac/{id}', [ConfigempresaController::class, 'index']);
-        Route::get('/permiso/{id}', [PermisosController::class, 'index']);
-        Route::get('/bandent', [DocumentoController::class, 'index']);
-        Route::get('/documentos', [DocumentoController::class, 'documentos']);
-        Route::get('/document', [DocumentoController::class, 'document']);
-        Route::get('/documento/{id}/{id_t}', [DocumentoController::class, 'documento']);
-        Route::get('/documentoad/{id}', [DocumentoController::class, 'documentoad']);
-        Route::get('/confirmar/{id}', [DocumentoController::class, 'confirmar']);
-        Route::get('/noconfirmar/{id}', [DocumentoController::class, 'noconfirmar']);
-        Route::get('/confirmarad/{id}', [DocumentoController::class, 'confirmarad']);
-        Route::get('/noconfirmarad/{id}', [DocumentoController::class, 'noconfirmarad']);
-        Route::get('/eliminar/{id}', [DocumentoController::class, 'eliminar']);
-        Route::get('/eliminarbe/{id}', [DocumentoController::class, 'eliminarbe']);
-        Route::get('/documempter/{id}', [DocumentoController::class, 'documempter']);
-        Route::post('/periododoc',[DocumentoController::class,'periododoc']);
-        Route::get('/tercdoc/{id}', [DocumentoController::class, 'tercdoc']);
-        Route::get('/archivoview/{id_tipo_doc}', [DocumentoController::class, 'archivoview']);
-        Route::post('/storeformdocument', [DocumentoController::class, 'storeformdocument']);
-        Route::post('/storeformvencim', [DocumentoController::class, 'storeformvencim']);
-        Route::post('/bpsvencimiento', [DocumentoController::class, 'bpsvencimiento']);
-        Route::post('/dgivencimiento', [DocumentoController::class, 'dgivencimiento']);
-        Route::get('/empleadosvencim/{id_cli}/{id_ter}/{id_tipo_doc}', [DocumentoController::class, 'empleadosvencim']);
-        Route::get('/controles', [CtrlController::class, 'index']);
-        Route::get('/controlempter/{id}', [CtrlController::class, 'controlempter']);
-        Route::post('/periodocon',[CtrlController::class,'periodo']);
-        Route::get('/tercempl/{id}', [CtrlController::class, 'tercempl']);
-        Route::post('/storeformhab', [CtrlController::class, 'storeformhab']);
-        Route::post('/storeformhabe', [CtrlController::class, 'storeformhabe']);
-        Route::get('/storeformhaball', [CtrlController::class, 'storeformhaball']);
-        Route::get('/storeformhabnot', [CtrlController::class, 'storeformhabnot']);
-        Route::get('/empleadocont/{id}', [CtrlController::class, 'empleadocont']);
-        Route::get('/empleados', [EmpleadoController::class, 'index']);
-        Route::get('/empresateremp/{idempresa}', [EmpleadoController::class, 'empresateremp']);
-        Route::get('/empleadosadmcli/{idempresa}', [EmpleadoController::class, 'empleadosadmcli']);
-        Route::get('/empleadosadmter/{idempresa}', [EmpleadoController::class, 'empleadosadmter']);
+        Route::get('/configempresac/{id}', [ConfigempresaController::class, 'index'])->name('configempresac');
+        Route::get('/permiso/{id}', [PermisosController::class, 'index'])->name('permiso');
+        Route::get('/bandent', [DocumentoController::class, 'index'])->name('bandent');
+        Route::get('/documentos', [DocumentoController::class, 'documentos'])->name('documentos');
+        Route::get('/document', [DocumentoController::class, 'document'])->name('document');
+        Route::get('/documento/{id}/{id_t}', [DocumentoController::class, 'documento'])->name('documento');
+        Route::get('/documentoad/{id}', [DocumentoController::class, 'documentoad'])->name('documentoad');
+        Route::get('/confirmar/{id}', [DocumentoController::class, 'confirmar'])->name('confirmar');
+        Route::get('/noconfirmar/{id}', [DocumentoController::class, 'noconfirmar'])->name('noconfirmar');
+        Route::get('/confirmarad/{id}', [DocumentoController::class, 'confirmarad'])->name('confirmarad');
+        Route::get('/noconfirmarad/{id}', [DocumentoController::class, 'noconfirmarad'])->name('noconfirmarad');
+        Route::get('/eliminar/{id}', [DocumentoController::class, 'eliminar'])->name('eliminar');
+        Route::get('/eliminarbe/{id}', [DocumentoController::class, 'eliminarbe'])->name('eliminarbe');
+        Route::get('/documempter/{id}', [DocumentoController::class, 'documempter'])->name('documempter');
+        Route::post('/periododoc',[DocumentoController::class,'periododoc'])->name('periododoc');
+        Route::get('/tercdoc/{id}', [DocumentoController::class, 'tercdoc'])->name('tercdoc');
+        Route::get('/archivoview/{id_tipo_doc}', [DocumentoController::class, 'archivoview'])->name('archivoview');
+        Route::post('/storeformdocument', [DocumentoController::class, 'storeformdocument'])->name('storeformdocument');
+        Route::post('/storeformdocument', [DocumentoController::class, 'storeformdocument'])->name('storeformdocument');
+        Route::post('/storeformvencim', [DocumentoController::class, 'storeformvencim'])->name('storeformvencim');
+        Route::post('/bpsvencimiento', [DocumentoController::class, 'bpsvencimiento'])->name('bpsvencimiento');
+        Route::post('/dgivencimiento', [DocumentoController::class, 'dgivencimiento'])->name('dgivencimiento');
+        Route::get('/empleadosvencim/{id_cli}/{id_ter}/{id_tipo_doc}', [DocumentoController::class, 'empleadosvencim'])->name('empleadosvencim');
+        Route::get('/controles', [CtrlController::class, 'index'])->name('controles');
+        Route::get('/controlempter/{id}', [CtrlController::class, 'controlempter'])->name('controlempter');
+        Route::post('/periodocon',[CtrlController::class,'periodo'])->name('periodocon');
+        Route::get('/tercempl/{id}', [CtrlController::class, 'tercempl'])->name('tercempl');
+        Route::post('/storeformhab', [CtrlController::class, 'storeformhab'])->name('storeformhab');
+        Route::post('/storeformhabe', [CtrlController::class, 'storeformhabe'])->name('storeformhabe');
+        Route::get('/storeformhaball', [CtrlController::class, 'storeformhaball'])->name('storeformhaball');
+        Route::get('/storeformhabnot', [CtrlController::class, 'storeformhabnot'])->name('storeformhabnot');
+        Route::get('/empleadocont/{id}', [CtrlController::class, 'empleadocont'])->name('empleadocont');
+        Route::get('/empleados', [EmpleadoController::class, 'index'])->name('empleados');
+        Route::get('/empresateremp/{idempresa}', [EmpleadoController::class, 'empresateremp'])->name('empresateremp');
+        Route::get('/empleadosadmcli/{idempresa}', [EmpleadoController::class, 'empleadosadmcli'])->name('empleadosadmcli');
+        Route::get('/empleadosadmter/{idempresa}', [EmpleadoController::class, 'empleadosadmter'])->name('empleadosadmter');
 
-        Route::get('/adminfo', [InfoController::class, 'index']);
-        Route::get('/newinfo', [InfoController::class,'newinfo']);
-        Route::get('/infoempresa/{id}', [InfoController::class, 'infoempresa']);
-        Route::get('/mensajeper/{id}', [InfoController::class, 'mensajeper']);
-        Route::post('/storeDoc', [InfoController::class,'store']);
-        Route::post('/periodoinfo', [InfoController::class,'periodo']);
-        Route::post('/periodonewinfo', [InfoController::class,'periodoinfo']);
-        Route::get('/refresh', [InfoController::class,'refresh']);
-        Route::get('/infoview/{id}', [InfoController::class,'infoview']);
-        Route::get('/infoper/{id}', [InfoController::class,'infoper']);
-        Route::get('/infodocumento/{id}/{id_doc}', [InfoController::class,'infodocumento']);
+        Route::get('/adminfo', [InfoController::class, 'index'])->name('adminfo');
+        Route::get('/newinfo', [InfoController::class,'newinfo'])->name('newinfo');
+        Route::get('/infoempresa/{id}', [InfoController::class, 'infoempresa'])->name('infoempresa');
+        Route::get('/mensajeper/{id}', [InfoController::class, 'mensajeper'])->name('mensajeper');
+        Route::post('/storeDoc', [InfoController::class,'store'])->name('storeDoc');
+        Route::post('/periodoinfo', [InfoController::class,'periodo'])->name('periodoinfo');
+        Route::post('/periodonewinfo', [InfoController::class,'periodoinfo'])->name('periodonewinfo');
+        Route::get('/refresh', [InfoController::class,'refresh'])->name('refresh');
+        Route::get('/infoview/{id}', [InfoController::class,'infoview'])->name('infoview');
+        Route::get('/infoper/{id}', [InfoController::class,'infoper'])->name('infoper');
+        Route::get('/infodocumento/{id}/{id_doc}', [InfoController::class,'infodocumento'])->name('infodocumento');
 
-        Route::get('/adminsegur', [SegurityController::class, 'index']);
+        Route::get('/adminsegur', [SegurityController::class, 'index'])->name('adminsegur');
 
         // INFORME PDF
-        Route::get('/informe', [InfoController::class, 'informeForm']);
-        Route::get('/deleteimg/{name}', [InfoController::class, 'deleteImg']);
+        Route::get('/informe', [InfoController::class, 'informeForm'])->name('informe');
+        Route::get('/deleteimg/{name}', [InfoController::class, 'deleteImg'])->name('deleteimg');
         //
 
         //Rutas de Formularios
@@ -156,7 +146,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         //MARCO
         Route::post('/storeimage', [InfoController::class, 'subImagen']);
         Route::post('/generarinfo', [InfoController::class, 'generarInfo']);
-        //
 
         //Ruta PDF
         Route::get('/createpdf', [InfoController::class, 'createPDF']);
@@ -207,9 +196,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
     //Rutas para Terceriza RolTercerController
     Route::group(['middleware' => ['tercer']], function() {
-        //Route::get('/subdocumentos',[DocumentoController::class,'subirDocumentos']);
-        //Route::post('/storeDoc',[DocumentoController::class,'store']);
-        //Route::post('/periodo',[DocumentoController::class,'periodo']);
         Route::get('/subdocumentos',[RolTercerController::class,'subirDocumentos']);
         Route::post('/storeDoc',[RolTercerController::class,'store']);
         Route::post('/periodo',[RolTercerController::class,'periodo']);
