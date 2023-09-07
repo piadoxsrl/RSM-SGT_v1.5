@@ -429,7 +429,10 @@
                                 <h5><strong>Observaciones:</strong></h5> </br>
                                     @foreach ($permisos as $permiso)
                                         @if ($permiso->permiso == 'OBS')
-                                            <p align="justify"><small>{{ $tercerizada->OBSERVACIONES }}</small></p>
+                                            <p id="preline">
+                                                {{ $tercerizada->OBSERVACIONES }}
+                                            </p>
+
                                         @endif
                                     @endforeach
                             </div>

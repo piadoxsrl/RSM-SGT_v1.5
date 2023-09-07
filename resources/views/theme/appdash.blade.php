@@ -89,6 +89,29 @@
             }
 
         </style>
+        <style>
+            p  {
+                margin: 10px auto;
+                padding: 5px;
+
+                font: normal 13px arial, helvetica, sans-serif;
+            }
+            p#normal  {
+                white-space: normal;
+            }
+            p#pre  {
+                white-space: pre;
+            }
+            p#nowrap  {
+                white-space: nowrap;
+            }
+            p#prewrap  {
+                white-space: pre-wrap;
+            }
+            p#preline  {
+                white-space: pre-line;
+            }
+        </style>
 
     </head>
 <body class="horizontal-nav skin-megna fixed-layout">

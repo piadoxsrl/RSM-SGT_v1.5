@@ -168,6 +168,28 @@
                 margin-bottom: 2cm;
             }
 
+            p  {
+                margin: 10px auto;
+                padding: 5px;
+
+                font: normal 13px arial, helvetica, sans-serif;
+            }
+            p#normal  {
+                white-space: normal;
+            }
+            p#pre  {
+                white-space: pre;
+            }
+            p#nowrap  {
+                white-space: nowrap;
+            }
+            p#prewrap  {
+                white-space: pre-wrap;
+            }
+            p#preline  {
+                white-space: pre-line;
+            }
+
         </style>
 
     </head>
@@ -580,8 +602,8 @@
                                             </table>
                                             <div>
                                                 <h5><strong>Observaciones:</strong></h5>
-                                                <p align="justify" class="texto">
-                                                        {{ $tercerizada->OBSERVACIONES }}
+                                                <p id="preline">
+                                                    {{ $tercerizada->OBSERVACIONES }}
                                                 </p>
                                             </div>
 
