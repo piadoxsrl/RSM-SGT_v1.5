@@ -37,10 +37,10 @@ class Adminempleados extends Component
 
     protected $rules = [
         'ci' => 'required|min:3|max:30|unique:App\Models\Empleado,ci|regex:/^[0-9\s]+$/u',
-        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'sug_laudo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'sug_laudo' => 'max:30|nullable|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'sug_carne_salud' => 'max:30|nullable|regex:/^[0-9\s]+$/u',
         'sug_lic_conducir' => 'max:30|nullable|regex:/^[[0-9\s]+$/u',
         'fecha_ingreso' => 'required',
@@ -49,10 +49,10 @@ class Adminempleados extends Component
 
     protected $rulesregister = [
         'ci' => 'required|min:3|max:30|regex:/^[0-9\s]+$/u',
-        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'sug_laudo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'sug_laudo' => 'max:30|nullable|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'sug_carne_salud' => 'max:30|nullable|regex:/^[0-9\s]+$/u',
         'sug_lic_conducir' => 'max:30|nullable|regex:/^[[0-9\s]+$/u',
         'fecha_ingreso' => 'required',
@@ -61,10 +61,10 @@ class Adminempleados extends Component
 
     protected $rulesci = [
         'ci' => 'required|min:3|max:30|regex:/^[0-9\s]+$/u',
-        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'sug_laudo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'sug_laudo' => 'max:30|nullable|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
         'sug_carne_salud' => 'max:30|nullable|regex:/^[0-9\s]+$/u',
         'sug_lic_conducir' => 'max:30|nullable|regex:/^[[0-9\s]+$/u',
         'fecha_ingreso' => 'required',
@@ -128,10 +128,10 @@ class Adminempleados extends Component
         ];
         $this->validateOnly($fields, [
             'ci' => 'required|min:3|max:30|regex:/^[0-9\s]+$/u',
-            'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'sug_laudo' => 'max:30|nullable|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'apellido' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'cargo' => 'max:30|nullable|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'sug_laudo' => 'max:30|nullable|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
             'sug_carne_salud' => 'max:30|nullable|regex:/^[0-9\s]+$/u',
             'sug_lic_conducir' => 'max:30|nullable|regex:/^[[0-9\s]+$/u',
             'fecha_ingreso' => 'required',

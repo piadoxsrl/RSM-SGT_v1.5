@@ -20,16 +20,16 @@ class Roles extends Component
         'reviewSectionRefresh' => '$refresh',
     ];
     protected $rules = [
-        'nombre' => 'required|min:3|max:30|unique:App\Models\Role,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'slug' => 'required|min:3|max:30|unique:App\Models\Role,slug|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'nombre' => 'required|min:3|max:30|unique:App\Models\Role,nombre|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'slug' => 'required|min:3|max:30|unique:App\Models\Role,slug|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
     ];
     protected $rulesnom = [
-        'nombre' => 'required|min:3|max:30|unique:App\Models\Role,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'slug' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'nombre' => 'required|min:3|max:30|unique:App\Models\Role,nombre|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'slug' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
     ];
     protected $ruleslug = [
-        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'slug' => 'required|min:3|max:30|unique:App\Models\Role,slug|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'slug' => 'required|min:3|max:30|unique:App\Models\Role,slug|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
     ];
 
     protected $message = [

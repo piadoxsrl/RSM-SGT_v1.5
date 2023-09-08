@@ -20,7 +20,7 @@ class Admincontrol extends Component
     ];
 
     protected $rules = [
-        'tipo_control' => 'required|min:3|max:200|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'tipo_control' => 'required|min:3|max:200|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'visual' => 'required',
     ];
 
@@ -53,7 +53,7 @@ class Admincontrol extends Component
             'visual.required' => 'Campo Visual es requerido.',
         ];
         $this->validateOnly($fields, [
-            'tipo_control' => 'required|min:3|max:200|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'tipo_control' => 'required|min:3|max:200|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'visual' => 'required',
         ], $message);
     }

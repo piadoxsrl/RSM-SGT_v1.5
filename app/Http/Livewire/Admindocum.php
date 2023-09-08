@@ -22,7 +22,7 @@ class Admindocum extends Component
     ];
 
     protected $rules = [
-        'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
     ];
 
     protected $message = [
@@ -47,7 +47,7 @@ class Admindocum extends Component
 
         ];
         $this->validateOnly($fields, [
-            'tipo_documento' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'tipo_documento' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
         ], $message);
     }
 

@@ -195,7 +195,7 @@
     </head>
     <body>
         <header>
-            <h6>INFORME SOBRE RESULTADOS DE HALLAZGOS </h6>
+            <h6>INFORME SOBRE RESULTADOS DE HALLAZGOS - {{ $nom_cliente }} </h6>
             <img src="{{ ("assets/images/logos/logorsm.png") }}"
             style="height: 50px; width:90px;" align="right"/>
         </header>
@@ -205,11 +205,11 @@
                     $pdf->page_script('
                         $font = $fontMetrics->get_font("Arial, Helvetica, sans-serif", "normal");
                         $color = array(255,255,255);
-                        $pdf->text(270, 820, "$PAGE_NUM", $font, 9, $color);
+                        $pdf->text(270, 820, "$PAGE_NUM    ", $font, 9, $color);
                     ');
                 }
             </script>
-            <h6>{{ $nom_cliente }}</h6>
+
         </footer>
         <!--LOGO -->
 
@@ -724,7 +724,7 @@
                                             </div>
 
                                             <p style="page-break-before: auto;"></p>
-                                            </br>
+                                            </br></br>
                                             <div class="page-break">
                                                         <div class="card">
                                                             <div class="b">

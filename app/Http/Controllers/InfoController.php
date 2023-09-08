@@ -657,7 +657,7 @@ class InfoController extends Controller
             $pdf->setPaper('A4', 'portrait');
             $pdf->set_option('defaultFont', 'Courier');
             //$pdf->setPaper([0, 0, 685.98, 396.85], 'landscape');
-            $pdf->setOption('dpi', 96);
+            $pdf->setOption('dpi', 105);
             $content = $pdf->download()->getOriginalContent();
             $nombre = $faker->regexify('[A-Za-z0-9]{20}');
             $periodo = $anio."-".$mesc;
