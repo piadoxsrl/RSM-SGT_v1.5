@@ -724,4 +724,48 @@ class InfoController extends Controller
         }
     }
 
+    public function deletePdf($name)
+    {
+        $pdf = "public/pdf/".$name.'.pdf';
+        Storage::delete($pdf);
+        $pdfs = Storage::files('public/pdf');
+        $emp = '3';
+        if (session()->has('id_cli_newinfo')) {
+            # code...
+            $id_cli = session('id_cli_newinfo');
+            $cliente = Empresa::find($id_cli);
+            $nom_cliente = $cliente->nombre;
+            Empresa_informe::where('nombre_archivo', $name)->delete();
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'DELETE';
+            $modulo = 'INFORMES';
+            $descrip = 'Se ha eliminado un Informe de '. $cliente->nombre.'. '.$name.'.pdf';
+            Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+            ]);
+            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+                    ->where('id_userR', Auth::user()->id)
+                    ->where('mensajes.estado', '=', '1')
+                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
+                    ->get();
+            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+            return redirect()->to('/adminfo');
+
+	    }
+        else {
+            # code...
+            return redirect('/dashboard/');
+        }
+    }
+
 }

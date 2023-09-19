@@ -107,6 +107,7 @@
                                                 <td>{{$informepdf->nombre_archivo}}</td>
                                                 <td>
                                                     <a href="/storage/pdf/{{$informepdf->nombre_archivo}}.pdf" target="_blank"><button class="mdi mdi-arrange-send-backward text-info" data-toggle="tooltip" data-placement="top" title="Ver Informe PDF"></button></a>
+                                                    <a href="/deletepdf/{{$informepdf->nombre_archivo}}"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar Informe PDF" onclick="return confirm('¿Está seguro? Usted borrará un informe del Sistema y no será recuperable.')"></button></a>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -147,6 +148,7 @@
                                                 <td>{{$informepdfa->nombre_archivo}}</td>
                                                 <td>
                                                     <a href="/storage/pdf/{{$informepdfa->nombre_archivo}}.pdf" target="_blank"><button class="mdi mdi-arrange-send-backward text-info" data-toggle="tooltip" data-placement="top" title="Ver Informe PDF"></button></a>
+                                                    <a href="/deletepdf/{{$informepdf->nombre_archivo}}"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar Informe PDF" onclick="return confirm('¿Está seguro? Usted borrará un informe del Sistema y no será recuperable.')"></button></a>
                                                 </td>
                                             </tr>
                                         @endforeach

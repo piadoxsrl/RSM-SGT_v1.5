@@ -130,6 +130,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         // INFORME PDF
         Route::get('/informe', [InfoController::class, 'informeForm'])->name('informe');
         Route::get('/deleteimg/{name}', [InfoController::class, 'deleteImg'])->name('deleteimg');
+        Route::get('/deletepdf/{name}', [InfoController::class, 'deletePdf'])->name('deletepdf');
         //
 
         //Rutas de Formularios

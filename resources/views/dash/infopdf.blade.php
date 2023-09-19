@@ -32,24 +32,30 @@
             }
 
             header {
+                font:Arial, Helvetica, sans-serif;
+                font-family:Arial, Helvetica, sans-serif;
+                font-size:14px;
                 position: fixed;
                 top: 0cm;
                 left: 0cm;
                 right: 0cm;
                 height: 1cm;
-                background-color: #06BE3A;
+                background-color: #008000;
                 color: white;
                 text-align: center;
                 line-height: 10px;
             }
 
             footer {
+                font:Arial, Helvetica, sans-serif;
+                font-family:Arial, Helvetica, sans-serif;
+                font-size:10px;
                 position: fixed;
                 bottom: 0cm;
                 left: 0cm;
                 right: 0cm;
                 height: 1cm;
-                background-color: #06BE3A;
+                background-color: #008000;
                 color: white;
                 text-align: center;
                 line-height: 10px;
@@ -67,7 +73,7 @@
                 color:#FFFFFF;
                 font-weight:bold;
                 border:1;
-                background-color:#06BE3A;
+                background-color:#008000;
             }
 
             .a1 {
@@ -78,7 +84,7 @@
                 color:#FFFFFF;
                 font-weight:bold;
                 border:1;
-                background-color:#06BE3A;
+                background-color:#008000;
                 word-wrap: break-word;
             }
 
@@ -90,7 +96,7 @@
                 color:#FFFFFF;
                 font-weight:bold;
                 border:0;
-                background-color:#5F61F1;
+                background-color:#008cc4;
             }
 
             .b1 {
@@ -101,7 +107,7 @@
                 color:#FFFFFF;
                 font-weight:bold;
                 border:0;
-                background-color:#070BF1;
+                background-color:#008cc4;
             }
 
             .texto {
@@ -131,15 +137,16 @@
                 font-size: 8px;
                 width: 100px;
                 table-layout: auto;
+                word-wrap: break-word;
                 page-break-inside: avoid;
 			}
 
 			th {
-                border: 1px solid #06BE3A;
+                border: 1px solid #FFFFFF;
                 text-align: center;
                 font-size: 8px;
                 color:#FFFFFF;
-                background-color:#06BE3A;
+                background-color:#008000;
                 width: 250px;
                 table-layout: auto;
                 word-wrap: break-word;
@@ -195,7 +202,7 @@
     </head>
     <body>
         <header>
-            <h6>INFORME SOBRE RESULTADOS DE HALLAZGOS - {{ $nom_cliente }} </h6>
+            <h5>INFORME SOBRE RESULTADOS DE HALLAZGOS - {{ $nom_cliente }} </h5>
             <img src="{{ ("assets/images/logos/logorsm.png") }}"
             style="height: 50px; width:90px;" align="right"/>
         </header>
@@ -254,20 +261,20 @@
                             </p>
                         </div>
                         <div class="card-body">
-                            <table id="tabla1" class="default"  width="100%" border="1">
+                            <table id="tabla1" class="default"  width="100%" border="0">
                                 <thead>
-                                    <tr>
-                                        <th ></th>
-                                        <th ></th>
-                                        <th ></th>
-                                        <th colspan="3" style="font-size:12px; text-align: center;">
+                                    <tr style="border: inset 0pt;">
+                                        <th style="background-color: white; border: medium transparent;"></th>
+                                        <th style="background-color: white; border: medium transparent;"></th>
+                                        <th style="background-color: white; border: medium transparent;"></th>
+                                        <th colspan="3" style="font-size:10px; text-align: center;">
                                             SUMARIO TRIMESTRAL DE CUMPLIMIENTO
                                         </th>
                                     </tr>
                                     <tr>
-                                        <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">RAZÓN SOCIAL</th>
-                                        <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">RUT</th>
-                                        <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">CANTIDAD DE EMPLEADOS AFECTADOS AL SERVICIO DE
+                                        <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">RAZÓN SOCIAL</th>
+                                        <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">RUT</th>
+                                        <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">EMPLEADOS CONTROLADOS
                                             @switch($mes)
                                                 @case('1')
                                                     ENERO
@@ -311,118 +318,118 @@
 
                                         @switch($num_mes_2)
                                             @case('1')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ENERO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">ENERO</th>
                                                 @break
                                             @case('2')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">FEBRERO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">FEBRERO</th>
                                                 @break
                                             @case('3')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MARZO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">MARZO</th>
                                                 @break
                                             @case('4')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ABRIL  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">ABRIL</th>
                                                 @break
                                             @case('5')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MAYO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">MAYO</th>
                                                 @break
                                             @case('6')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JUNIO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">JUNIO</th>
                                                 @break
                                             @case('7')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JULIO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">JULIO</th>
                                                 @break
                                             @case('8')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">AGOSTO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">AGOSTO</th>
                                                 @break
                                             @case('9')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">SEPTIEMBRE  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">SEPTIEMBRE</th>
                                                 @break
                                             @case('10')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">OCTUBRE  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">OCTUBRE</th>
                                                 @break
                                             @case('11')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">NOVIEMBRE  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">NOVIEMBRE</th>
                                                 @break
                                             @case('12')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">DICIEMBRE  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">DICIEMBRE</th>
                                                 @break
                                         @endswitch
 
                                         @switch($num_mes_1)
                                             @case('1')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ENERO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">ENERO</th>
                                             @break
                                             @case('2')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">FEBRERO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">FEBRERO</th>
                                                 @break
                                             @case('3')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MARZO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">MARZO</th>
                                                 @break
                                             @case('4')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ABRIL  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">ABRIL</th>
                                                 @break
                                             @case('5')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MAYO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">MAYO</th>
                                                 @break
                                             @case('6')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JUNIO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">JUNIO</th>
                                                 @break
                                             @case('7')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JULIO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">JULIO</th>
                                                 @break
                                             @case('8')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">AGOSTO  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">AGOSTO</th>
                                                 @break
                                             @case('9')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">SEPTIEMBRE  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">SEPTIEMBRE</th>
                                                 @break
                                             @case('10')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">OCTUBRE  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">OCTUBRE</th>
                                                 @break
                                             @case('11')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">NOVIEMBRE  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">NOVIEMBRE</th>
                                                 @break
                                             @case('12')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">DICIEMBRE  </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">DICIEMBRE</th>
                                                 @break
                                         @endswitch
 
                                         @switch($mes)
                                             @case('1')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ENERO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">ENERO</th>
                                                 @break
                                             @case('2')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">FEBRERO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">FEBRERO</th>
                                                 @break
                                             @case('3')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MARZO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">MARZO</th>
                                                 @break
                                             @case('4')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">ABRIL {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">ABRIL</th>
                                                 @break
                                             @case('5')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">MAYO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">MAYO</th>
                                                 @break
                                             @case('6')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JUNIO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">JUNIO</th>
                                                 @break
                                             @case('7')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">JULIO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">JULIO</th>
                                                 @break
                                             @case('8')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">AGOSTO {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">AGOSTO</th>
                                                 @break
                                             @case('9')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">SEPTIEMBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">SEPTIEMBRE</th>
                                                 @break
                                             @case('10')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">OCTUBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">OCTUBRE</th>
                                                 @break
                                             @case('11')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">NOVIEMBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">NOVIEMBRE</th>
                                                 @break
                                             @case('12')
-                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:12px; text-uppercase; text-align: center;">DICIEMBRE {{ $anio }} </th>
+                                                <th class="text-white text-uppercase bg-success" align="center" style="font-size:10px; text-uppercase; text-align: center;">DICIEMBRE</th>
                                                 @break
                                         @endswitch
 
@@ -432,7 +439,7 @@
                                     @foreach($estadoempresas as $estadoempresa)
                                         <tr>
 
-                                            <td>
+                                            <td style="height:25px;">
                                                 {{$estadoempresa->razon}}
                                             </td>
                                             <td>
@@ -502,9 +509,9 @@
                                         </tr>
                                     @endforeach
                                     <tr>
-                                        <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center;">TOTAL EMPLEADOS</th>
-                                        <th></th>
-                                        <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center;">
+                                        <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">TOTAL EMPLEADOS</th>
+                                        <th style="border: medium transparent;"></th>
+                                        <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">
                                             <?php $total = 0; ?>
                                             @foreach ($cantidadempleados as $cantidadempleado)
                                                 <?php
@@ -513,9 +520,9 @@
                                             @endforeach
                                             {{ $total }}
                                         </th>
-                                        <th></th>
-                                        <th></th>
-                                        <th></th>
+                                        <th style="border: medium transparent;"></th>
+                                        <th style="border: medium transparent;"></th>
+                                        <th style="border: medium transparent;"></th>
                                     </tr>
                                 </tbody>
                             </table>
@@ -541,28 +548,28 @@
                         <table id="tabla2" class="default" width="100%">
                                 <tr>
                                     <td style="background-color: #BE0D02; width: 10%; higth: 15%;" ></td>
-                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas las empresas que no hayan entregado documentación en el período de análisis.</p>
+                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas que no hayan entregado documentación en el período de análisis.</p>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td style="background-color: #FB1304; width: 10%; higth: 10%;" ></td>
-                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas con faltas graves y/o que hayan reiterado faltas graves en más de dos ocasiones.</p>
+                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas con faltas graves y/o que hayan reiterado faltas de similar jerarquía en más de dos ocasiones.</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="background-color: #FCCA03; width: 10%; higth: 10%;"></td>
+                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas con faltas moderadas y/o que hayan reiterado faltas de similar jerarquía en más de dos ocasiones.</p>
                                     </td>
                                 </tr>
                                 <tr>
 
                                     <td style="background-color: #E5F504; width: 10%; higth: 10%;" ></td>
-                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas que hayan reiterado faltas menores o hayan incurrido en faltas consideradas graves.</p>
+                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas con faltas menores y/o que hayan reiterado faltas de similar jerarquía en más de dos ocasiones.</p>
                                     </td>
                                 </tr>
                                     <tr>
-                                        <td style="background-color: #FCCA03; width: 10%; higth: 10%;"></td>
-                                        <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas que hayan reiterado faltas menores o hayan incurrido en faltas de mayor gravedad. </p>
-                                        </td>
-                                    </tr>
-                                    <tr>
                                         <td style="background-color: #2CB803; width: 10%; higth: 10%;" ></td>
-                                        <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas que hayan presentado toda la información exigida y que esta cumpla con los requisitos previstos. </p>
+                                        <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas que hayan presentado toda la información exigida y que esta cumpla con los requisitos previstos.</p>
                                         </td>
                                     </tr>
 
