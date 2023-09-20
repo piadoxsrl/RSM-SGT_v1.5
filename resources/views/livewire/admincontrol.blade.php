@@ -51,7 +51,8 @@
                                     <tr>
 
                                         <th class="text-uppercase">Tipo Control </th>
-
+                                        <th class="text-uppercase">Orden </th>
+                                        <th class="text-uppercase">Visual Tipo </th>
                                         <th class="text-uppercase">Acciones </th>
                                     </tr>
                                 </thead>
@@ -61,7 +62,8 @@
                                             <tr>
 
                                                 <td>{{$tcontrol->tipo_control}}</td>
-
+                                                <td>{{$tcontrol->orden}}</td>
+                                                <td>{{$tcontrol->visual}}</td>
                                                 <td>
                                                     <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Control({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Control"></button>
                                                     <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Control"></button>

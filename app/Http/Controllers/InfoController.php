@@ -556,6 +556,11 @@ class InfoController extends Controller
             FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
             WHERE etc.id='$id' AND tc.visual!='egresados' ORDER BY tc.orden";
             $listacontroles = DB::select($sqlliscontrol);
+            //LISTA DE CONTROELS EGRESADOS
+            $sqlliscontrole = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
+            FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
+            WHERE etc.id='$id' AND tc.visual='egresados' ORDER BY tc.orden";
+            $listacontrolees = DB::select($sqlliscontrole);
             //ESTADO DE LAS EMPRESAS
             $sqlestadoempresas = "SELECT e.id, rut, razon, t.estado, coment_emp as observacion, id_tercerizacion,
             (SELECT MAX(estado) FROM tercerizas tr1 WHERE e.id=t.id_ter AND tr1.id_cli='$id'
@@ -652,12 +657,17 @@ class InfoController extends Controller
             $informe = new Empresa_informe;
             $images = Storage::files('public/images');
             view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre]);
-            $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre]);
+            $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'listacontrolees'=>$listacontrolees, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre]);
 
             $pdf->setPaper('A4', 'portrait');
             $pdf->set_option('defaultFont', 'Courier');
-            //$pdf->setPaper([0, 0, 685.98, 396.85], 'landscape');
             $pdf->setOption('dpi', 105);
+
+            $pdf->setOption('isPhpEnabled', true);
+            $pdf->setOption('isHtml5ParserEnabled', true);
+            $pdf->setOption('isJavascriptEnabled', true);
+            $pdf->setOption('isHtml5ParserEnabled', true);
+
             $content = $pdf->download()->getOriginalContent();
             $nombre = $faker->regexify('[A-Za-z0-9]{20}');
             $periodo = $anio."-".$mesc;

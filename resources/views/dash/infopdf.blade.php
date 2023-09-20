@@ -68,7 +68,7 @@
             .a {
                 font:Arial, Helvetica, sans-serif;
                 font-family:Arial, Helvetica, sans-serif;
-                font-size:11px;
+                font-size:10px;
                 text-decoration:none;
                 color:#FFFFFF;
                 font-weight:bold;
@@ -91,7 +91,7 @@
             .b {
                 font:Arial, Helvetica, sans-serif;
                 font-family:Arial, Helvetica, sans-serif;
-                font-size:14px;
+                font-size:15px;
                 text-decoration:none;
                 color:#FFFFFF;
                 font-weight:bold;
@@ -105,7 +105,7 @@
                 font-size:18px;
                 text-decoration:none;
                 color:#FFFFFF;
-                font-weight:bold;
+                font-weight:normal;
                 border:0;
                 background-color:#008cc4;
             }
@@ -176,9 +176,8 @@
             }
 
             p  {
-                margin: 10px auto;
-                padding: 5px;
-
+                margin: 1px auto;
+                padding: 1px;
                 font: normal 13px arial, helvetica, sans-serif;
             }
             p#normal  {
@@ -260,6 +259,7 @@
                                 En caso de recepción de información una vez emitido el informe del mes, la misma se analiza y se incorpora a los registros de la empresa controlada.
                             </p>
                         </div>
+                    </br>
                         <div class="card-body">
                             <table id="tabla1" class="default"  width="100%" border="0">
                                 <thead>
@@ -607,13 +607,14 @@
                                                     </td>
                                                 </tr>
                                             </table>
-                                            <div>
-                                                <h5><strong>Observaciones:</strong></h5>
+                                        </br>
+                                            <div class="b">
+                                                OBSERVACIONES
+                                            </div>
                                                 <p id="preline">
                                                     {{ $tercerizada->OBSERVACIONES }}
                                                 </p>
-                                            </div>
-
+                                            </br>
                                             <div class="card">
                                                 <div class="b">
                                                     CONTROL DE DOCUMENTOS
@@ -625,15 +626,15 @@
                                                     <thead>
                                                         <tr class="a">
 
-                                                            <th style="font-size:14px;">TIPO DE DOCUMENTOS </th>
-                                                            <th style="font-size:14px;">OBSERVACIONES </th>
+                                                            <th style="font-size:10px;">TIPO DE DOCUMENTOS </th>
+                                                            <th style="font-size:10px;">OBSERVACIONES </th>
                                                         </tr>
                                                     </thead>
                                                     <tbody style="page-break-inside: auto;">
                                                         @foreach($documentos as $documento)
                                                             @if ($documento->id_ter === $tercerizada->id_ter)
                                                                 <tr>
-                                                                    <td style="font-size:11px; text-align:left;">{{$documento->tipo_documento}}</td>
+                                                                    <td style="font-size:11px; text-align:left;"> &nbsp; {{$documento->tipo_documento}}</td>
                                                                     <td style="font-size:11px;">
                                                                         @if ($documento->valor != "OK")
                                                                             {{$documento->valor}}
@@ -649,8 +650,8 @@
                                                 </table>
                                             </div>
                                         </div>
+                                    </br>
                                         <p style="page-break-before: auto;"></p>
-
                                             <div class="page-break">
                                                 <div class="card">
                                                     <div class="b">
@@ -685,9 +686,9 @@
                                                                     # code...
                                                                     ?>
                                                                         <tr>
-                                                                            <th style="font-size:9px;">Nombre</th>
-                                                                            <th style="font-size:9px;">CI</th>
-                                                                            <th style="font-size:9px;">Ingreso</th>
+                                                                            <th style="font-size:9px;">Funcionario</th>
+                                                                            <th style="font-size:9px;">Nro. CI</th>
+                                                                            <th style="font-size:9px;">Fecha Ingreso</th>
                                                                             @foreach($listacontroles as $listacontrol)
                                                                                 <th>{{ $listacontrol->tipo_control }}</th>
                                                                             @endforeach
@@ -702,12 +703,12 @@
                                                             @foreach($empleadosactivos as $empleadoactivo)
                                                                     @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
                                                                             <tr>
-                                                                                <td style="width:9px;height:12px;">{{$empleadoactivo->nombre}}</td>
-                                                                                <td style="width:8px;height:12px;">{{$empleadoactivo->ci}}</td>
-                                                                                <td style="width:7px;height:12px;">{{$empleadoactivo->ingreso}}</td>
+                                                                                <td style="width:20px;height:12px; font-size:8px;">{{$empleadoactivo->nombre}}</td>
+                                                                                <td style="width:8px;height:12px; font-size:8px;">{{$empleadoactivo->ci}}</td>
+                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadoactivo->ingreso}}</td>
                                                                                 @foreach($listacontroles as $listacontrol)
                                                                                     <?php $idtipo = $listacontrol->id_tipo_control; ?>
-                                                                                    <td align="center">
+                                                                                    <td align="center" style="width:7px;height:12px; font-size:8px;">
                                                                                         @if ($empleadoactivo->$idtipo  != "OK")
                                                                                             @if ($empleadoactivo->$idtipo  != "FALTA")
                                                                                                 {{$empleadoactivo->$idtipo}}
@@ -729,9 +730,8 @@
                                                     </table>
                                                 </div>
                                             </div>
-
                                             <p style="page-break-before: auto;"></p>
-                                            </br></br>
+                                            </br>
                                             <div class="page-break">
                                                         <div class="card">
                                                             <div class="b">
@@ -781,11 +781,11 @@
                                                                     @foreach($empleadosegresados as $empleadosegresado)
                                                                         @if ($empleadosegresado->id_ter === $tercerizada->id_ter)
                                                                             <tr>
-                                                                                <td>{{$empleadosegresado->nombre}}</td>
-                                                                                <td>{{$empleadosegresado->ci}}</td>
-                                                                                <td>{{$empleadosegresado->ingreso}}</td>
-                                                                                <td>{{$empleadosegresado->egreso}}</td>
-                                                                                <td>{{$empleadosegresado->BAJA}}</td>
+                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->nombre}}</td>
+                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->ci}}</td>
+                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->ingreso}}</td>
+                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->egreso}}</td>
+                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->BAJA}}</td>
                                                                             </tr>
                                                                         @endif
                                                                     @endforeach
@@ -795,8 +795,8 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <p style="page-break-before: always;"></p>
-
+                                </br>
+                            </br>
                 @endforeach
 
             </div>
