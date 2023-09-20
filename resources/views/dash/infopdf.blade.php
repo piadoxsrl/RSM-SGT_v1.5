@@ -795,8 +795,12 @@
                                             </div>
                                         </div>
                                     </div>
-                                </br>
-                            </br>
+                                    @if ($tercerizada === end($tercerizadas) )
+
+                                    @else
+                                        <p style="page-break-before: always;"></p>
+                                    @endif
+
                 @endforeach
 
             </div>
