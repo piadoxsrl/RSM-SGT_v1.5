@@ -302,15 +302,15 @@ class CtrlController extends Controller
                     'accion' => $hab
                 ]);
                 */
-        $sqlupdatehab="UPDATE empleado_standbies s
-        INNER JOIN empleado_empresas ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
+        $sqlupdatehab="UPDATE empleado_standbies AS s
+        INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
                     AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl
                     AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
-                    FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+                    FROM empleado_standbies AS s1 WHERE s.id_empl=s1.id_empl
                     AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
                     AND s.subseccion=s1.subseccion
                     AND fecha <= '$fechacontrol')
-        INNER JOIN empleados e ON e.id=ee.id_empl
+        INNER JOIN empleados AS e ON e.id=ee.id_empl
         SET s.accion = '1'
         WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
                     AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
@@ -346,21 +346,15 @@ class CtrlController extends Controller
         $id_ter = session()->get('id_ter_control');
         # code...
         $hab = -1;
-        /*Empleado_standby::where('id_cli', $id_cli)
-                ->where('id_ter', $id_ter)
-                ->where('fecha', '>=', $fechacontrol)
-                ->update([
-                    'accion' => $hab
-                ]);*/
-        $sqlupdatehab="UPDATE empleado_standbies s
-                INNER JOIN empleado_empresas ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
+        $sqlupdatehab="UPDATE empleado_standbies AS s
+                INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
                             AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl
                             AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
-                            FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+                            FROM empleado_standbies AS s1 WHERE s.id_empl=s1.id_empl
                             AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
                             AND s.subseccion=s1.subseccion
                             AND fecha <= '$fechacontrol')
-                INNER JOIN empleados e ON e.id=ee.id_empl
+                INNER JOIN empleados AS e ON e.id=ee.id_empl
                 SET s.accion = '-1'
                 WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
                             AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
@@ -506,10 +500,13 @@ class CtrlController extends Controller
             $countempleados = sizeof($contempleados);
             $countemplingresados = sizeof($contemplingresados);
             $cliente = Empresa::find($id_cli);
+            $empleado = Empleado::find($id_empl);
+            $nombre_empleado = $empleado->nombre;
+            $apellido_empleado = $empleado->apellido;
             $nom_cliente = $cliente->nombre;
             $tercerizada = Empresat::find($id_ter);
             $nom_ter = $tercerizada->nombre;
-            return view('/dash.contempleado', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
+            return view('/dash.contempleado', ['nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado,'bandejas'=>$bandeja, 'emails'=>$mailcount, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
 
 	    }
         else {

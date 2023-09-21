@@ -251,7 +251,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="b">
-                            RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS
+                            &nbsp; RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS
                         </div>
                         <div class="card-header">
                             <p aling="justify" class="texto">
@@ -313,7 +313,7 @@
                                                     DICIEMBRE
                                                     @break
                                             @endswitch
-                                            DE {{ $anio }} (*)
+                                            &nbsp; DE {{ $anio }} (*)
                                         </th>
 
                                         @switch($num_mes_2)
@@ -541,7 +541,7 @@
             <div class="page-break">
                 <div class="card">
                     <div class="b">
-                        REFERENCIAS
+                        &nbsp; REFERENCIAS
                     </div>
                     </br>
                     <div class="card-body">
@@ -585,7 +585,7 @@
                 @foreach ($tercerizadas as $tercerizada)
                                     <div class="card">
                                         <div class="page-break">
-                                            <table id="tabla3" style="text-align:center; width:100%;">
+                                            <table id="tabla3" style="text-align:left; width:100%;">
                                                 <tr>
 
                                                         @if ( $tercerizada->ESTADO  == 0)
@@ -602,14 +602,14 @@
                                                             <td style="background-color: #E5F504; width: 10%; higth: 10%;" ></td>
                                                         @endif
 
-                                                    <td class="b1" COLSPAN=8>
-                                                            {{ $tercerizada->RAZON }}
+                                                    <td class="b1" COLSPAN=8 style="text-align:left;">
+                                                        &nbsp; {{ $tercerizada->RAZON }}
                                                     </td>
                                                 </tr>
                                             </table>
                                         </br>
                                             <div class="b">
-                                                OBSERVACIONES
+                                                &nbsp; OBSERVACIONES
                                             </div>
                                                 <p id="preline">
                                                     {{ $tercerizada->OBSERVACIONES }}
@@ -617,7 +617,7 @@
                                             </br>
                                             <div class="card">
                                                 <div class="b">
-                                                    CONTROL DE DOCUMENTOS
+                                                    &nbsp; CONTROL DE DOCUMENTOS
                                                 </div>
                                             </div>
                                             </br>
@@ -634,7 +634,7 @@
                                                         @foreach($documentos as $documento)
                                                             @if ($documento->id_ter === $tercerizada->id_ter)
                                                                 <tr>
-                                                                    <td style="font-size:11px; text-align:left;"> &nbsp; {{$documento->tipo_documento}}</td>
+                                                                    <td style="font-size:11px; text-align:center;">{{$documento->tipo_documento}}</td>
                                                                     <td style="font-size:11px;">
                                                                         @if ($documento->valor != "OK")
                                                                             {{$documento->valor}}
@@ -655,7 +655,7 @@
                                             <div class="page-break">
                                                 <div class="card">
                                                     <div class="b">
-                                                        CONTROL DE PERSONAL AFECTADO AL SERVICIO
+                                                        &nbsp; CONTROL DE PERSONAL AFECTADO AL SERVICIO
                                                     </div>
                                                 </div>
                                                 </br>
@@ -735,7 +735,7 @@
                                             <div class="page-break">
                                                         <div class="card">
                                                             <div class="b">
-                                                                CONTROL SOBRE BAJAS DEL PERSONAL
+                                                                &nbsp; CONTROL SOBRE BAJAS DEL PERSONAL
                                                             </div>
                                                         </div>
                                                         </br>
