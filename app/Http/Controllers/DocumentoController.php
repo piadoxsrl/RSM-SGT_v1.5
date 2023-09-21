@@ -628,7 +628,7 @@ class DocumentoController extends Controller
             $tercerizada = Empresat::find($id_ter);
             $nom_ter = $tercerizada->razon;
 
-            $sqldocum = "SELECT d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor
+            $sqldocum = "SELECT d.id as iddoc, d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id as idtipo, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor
             FROM tipo_documentos t
             LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
             AND d.id_cli='$id_cli'
@@ -720,16 +720,50 @@ class DocumentoController extends Controller
         $comentarios=$request->input('comentario');
         $id_documentos=$request->input('id_documento');
         $id_tipo_docs=$request->input('id_tipo_doc');
-        for ($i=0; $i < count($id_documentos); $i++) {
+        $idtipos=$request->input('idtipo');
+        for ($i=0; $i < count($idtipos); $i++) {
 
-            Documento::where('id_tipo_doc', $id_tipo_docs[$i])
+            $document = Documento::where('id_tipo_doc', $id_tipo_docs[$i])
+                ->where('id_cli', $id_cli)
+                ->where('id_ter', $id_ter)
+                ->where('mes', $mes)
+                ->where('anio', $anio)
+                ->first();
+            if ($document) {
+                # code...
+                Documento::where('id_tipo_doc', $id_tipo_docs[$i])
                 ->where('id_documento', $id_documentos[$i])
                 ->where('id_cli', $id_cli)
                 ->where('id_ter', $id_ter)
                 ->where('mes', $mes)
                 ->where('anio', $anio)
                 ->update(['valor' => $comentarios[$i]]);
-
+            }
+            else {
+                Documento::create([
+                    'id_tipo_doc' => $idtipos[$i],
+                    'id_cli' => $id_cli,
+                    'id_ter' => $id_ter,
+                    'mes' => $mes,
+                    'anio' => $anio,
+                    'valor' => $comentarios[$i]
+                ]);
+                $document = Documento::where('id_tipo_doc', $idtipos[$i])
+                    ->where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->where('mes', $mes)
+                    ->where('anio', $anio)
+                    ->first();
+                if ($document) {
+                    # code...
+                    Documento::where('id_tipo_doc', $idtipos[$i])
+                        ->where('id_cli', $id_cli)
+                        ->where('id_ter', $id_ter)
+                        ->where('mes', $mes)
+                        ->where('anio', $anio)
+                        ->update(['id_documento' => $document->id]);
+                }
+            }
         }
         $empresa = Empresat::where('id', $id_ter)->first();
         $date = Carbon::now();

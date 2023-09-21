@@ -110,7 +110,7 @@
                                   <form class="form-horizontal" method="POST" action="">
                                       <div class="card-body">
                                         <div class="card-header">
-                                            Documentos Pendientes
+                                            Documentos Subidos
                                         </div>
                                         @foreach ( $check_list as $check)
 

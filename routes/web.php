@@ -94,7 +94,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/tercdoc/{id}', [DocumentoController::class, 'tercdoc'])->name('tercdoc');
         Route::get('/archivoview/{id_tipo_doc}', [DocumentoController::class, 'archivoview'])->name('archivoview');
         Route::post('/storeformdocument', [DocumentoController::class, 'storeformdocument'])->name('storeformdocument');
-        Route::post('/storeformdocument', [DocumentoController::class, 'storeformdocument'])->name('storeformdocument');
+       // Route::post('/storeformdocument', [DocumentoController::class, 'storeformdocument'])->name('storeformdocument');
         Route::post('/storeformvencim', [DocumentoController::class, 'storeformvencim'])->name('storeformvencim');
         Route::post('/bpsvencimiento', [DocumentoController::class, 'bpsvencimiento'])->name('bpsvencimiento');
         Route::post('/dgivencimiento', [DocumentoController::class, 'dgivencimiento'])->name('dgivencimiento');

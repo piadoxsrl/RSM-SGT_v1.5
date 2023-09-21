@@ -85,6 +85,7 @@ class RolTercerController extends Controller
                         $sqlcon="SELECT DISTINCT d.id_tipo_doc as tipo_id, t.tipo_documento, d.id_ter FROM tipo_documentos t
                         LEFT JOIN documentos d ON t.id=d.id_tipo_doc
                         AND d.id_cli='$id' AND d.id_ter='$id_ter' AND d.mes='$mes' AND anio='$anio'
+                        JOIN documento_archivos da ON da.id_documento=d.id_documento
                         JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
                         AND et.id ='$id' order by t.id ASC";
                         $checkList = DB::select($sqlcon);
@@ -172,16 +173,16 @@ class RolTercerController extends Controller
                     ->where('anio', $anio)
                     ->first();
                     if(!$documento){
-                    $documento = new Documento;
-                    $documento->id_cli = $cliente;
-                    $documento->id_ter = $id_ter;
-                    $documento->mes = $mes;
-                    $documento->anio = $anio;
-                    $documento->id_tipo_doc = $tipo_id;
-                    $documento->valor = "";
-                    $documento->save();
-                    $documento->id_documento = $documento->id;
-                    $documento->save();
+                        $documento = new Documento;
+                        $documento->id_cli = $cliente;
+                        $documento->id_ter = $id_ter;
+                        $documento->mes = $mes;
+                        $documento->anio = $anio;
+                        $documento->id_tipo_doc = $tipo_id;
+                        $documento->valor = "";
+                        $documento->save();
+                        $documento->id_documento = $documento->id;
+                        $documento->save();
                     }
                     $doc_archivo->id_documento =  $documento->id;
                     $doc_archivo->id_archivo = $archivo->id;

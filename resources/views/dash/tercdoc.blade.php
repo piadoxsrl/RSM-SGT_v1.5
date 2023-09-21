@@ -60,7 +60,7 @@
 
 
                                     <div class="card-body">
-                                        <table id="zero_confige" class="table table-striped table-bordered">
+                                        <table id="zero_configsp" class="table table-striped table-bordered">
                                             <thead>
                                                 <tr>
 
@@ -77,6 +77,7 @@
                                                         <tr>
                                                             <input type="hidden" id="id_documento[]" name="id_documento[]" value="{{ $documento->id_documento }}">
                                                             <input type="hidden" id="id_tipo_doc[]" name="id_tipo_doc[]" value="{{ $documento->id_tipo_doc }}">
+                                                            <input type="hidden" id="idtipo[]" name="idtipo[]" value="{{ $documento->idtipo }}">
                                                             <td>{{$documento->tipo_documento}}</td>
 
                                                             <td>
