@@ -708,7 +708,7 @@
                                                                                 <td style="width:7px;height:12px; font-size:8px;">{{$empleadoactivo->ingreso}}</td>
                                                                                 @foreach($listacontroles as $listacontrol)
                                                                                     <?php $idtipo = $listacontrol->id_tipo_control; ?>
-                                                                                    <td align="center" style="width:7px;height:12px; font-size:8px;">
+                                                                                    <td align="center" style="width:7px;height:12px; font-size:7px;">
                                                                                         @if ($empleadoactivo->$idtipo  != "OK")
                                                                                             @if ($empleadoactivo->$idtipo  != "FALTA")
                                                                                                 {{$empleadoactivo->$idtipo}}

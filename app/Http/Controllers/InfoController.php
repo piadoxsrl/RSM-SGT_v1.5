@@ -504,7 +504,7 @@ class InfoController extends Controller
                     ->count();
             //EMPRESAS TERCERIZADAS DEL CLIENTE
             $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE, e.razon AS RAZON FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
-            WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id' order by e.nombre";
+            WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id' order by e.razon";
             $tercerizadas = DB::select($sqltercerizadas);
             //MESES ANTERIORES
             $sqlmeses = "SELECT (MONTH(DATE_SUB('$anio-$mes-01', INTERVAL 1 MONTH))) as mes_hace_1,
