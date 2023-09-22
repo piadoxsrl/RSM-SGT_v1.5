@@ -581,9 +581,12 @@ class CtrlController extends Controller
             $countemplingresados = sizeof($contemplingresados);
             $cliente = Empresa::find($id_cli);
             $nom_cliente = $cliente->nombre;
+            $empleado = Empleado::find($id_empl);
+            $nombre_empleado = $empleado->nombre;
+            $apellido_empleado = $empleado->apellido;
             $tercerizada = Empresat::find($id_ter);
             $nom_ter = $tercerizada->nombre;
-            return view('/dash.contempleado', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
+            return view('/dash.contempleado', ['bandejas'=>$bandeja, 'nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado, 'emails'=>$mailcount, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
 
 	    }
         else {
