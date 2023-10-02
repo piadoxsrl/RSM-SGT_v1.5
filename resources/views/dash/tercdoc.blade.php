@@ -79,10 +79,41 @@
                                                             <input type="hidden" id="id_tipo_doc[]" name="id_tipo_doc[]" value="{{ $documento->id_tipo_doc }}">
                                                             <input type="hidden" id="idtipo[]" name="idtipo[]" value="{{ $documento->idtipo }}">
                                                             <td>{{$documento->tipo_documento}}</td>
+                                                            @if ($documento->idtipo == 226)
+                                                                @if ($fecha_bps == null)
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="Falta" required autocomplete="off">
+                                                                    </td>
+                                                                @elseif ($fecha_bps > $fechadocum)
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="OK" required autocomplete="off">
+                                                                    </td>
+                                                                @else
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="Vencido" required autocomplete="off">
+                                                                    </td>
+                                                                @endif
 
-                                                            <td>
-                                                                <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="{{$documento->valor}}" required autocomplete="off">
-                                                            </td>
+                                                            @elseif($documento->idtipo == 228)
+                                                                @if ($fecha_dgi == null)
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="Falta" required autocomplete="off">
+                                                                    </td>
+                                                                @elseif ($fecha_dgi > $fechadocum)
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="OK" required autocomplete="off">
+                                                                    </td>
+                                                                @else
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="Vencido" required autocomplete="off">
+                                                                    </td>
+                                                                @endif
+                                                            @else
+                                                                <td>
+                                                                    <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="{{$documento->valor}}" required autocomplete="off">
+                                                                </td>
+                                                            @endif
+
                                                         </tr>
                                                     @endforeach
 
@@ -105,7 +136,7 @@
                     <div class="card">
                         <div class="card-header">
                             <strong>Archivos por Tipos de Documentos.</strong></br>
-                            <strong style='color: rgb(245, 8, 8)'>* Si no aparecen datos en este listado la Empresa Tercerizada no ha subido documentos en el período.</strong>
+                            <strong style='color: rgb(245, 8, 8)'>* Si no aparecen datos en este listado la Empresa Tercerizada no ha subido documentos en el período o no se ha verificado su entrada al Sistema.</strong>
                         </div>
                         <div class="card-body">
                             <div class="card-body">
@@ -129,7 +160,7 @@
                                                                 @elseif ($archivo->id_tipo_doc == 233)
                                                                     <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Documento de Identidad de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
                                                                 @elseif ($archivo->id_tipo_doc == 236)
-                                                                    <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Certificado Buan Conducta de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
+                                                                    <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Certificado Buena Conducta de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
                                                                 @elseif ($archivo->id_tipo_doc == 245)
                                                                     <a href="/empleadosvencim/{{$id_cli}}/{{$id_ter}}/{{$archivo->id_tipo_doc}}" style='color: black' data-toggle="tooltip" data-placement="top" title="Ver Vencimiento Libreta de Conducir de Empleados" target="_blank">{{$archivo->tipo_documento}}</a>
                                                                 @else
@@ -142,7 +173,7 @@
                                                                     @if ($archivo->fecha_bps == null)
                                                                     <button class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#BPSModal" data-whatever="@fat"></button>
                                                                         <span class="label label-warning">FALTA</span>
-                                                                    @elseif ($archivo->fecha_bps > Carbon\Carbon::now())
+                                                                    @elseif ($archivo->fecha_bps > $fechadocum)
                                                                     <button class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#BPSModal" data-whatever="@fat"></button>
                                                                         <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($archivo->fecha_bps)->format('d-m-Y')}}
                                                                     @else
@@ -154,7 +185,7 @@
                                                                     @if ($archivo->fecha_dgi == null)
                                                                     <button  class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#DGIModal" data-whatever="@fat"></button>
                                                                         <span class="label label-warning">FALTA</span>
-                                                                    @elseif ($archivo->fecha_dgi > Carbon\Carbon::now())
+                                                                    @elseif ($archivo->fecha_dgi > $fechadocum)
                                                                     <button  class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#DGIModal" data-whatever="@fat"></button>
                                                                         <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($archivo->fecha_dgi)->format('d-m-Y')}}
                                                                     @else
@@ -191,7 +222,11 @@
                             <input type="hidden" id="id_cli" name="id_cli" value="{{ $id_cli }}">
                             <input type="hidden" id="id_ter" name="id_ter" value="{{ $id_ter }}">
                             <div class="mb-3">
-                                <input autocomplete="off" type="date" class="form-control" name="fecha" id="singledate" required>
+                                <input autocomplete="off" type="date" class="form-control" name="fecha" id="singledate">
+                            </div>
+                            <div>
+                                <label for="estado" >Eliminar Fecha:</label>
+                                <input type="checkbox" name="estado" id="estado" />
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">
@@ -219,7 +254,11 @@
                             <input type="hidden" id="id_cli" name="id_cli" value="{{ $id_cli }}">
                             <input type="hidden" id="id_ter" name="id_ter" value="{{ $id_ter }}">
                             <div class="mb-3">
-                                <input autocomplete="off" type="date" class="form-control" name="fecha" id="singledate" required>
+                                <input autocomplete="off" type="date" class="form-control" name="fecha" id="singledate">
+                            </div>
+                            <div>
+                                <label for="estado" >Eliminar Fecha:</label>
+                                <input type="checkbox" name="estado" id="estado" />
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">

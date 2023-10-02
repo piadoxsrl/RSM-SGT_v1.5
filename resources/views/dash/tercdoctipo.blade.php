@@ -58,6 +58,8 @@
                                     <input type="hidden" id="id_cli" name="id_cli" value="{{ $id_cli }}">
                                     <input type="hidden" id="id_ter" name="id_ter" value="{{ $id_ter }}">
                                     <input type="hidden" id="tipo" name="tipo" value="{{ $tipo }}">
+                                    <input type="hidden" id="id_tipo" name="id_tipo" value="{{ $id_tipo }}">
+
 
                                     <div class="card-body">
                                         <table id="zero_confige" class="table table-striped table-bordered">
@@ -74,69 +76,79 @@
                                                         <tr>
                                                             <td>{{$empleado->nombre}} {{$empleado->apellido}}</td>
                                                             <td>
-                                                                @if ($tipo == 'Alta BPS')
+                                                                @if ($id_tipo == 229)
                                                                 <input type="hidden" class="form-control" id="id_empl[]" name="id_empl[]" value="{{ $empleado->id_empl }}">
                                                                     @if ($empleado->fecha_altabps == null)
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-warning">FALTA</span>
-                                                                    @elseif ($empleado->fecha_altabps > Carbon\Carbon::now())
-                                                                        <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
+                                                                    @elseif ($empleado->fecha_altabps > $fechadocum)
+                                                                        <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]" >
                                                                         <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($empleado->fecha_altabps)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @else
-                                                                        <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
+                                                                        <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]" >
                                                                         <span class="label label-danger">VENCIDO</span> {{ \Carbon\Carbon::parse($empleado->fecha_altabps)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @endif
                                                                 @endif
-                                                                @if ($tipo == 'Carné de Salud')
+                                                                @if ($id_tipo == 232)
                                                                 <input type="hidden" class="form-control" id="id_empl[]" name="id_empl[]" value="{{ $empleado->id_empl }}">
                                                                     @if ($empleado->fecha_csalud == null)
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-warning">FALTA</span>
-                                                                    @elseif ($empleado->fecha_csalud > Carbon\Carbon::now())
-                                                                        <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
+                                                                    @elseif ($empleado->fecha_csalud > $fechadocum)
+                                                                        <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]" >
                                                                         <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($empleado->fecha_csalud)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @else
-                                                                        <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
+                                                                        <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]" >
                                                                         <span class="label label-danger">VENCIDO</span> {{ \Carbon\Carbon::parse($empleado->fecha_csalud)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @endif
                                                                 @endif
-                                                                @if ($tipo == 'Documento de Identidad')
+                                                                @if ($id_tipo == 233)
                                                                 <input type="hidden" class="form-control" id="id_empl[]" name="id_empl[]" value="{{ $empleado->id_empl }}">
                                                                     @if ($empleado->fecha_didentidad == null)
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-warning">FALTA</span>
-                                                                    @elseif ($empleado->fecha_didentidad > Carbon\Carbon::now())
+                                                                    @elseif ($empleado->fecha_didentidad > $fechadocum)
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($empleado->fecha_didentidad)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @else
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-danger">VENCIDO</span> {{ \Carbon\Carbon::parse($empleado->fecha_didentidad)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @endif
                                                                 @endif
-                                                                @if ($tipo == 'Certificado de buena conducta')
+                                                                @if ($id_tipo == 236)
                                                                 <input type="hidden" class="form-control" id="id_empl[]" name="id_empl[]" value="{{ $empleado->id_empl }}">
                                                                     @if ($empleado->fecha_cbconducta == null)
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-warning">FALTA</span>
-                                                                    @elseif ($empleado->fecha_cbconducta > Carbon\Carbon::now())
+                                                                    @elseif ($empleado->fecha_cbconducta > $fechadocum)
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($empleado->fecha_cbconducta)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @else
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-danger">VENCIDO</span> {{ \Carbon\Carbon::parse($empleado->fecha_cbconducta)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @endif
                                                                 @endif
-                                                                @if ($tipo == 'Libreta de conducir')
+                                                                @if ($id_tipo == 245)
                                                                 <input type="hidden" class="form-control" id="id_empl[]" name="id_empl[]" value="{{ $empleado->id_empl }}">
                                                                     @if ($empleado->fecha_lconducir == null)
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-warning">FALTA</span>
-                                                                    @elseif ($empleado->fecha_lconducir > Carbon\Carbon::now())
+                                                                    @elseif ($empleado->fecha_lconducir > $fechadocum)
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($empleado->fecha_lconducir)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @else
                                                                         <input autocomplete="off" type="date" class="form-control" name="fecha[]" id="fecha[]">
                                                                         <span class="label label-danger">VENCIDO</span> {{ \Carbon\Carbon::parse($empleado->fecha_lconducir)->format('d-m-Y')}}
+                                                                        <label for="estado" >Eliminar Fecha:</label> <input type="checkbox" name="estado[]" id="estado[]" value="{{ $empleado->id_empl }}"/>
                                                                     @endif
                                                                 @endif
                                                             </td>

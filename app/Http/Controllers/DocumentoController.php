@@ -649,8 +649,12 @@ class DocumentoController extends Controller
             AND a.revisado='1'
             WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')
             GROUP BY d.id_tipo_doc";
+            $fechadocum = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-28';
             $archivos = DB::select($sqlarchivos);
-            return view('/dash.tercdoc', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
+            $fecempresa = Empresa::find($id_ter);
+            $fecha_bps = $fecempresa->fecha_bps;
+            $fecha_dgi = $fecempresa->fecha_dgi;
+            return view('/dash.tercdoc', ['fechadocum'=>$fechadocum, 'fecha_bps'=>$fecha_bps, 'fecha_dgi'=>$fecha_dgi, 'bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
 
 
 	    }
@@ -684,7 +688,7 @@ class DocumentoController extends Controller
             $cliente = Empresa::find($id_cli);
             $nom_cliente = $cliente->nombre;
             $tercerizada = Empresat::find($id_ter);
-            $nom_ter = $tercerizada->nombre;
+            $nom_ter = $tercerizada->razon;
             $sqlarchivos = "SELECT a.id, a.id_transaccion, a.nombre_original, a.extension FROM archivos a LEFT OUTER JOIN documento_archivos da ON a.id=da.id_archivo
             LEFT OUTER JOIN documentos d ON da.id_documento=d.id_documento WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND d.anio='$anio' AND d.mes='$mes' AND d.id_tipo_doc='$id_tipo_doc' AND a.revisado='1'";
             $archivos = DB::select($sqlarchivos);
@@ -799,11 +803,23 @@ class DocumentoController extends Controller
         $input = $request->all();
         //$fecha = $request->fecha;
         $fecha = Carbon::parse($request->fecha);
-        $fechavenc = $fecha->format('Y-m-d');
-        $id_cli = $request->id_cli;
-        $id_ter = $request->id_ter;
-        Empresa::where('id', $id_ter)
-                ->update(['fecha_bps' => $fechavenc]);
+
+        if ($request->estado) {
+            # code...
+            $fechavenc = null;
+            $id_cli = $request->id_cli;
+            $id_ter = $request->id_ter;
+            Empresa::where('id', $id_ter)
+                    ->update(['fecha_bps' => $fechavenc]);
+        }
+        else{
+            $fechavenc = $fecha->format('Y-m-d');
+            $id_cli = $request->id_cli;
+            $id_ter = $request->id_ter;
+            Empresa::where('id', $id_ter)
+                    ->update(['fecha_bps' => $fechavenc]);
+        }
+
         return redirect()->to('/tercdoc/'. $id_ter);
     }
 
@@ -821,11 +837,23 @@ class DocumentoController extends Controller
         $input = $request->all();
         //$fecha = $request->fecha;
         $fecha = Carbon::parse($request->fecha);
-        $fechavenc = $fecha->format('Y-m-d');
-        $id_cli = $request->id_cli;
-        $id_ter = $request->id_ter;
-        Empresa::where('id', $id_ter)
-                ->update(['fecha_dgi' => $fechavenc]);
+        if ($request->estado) {
+            # code...
+            $fechavenc = null;
+            $id_cli = $request->id_cli;
+            $id_ter = $request->id_ter;
+            Empresa::where('id', $id_ter)
+                    ->update(['fecha_dgi' => $fechavenc]);
+        }
+        else {
+            # code...
+            $fechavenc = $fecha->format('Y-m-d');
+            $id_cli = $request->id_cli;
+            $id_ter = $request->id_ter;
+            Empresa::where('id', $id_ter)
+                    ->update(['fecha_dgi' => $fechavenc]);
+        }
+
         return redirect()->to('/tercdoc/'. $id_ter);
     }
 
@@ -853,7 +881,9 @@ class DocumentoController extends Controller
             $mes = substr($mes,1);
         }
         $accion = 1;
+        $egreso = '0000-00-00';
         $fechaanalisis = $anio.'-'.$mes.'-01';
+        $fechadocum = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
 
         $data = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
@@ -862,40 +892,53 @@ class DocumentoController extends Controller
                     ->where('empleado_empresas.id_ter',$id_ter)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
+                    ->where('empleado_empresas.egreso', $egreso)
                     ->orderby('empleados.id')
                     ->get();
+        $tipo_doc = Tipo_documento::find($id_tipo_doc);
         if ($id_tipo_doc == 229) {
             # code...
-            $tipo = 'Alta BPS';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo_doc;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*")
-                    ->where('id_cli',$id_cli)
-                    ->where('id_ter',$id_ter)
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->where('empleado_empresas.id_cli',$id_cli)
+                    ->where('empleado_empresas.id_ter',$id_ter)
                     ->where('fecha_altabps', null)
+                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                    ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
             $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*")
-                    ->where('id_cli',$id_cli)
-                    ->where('id_ter',$id_ter)
-                    ->where('fecha_altabps', '>', $date)
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->where('empleado_empresas.id_cli',$id_cli)
+                    ->where('empleado_empresas.id_ter',$id_ter)
+                    ->where('fecha_altabps', '>', $fechadocum)
+                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                    ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
             $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*")
-                    ->where('id_cli',$id_cli)
-                    ->where('id_ter',$id_ter)
-                    ->where('fecha_altabps', '<', $date)
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->where('empleado_empresas.id_cli',$id_cli)
+                    ->where('empleado_empresas.id_ter',$id_ter)
+                    ->where('fecha_altabps', '<', $fechadocum)
+                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                    ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
         elseif ($id_tipo_doc == 232) {
             # code...
-            $tipo = 'Carné de Salud';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo_doc;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
             ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
@@ -912,7 +955,7 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_csalud', '>', $date)
+                    ->where('fecha_csalud', '>', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
@@ -923,17 +966,18 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_csalud', '<', $date)
+                    ->where('fecha_csalud', '<', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
         elseif ($id_tipo_doc == 233) {
             # code...
-            $tipo = 'Documento de Identidad';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo_doc;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
             ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
@@ -950,7 +994,7 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_didentidad', '>', $date)
+                    ->where('fecha_didentidad', '>', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
@@ -961,17 +1005,18 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_didentidad', '<', $date)
+                    ->where('fecha_didentidad', '<', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
         elseif ($id_tipo_doc == 236) {
             # code...
-            $tipo = 'Certificado de buena conducta';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo_doc;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
             ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
@@ -988,7 +1033,7 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_cbconducta', '>', $date)
+                    ->where('fecha_cbconducta', '>', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
@@ -999,19 +1044,20 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_cbconducta', '<', $date)
+                    ->where('fecha_cbconducta', '<', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
         else {
             # code...
-            $tipo = 'Libreta de conducir';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo_doc;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
@@ -1022,28 +1068,28 @@ class DocumentoController extends Controller
                     ->get()
                     ->count();
             $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_lconducir', '>', $date)
+                    ->where('fecha_lconducir', '>', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
             $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_lconducir', '<', $date)
+                    ->where('fecha_lconducir', '<', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
     }
 
@@ -1062,19 +1108,30 @@ class DocumentoController extends Controller
         $id_cli = $request->id_cli;
         $id_ter = $request->id_ter;
         $tipo = $request->tipo;
+        $id_tipo = $request->id_tipo;
         $date = Carbon::now();
         $date = $date->format('Y-m-d');
+        $tipo_doc = Tipo_documento::find($id_tipo);
         // Actualizar fecha Empleado
-        if ($tipo == 'Alta BPS') {
+        if ($id_tipo == 229) {
             $input['fecha'] = $request->input('fecha');
             $input['id_empl'] = $request->input('id_empl');
+            $input['estado'] = $request->input('estado');
             $fecha=$request->input('fecha');
             $id_empl=$request->input('id_empl');
-
+            $estado = $request->input('estado');
             # code...
             for ($i=0; $i < count($id_empl); $i++) {
                 if ($fecha[$i] == '') {
                     # code...
+                    if (in_array($id_empl[$i], $estado ?? [])) {
+                        # code...
+                        $fechavenc = null;
+                        Empleado_empresa::where('id_empl', $id_empl[$i])
+                            ->where('id_cli', $id_cli)
+                            ->where('id_ter', $id_ter)
+                            ->update(['fecha_altabps' => $fechavenc]);
+                    }
                 }else {
                     # code...
                     Empleado_empresa::where('id_empl', $id_empl[$i])
@@ -1086,15 +1143,25 @@ class DocumentoController extends Controller
             }
 
         }
-        elseif ($tipo == 'Carné de Salud') {
+        elseif ($id_tipo == 232) {
             # code...
             $input['fecha'] = $request->input('fecha');
             $input['id_empl'] = $request->input('id_empl');
+            $input['estado'] = $request->input('estado');
             $fecha=$request->input('fecha');
             $id_empl=$request->input('id_empl');
+            $estado = $request->input('estado');
             for ($i=0; $i < count($id_empl); $i++) {
                 if ($fecha[$i] == '') {
                     # code...
+                    if (in_array($id_empl[$i], $estado ?? [])) {
+                        # code...
+                        $fechavenc = null;
+                        Empleado_empresa::where('id_empl', $id_empl[$i])
+                            ->where('id_cli', $id_cli)
+                            ->where('id_ter', $id_ter)
+                            ->update(['fecha_csalud' => $fechavenc]);
+                    }
                 }else {
                     # code...
                     Empleado_empresa::where('id_empl', $id_empl[$i])
@@ -1105,15 +1172,25 @@ class DocumentoController extends Controller
             }
 
         }
-        elseif ($tipo == 'Documento de Identidad') {
+        elseif ($id_tipo == 233) {
             # code...
             $input['fecha'] = $request->input('fecha');
             $input['id_empl'] = $request->input('id_empl');
+            $input['estado'] = $request->input('estado');
             $fecha=$request->input('fecha');
             $id_empl=$request->input('id_empl');
+            $estado = $request->input('estado');
             for ($i=0; $i < count($id_empl); $i++) {
                 if ($fecha[$i] == '') {
                     # code...
+                    if (in_array($id_empl[$i], $estado ?? [])) {
+                        # code...
+                        $fechavenc = null;
+                        Empleado_empresa::where('id_empl', $id_empl[$i])
+                            ->where('id_cli', $id_cli)
+                            ->where('id_ter', $id_ter)
+                            ->update(['fecha_didentidad' => $fechavenc]);
+                    }
                 }
                 else {
 
@@ -1126,15 +1203,25 @@ class DocumentoController extends Controller
             }
 
         }
-        elseif ($tipo == 'Certificado de buena conducta') {
+        elseif ($id_tipo == 236) {
             # code...
             $input['fecha'] = $request->input('fecha');
             $input['id_empl'] = $request->input('id_empl');
+            $input['estado'] = $request->input('estado');
             $fecha=$request->input('fecha');
             $id_empl=$request->input('id_empl');
+            $estado = $request->input('estado');
             for ($i=0; $i < count($id_empl); $i++) {
                 if ($fecha[$i] == '') {
                     # code...
+                    if (in_array($id_empl[$i], $estado ?? [])) {
+                        # code...
+                        $fechavenc = null;
+                        Empleado_empresa::where('id_empl', $id_empl[$i])
+                            ->where('id_cli', $id_cli)
+                            ->where('id_ter', $id_ter)
+                            ->update(['fecha_cbconducta' => $fechavenc]);
+                    }
                 }
                 else {
 
@@ -1151,11 +1238,21 @@ class DocumentoController extends Controller
             # code...
             $input['fecha'] = $request->input('fecha');
             $input['id_empl'] = $request->input('id_empl');
+            $input['estado'] = $request->input('estado');
             $fecha=$request->input('fecha');
             $id_empl=$request->input('id_empl');
+            $estado = $request->input('estado');
             for ($i=0; $i < count($id_empl); $i++) {
                 if ($fecha[$i] == '') {
                     # code...
+                    if (in_array($id_empl[$i], $estado ?? [])) {
+                        # code...
+                        $fechavenc = null;
+                        Empleado_empresa::where('id_empl', $id_empl[$i])
+                            ->where('id_cli', $id_cli)
+                            ->where('id_ter', $id_ter)
+                            ->update(['fecha_lconducir' => $fechavenc]);
+                    }
                 }
                 else {
                     # code...
@@ -1167,62 +1264,80 @@ class DocumentoController extends Controller
             }
 
         }
-            $cliente = Empresa::find($id_cli);
-            $nom_cliente = $cliente->razon;
-            $tercerizada = Empresat::find($id_ter);
-            $nom_ter = $tercerizada->razon;
-            $fechadoc =  session()->get('fechadocum');
-            $anio = substr($fechadoc,3);
-            $mes = substr($fechadoc,0,2);
-            if(substr($mes,0,1)==0)
-            {
-                $mes = substr($mes,1);
-            }
-            $accion = 1;
-            $fechaanalisis = $anio.'-'.$mes.'-01';
-            //$fechaanalisis = '2023-03-01';
-            $data = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                        ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                        ->where('empleado_empresas.id_cli',$id_cli)
-                        ->where('empleado_empresas.id_ter',$id_ter)
-                        ->where('empleado_standbies.fecha', $fechaanalisis)
-                        ->where('empleado_standbies.accion', $accion)
-                        ->orderby('empleados.id')
-                        ->get();
 
-        if ($tipo == 'Alta BPS') {
+        //
+        $cliente = Empresa::find($id_cli);
+        $nom_cliente = $cliente->razon;
+        $tercerizada = Empresat::find($id_ter);
+        $nom_ter = $tercerizada->razon;
+        $date = Carbon::now();
+        $date = $date->format('Y-m-d');
+        $fecha =  session()->get('fechadocum');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $accion = 1;
+        $egreso = '0000-00-00';
+        $fechaanalisis = $anio.'-'.$mes.'-01';
+        $fechadocum = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
+
+        $data = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->where('empleado_empresas.id_cli',$id_cli)
+                    ->where('empleado_empresas.id_ter',$id_ter)
+                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                    ->where('empleado_standbies.accion', $accion)
+                    ->where('empleado_empresas.egreso', $egreso)
+                    ->orderby('empleados.id')
+                    ->get();
+        $tipo_doc = Tipo_documento::find($id_tipo);
+        if ($id_tipo == 229) {
             # code...
-            $tipo = 'Alta BPS';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*")
-                    ->where('id_cli',$id_cli)
-                    ->where('id_ter',$id_ter)
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->where('empleado_empresas.id_cli',$id_cli)
+                    ->where('empleado_empresas.id_ter',$id_ter)
                     ->where('fecha_altabps', null)
+                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                    ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
             $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*")
-                    ->where('id_cli',$id_cli)
-                    ->where('id_ter',$id_ter)
-                    ->where('fecha_altabps', '>', $date)
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->where('empleado_empresas.id_cli',$id_cli)
+                    ->where('empleado_empresas.id_ter',$id_ter)
+                    ->where('fecha_altabps', '>', $fechadocum)
+                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                    ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
             $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*")
-                    ->where('id_cli',$id_cli)
-                    ->where('id_ter',$id_ter)
-                    ->where('fecha_altabps', '<', $date)
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->where('empleado_empresas.id_cli',$id_cli)
+                    ->where('empleado_empresas.id_ter',$id_ter)
+                    ->where('fecha_altabps', '<', $fechadocum)
+                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                    ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
-        elseif ($tipo == 'Carné de Salud') {
+        elseif ($id_tipo == 232) {
             # code...
-            $tipo = 'Carné de Salud';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
             ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
@@ -1239,7 +1354,7 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_csalud', '>', $date)
+                    ->where('fecha_csalud', '>', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
@@ -1250,17 +1365,18 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_csalud', '<', $date)
+                    ->where('fecha_csalud', '<', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
-        elseif ($tipo == 'Documento de Identidad') {
+        elseif ($id_tipo == 233) {
             # code...
-            $tipo = 'Documento de Identidad';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
             ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
@@ -1277,7 +1393,7 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_didentidad', '>', $date)
+                    ->where('fecha_didentidad', '>', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
@@ -1288,17 +1404,18 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_didentidad', '<', $date)
+                    ->where('fecha_didentidad', '<', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
-        elseif ($tipo == 'Certificado de buena conducta') {
+        elseif ($id_tipo == 236) {
             # code...
-            $tipo = 'Certificado de buena conducta';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
             ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
@@ -1315,7 +1432,7 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_cbconducta', '>', $date)
+                    ->where('fecha_cbconducta', '>', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
@@ -1326,19 +1443,20 @@ class DocumentoController extends Controller
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_cbconducta', '<', $date)
+                    ->where('fecha_cbconducta', '<', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
         else {
             # code...
-            $tipo = 'Libreta de conducir';
+            $tipo = $tipo_doc->tipo_documento;
+            $id_tipo = $id_tipo;
             $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
@@ -1349,29 +1467,30 @@ class DocumentoController extends Controller
                     ->get()
                     ->count();
             $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_lconducir', '>', $date)
+                    ->where('fecha_lconducir', '>', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
             $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
                     ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
                     ->where('empleado_empresas.id_cli',$id_cli)
                     ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_lconducir', '<', $date)
+                    ->where('fecha_lconducir', '<', $fechadocum)
                     ->where('empleado_standbies.fecha', $fechaanalisis)
                     ->where('empleado_standbies.accion', $accion)
                     ->orderby('empleados.id')
                     ->get()
                     ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli]);
+            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
         }
+        //
     }
 
 }
