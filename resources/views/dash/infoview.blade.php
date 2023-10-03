@@ -272,7 +272,7 @@
                                         <tr>
 
                                             <td>
-                                                {{$estadoempresa->razon}}
+                                                <a href="#{{$estadoempresa->razon}}" style='color: black'>{{$estadoempresa->razon}}</a>
                                             </td>
                                             <td>
                                                 {{$estadoempresa->rut}}
@@ -400,7 +400,7 @@
                 <div class="col-md-12">
                     @foreach ($tercerizadas as $tercerizada)
                         <div class="card">
-
+                            <a name="{{ $tercerizada->RAZON }}" id="{{ $tercerizada->RAZON }}"></a>
                             <table style="text-align:center; width:100%;">
                                 <tr>
                                     <td width="10%">
