@@ -507,22 +507,53 @@ class CtrlController extends Controller
         }
         $id_cli = session()->get('id_cli_control');
         $id_ter = session()->get('id_ter_control');
-	    $sqlupdatehab="UPDATE empleado_standbies s
-        INNER JOIN empleado_empresas ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
-                    AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl
-                    AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
-                    FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-                    AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-                    AND s.subseccion=s1.subseccion
-                    AND fecha <= '$fechacontrol')
-        INNER JOIN empleados e ON e.id=ee.id_empl
-        SET s.accion = '$hab'
-        WHERE (ee.egreso != '0000-00-00' )
-                    AND ee.id_cli='$id_cli'
-                    AND ee.id_ter='$id_ter'
-                    AND ee.id_empl='$id'
-                    AND (ee.subseccion='' OR ee.subseccion=NULL)";
-        DB::update($sqlupdatehab);
+
+        $empleado_ste = Empleado_standby::where('id_cli', $id_cli)
+            ->where('id_ter',$id_ter)
+            ->where('id_empl',$id)
+            ->where('ingreso',$ingreso)
+            ->where('fecha',$fechacontrol)
+            ->first();
+        if (is_null($empleado_ste) || $empleado_ste->accion == '') {
+                //INSERT INTO empleado_standby (id_cli, id_ter, subseccion, id_empl, fecha, accion, ingreso)
+                    //VALUES($id_cli, $id_ter, $insert_subseccion, $id_empl, '$fecha', -1, '$ingreso')
+                Empleado_standby::create( [
+                    'id_cli' => $id_cli,
+                    'id_ter' => $id_ter,
+                    'id_empl' => $id,
+                    'subseccion' => '',
+                    'ingreso' => $ingreso,
+                    'fecha' => $fechacontrol,
+                    'accion' => $hab,
+                    ]);
+            }
+            else {
+                # code...
+                if ($empleado_ste['fecha'] == $fechacontrol) {
+                    # code... UPDATE empleado_standby SET accion= $valor WHERE  id_cli=$id_cli AND id_ter=$id_ter AND $comp_subseccion AND id_empl=$id_empl AND fecha='".$resultado['fecha']."' AND ingreso='$ingreso'
+                    Empleado_standby::where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->where('id_empl', $id)
+                    ->where('ingreso', $ingreso)
+                    ->where('fecha', $fechacontrol)
+                    ->update([
+                        'accion' => $hab
+                    ]);
+                }
+                else {
+                    # code...
+                    Empleado_standby::create( [
+                        'id_cli' => $id_cli,
+                        'id_ter' => $id_ter,
+                        'id_empl' => $id,
+                        'subseccion' => '',
+                        'ingreso' => $ingreso,
+                        'fecha' => $fechacontrol,
+                        'accion' => $hab,
+                        ]);
+                }
+
+            }
 
         return redirect('/tercempl/'. $id_ter);
     }

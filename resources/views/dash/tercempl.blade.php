@@ -230,6 +230,9 @@
                                                         {!! csrf_field() !!}
                                                         <input type="hidden" id="id" name="id" value="{{$empleadoe->id}}">
                                                         <input type="hidden" id="fecha" name="fecha" value="{{$empleadoe->fecha}}">
+                                                        <input type="hidden" id="ci" name="ci" value="{{$empleadoe->ci}}">
+                                                        <input type="hidden" id="ingreso" name="ingreso" value="{{$empleadoe->ingreso}}">
+                                                        <input type="hidden" id="egreso" name="egreso" value="{{$empleadoe->egreso}}">
                                                     @if ($empleadoe->accion == 1)
 
                                                         <input type="checkbox" value="0" onChange="javascript:this.form.submit()" name="accion" id="accion" checked />
