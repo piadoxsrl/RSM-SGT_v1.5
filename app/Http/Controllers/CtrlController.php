@@ -579,6 +579,15 @@ class CtrlController extends Controller
         }
         if (session()->has('id_cli_control')) {
             # code...
+            $sqldocumentosmes = "SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano,
+            e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio,
+            a.revisado, t.tipo_documento
+            FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo
+            LEFT JOIN documentos d ON ad.id_documento=d.id_documento
+            LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id
+            LEFT JOIN empresas e ON d.id_cli=e.id
+                WHERE d.id_ter='$id_ter' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado='1'";
+            $documentosmes = DB::select($sqldocumentosmes);
             $sqlcontempl = "SELECT id, tipo_control
             FROM tipo_controls
             WHERE id
@@ -617,7 +626,7 @@ class CtrlController extends Controller
             $apellido_empleado = $empleado->apellido;
             $tercerizada = Empresat::find($id_ter);
             $nom_ter = $tercerizada->nombre;
-            return view('/dash.contempleado', ['bandejas'=>$bandeja, 'nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado, 'emails'=>$mailcount, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
+            return view('/dash.contempleado', ['bandejas'=>$bandeja, 'documentosmes'=>$documentosmes, 'nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado, 'emails'=>$mailcount, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
 
 	    }
         else {

@@ -111,12 +111,7 @@
                             <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" onclick="location.href='/register'" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br>
                         </div>
                         <div class="card-body">
-                            @if (session()->has('message'))
-                                <div class="text-center alert alert-success">{{ session('message') }}</div>
-                            @endif
-                            @if (session()->has('messaged'))
-                                <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
-                            @endif
+
 
                             <table id="zero_confige" class="table table-striped table-bordered">
                                 <thead>

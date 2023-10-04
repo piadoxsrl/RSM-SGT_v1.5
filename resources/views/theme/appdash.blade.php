@@ -741,6 +741,28 @@
              *       Basic Table                   *
              ****************************************/
             $(document).ready(function() {
+                $('#zero_configspc2').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": false,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
                 $('#zero_configspe').DataTable({
                         "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
                         "paging": true,
