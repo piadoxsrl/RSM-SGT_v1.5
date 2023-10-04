@@ -303,7 +303,7 @@ class InfoController extends Controller
         AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
         AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
         LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-        WHERE ee.id_cli='$id'
+        WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
         AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
         AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
         $cantidadempleados = DB::select($sqlcantidadempleados);
@@ -368,7 +368,7 @@ class InfoController extends Controller
         AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
         AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
         LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-        WHERE ee.id_cli='$id'
+        WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
         AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
         AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
         $sqlempleadosactivos = $sqlempleadosactivos1.''.$sqlempleadosactivos2.''.$sqlempleadosactivos3;
@@ -394,7 +394,7 @@ class InfoController extends Controller
                     AND fecha <= '$anio-$mes-01')
                 LEFT OUTER JOIN empleados e
                     ON  e.id=ee.id_empl
-                WHERE ee.id_cli='$id'
+                WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
                     AND ee.subseccion = ''
                     AND (ee.egreso != '0000-00-00' AND  ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
                     AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
@@ -534,7 +534,7 @@ class InfoController extends Controller
             AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-            WHERE ee.id_cli='$id'
+            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
             AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
             $cantidadempleados = DB::select($sqlcantidadempleados);
@@ -547,7 +547,7 @@ class InfoController extends Controller
             AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-            WHERE ee.id_cli='$id'
+            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
             AND ee.subseccion='' AND  (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
             $cantidadempleadosegre = DB::select($sqlcantidadempleadosegre);
@@ -616,7 +616,7 @@ class InfoController extends Controller
             AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-            WHERE ee.id_cli='$id'
+            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
             AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
             $sqlempleadosactivos = $sqlempleadosactivos1.''.$sqlempleadosactivos2.''.$sqlempleadosactivos3;
@@ -643,7 +643,7 @@ class InfoController extends Controller
                         AND fecha <= '$anio-$mes-01')
                     LEFT OUTER JOIN empleados e
                         ON  e.id=ee.id_empl
-                    WHERE ee.id_cli='$id'
+                    WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
                         AND ee.subseccion = ''
                         AND (ee.egreso != '0000-00-00' AND  ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
                         AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
