@@ -736,12 +736,12 @@ class InfoController extends Controller
 
     public function deletePdf($name)
     {
-        $pdf = "public/pdf/".$name.'.pdf';
-        Storage::delete($pdf);
-        $pdfs = Storage::files('public/pdf');
-        $emp = '3';
         if (session()->has('id_cli_newinfo')) {
             # code...
+            $pdf = "public/pdf/".$name.'.pdf';
+            Storage::delete($pdf);
+            $pdfs = Storage::files('public/pdf');
+            $emp = '3';
             $id_cli = session('id_cli_newinfo');
             $cliente = Empresa::find($id_cli);
             $nom_cliente = $cliente->nombre;
@@ -769,6 +769,7 @@ class InfoController extends Controller
             $mailcount = Mensaje::where('id_userR', Auth::user()->id)
                     ->where('estado', '=', '1')
                     ->count();
+            session()->flash('message', 'Se ha eliminado el informe correctamente.');
             return redirect()->to('/adminfo');
 
 	    }

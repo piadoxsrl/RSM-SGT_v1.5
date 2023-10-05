@@ -37,6 +37,12 @@
                             <strong>Debe seleccionar una Empresa Cliente.</strong>
                         </div>
                         <div class="card-body">
+                            @if (session()->has('message'))
+                                <div class="text-center alert alert-success">{{ session('message') }}</div>
+                            @endif
+                            @if (session()->has('messaged'))
+                                <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+                            @endif
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
