@@ -138,6 +138,15 @@ class CtrlController extends Controller
             $nom_ter = $tercerizada->razon;
             $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
             $terempl = DB::select($sqlter);
+            $sqldocumentosmes = "SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano,
+            e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio,
+            a.revisado, t.tipo_documento
+            FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo
+            LEFT JOIN documentos d ON ad.id_documento=d.id_documento
+            LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id
+            LEFT JOIN empresas e ON d.id_cli=e.id
+                WHERE d.id_ter='$id_ter' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado='1'";
+            $documentosmes = DB::select($sqldocumentosmes);
             $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
             FROM empleado_empresas ee
             LEFT OUTER JOIN empleado_standbies s
@@ -176,7 +185,7 @@ class CtrlController extends Controller
             AND (ee.subseccion='' OR ee.subseccion=NULL)
             ORDER BY nombre, e.ci";
             $empleadosegre = DB::select($sqlempledosegre);
-            return view('/dash.tercempl', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+            return view('/dash.tercempl', ['bandejas'=>$bandeja, 'documentosmes'=>$documentosmes, 'emails'=>$mailcount, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
         }
         else {
             # code...

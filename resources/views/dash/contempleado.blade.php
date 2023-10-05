@@ -182,62 +182,7 @@
             </div>
 
         </div>
-        <div class="container mt-5">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong>Revisar, verificar, eliminar o no verificar los Documentos subidos por las Empresas Tercerizadas al Sistema.</strong>
-                        </div>
-                        <div class="card-body">
-                            @if (session()->has('message'))
-                                <div class="text-center alert alert-success">{{ session('message') }}</div>
-                            @endif
-                            @if (session()->has('messaged'))
-                                <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
-                            @endif
 
-                            <table id="zero_config" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th class="text-uppercase">FECHA</th>
-                                        <th class="text-uppercase">NOMBRE </th>
-                                        <th class="text-uppercase">TIPO DOCUMENTO </th>
-                                        <th class="text-uppercase">ESTADO </th>
-                                        <th class="text-uppercase">ACCIONES </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-
-                                        @foreach($documentosmes as $documentomes)
-                                            <tr>
-                                                <td>{{$documentomes->mes}}/{{$documentomes->anio}}</td>
-                                                <td>{{$documentomes->nombre_original}}</td>
-                                                <td>{{$documentomes->tipo_documento}}</td>
-                                                <td>@if ($documentomes->revisado == 1) <span class="label label-success">VERIFICADO</span>
-                                                    @elseif ($documentomes->revisado == 2) <span class="label label-warning">NO VERIFICADO</span>
-                                                    @elseif ($documentomes->revisado == 3) <span class="label label-danger">ELIMINADO</span>
-                                                    @else <span class="label label-info">REVISAR</span>
-                                                    @endif</td>
-                                                <td>
-
-                                                    @if ($documentomes->revisado == 1)
-                                                        <a href="/storage/{{$documentomes->id}}.{{$documentomes->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                    @endif
-
-                                                </td>
-
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
 @endsection
 <script>
     function guardarcontrol() {
