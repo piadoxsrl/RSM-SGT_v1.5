@@ -14,7 +14,7 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
-                    <h6 class="font-bold text-info">{{ $nom_ter }} - {{ $nom_cliente }}</h6>
+                    <h6 class="font-bold text-info">{{ $nom_ter }} - {{ $nom_cliente }} </h6>
                     @if (session()->has('fecha'))
                         <h6 class="text-info"> FECHA DE TRABAJO: {{ Session::get('fecha') }}</h6>
                     @else
@@ -135,60 +135,50 @@
                 </div>
             </div>
             <div class="row">
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <strong>Documentos subidos por las Empresas Tercerizadas al Sistema.</strong>
-                            </div>
-                            <div class="card-body">
-                                @if (session()->has('message'))
-                                    <div class="text-center alert alert-success">{{ session('message') }}</div>
-                                @endif
-                                @if (session()->has('messaged'))
-                                    <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
-                                @endif
-
-                                <table id="zero_config" class="table table-striped table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-uppercase">FECHA</th>
-                                            <th class="text-uppercase">NOMBRE </th>
-                                            <th class="text-uppercase">TIPO DOCUMENTO </th>
-                                            <th class="text-uppercase">ESTADO </th>
-                                            <th class="text-uppercase">ACCIONES </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-
-                                            @foreach($documentosmes as $documentomes)
-                                                <tr>
-                                                    <td>{{$documentomes->mes}}/{{$documentomes->anio}}</td>
-                                                    <td>{{$documentomes->nombre_original}}</td>
-                                                    <td>{{$documentomes->tipo_documento}}</td>
-                                                    <td>@if ($documentomes->revisado == 1) <span class="label label-success">VERIFICADO</span>
-                                                        @elseif ($documentomes->revisado == 2) <span class="label label-warning">NO VERIFICADO</span>
-                                                        @elseif ($documentomes->revisado == 3) <span class="label label-danger">ELIMINADO</span>
-                                                        @else <span class="label label-info">REVISAR</span>
-                                                        @endif</td>
-                                                    <td>
-
-                                                        @if ($documentomes->revisado == 1)
-                                                            <a href="/storage/{{$documentomes->id}}.{{$documentomes->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                        @endif
-
-                                                    </td>
-
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                           CONTROL DE DOCUMENTOS
                         </div>
+                        <div class="card-body">
+                            <table id="zero_config" class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th class="text-uppercase">Tipo de documentos </th>
+                                        <th class="text-uppercase">Observaciones </th>
+                                        <th class="text-uppercase">Acciones </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($documentosmes as $documentomes)
+                                         <tr>
+                                                <td>{{$documentomes->tipo_documento}}</td>
+                                                <td align="center">
+                                                    @if ($documentomes->valor != "OK")
+                                                        {{$documentomes->valor}}
+                                                    @else
+                                                        <i class="far fa-check-circle text-success"></i>
+                                                    @endif
+                                                </td>
+                                                <td align="center">
+                                                    @foreach ($permisos as $permiso)
+                                                        @if ($permiso->permiso == 'DOC')
+                                                            @if ($documentomes->valor != "OK" OR $documentomes->valor == "")
 
+                                                            @else
+                                                                <a href="/infodocumento/{{$documentomes->id_ter}}/{{$documentomes->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endif
+                                                        @endif
+                                                    @endforeach
+                                                </td>
+                                            </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
+                </div>
             </div>
-
             <div class="row">
                 <div class="col-md-12">
                     <div class="card">

@@ -288,7 +288,8 @@ class InfoController extends Controller
         $num_anio_2 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_2 : null;
 
         //COMPROBR PERMISOS
-        $sqlpermisos = "SELECT GROUP_CONCAT(permiso) as permisos FROM permisos WHERE id_usuario='$id' GROUP BY id_usuario";
+        $id_user = Auth::user()->id;
+        $sqlpermisos = "SELECT GROUP_CONCAT(permiso) as permisos FROM permisos WHERE id_usuario='$id_user' GROUP BY id_usuario";
         $permisos = DB::select($sqlpermisos);
         //VER PDF
         $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
