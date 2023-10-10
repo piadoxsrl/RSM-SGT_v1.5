@@ -38,7 +38,6 @@ class DashController extends Controller
         $countuser = User::where('estado','=','1')->count();
         $empclientes = Empresa::where('tipo','=','0')->count();
         $emptercera = Empresat::all()->count();
-        //$empleados = Empleado::all()->count();
         $empleados = Empleado::withTrashed()
                 ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                 ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')

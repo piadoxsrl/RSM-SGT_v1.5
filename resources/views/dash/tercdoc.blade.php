@@ -82,7 +82,7 @@
                                                             @if ($documento->idtipo == 226)
                                                                 @if ($fecha_bps == null)
                                                                     <td>
-                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="Falta" required autocomplete="off">
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="Faltante" required autocomplete="off">
                                                                     </td>
                                                                 @elseif ($fecha_bps > $fechadocum)
                                                                     <td>
@@ -97,7 +97,7 @@
                                                             @elseif($documento->idtipo == 228)
                                                                 @if ($fecha_dgi == null)
                                                                     <td>
-                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="Falta" required autocomplete="off">
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" type="text" value="Faltante" required autocomplete="off">
                                                                     </td>
                                                                 @elseif ($fecha_dgi > $fechadocum)
                                                                     <td>
@@ -172,7 +172,7 @@
                                                                 @if ($archivo->id_tipo_doc == 226)
                                                                     @if ($archivo->fecha_bps == null)
                                                                     <button class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#BPSModal" data-whatever="@fat"></button>
-                                                                        <span class="label label-warning">FALTA</span>
+                                                                        <span class="label label-warning">FALTANTE</span>
                                                                     @elseif ($archivo->fecha_bps > $fechadocum)
                                                                     <button class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#BPSModal" data-whatever="@fat"></button>
                                                                         <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($archivo->fecha_bps)->format('d-m-Y')}}
@@ -184,7 +184,7 @@
                                                                 @elseif ($archivo->id_tipo_doc == 228)
                                                                     @if ($archivo->fecha_dgi == null)
                                                                     <button  class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#DGIModal" data-whatever="@fat"></button>
-                                                                        <span class="label label-warning">FALTA</span>
+                                                                        <span class="label label-warning">FALTANTE</span>
                                                                     @elseif ($archivo->fecha_dgi > $fechadocum)
                                                                     <button  class="mdi mdi-calendar text-info" data-bs-toggle="modal" data-bs-target="#DGIModal" data-whatever="@fat"></button>
                                                                         <span class="label label-success">VIGENTE</span> {{ \Carbon\Carbon::parse($archivo->fecha_dgi)->format('d-m-Y')}}
