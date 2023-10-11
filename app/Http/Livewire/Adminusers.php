@@ -167,11 +167,9 @@ class Adminusers extends Component
     {
         $usuario = User::where('id', $this->edit_usuario_id)->first();
         $transacc = Transaccione::where('id_usuario', $this->edit_usuario_id)->first();
-        if ($transacc) {
+        //
+        if ($usuario->id_empresa === $this->id_empresa) {
             # code...
-            session()->flash('messaged', 'Usuario ha realizado transacciones con otra Empresa, no  puede cambiar de Empresa.');
-        }
-        else {
             # code...
             if($this->estado){
                 $estado = '1';
@@ -289,6 +287,133 @@ class Adminusers extends Component
                 ]);
             }
         }
+        else {
+            # code...
+            if ($transacc) {
+                # code...
+                session()->flash('messaged', 'Usuario ha realizado transacciones con otra Empresa, no  puede cambiar de Empresa.');
+            }
+            else
+            {
+                # code...
+                if($this->estado){
+                    $estado = '1';
+                    $estadoa = 'ACTIVO';
+                }
+                else{
+                    $estado = '0';
+                    $estadoa = 'INACTIVO';
+                }
+                if($usuario->estado == 1){
+                    $estadoaa = 'ACTIVO';
+                }
+                else{
+                    $estadoaa = 'INACTIVO';
+                }
+
+                if ($usuario->email === $this->email) {
+                    # code...
+                    if ($usuario->name === $this->name) {
+                        # code...
+                        $this->validate($this->ruleseditmail, $this->message);
+                    }
+                    else {
+                        # code...
+                        $this->validate($this->rulesname, $this->message);
+                    }
+                }
+                else {
+                    # code...
+                    if ($usuario->name === $this->name) {
+                        # code...
+                        $this->validate($this->rulesedit, $this->message);
+                    }
+                    else {
+                        # code...
+                        $this->validate($this->rulesadd, $this->message);
+                    }
+                }
+                if (is_null($this->password)) {
+                    # code...
+                    //LOG SISTEMA
+                    $date = Carbon::now();
+                    $id_user = Auth::user()->id;
+                    $fecha = $date->format('Y-m-d');
+                    $hora = $date->format('h:i:s');
+                    $oper = 'UPDATE';
+                    $modulo = 'USUARIOS';
+                    $email = 'ACTUALIZADO, Email: '. $usuario->email .' -> '. $this->email .' - ';
+                    $name = ' Nombre: '. $usuario->name .' -> '. $this->name .' - ';
+                    $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
+                    $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
+                    $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
+                    $roleA = Role::where('id', $usuario->role_id)->first();
+                    $roleD = Role::where('id', $this->role_id)->first();
+                    $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
+                    //
+                    $usuario->name = mb_strtoupper($this->name);
+                    $usuario->email = $this->email;
+                    $usuario->role_id = $this->role_id;
+                    $usuario->id_empresa = $this->id_empresa;
+                    $usuario->estado = $estado;
+                    session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
+                    //Adicionar datos de usuario
+                    $usuario->save();
+                    $descrip = $email.''.$name.''.$empresa.''.$role.' Estado: '.$estadoa;
+                    Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fecha,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                    ]);
+                }
+                else {
+                    # code...
+
+                    $this->validate($this->rulespass, $this->message);
+                    $date = Carbon::now();
+                    $fecha = Carbon::parse($date);
+                    //LOG SISTEMA
+                    $id_user = Auth::user()->id;
+                    $fechalog = $date->format('Y-m-d');
+                    $hora = $date->format('h:i:s');
+                    $oper = 'UPDATE';
+                    $modulo = 'USUARIOS';
+                    $email = 'ACTUALIZADO, Email: '. $usuario->email .' -> '. $this->email .' - ';
+                    $name = ' Nombre: '. $usuario->name .' -> '. $this->name .' - ';
+                    $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
+                    $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
+                    $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
+                    $roleA = Role::where('id', $usuario->role_id)->first();
+                    $roleD = Role::where('id', $this->role_id)->first();
+                    $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
+                    //
+
+                    $usuario->name = mb_strtoupper($this->name);
+                    $usuario->email = $this->email;
+                    $usuario->role_id = $this->role_id;
+                    $usuario->id_empresa = $this->id_empresa;
+                    $usuario->estado = $estado;
+                    $usuario->email_verified_at = $fecha;
+                    $usuario->password =  Hash::make($this->password);
+                    session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
+                    //Adicionar datos de usuario
+                    $usuario->save();
+                    $descrip = $email.''.$name.' Password modificado, '.$empresa.''.$role.' Estado: '.$estadoa;
+                    Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fechalog,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                    ]);
+                }
+            }
+        }
+        //
 
         //Limpiar
         $this->resetInputs();

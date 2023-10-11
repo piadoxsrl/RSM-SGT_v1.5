@@ -14,7 +14,7 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
-                    <h6 class="font-bold text-info"></h6>
+                    <h6 class="font-bold text-info">{{ $nombre_empresater }}</h6>
 
                 </div>
                 <div class="col-md-7 align-self-center text-end">

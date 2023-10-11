@@ -418,6 +418,8 @@ class DashController extends Controller
                 # code...Tercerizado
                 $rolcode = 3;
                 $empresa = Auth::user()->id_empresa;
+                $empresater = Empresa::find($empresa);
+                $nombre_empresater = $empresater->razon;
                 $empleadoter = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
@@ -425,7 +427,7 @@ class DashController extends Controller
                     ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                     ->where('empleado_empresas.id_ter', $empresa)
                     ->count();
-                return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleadoter, 'rolcode'=>$rolcode]);
+                return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nombre_empresater'=>$nombre_empresater, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleadoter, 'rolcode'=>$rolcode]);
             }
         }
         else {
