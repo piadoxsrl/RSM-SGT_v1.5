@@ -176,18 +176,17 @@ class ConfigempresaController extends Controller
             {
                 $mes = substr($mes,1);
             }
-            $sqlper = "SELECT * FROM tercerizas WHERE id_cli='$id_empresa' AND mes='$mes' AND anio='$anio'";
-            $per = DB::select($sqlper);
-            if(count($per) >= 1){
-                # code...
-                session()->flash('messaged', 'Período a las Empresas Tercerizadas ya están asignadas.');
-            }
-            else {
-                # code...
-                //Insertar periodo de Empresa
-                $id_tercerizacion = Terceriza::max('id_tercerizacion');
-                $empresasps=$request->input('empresasp');
-                foreach($empresasps as $empresasp){
+            //Insertar periodo de Empresa
+            $id_tercerizacion = Terceriza::max('id_tercerizacion');
+            $empresasps=$request->input('empresasp');
+            foreach($empresasps as $empresasp){
+                $sqlperemp = "SELECT * FROM tercerizas WHERE id_cli='$id_empresa' AND id_ter='$empresasp' AND mes='$mes' AND anio='$anio'";
+                $peremp = DB::select($sqlperemp);
+                if (count($peremp) >= 1) {
+                    # code...
+                }
+                else {
+                    # code...
                     $id_tercerizacion+=1;
                     $ids=new Terceriza();
                     $ids->id_tercerizacion=$id_tercerizacion;
@@ -198,7 +197,8 @@ class ConfigempresaController extends Controller
                     $ids->estado=0;
                     $ids->save();
                 }
-                $date = Carbon::now();
+            }
+            $date = Carbon::now();
                 $id_user = Auth::user()->id;
                 $fecha = $date->format('Y-m-d');
                 $hora = $date->format('h:i:s');
@@ -214,7 +214,6 @@ class ConfigempresaController extends Controller
                     'descrip' =>  $descrip,
                 ]);
                 session()->flash('message', 'Se ha configurado el Período a las Empresas Tercerizadas de: '. $empresa->nombre);
-            }
         }
         return redirect()->to('/admempresas');
     }

@@ -626,7 +626,7 @@ class RolClienteController extends Controller
         $sqldocter = "SELECT * from tipo_documentos t LEFT JOIN documentos d ON t.id=d.id_tipo_doc
         LEFT JOIN documento_archivos da ON d.id_documento=da.id_documento
         LEFT JOIN archivos a ON da.id_archivo=a.id
-        WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND t.id='$id_documento' AND d.mes='$mes' AND d.anio='$anio'";
+        WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND t.id='$id_documento' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado = '1'";
         $doctercerizadas = DB::select($sqldocter);
         return view('/dash.doctercerview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'doctercerizadas'=>$doctercerizadas]);
     }
