@@ -55,7 +55,7 @@
                                         @foreach($documentos as $documento)
                                             <tr>
                                                 <td>{{$documento->mes}}/{{$documento->anio}}</td>
-                                                <td>{{$documento->nombre_empresa}}</td>
+                                                <td>{{$documento->razon_empresa}}</td>
                                                 <td>{{$documento->nombre_original}}</td>
 
                                                 <td>{{$documento->tipo_documento}}</td>
