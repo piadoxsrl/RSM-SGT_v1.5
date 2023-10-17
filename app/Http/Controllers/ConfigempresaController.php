@@ -141,34 +141,53 @@ class ConfigempresaController extends Controller
         $empresa = Empresa::find($id_empresa);
         if ($request->desasignar) {
             # code...
-            $sqldocu = "SELECT * FROM documentos WHERE id_cli='$id_empresa' AND mes='$mes' AND anio='$anio'";
-            $docum = DB::select($sqldocu);
-            if(count($docum) >= 1){
-                session()->flash('messaged', 'No se ha desasignado el Período a las Empresas Tercerizadas, existen documentos.');
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
             }
-            else {
+            $empresasps=$request->input('empresasp');
+            foreach ($empresasps as $empresasp) {
                 # code...
-                $borraper=Terceriza::where('id_cli', $id_empresa)
+                $sqlperemp = "SELECT * FROM tercerizas WHERE id_cli='$id_empresa' AND id_ter='$empresasp' AND mes='$mes' AND anio='$anio'";
+                $peremp = DB::select($sqlperemp);
+                if (count($peremp) >= 1) {
+                    # code...
+                    $sqldocu = "SELECT * FROM documentos WHERE id_cli='$id_empresa' AND id_ter='$empresasp' AND mes='$mes' AND anio='$anio'";
+                    $docum = DB::select($sqldocu);
+                    if (count($docum) >= 1) {
+                        # code...
+                    }
+                    else {
+                        # code...
+                        $borraper=Terceriza::where('id_cli', $id_empresa)
+                            ->where('id_ter', $empresasp)
                             ->where('mes', $mes)
                             ->where('anio', $anio)
                             ->delete();
-                $date = Carbon::now();
-                $id_user = Auth::user()->id;
-                $fecha = $date->format('Y-m-d');
-                $hora = $date->format('h:i:s');
-                $oper = 'UPDATE';
-                $modulo = 'EMPRESAS';
-                $descrip = 'Se ha desasignado el Período a las Empresas Tercerizadas de:  '. $empresa->nombre;
-                Security::create( [
-                        'id_user' =>  $id_user,
-                        'fecha' => $fecha,
-                        'hora' => $hora,
-                        'operacion' => $oper,
-                        'modulo' => $modulo,
-                        'descrip' =>  $descrip,
-                ]);
-                session()->flash('message', 'Se ha desasignado el Período a las Empresas Tercerizadas de: '. $empresa->nombre);
+                        $date = Carbon::now();
+                        $id_user = Auth::user()->id;
+                        $fecha = $date->format('Y-m-d');
+                        $hora = $date->format('h:i:s');
+                        $oper = 'UPDATE';
+                        $modulo = 'EMPRESAS';
+                        $empresaterc = Empresat::find($empresasp);
+                        $descrip = 'Se ha desasignado el Período '. $mes .'-'.$anio.' a las Empresas Tercerizadas de:  '. $empresaterc->razon;
+                        Security::create( [
+                                'id_user' =>  $id_user,
+                                'fecha' => $fecha,
+                                'hora' => $hora,
+                                'operacion' => $oper,
+                                'modulo' => $modulo,
+                                'descrip' =>  $descrip,
+                        ]);
+                    }
+                }
+                else {
+                    # code...
+                }
             }
+            session()->flash('message', 'Se ha desasignado el Período '. $mes .'-'.$anio.' a la Empresa Tercerizada: '. $empresa->nombre);
+            #fin desasignar
         }
         else {
             # code...
@@ -196,24 +215,26 @@ class ConfigempresaController extends Controller
                     $ids->mes=$mes;
                     $ids->estado=0;
                     $ids->save();
+
+                    $date = Carbon::now();
+                    $id_user = Auth::user()->id;
+                    $fecha = $date->format('Y-m-d');
+                    $hora = $date->format('h:i:s');
+                    $oper = 'UPDATE';
+                    $modulo = 'EMPRESAS';
+                    $empresaterc = Empresat::find($empresasp);
+                    $descrip = 'Se ha asignado el Período '. $mes .'-'.$anio.' a la Empresa Tercerizada:  '. $empresaterc->razon;
+                    Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fecha,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                    ]);
                 }
             }
-            $date = Carbon::now();
-                $id_user = Auth::user()->id;
-                $fecha = $date->format('Y-m-d');
-                $hora = $date->format('h:i:s');
-                $oper = 'UPDATE';
-                $modulo = 'EMPRESAS';
-                $descrip = 'Se ha configurado los el Período a las Empresas Tercerizadas de:  '. $empresa->nombre;
-                Security::create( [
-                    'id_user' =>  $id_user,
-                    'fecha' => $fecha,
-                    'hora' => $hora,
-                    'operacion' => $oper,
-                    'modulo' => $modulo,
-                    'descrip' =>  $descrip,
-                ]);
-                session()->flash('message', 'Se ha configurado el Período a las Empresas Tercerizadas de: '. $empresa->nombre);
+            session()->flash('message', 'Se ha configurado el Período '. $mes .'-'.$anio.' a las Empresas Tercerizadas de: '. $empresa->nombre);
         }
         return redirect()->to('/admempresas');
     }
