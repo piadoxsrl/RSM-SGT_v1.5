@@ -332,11 +332,13 @@ class Adminempleados extends Component
 
     public function editEmpleadoData()
     {
-        $empleado = Empleado::where('id', $this->edit_empleado_id)->first();
         $id_cli =  session()->get('id_cli');
         $id_ter =  session()->get('id_ter');
+        $empleado = Empleado::where('id', $this->edit_empleado_id)->first();
 
         $empleado_emp = Empleado_empresa::where('id_empl', $this->edit_empleado_id)
+                ->where('id_cli', $id_cli)
+                ->where('id_ter', $id_ter)
                 ->first();
         $empresater = Empresat::where('id', $empleado_emp->id_ter)->first();
         $empresatera = Empresat::where('id', $this->id_empresa)->first();
