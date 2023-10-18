@@ -290,7 +290,7 @@
                                                     </form>
                                                 </td>
                                                 <td>
-                                                     <a href="/empleadocont/{{$empleado->id}}"><button class="mdi mdi-account-card-details text-success" data-toggle="tooltip" data-placement="top" title="Establecer Controles"></button></a>
+                                                     <a href="/empleadocont/{{$empleadoe->id}}"><button class="mdi mdi-account-card-details text-success" data-toggle="tooltip" data-placement="top" title="Establecer Controles"></button></a>
                                                 </td>
                                             </tr>
                                         @endforeach
