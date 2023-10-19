@@ -509,30 +509,23 @@ class Adminempleados extends Component
     {
         $empleado = Empleado::where('id', $this->empleado_delete_id)->first();
         $empleadoact = Control_empleado::where('id_empl', $empleado->id)->first();
-        if (isset($empleadoact)) {
-            # code...
-            session()->flash('messaged', 'Este empleado tiene controles ingresados. No puede ser eliminado !!!');
-
-        }
-        else{
-            $empleado->delete();
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'DELETE';
-            $modulo = 'EMPLEADOS';
-            $descrip = 'Se ha borrado Empleado: '. $empleado->nombre .' '. $empleado->apellido .'';
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            session()->flash('message', 'Empleado Borrado Correctamente.');
-        }
+        $empleado->delete();
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'DELETE';
+        $modulo = 'EMPLEADOS';
+        $descrip = 'Se ha borrado Empleado: '. $empleado->nombre .' '. $empleado->apellido .'';
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
+        session()->flash('message', 'Empleado Borrado Correctamente.');
         $this->dispatchBrowserEvent('close-modal_empleado');
         $this->empleado_delete_id = '';
         return redirect()->to('/admempleados');
