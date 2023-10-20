@@ -660,7 +660,7 @@ class InfoController extends Controller
             view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre]);
             $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'listacontrolees'=>$listacontrolees, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre]);
 
-            $pdf->setPaper('A4', 'portrait');
+            $pdf->setPaper('letter', 'portrait');
             $pdf->set_option('defaultFont', 'Courier');
             $pdf->setOption('dpi', 105);
 

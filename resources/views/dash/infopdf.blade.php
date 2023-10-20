@@ -124,12 +124,13 @@
                 color:#F6F1F1;
                 background-color:#080808;
             }
-
 			table {
                 font-family: arial, sans-serif;
                 border-collapse: collapse;
                 table-layout: fixed;
 			}
+
+
 
 			td {
                 border: 1px solid #DDDDDD;
@@ -211,7 +212,7 @@
                     $pdf->page_script('
                         $font = $fontMetrics->get_font("Arial, Helvetica, sans-serif", "normal");
                         $color = array(255,255,255);
-                        $pdf->text(270, 820, "$PAGE_NUM    ", $font, 9, $color);
+                        $pdf->text(280, 770, "$PAGE_NUM    ", $font, 9, $color);
                     ');
                 }
             </script>
@@ -255,8 +256,10 @@
                         </div>
                         <div class="card-header">
                             <p aling="justify" class="texto">
-                                En los siguientes cuadros se presenta un resumen de cumplimiento de cada empresa subcontratada de acuerdo a lo establecido en las Leyes 18.099 y 18.251, para el mes de análisis y para los dos meses anteriores.
-                                En caso de recepción de información una vez emitido el informe del mes, la misma se analiza y se incorpora a los registros de la empresa controlada.
+                            </br>
+                                En los siguientes cuadros se presenta un resumen de cumplimiento de cada empresa subcontratada de acuerdo a lo establecido en las Leyes 18.099
+                                y 18.251, para el mes de análisis y para los dos meses anteriores.</br></br>
+                                En caso de recepción de información una vez emitido el informe del mes, la misma se analiza y se incorpora a los registros de la empresa controlada.</br>
                             </p>
                         </div>
                     </br>
@@ -264,9 +267,9 @@
                             <table id="tabla1" class="default"  width="100%" border="0">
                                 <thead>
                                     <tr style="border: inset 0pt;">
-                                        <th style="background-color: white; border: medium transparent;"></th>
-                                        <th style="background-color: white; border: medium transparent;"></th>
-                                        <th style="background-color: white; border: medium transparent;"></th>
+                                        <th style="background-color: white;"></th>
+                                        <th style="background-color: white;"></th>
+                                        <th style="background-color: white;"></th>
                                         <th colspan="3" style="font-size:10px; text-align: center;">
                                             SUMARIO TRIMESTRAL DE CUMPLIMIENTO
                                         </th>
@@ -439,13 +442,13 @@
                                     @foreach($estadoempresas as $estadoempresa)
                                         <tr>
 
-                                            <td style="height:25px;">
+                                            <td style="height:25px; font-size:10px;">
                                                 {{$estadoempresa->razon}}
                                             </td>
-                                            <td>
+                                            <td style="height:25px; font-size:10px;">
                                                 {{$estadoempresa->rut}}
                                             </td>
-                                            <td align="center">
+                                            <td align="center" style="height:25px; font-size:10px;">
                                                 <?php $cantidad = 0;?>
                                                 @foreach ($cantidadempleados as $cantidadempleado)
                                                     @if ($cantidadempleado->id_ter === $estadoempresa->id)
@@ -526,6 +529,7 @@
                                     </tr>
                                 </tbody>
                             </table>
+                        </br>
                             <p aling="justify" class="texto">
                                 <small>
                                     (*) En el caso de que las empresas no envíen listado de personal afectado al servicio, se indican en esta columna la cantidad de empleados según recibos de haberes enviados.
@@ -708,7 +712,7 @@
                                                                                 <td style="width:7px;height:12px; font-size:8px;">{{$empleadoactivo->ingreso}}</td>
                                                                                 @foreach($listacontroles as $listacontrol)
                                                                                     <?php $idtipo = $listacontrol->id_tipo_control; ?>
-                                                                                    <td align="center" style="width:7px;height:12px; font-size:7px;">
+                                                                                    <td align="center" style="width:7px;height:12px; font-size:8px;">
                                                                                         @if ($empleadoactivo->$idtipo  != "OK")
                                                                                             @if ($empleadoactivo->$idtipo  != "FALTA")
                                                                                                 {{$empleadoactivo->$idtipo}}
