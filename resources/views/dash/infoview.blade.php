@@ -561,8 +561,12 @@
                                                                 <?php $idtipo = $listacontrol->id_tipo_control; ?>
                                                                 <td align="center">
                                                                     @if ($empleadoactivo->$idtipo  != "OK")
-                                                                        @if ($empleadoactivo->$idtipo  != "FALTA")
-                                                                            {{$empleadoactivo->$idtipo}}
+                                                                        @if ($empleadoactivo->$idtipo  != "Falta")
+                                                                            @if($empleadoactivo->$idtipo  != "FALTA")
+                                                                                {{$empleadoactivo->$idtipo}}
+                                                                            @else
+                                                                                <i class="fas fa-times-circle text-danger"></i>
+                                                                            @endif
                                                                         @else
                                                                             <i class="fas fa-times-circle text-danger"></i>
                                                                         @endif
@@ -627,7 +631,17 @@
                                                     <td>{{$empleadosegresado->ci}}</td>
                                                     <td>{{$empleadosegresado->ingreso}}</td>
                                                     <td>{{$empleadosegresado->egreso}}</td>
-                                                    <td>{{$empleadosegresado->BAJA}}</td>
+                                                    <td>
+                                                        @if ($empleadosegresado->BAJA  != "OK")
+                                                            @if ($empleadosegresado->BAJA  != "Falta")
+                                                                {{$empleadosegresado->BAJA}}
+                                                            @else
+                                                                <i class="fas fa-times-circle text-danger"></i>
+                                                            @endif
+                                                        @else
+                                                            <i class="far fa-check-circle text-success"></i>
+                                                        @endif
+                                                    </td>
                                                 </tr>
                                             @endif
                                         @endforeach

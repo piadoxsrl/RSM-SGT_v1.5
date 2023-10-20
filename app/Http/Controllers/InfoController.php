@@ -737,15 +737,14 @@ class InfoController extends Controller
 
     public function deletePdf($name)
     {
-        if (session()->has('id_cli_newinfo')) {
             # code...
             $pdf = "public/pdf/".$name.'.pdf';
             Storage::delete($pdf);
             $pdfs = Storage::files('public/pdf');
             $emp = '3';
-            $id_cli = session('id_cli_newinfo');
-            $cliente = Empresa::find($id_cli);
-            $nom_cliente = $cliente->nombre;
+            $empresainforme = Empresa_informe::where('nombre_archivo', $name)->first();
+            $empresacli = Empresa::where('id', $empresainforme->id_cli)->first();
+
             Empresa_informe::where('nombre_archivo', $name)->delete();
             $date = Carbon::now();
             $id_user = Auth::user()->id;
@@ -753,7 +752,7 @@ class InfoController extends Controller
             $hora = $date->format('h:i:s');
             $oper = 'DELETE';
             $modulo = 'INFORMES';
-            $descrip = 'Se ha eliminado un Informe de '. $cliente->nombre.'. '.$name.'.pdf';
+            $descrip = 'Se ha eliminado un Informe '.$name.'.pdf, de '.$empresacli->razon;
             Security::create( [
                     'id_user' =>  $id_user,
                     'fecha' => $fecha,
@@ -773,11 +772,6 @@ class InfoController extends Controller
             session()->flash('message', 'Se ha eliminado el informe correctamente.');
             return redirect()->to('/adminfo');
 
-	    }
-        else {
-            # code...
-            return redirect('/dashboard/');
-        }
     }
 
 }

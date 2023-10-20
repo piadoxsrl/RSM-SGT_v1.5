@@ -714,8 +714,13 @@
                                                                                     <?php $idtipo = $listacontrol->id_tipo_control; ?>
                                                                                     <td align="center" style="width:7px;height:12px; font-size:8px;">
                                                                                         @if ($empleadoactivo->$idtipo  != "OK")
-                                                                                            @if ($empleadoactivo->$idtipo  != "FALTA")
-                                                                                                {{$empleadoactivo->$idtipo}}
+                                                                                            @if ($empleadoactivo->$idtipo  != "Falta")
+                                                                                                @if($empleadoactivo->$idtipo  != "FALTA")
+                                                                                                    {{$empleadoactivo->$idtipo}}
+                                                                                                @else
+                                                                                                    <img src="{{ ("assets/images/off_check.png") }}"
+                                                                                                    style="height: 10px; width:10px;">
+                                                                                                @endif
                                                                                             @else
                                                                                                 <img src="{{ ("assets/images/off_check.png") }}"
                                                                                                 style="height: 10px; width:10px;">
@@ -789,7 +794,19 @@
                                                                                 <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->ci}}</td>
                                                                                 <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->ingreso}}</td>
                                                                                 <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->egreso}}</td>
-                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->BAJA}}</td>
+                                                                                <td style="width:7px;height:12px; font-size:8px;">
+                                                                                    @if ($empleadosegresado->BAJA  != "OK")
+                                                                                        @if ($empleadosegresado->BAJA  != "Falta")
+                                                                                            {{$empleadosegresado->BAJA}}
+                                                                                        @else
+                                                                                            <img src="{{ ("assets/images/off_check.png") }}"
+                                                                                            style="height: 10px; width:10px;">
+                                                                                        @endif
+                                                                                    @else
+                                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                                style="height: 10px; width:10px;">
+                                                                                    @endif
+                                                                                </td>
                                                                             </tr>
                                                                         @endif
                                                                     @endforeach
