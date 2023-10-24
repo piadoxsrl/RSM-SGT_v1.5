@@ -405,6 +405,7 @@ class CtrlController extends Controller
         $id_ter = session()->get('id_ter_control');
         # code...
         $hab = -1;
+        //Empleados que trabajan
         $sqlempleados_st = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
             INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
             AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl AND s.ingreso=ee.ingreso
@@ -465,6 +466,69 @@ class CtrlController extends Controller
 
             }
         }
+        //FIN
+        //Empelados que trabajaron
+        $sqlempleados_ste = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
+            INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
+            AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl AND s.ingreso=ee.ingreso
+            AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies AS s1
+            WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
+            s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
+            INNER JOIN empleados AS e ON e.id=ee.id_empl
+            WHERE (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
+            AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
+            AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
+        $empleados_ste = DB::select($sqlempleados_ste);
+        foreach ($empleados_ste as $empleado_ste) {
+            # code...
+            $empleado_stbe = Empleado_standby::where('id_cli', $id_cli)
+            ->where('id_ter',$id_ter)
+            ->where('id_empl',$empleado_ste->id_empl)
+            ->where('ingreso',$empleado_ste->ingreso)
+            ->where('fecha',$fechacontrol)
+            ->first();
+            if (is_null($empleado_stbe) || $empleado_stbe->accion == '') {
+                //INSERT INTO empleado_standby (id_cli, id_ter, subseccion, id_empl, fecha, accion, ingreso)
+                    //VALUES($id_cli, $id_ter, $insert_subseccion, $id_empl, '$fecha', -1, '$ingreso')
+                Empleado_standby::create( [
+                    'id_cli' => $id_cli,
+                    'id_ter' => $id_ter,
+                    'id_empl' => $empleado_ste->id_empl,
+                    'subseccion' => '',
+                    'ingreso' => $empleado_ste->ingreso,
+                    'fecha' => $fechacontrol,
+                    'accion' => $hab,
+                    ]);
+            }
+            else {
+                # code...
+                if ($empleado_stbe['fecha'] == $fechacontrol) {
+                    # code... UPDATE empleado_standby SET accion= $valor WHERE  id_cli=$id_cli AND id_ter=$id_ter AND $comp_subseccion AND id_empl=$id_empl AND fecha='".$resultado['fecha']."' AND ingreso='$ingreso'
+                    Empleado_standby::where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->where('id_empl', $empleado_ste->id_empl)
+                    ->where('ingreso', $empleado_ste->ingreso)
+                    ->where('fecha', $fechacontrol)
+                    ->update([
+                        'accion' => $hab
+                    ]);
+                }
+                else {
+                    # code...
+                    Empleado_standby::create( [
+                        'id_cli' => $id_cli,
+                        'id_ter' => $id_ter,
+                        'id_empl' => $empleado_ste->id_empl,
+                        'subseccion' => '',
+                        'ingreso' => $empleado_ste->ingreso,
+                        'fecha' => $fechacontrol,
+                        'accion' => $hab,
+                        ]);
+                }
+
+            }
+        }
+        //FIN
         return redirect('/tercempl/'. $id_ter);
     }
 
