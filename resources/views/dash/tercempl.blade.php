@@ -164,7 +164,11 @@
                                                     @foreach ($permisos as $permiso)
                                                         @if ($permiso->permiso == 'DOC')
                                                             @if ($documentomes->valor != "OK" OR $documentomes->valor == "")
+                                                                @if ($documentomes->ARCHIVO == "")
 
+                                                                @else
+                                                                    <a href="/infodocumento/{{$documentomes->id_ter}}/{{$documentomes->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                                @endif
                                                             @else
                                                                 <a href="/infodocumento/{{$documentomes->id_ter}}/{{$documentomes->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
                                                             @endif
