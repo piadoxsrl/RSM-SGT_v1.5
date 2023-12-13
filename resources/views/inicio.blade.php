@@ -62,8 +62,9 @@
    <div class="collapse navbar-collapse" id="navbarCollapse">
      <div class="py-3 mx-auto rounded navbar-nav bg-light pe-4 py-lg-0">
      </div>
+     <a href="{{ route('login') }}" class="px-3 btn btn-primary d-lg-block">{{ __('Log in') }}</a>
    </div>
-   <a href="{{ route('login') }}" class="px-3 btn btn-primary d-none d-lg-block">{{ __('Log in') }}</a>
+
  </nav>
  <!-- Navbar End -->
 

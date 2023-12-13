@@ -797,7 +797,12 @@
                                                                                 <td style="width:7px;height:12px; font-size:8px;">
                                                                                     @if ($empleadosegresado->BAJA  != "OK")
                                                                                         @if ($empleadosegresado->BAJA  != "Falta")
-                                                                                            {{$empleadosegresado->BAJA}}
+                                                                                            @if ($empleadosegresado->BAJA  != "Faltante")
+                                                                                                {{$empleadosegresado->BAJA}}
+                                                                                            @else
+                                                                                                <img src="{{ ("assets/images/off_check.png") }}"
+                                                                                                style="height: 10px; width:10px;">
+                                                                                            @endif
                                                                                         @else
                                                                                             <img src="{{ ("assets/images/off_check.png") }}"
                                                                                             style="height: 10px; width:10px;">

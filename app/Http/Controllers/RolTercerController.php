@@ -194,10 +194,11 @@ class RolTercerController extends Controller
                         DB::commit();
                        /* Transaction successful. */
                     }
-                    catch(\Exception $e)
+                    catch(\Illuminate\Database\QueryException $e)
                     {
                         DB::rollback();
-                        return redirect('/subdocumentos')->with('error', $e);
+                        session()->flash('messaged', 'Ha ocurrido un error, debe repetir el proceso.');
+                        return redirect('/subdocumentos');
                         /* Transaction failed. */
                     }
                 }

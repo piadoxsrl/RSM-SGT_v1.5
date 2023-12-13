@@ -634,7 +634,11 @@
                                                     <td>
                                                         @if ($empleadosegresado->BAJA  != "OK")
                                                             @if ($empleadosegresado->BAJA  != "Falta")
-                                                                {{$empleadosegresado->BAJA}}
+                                                                @if ($empleadosegresado->BAJA  != "Faltante")
+                                                                    {{$empleadosegresado->BAJA}}
+                                                                @else
+                                                                    <i class="fas fa-times-circle text-danger"></i>
+                                                                @endif
                                                             @else
                                                                 <i class="fas fa-times-circle text-danger"></i>
                                                             @endif

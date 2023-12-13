@@ -238,5 +238,4 @@ class ConfigempresaController extends Controller
         }
         return redirect()->to('/admempresas');
     }
-
 }
