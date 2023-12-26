@@ -447,7 +447,7 @@
                                      *       Basic Table                   *
                                      ****************************************/
                                     $(document).ready(function() {
-                                        $('#zero_configinfo{{ $tercerizada->id_ter }}').DataTable({
+                                        $('#zero_configinfoter{{ $tercerizada->id_ter }}').DataTable({
                                                 "lengthMenu": [[10, 30, 50, 100,], [10, 30, 50, 100]],
                                                 "paging": true,
                                                 "searching": true,
@@ -455,7 +455,7 @@
                                                 "info": true,
                                                 "autoWidth": false,
                                                 "responsive": true,
-
+                                                "bDestroy": true,
                                                 language: {
                                                             url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                                                 }
@@ -464,7 +464,7 @@
                                     } );
 
                                 </script>
-                                <table id="zero_configinfo{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
+                                <table id="zero_configinfoter{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
                                     <thead>
                                         <tr style="background-color: #008000;">
 
@@ -528,6 +528,7 @@
                                                 "info": true,
                                                 "autoWidth": false,
                                                 "responsive": true,
+                                                "bDestroy": true,
                                                 language: {
                                                             url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                                                 }
@@ -603,7 +604,7 @@
                                                 "info": true,
                                                 "autoWidth": false,
                                                 "responsive": true,
-
+                                                "bDestroy": true,
                                                 language: {
                                                             url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                                                 }
