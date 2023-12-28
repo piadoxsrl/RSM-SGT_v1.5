@@ -334,7 +334,7 @@ class Adminempresast extends Component
             'nro_licit' =>  $this->nro_licit,
             'estado' =>  $this->estado,
         ]);
-        $empresa = Empresa::where('rut', $this->rut)->first();
+        $empresa = Empresa::where('razon', mb_strtoupper($this->razon))->first();
 
         Empresat::create( [
             'id' => $empresa->id,
