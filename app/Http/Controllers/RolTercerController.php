@@ -24,10 +24,7 @@ class RolTercerController extends Controller
     //
     public function periodo(Request $request)
     {
-        try{
-            DB::beginTransaction();
-            //
-            $fecha = $request->input('periodo');
+        $fecha = $request->input('periodo');
             $anio = substr($fecha,3);
             $mes = substr($fecha,0,2);
             if(substr($mes,0,1)==0)
@@ -46,17 +43,6 @@ class RolTercerController extends Controller
                 return redirect()->to('/subdocumentos');
             }
             return redirect('/subdocumentos')->with('error', 'No hay trabajo planificado para ese Período');
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 1: (RolTercerControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
     }
 
     public function subirDocumentos(Request $request)
