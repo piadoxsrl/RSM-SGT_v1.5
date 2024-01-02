@@ -24,25 +24,39 @@ class RolTercerController extends Controller
     //
     public function periodo(Request $request)
     {
-        $fecha = $request->input('periodo');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
+        try{
+            DB::beginTransaction();
+            //
+            $fecha = $request->input('periodo');
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            $user=$request->user();
+            $id_ter = $user->id_empresa;
+            $tercerizacion = Terceriza::where('id_ter', $id_ter)
+                ->where('anio',$anio)
+                ->where('mes',$mes)
+                ->first();
+            if($tercerizacion)
+            {
+                session(['fecha' => $fecha]);
+                return redirect()->to('/subdocumentos');
+            }
+            return redirect('/subdocumentos')->with('error', 'No hay trabajo planificado para ese Período');
+            //
+            DB::commit();
+        /* Transaction successful. */
         }
-        $user=$request->user();
-        $id_ter = $user->id_empresa;
-        $tercerizacion = Terceriza::where('id_ter', $id_ter)
-            ->where('anio',$anio)
-            ->where('mes',$mes)
-            ->first();
-        if($tercerizacion)
+        catch(\Illuminate\Database\QueryException $e)
         {
-            session(['fecha' => $fecha]);
-            return redirect()->to('/subdocumentos');
+            DB::rollback();
+            session()->flash('messaged', 'Error # 1: (RolTercerControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            return redirect('/dashboard');
+            /* Transaction failed. */
         }
-        return redirect('/subdocumentos')->with('error', 'No hay trabajo planificado para ese Período');
     }
 
     public function subirDocumentos(Request $request)
@@ -155,7 +169,7 @@ class RolTercerController extends Controller
                 {
                     try{
                         DB::beginTransaction();
-                    //
+                        //
                         $archivo = new Archivo;
                         $doc_archivo = new Documento_archivo;
                         $archivo->extension = $extension;
@@ -197,8 +211,8 @@ class RolTercerController extends Controller
                     catch(\Illuminate\Database\QueryException $e)
                     {
                         DB::rollback();
-                        session()->flash('messaged', 'Ha ocurrido un error, debe repetir el proceso.');
-                        return redirect('/subdocumentos');
+                        session()->flash('messaged', 'Error # 1: Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                        return redirect('/dashboard');
                         /* Transaction failed. */
                     }
                 }

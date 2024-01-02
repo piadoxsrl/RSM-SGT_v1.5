@@ -45,7 +45,12 @@
         <!-- ============================================================== -->
         <!-- Info box -->
         <!-- ============================================================== -->
-
+            @if (session()->has('message'))
+                <div class="text-center alert alert-success">{{ session('message') }}</div>
+            @endif
+            @if (session()->has('messaged'))
+                <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+            @endif
         <div class="row g-0">
             <div class="col-lg-3 col-md-6">
                 <a href="/admempresas" style='color: black'>
@@ -74,7 +79,6 @@
                     </div>
                 </a>
             </div>
-
             <div class="col-lg-3 col-md-6">
                 <a href="/admempresast" style='color: black'>
                     <div class="border card">
@@ -101,7 +105,6 @@
                     </div>
                 </a>
             </div>
-
             <div class="col-lg-3 col-md-6">
                 <a href="/adminusers" style='color: black'>
                     <div class="border card">
@@ -128,7 +131,6 @@
                     </div>
                 </a>
             </div>
-
             <div class="col-lg-3 col-md-6">
                 <a href="/empleados" style='color: black'>
                     <div class="border card">
@@ -190,10 +192,7 @@
 
             </div>
         </div>
-
         <!-- DASH ADMIN-->
-
-
     </div>
 
     <!-- ============================================================== -->
@@ -227,7 +226,14 @@
     <!-- ============================================================== -->
     <!-- Info box -->
     <!-- ============================================================== -->
+        @if (session()->has('message'))
+            <div class="text-center alert alert-success">{{ session('message') }}</div>
+        @endif
+        @if (session()->has('messaged'))
+            <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+        @endif
     <div class="row g-0">
+
         <div class="col-lg-3 col-md-6">
             <div class="border card">
                 <div class="card-body">
@@ -397,6 +403,12 @@
     <!-- ============================================================== -->
     <!-- Info box -->
     <!-- ============================================================== -->
+        @if (session()->has('message'))
+            <div class="text-center alert alert-success">{{ session('message') }}</div>
+        @endif
+        @if (session()->has('messaged'))
+            <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+        @endif
     <div class="row g-0">
         <div class="col-lg-3 col-md-6">
                 <div class="border card">
@@ -422,7 +434,6 @@
                     </div>
                 </div>
         </div>
-
         <div class="col-lg-3 col-md-6">
             <div class="border card">
                 <div class="card-body">
@@ -447,7 +458,6 @@
                 </div>
             </div>
         </div>
-
         <div class="col-lg-3 col-md-6">
             <div class="border card">
                 <div class="card-body">
@@ -510,13 +520,13 @@
     <!-- ============================================================== -->
     <!-- Info box -->
     <!-- ============================================================== -->
-    <div class="row g-0">
         @if (session()->has('message'))
-        <div class="text-center alert alert-success">{{ session('message') }}</div>
-    @endif
-    @if (session()->has('messaged'))
-        <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
-    @endif
+            <div class="text-center alert alert-success">{{ session('message') }}</div>
+        @endif
+        @if (session()->has('messaged'))
+            <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+        @endif
+    <div class="row g-0">
         <div class="col-lg-3 col-md-6">
             <div class="border card">
 
@@ -543,10 +553,8 @@
                 </div>
             </div>
         </div>
-
     </div>
     <!-- DASH TERCERIZADA-->
-
     <!-- FIN DASH -->
 </div>
 <!-- ============================================================== -->

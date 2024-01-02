@@ -28,69 +28,111 @@ class DocumentoController extends Controller
     //
     public function index(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+        try {
+            DB::beginTransaction();
+            //
+            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
                 ->where('id_userR', Auth::user()->id)
                 ->where('mensajes.estado', '=', '1')
                 ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
                 ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        if ($request->session()->has('id_t')) {
-            # code...
-            $request->session()->forget('id_t');
+            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+            if ($request->session()->has('id_t')) {
+                # code...
+                $request->session()->forget('id_t');
+            }
+            $date = Carbon::now();
+            $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+            $id_user = Auth::user()->id;
+            $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id,
+            DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha, e.id FROM transacciones t
+            LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
+            $documentos = DB::select($sqldoc);
+            $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+            $permisos = DB::select($sqlpermisos);
+            return view('/dash.bandejaent',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
+            //
+            DB::commit();
+            /* Transaction successful. */
         }
-        $date = Carbon::now();
-        $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-        session(['hoy' => $hoy]);
-        $id_user = Auth::user()->id;
-        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id,
-        DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha, e.id FROM transacciones t
-        LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
-        $documentos = DB::select($sqldoc);
-        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
-        $permisos = DB::select($sqlpermisos);
-        return view('/dash.bandejaent',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
+        catch (\Illuminate\Database\QueryException $e) {
+            DB::rollback();
+            session()->flash('messaged', 'Error # 1: (DocumentoControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, debe notificar al Administrador del Sistema.');
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
     }
 
     public function documentos()
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+        try {
+            //code...
+            DB::beginTransaction();
+            //
+            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
                 ->where('id_userR', Auth::user()->id)
                 ->where('mensajes.estado', '=', '1')
                 ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
                 ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $sqldoc ="SELECT e.deleted_at, e.id, t.id_transaccion, e.nombre AS nombre_empresa, u.name, e.razon AS razon_empresa,
-        u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha
-        FROM transacciones t
-        LEFT JOIN users u ON u.id=t.id_usuario
-        LEFT JOIN empresas e ON u.id_empresa=e.id
-        JOIN archivos a ON t.id_transaccion=a.id_transaccion
-        WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01'
-        GROUP BY t.id_transaccion ORDER BY fecha DESC";
-        $documentos = DB::select($sqldoc);
-        return view('/dash.documentadmin',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos]);
+            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+            $sqldoc ="SELECT e.deleted_at, e.id, t.id_transaccion, e.nombre AS nombre_empresa, u.name, e.razon AS razon_empresa,
+            u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha
+            FROM transacciones t
+            LEFT JOIN users u ON u.id=t.id_usuario
+            LEFT JOIN empresas e ON u.id_empresa=e.id
+            JOIN archivos a ON t.id_transaccion=a.id_transaccion
+            WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01'
+            GROUP BY t.id_transaccion ORDER BY fecha DESC";
+            $documentos = DB::select($sqldoc);
+            return view('/dash.documentadmin',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos]);
+            //
+            DB::commit();
+            /* Transaction successful. */
+        }
+        catch (\Illuminate\Database\QueryException $e) {
+            DB::rollback();
+            session()->flash('messaged', 'Error # 2: DocumentoControlller- Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, debe notificar al Administrador del Sistema.');
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
     }
 
     public function documentoad($id)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+        try {
+            //code...
+            DB::beginTransaction();
+            //
+
+            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
                 ->where('id_userR', Auth::user()->id)
                 ->where('mensajes.estado', '=', '1')
                 ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
                 ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $id_user = Auth::user()->id;
-        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
-        $documentos = DB::select($sqldoc);
-        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
-        $permisos = DB::select($sqlpermisos);
-        return view('/dash.documentosad',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
+            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
+                    ->where('estado', '=', '1')
+                    ->count();
+            $id_user = Auth::user()->id;
+            $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
+            $documentos = DB::select($sqldoc);
+            $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+            $permisos = DB::select($sqlpermisos);
+            return view('/dash.documentosad',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
+            //
+            DB::commit();
+            /* Transaction successful. */
+        }
+        catch (\Illuminate\Database\QueryException $e) {
+            DB::rollback();
+            session()->flash('messaged', 'Error # 3: DocumentoControlller- Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, debe notificar al Administrador del Sistema.');
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
     }
 
     public function documento($id, $id_t)
