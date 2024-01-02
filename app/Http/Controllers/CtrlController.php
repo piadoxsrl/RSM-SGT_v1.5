@@ -23,10 +23,7 @@ class CtrlController extends Controller
     public function index(Request $request)
     {
         # code...
-        try{
-            DB::beginTransaction();
-            //
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
                 ->where('id_userR', Auth::user()->id)
                 ->where('mensajes.estado', '=', '1')
                 ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
@@ -47,17 +44,6 @@ class CtrlController extends Controller
                     ->wherenot('id', 0)
                     ->get();
             return view('/dash.controles',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data]);
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 1: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
 
     }
 
@@ -287,7 +273,6 @@ class CtrlController extends Controller
                 ]);
             }
         }
-
         return redirect('/tercempl/'. $id_ter);
     }
 
