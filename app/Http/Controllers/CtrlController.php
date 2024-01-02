@@ -63,10 +63,7 @@ class CtrlController extends Controller
 
     public function periodo(Request $request)
     {
-        try{
-            DB::beginTransaction();
-            //
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
                 ->where('id_userR', Auth::user()->id)
                 ->where('mensajes.estado', '=', '1')
                 ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
@@ -93,25 +90,12 @@ class CtrlController extends Controller
                 return redirect()->to('/controlempter/'. $id_cli);
             }
             return redirect('/controlempter/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 2: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
+
     }
 
     public function controlempter($id)
     {
-        try{
-            DB::beginTransaction();
-            //
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
                 ->where('id_userR', Auth::user()->id)
                 ->where('mensajes.estado', '=', '1')
                 ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
@@ -139,25 +123,11 @@ class CtrlController extends Controller
                 # code...
                 return redirect('/dashboard/');
             }
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 3: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos del Sistema de Seguridad, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
     }
 
     public function tercempl($id_ter)
     {
-        try{
-            DB::beginTransaction();
-            //
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
                 ->where('id_userR', Auth::user()->id)
                 ->where('mensajes.estado', '=', '1')
                 ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
@@ -239,17 +209,6 @@ class CtrlController extends Controller
                 # code...
                 return redirect('/dashboard/');
             }
-            //
-                DB::commit();
-            /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 5: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
     }
 
     public function storeformhab(Request $request)
@@ -292,9 +251,31 @@ class CtrlController extends Controller
             ->first();
 
         if (is_null($empleado_stb) || $empleado_stb->accion == '') {
-            try{
-                DB::beginTransaction();
-                //
+            Empleado_standby::create( [
+                'id_cli' => $id_cli,
+                'id_ter' => $id_ter,
+                'id_empl' => $id,
+                'subseccion' => '',
+                'ingreso' => $ingreso,
+                'fecha' => $fechacontrol,
+                'accion' => $hab,
+                ]);
+        }
+        else {
+            # code...
+            if ($empleado_stb['fecha'] == $fechacontrol) {
+                # code...
+                Empleado_standby::where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->where('id_empl', $id)
+                    ->where('ingreso', $ingreso)
+                    ->where('fecha', $fechacontrol)
+                    ->update([
+                        'accion' => $hab
+                    ]);
+            }
+            else {
+                # code...
                 Empleado_standby::create( [
                     'id_cli' => $id_cli,
                     'id_ter' => $id_ter,
@@ -303,72 +284,7 @@ class CtrlController extends Controller
                     'ingreso' => $ingreso,
                     'fecha' => $fechacontrol,
                     'accion' => $hab,
-                    ]);
-                //
-                DB::commit();
-               /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                session()->flash('messaged', 'Error # 6: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-        }
-        else {
-            # code...
-            if ($empleado_stb['fecha'] == $fechacontrol) {
-                # code...
-                try{
-                    DB::beginTransaction();
-                    //
-                    Empleado_standby::where('id_cli', $id_cli)
-                    ->where('id_ter', $id_ter)
-                    ->where('id_empl', $id)
-                    ->where('ingreso', $ingreso)
-                    ->where('fecha', $fechacontrol)
-                    ->update([
-                        'accion' => $hab
-                    ]);
-                    //
-                    DB::commit();
-                   /* Transaction successful. */
-                }
-                catch(\Illuminate\Database\QueryException $e)
-                {
-                    DB::rollback();
-                    session()->flash('messaged', 'Error # 7: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                    return redirect('/dashboard');
-                    /* Transaction failed. */
-                }
-            }
-            else {
-                # code...
-                try{
-                    DB::beginTransaction();
-                    //
-
-                    Empleado_standby::create( [
-                        'id_cli' => $id_cli,
-                        'id_ter' => $id_ter,
-                        'id_empl' => $id,
-                        'subseccion' => '',
-                        'ingreso' => $ingreso,
-                        'fecha' => $fechacontrol,
-                        'accion' => $hab,
-                    ]);
-                    //
-                    DB::commit();
-                   /* Transaction successful. */
-                }
-                catch(\Illuminate\Database\QueryException $e)
-                {
-                    DB::rollback();
-                    session()->flash('messaged', 'Error # 8: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                    return redirect('/dashboard');
-                    /* Transaction failed. */
-                }
+                ]);
             }
         }
 
@@ -418,9 +334,31 @@ class CtrlController extends Controller
             ->where('fecha',$fechacontrol)
             ->first();
             if (is_null($empleado_stb) || $empleado_stb->accion == '') {
-                try{
-                    DB::beginTransaction();
-                    //
+                Empleado_standby::create( [
+                    'id_cli' => $id_cli,
+                    'id_ter' => $id_ter,
+                    'id_empl' => $empleado_st->id_empl,
+                    'subseccion' => '',
+                    'ingreso' => $empleado_st->ingreso,
+                    'fecha' => $fechacontrol,
+                    'accion' => $hab,
+                ]);
+            }
+            else {
+                # code...
+                if ($empleado_stb['fecha'] == $fechacontrol) {
+                    # code...
+                    Empleado_standby::where('id_cli', $id_cli)
+                            ->where('id_ter', $id_ter)
+                            ->where('id_empl', $empleado_st->id_empl)
+                            ->where('ingreso', $empleado_st->ingreso)
+                            ->where('fecha', $fechacontrol)
+                            ->update([
+                                'accion' => $hab
+                        ]);
+                }
+                else {
+                    # code...
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -430,70 +368,6 @@ class CtrlController extends Controller
                         'fecha' => $fechacontrol,
                         'accion' => $hab,
                     ]);
-                    //
-                    DB::commit();
-                   /* Transaction successful. */
-                }
-                catch(\Illuminate\Database\QueryException $e)
-                {
-                    DB::rollback();
-                    session()->flash('messaged', 'Error # 8: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                    return redirect('/dashboard');
-                    /* Transaction failed. */
-                }
-            }
-            else {
-                # code...
-                if ($empleado_stb['fecha'] == $fechacontrol) {
-                    # code...
-                    try{
-                        DB::beginTransaction();
-                        //
-                        Empleado_standby::where('id_cli', $id_cli)
-                            ->where('id_ter', $id_ter)
-                            ->where('id_empl', $empleado_st->id_empl)
-                            ->where('ingreso', $empleado_st->ingreso)
-                            ->where('fecha', $fechacontrol)
-                            ->update([
-                                'accion' => $hab
-                        ]);
-                        //
-                        DB::commit();
-                       /* Transaction successful. */
-                    }
-                    catch(\Illuminate\Database\QueryException $e)
-                    {
-                        DB::rollback();
-                        session()->flash('messaged', 'Error # 9: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                        return redirect('/dashboard');
-                        /* Transaction failed. */
-                    }
-                }
-                else {
-                    # code...
-                    try{
-                        DB::beginTransaction();
-                        //
-                        Empleado_standby::create( [
-                            'id_cli' => $id_cli,
-                            'id_ter' => $id_ter,
-                            'id_empl' => $empleado_st->id_empl,
-                            'subseccion' => '',
-                            'ingreso' => $empleado_st->ingreso,
-                            'fecha' => $fechacontrol,
-                            'accion' => $hab,
-                        ]);
-                        //
-                        DB::commit();
-                       /* Transaction successful. */
-                    }
-                    catch(\Illuminate\Database\QueryException $e)
-                    {
-                        DB::rollback();
-                        session()->flash('messaged', 'Error # 10: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                        return redirect('/dashboard');
-                        /* Transaction failed. */
-                    }
                 }
 
             }
@@ -610,9 +484,31 @@ class CtrlController extends Controller
             ->where('fecha',$fechacontrol)
             ->first();
             if (is_null($empleado_stbe) || $empleado_stbe->accion == '') {
-                try{
-                    DB::beginTransaction();
-                    //
+                Empleado_standby::create( [
+                    'id_cli' => $id_cli,
+                    'id_ter' => $id_ter,
+                    'id_empl' => $empleado_ste->id_empl,
+                    'subseccion' => '',
+                    'ingreso' => $empleado_ste->ingreso,
+                    'fecha' => $fechacontrol,
+                    'accion' => $hab,
+                ]);
+            }
+            else {
+                # code...
+                if ($empleado_stbe['fecha'] == $fechacontrol) {
+                    # code...
+                    Empleado_standby::where('id_cli', $id_cli)
+                            ->where('id_ter', $id_ter)
+                            ->where('id_empl', $empleado_ste->id_empl)
+                            ->where('ingreso', $empleado_ste->ingreso)
+                            ->where('fecha', $fechacontrol)
+                            ->update([
+                                'accion' => $hab
+                        ]);
+                }
+                else {
+                    # code...
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -622,70 +518,6 @@ class CtrlController extends Controller
                         'fecha' => $fechacontrol,
                         'accion' => $hab,
                     ]);
-                    //
-                    DB::commit();
-                   /* Transaction successful. */
-                }
-                catch(\Illuminate\Database\QueryException $e)
-                {
-                    DB::rollback();
-                    session()->flash('messaged', 'Error # 11: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                    return redirect('/dashboard');
-                    /* Transaction failed. */
-                }
-            }
-            else {
-                # code...
-                if ($empleado_stbe['fecha'] == $fechacontrol) {
-                    # code...
-                    try{
-                        DB::beginTransaction();
-                        //
-                        Empleado_standby::where('id_cli', $id_cli)
-                            ->where('id_ter', $id_ter)
-                            ->where('id_empl', $empleado_ste->id_empl)
-                            ->where('ingreso', $empleado_ste->ingreso)
-                            ->where('fecha', $fechacontrol)
-                            ->update([
-                                'accion' => $hab
-                        ]);
-                        //
-                        DB::commit();
-                       /* Transaction successful. */
-                    }
-                    catch(\Illuminate\Database\QueryException $e)
-                    {
-                        DB::rollback();
-                        session()->flash('messaged', 'Error # 12: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                        return redirect('/dashboard');
-                        /* Transaction failed. */
-                    }
-                }
-                else {
-                    # code...
-                    try{
-                        DB::beginTransaction();
-                        //
-                        Empleado_standby::create( [
-                            'id_cli' => $id_cli,
-                            'id_ter' => $id_ter,
-                            'id_empl' => $empleado_ste->id_empl,
-                            'subseccion' => '',
-                            'ingreso' => $empleado_ste->ingreso,
-                            'fecha' => $fechacontrol,
-                            'accion' => $hab,
-                        ]);
-                        //
-                        DB::commit();
-                       /* Transaction successful. */
-                    }
-                    catch(\Illuminate\Database\QueryException $e)
-                    {
-                        DB::rollback();
-                        session()->flash('messaged', 'Error # 13: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                        return redirect('/dashboard');
-                        /* Transaction failed. */
-                    }
                 }
 
             }
@@ -715,28 +547,13 @@ class CtrlController extends Controller
         }
         $id_cli = session()->get('id_cli_control');
         $id_ter = session()->get('id_ter_control');
-        try{
-            DB::beginTransaction();
-            //
-
-            Empleado_standby::where('id_cli', $id_cli)
+        Empleado_standby::where('id_cli', $id_cli)
                 ->where('id_ter', $id_ter)
                 ->where('id_empl', $id)
                 ->where('fecha', $fecha)
                 ->update([
                     'accion' => $hab
             ]);
-            //
-            DB::commit();
-           /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 14: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
         return redirect('/tercempl/'. $id_ter);
     }
 
@@ -779,9 +596,31 @@ class CtrlController extends Controller
             ->where('fecha',$fechacontrol)
             ->first();
         if (is_null($empleado_ste) || $empleado_ste->accion == '') {
-                try{
-                    DB::beginTransaction();
-                    //
+                Empleado_standby::create( [
+                    'id_cli' => $id_cli,
+                    'id_ter' => $id_ter,
+                    'id_empl' => $id,
+                    'subseccion' => '',
+                    'ingreso' => $ingreso,
+                    'fecha' => $fechacontrol,
+                    'accion' => $hab,
+                ]);
+            }
+            else {
+                # code...
+                if ($empleado_ste['fecha'] == $fechacontrol) {
+                    # code...
+                    Empleado_standby::where('id_cli', $id_cli)
+                            ->where('id_ter', $id_ter)
+                            ->where('id_empl', $id)
+                            ->where('ingreso', $ingreso)
+                            ->where('fecha', $fechacontrol)
+                            ->update([
+                                'accion' => $hab
+                        ]);
+                }
+                else {
+                    # code...
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -791,70 +630,6 @@ class CtrlController extends Controller
                         'fecha' => $fechacontrol,
                         'accion' => $hab,
                     ]);
-                    //
-                    DB::commit();
-                /* Transaction successful. */
-                }
-                catch(\Illuminate\Database\QueryException $e)
-                {
-                    DB::rollback();
-                    session()->flash('messaged', 'Error # 15: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                    return redirect('/dashboard');
-                    /* Transaction failed. */
-                }
-            }
-            else {
-                # code...
-                if ($empleado_ste['fecha'] == $fechacontrol) {
-                    # code...
-                    try{
-                        DB::beginTransaction();
-                        //
-                        Empleado_standby::where('id_cli', $id_cli)
-                            ->where('id_ter', $id_ter)
-                            ->where('id_empl', $id)
-                            ->where('ingreso', $ingreso)
-                            ->where('fecha', $fechacontrol)
-                            ->update([
-                                'accion' => $hab
-                        ]);
-                        //
-                        DB::commit();
-                    /* Transaction successful. */
-                    }
-                    catch(\Illuminate\Database\QueryException $e)
-                    {
-                        DB::rollback();
-                        session()->flash('messaged', 'Error # 16: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                        return redirect('/dashboard');
-                        /* Transaction failed. */
-                    }
-                }
-                else {
-                    # code...
-                    try{
-                        DB::beginTransaction();
-                        //
-                        Empleado_standby::create( [
-                            'id_cli' => $id_cli,
-                            'id_ter' => $id_ter,
-                            'id_empl' => $id,
-                            'subseccion' => '',
-                            'ingreso' => $ingreso,
-                            'fecha' => $fechacontrol,
-                            'accion' => $hab,
-                        ]);
-                        //
-                        DB::commit();
-                    /* Transaction successful. */
-                    }
-                    catch(\Illuminate\Database\QueryException $e)
-                    {
-                        DB::rollback();
-                        session()->flash('messaged', 'Error # 17: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                        return redirect('/dashboard');
-                        /* Transaction failed. */
-                    }
                 }
             }
         return redirect('/tercempl/'. $id_ter);
@@ -862,10 +637,7 @@ class CtrlController extends Controller
 
     public function empleadocont($id_empl)
     {
-        try{
-            DB::beginTransaction();
-            //
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
+        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
                 ->where('id_userR', Auth::user()->id)
                 ->where('mensajes.estado', '=', '1')
                 ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
@@ -938,17 +710,6 @@ class CtrlController extends Controller
                 # code...
                 return redirect('/dashboard/');
             }
-            //
-                DB::commit();
-            /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 18: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
     }
 
     public function storeformempcont(Request $request)
@@ -968,33 +729,19 @@ class CtrlController extends Controller
         $comentarios=$request->input('comentario');
         $id_tipos=$request->input('id');
         $count = count($id_tipos);
-        try{
-            DB::beginTransaction();
-            //
-            for ($i=0; $i < count($id_tipos); $i++) {
-                $ids=new Control_empleado();
-                $ids->id_empl=$id_empl;
-                $ids->id_tipo_control=$id_tipos[$i];
-                $ids->estado='0';
-                $ids->dir_img='';
-                $ids->valor=$comentarios[$i];
-                $ids->mes=$mes;
-                $ids->anio=$anio;
-                $ids->id_cli=$id_cli;
-                $ids->id_ter=$id_ter;
-                $ids->subseccion='';
-                $ids->save();
-            }
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 19: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
+        for ($i=0; $i < count($id_tipos); $i++) {
+            $ids=new Control_empleado();
+            $ids->id_empl=$id_empl;
+            $ids->id_tipo_control=$id_tipos[$i];
+            $ids->estado='0';
+            $ids->dir_img='';
+            $ids->valor=$comentarios[$i];
+            $ids->mes=$mes;
+            $ids->anio=$anio;
+            $ids->id_cli=$id_cli;
+            $ids->id_ter=$id_ter;
+            $ids->subseccion='';
+            $ids->save();
         }
         $date = Carbon::now();
         $id_user = Auth::user()->id;
@@ -1003,28 +750,14 @@ class CtrlController extends Controller
         $oper = 'REGISTRAR';
         $modulo = 'CONTROLES';
         $descrip = 'Se ha introducido Controles de Empleado '.$empleado->nombre.' '.$empleado->apellido;
-        try{
-            DB::beginTransaction();
-            //
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 20: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos en el Sistema de Seguridad, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         session()->flash('messagecont', 'Se ha introducido Controles del Empleado');
         return redirect('/empleadocont/'. $id_empl);
 
@@ -1047,28 +780,14 @@ class CtrlController extends Controller
         $comentarios=$request->input('comentario');
         $id_tipos=$request->input('id');
         $count = count($id_tipos);
-        try{
-            DB::beginTransaction();
-            //
-            for ($i=0; $i < count($id_tipos); $i++) {
-                Control_empleado::where('id_tipo_control', $id_tipos[$i])
-                    ->where('id_empl', $id_empl)
-                    ->where('id_cli', $id_cli)
-                    ->where('id_ter', $id_ter)
-                    ->where('mes', $mes)
-                    ->where('anio', $anio)
-                    ->update(['valor' => $comentarios[$i]]);
-            }
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 21: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
+        for ($i=0; $i < count($id_tipos); $i++) {
+            Control_empleado::where('id_tipo_control', $id_tipos[$i])
+                ->where('id_empl', $id_empl)
+                ->where('id_cli', $id_cli)
+                ->where('id_ter', $id_ter)
+                ->where('mes', $mes)
+                ->where('anio', $anio)
+                ->update(['valor' => $comentarios[$i]]);
         }
         $date = Carbon::now();
         $id_user = Auth::user()->id;
@@ -1077,28 +796,14 @@ class CtrlController extends Controller
         $oper = 'UPDATE';
         $modulo = 'CONTROLES';
         $descrip = 'Se ha actualizado Controles de Empleado '.$empleado->nombre.' '.$empleado->apellido;
-        try{
-            DB::beginTransaction();
-            //
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 22: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos del Sistema de Seguridad, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         session()->flash('messageconti', 'Se ha actualizado Controles del Empleado');
         return redirect('/empleadocont/'. $id_empl);
 
@@ -1118,10 +823,7 @@ class CtrlController extends Controller
         {
             $mes = substr($mes,1);
         }
-        try{
-            DB::beginTransaction();
-            //
-            Terceriza::where('id_cli', $id_cli)
+        Terceriza::where('id_cli', $id_cli)
                 ->where('id_ter', $id_ter)
                 ->where('mes', $mes)
                 ->where('anio', $anio)
@@ -1129,17 +831,6 @@ class CtrlController extends Controller
                     'estado' => $estado,
                     'coment_emp' => $comentarios_estado
             ]);
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 23: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
         $empresa = Empresat::where('id', $id_ter)->first();
         $date = Carbon::now();
         $id_user = Auth::user()->id;
@@ -1148,28 +839,14 @@ class CtrlController extends Controller
         $oper = 'UPDATE';
         $modulo = 'CONTROLES';
         $descrip = 'Se ha actualizado Estado y Comentarios del Informe de la Empresa '.$empresa->razon;
-        try{
-            DB::beginTransaction();
-            //
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            //
-            DB::commit();
-        /* Transaction successful. */
-        }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            session()->flash('messaged', 'Error # 24: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos del Sistema de Seguridad, debe notificar al Administrador del Sistema.');
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
+        Security::create( [
+            'id_user' =>  $id_user,
+            'fecha' => $fecha,
+            'hora' => $hora,
+            'operacion' => $oper,
+            'modulo' => $modulo,
+            'descrip' =>  $descrip,
+        ]);
         return redirect('/tercempl/'. $id_ter);
     }
 }
