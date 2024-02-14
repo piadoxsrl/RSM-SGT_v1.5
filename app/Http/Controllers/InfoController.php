@@ -304,7 +304,8 @@ class InfoController extends Controller
         AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
         AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
         LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-        WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
+        LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
+        WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
         AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
         AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
         $cantidadempleados = DB::select($sqlcantidadempleados);
@@ -375,32 +376,6 @@ class InfoController extends Controller
         $sqlempleadosactivos = $sqlempleadosactivos1.''.$sqlempleadosactivos2.''.$sqlempleadosactivos3;
         $empleadosactivos = DB::select($sqlempleadosactivos);
         //EMPLEADOS EGRESADOS
-        /*$sqlempleadosegresados = "SELECT CONCAT (e.apellido,', ',e.nombre) as nombre, e.id, e.ci, ee.ingreso, ee.id_ter,
-        (SELECT valor FROM control_empleados ce WHERE ce.id_empl=e.id
-            AND ce.id_tipo_control='220'
-            AND ce.mes='$mes'
-            AND ce.anio='$anio'
-            AND ce.id_cli='$id'
-            AND ce.subseccion='') AS BAJA,
-        cargo, egreso, fecha, accion
-                FROM empleado_empresas ee
-                LEFT OUTER JOIN empleado_standbies s
-                ON ee.id_cli=s.id_cli
-                    AND ee.id_ter=s.id_ter
-                    AND ee.subseccion=s.subseccion
-                    AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-                    AND s.id_cli=s1.id_cli
-                    AND s.id_ter=s1.id_ter
-                    AND s.subseccion=s1.subseccion
-                    AND fecha <= '$anio-$mes-01')
-                LEFT OUTER JOIN empleados e
-                    ON  e.id=ee.id_empl
-                WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
-                    AND ee.subseccion = ''
-                    AND (ee.egreso != '0000-00-00' AND  ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
-                    AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
-                    AND accion='1'
-                ORDER BY nombre";*/
         $sqlempleadosegresados = "SELECT CONCAT (e.apellido,', ',e.nombre) as nombre, e.id, e.ci, ee.ingreso, ee.id_ter, ce.valor AS BAJA,
                 cargo, egreso, fecha, accion
                         FROM empleado_empresas ee
@@ -559,7 +534,8 @@ class InfoController extends Controller
             AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
+            LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
+            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
             AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
             $cantidadempleados = DB::select($sqlcantidadempleados);
@@ -572,7 +548,8 @@ class InfoController extends Controller
             AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
+            LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
+            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
             AND ee.subseccion='' AND  (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
             $cantidadempleadosegre = DB::select($sqlcantidadempleadosegre);
@@ -648,32 +625,6 @@ class InfoController extends Controller
             $empleadosactivos = DB::select($sqlempleadosactivos);
             $countempleadosactivos = sizeof($empleadosactivos);
             //EMPLEADOS EGRESADOS
-            /*$sqlempleadosegresados = "SELECT CONCAT (e.apellido,', ',e.nombre) as nombre, e.id, e.ci, ee.ingreso, ee.id_ter,
-            (SELECT valor FROM control_empleados ce WHERE ce.id_empl=e.id
-                AND ce.id_tipo_control='220'
-                AND ce.mes='$mes'
-                AND ce.anio='$anio'
-                AND ce.id_cli='$id'
-                AND ce.subseccion='') AS BAJA,
-            cargo, egreso, fecha, accion
-                    FROM empleado_empresas ee
-                    LEFT OUTER JOIN empleado_standbies s
-                    ON ee.id_cli=s.id_cli
-                        AND ee.id_ter=s.id_ter
-                        AND ee.subseccion=s.subseccion
-                        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-                        AND s.id_cli=s1.id_cli
-                        AND s.id_ter=s1.id_ter
-                        AND s.subseccion=s1.subseccion
-                        AND fecha <= '$anio-$mes-01')
-                    LEFT OUTER JOIN empleados e
-                        ON  e.id=ee.id_empl
-                    WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
-                        AND ee.subseccion = ''
-                        AND (ee.egreso != '0000-00-00' AND  ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
-                        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
-                        AND accion='1'
-                    ORDER BY nombre";*/
             $sqlempleadosegresados = "SELECT CONCAT (e.apellido,', ',e.nombre) as nombre, e.id, e.ci, ee.ingreso, ee.id_ter, ce.valor AS BAJA,
                     cargo, egreso, fecha, accion
                             FROM empleado_empresas ee
