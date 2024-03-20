@@ -15,11 +15,12 @@ use App\Models\Control_empleado;
 use App\Models\Mensaje;
 use App\Models\Security;
 use Illuminate\Support\Facades\Auth;
+use Yajra\DataTables\DataTables;
 
 class SegurityController extends Controller
 {
     //
-    public function index()
+    public function index(Request $request)
     {
         $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
                 ->where('id_userR', Auth::user()->id)
@@ -44,12 +45,16 @@ class SegurityController extends Controller
             ->select('modulo')
             ->distinct()
             ->get();
-        $data = DB::table('securities')
+
+        $sec = '1';
+        if ($request->ajax()) {
+            $data = DB::table('securities')
             ->join('users', 'users.id', '=', 'securities.id_user')
             ->select('users.*', 'securities.*')
             ->get();
-        $sec = '1';
-        return view('/dash.segurity',['bandejas'=>$bandeja, 'bitacoras'=>$data, 'emails'=>$mailcount, 'usuarios'=>$usuarios, 'operaciones'=>$operaciones, 'modulos'=>$modulos, 'sec'=>$sec]);
+            return Datatables::of($data)->toJson();
+        }
+        return view('/dash.segurity',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'usuarios'=>$usuarios, 'operaciones'=>$operaciones, 'modulos'=>$modulos, 'sec'=>$sec]);
     }
 
     public function storedsecurity(Request $request)
@@ -80,9 +85,10 @@ class SegurityController extends Controller
         $data = DB::table('securities')
             ->join('users', 'users.id', '=', 'securities.id_user')
             ->select('users.*', 'securities.*')
+            ->where('fecha', $fecharep)
             ->where('operacion', $operacion)
             ->where('modulo', $modulo)
-            ->where('fecha', $fecharep)
+            ->where('id_user', $usuario)
             ->get();
         //
         $usuarios = DB::table('users')

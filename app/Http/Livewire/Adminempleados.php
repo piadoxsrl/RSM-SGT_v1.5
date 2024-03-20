@@ -149,8 +149,9 @@ class Adminempleados extends Component
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
-
-                $tipo =  session()->get('tipo');
+                if (session()->has('idempresa')) {
+                    # code...
+                    $tipo =  session()->get('tipo');
                 $idempresa =  session()->get('idempresa');
                 if ($tipo == 1) {
                     # code...
@@ -187,6 +188,8 @@ class Adminempleados extends Component
                 }
 
                 return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa, 'raz_empresa'=>$raz_empresa])->layout('livewire.layouts.base');
+                }
+
             }
             else {
                 # code...

@@ -30,7 +30,6 @@
         <!-- ============================================================== -->
         @if ($sec == 1)
             <div class="container mt-5">
-                <!--EMPRESAS CLIENTES-->
                 <div class="row">
                     <div class="col-md-12">
                         <div class="card">
@@ -39,7 +38,7 @@
                                 <button class="mdi mdi-file-pdf-box mdi-18px btn-success" style="float: right;" data-bs-toggle="modal" data-bs-target="#OPModal" data-whatever="@fat" data-toggle="tooltip" data-placement="top" title="Reporte" > </button></br>
                             </div>
                             <div class="card-body">
-                                <table id="zero_configsec" class="table table-striped table-bordered">
+                                <table class="table table-striped table-bordered security_datatable">
                                     <thead>
                                         <tr>
 
@@ -54,19 +53,6 @@
                                     </thead>
                                     <tbody>
 
-                                            @foreach($bitacoras as $bitacora)
-                                                <tr>
-
-                                                    <td>{{$bitacora->name}}</td>
-                                                    <td>{{$bitacora->fecha}}</td>
-                                                    <td>{{$bitacora->hora}}</td>
-                                                    <td>{{$bitacora->operacion}}</td>
-                                                    <td>{{$bitacora->modulo}}</td>
-                                                    <td>{{$bitacora->descrip}}</td>
-
-                                                </tr>
-                                            @endforeach
-
                                     </tbody>
                                 </table>
                             </div>
@@ -76,7 +62,6 @@
             </div>
         @else
         <div class="container mt-5">
-            <!--EMPRESAS CLIENTES-->
             <div class="row">
                 <div class="col-md-12">
                     <div class="card">
@@ -99,8 +84,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-
-                                        @foreach($bitacoras as $bitacora)
+                                    @foreach($bitacoras as $bitacora)
                                             <tr>
 
                                                 <td>{{$bitacora->name}}</td>
@@ -112,7 +96,6 @@
 
                                             </tr>
                                         @endforeach
-
                                 </tbody>
                             </table>
                         </div>
@@ -121,7 +104,7 @@
             </div>
         </div>
         @endif
- <!-- modal BPS-->
+ <!-- modal Security Options-->
  <div class="modal" id="OPModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel1">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
@@ -181,5 +164,29 @@
     </div>
 </div>
 <!-- /.modal -->
+<script type="text/javascript">
+    $(function () {
+      var table = $('.security_datatable').DataTable({
+          processing: true,
+          serverSide: true,
+          ajax: "{{ route('adminsegur') }}",
+          columns: [
+              {data: 'name', name: 'name'},
+              {data: 'fecha', name: 'fecha'},
+              {data: 'hora', name: 'hora'},
+              {data: 'operacion', name: 'operacion'},
+              {data: 'modulo', name: 'modulo'},
+              {data: 'descrip', name: 'descrip'},
+          ],
+          "lengthMenu": [ [100, 250, 500, 1000, -1], [100, 250, 500, 1000, "All"] ],
+          language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+      });
+    });
+</script>
+
 @endsection
+
+
 
