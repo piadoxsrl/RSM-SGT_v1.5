@@ -92,7 +92,7 @@
                                             placeholder="Escoja archivos"
                                             class="form-control @error('files') is-invalid @enderror" multiple>
                                         @if ($message = Session::get('error'))
-                                            <div class="alert alert-success alert-block">
+                                            <div class="alert alert-danger alert-block">
                                             <strong>{{ $message }}</strong>
                                             </div>
                                         @endif

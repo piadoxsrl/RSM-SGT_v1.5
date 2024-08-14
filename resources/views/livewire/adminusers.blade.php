@@ -44,58 +44,59 @@
                             @if (session()->has('messaged'))
                                 <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
                             @endif
-
-                            <table id="zero_config" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-
-                                        <th class="text-uppercase">Nombre </th>
-                                        <th class="text-uppercase">Email </th>
-                                        <th class="text-uppercase">Role </th>
-                                        <th class="text-uppercase">Empresa </th>
-                                        <th class="text-uppercase">Estado </th>
-                                        <th class="text-uppercase">Acciones </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($usuarios->count() > 0)
-                                        @foreach($usuarios as $user)
-                                            <tr>
-
-                                                <td>{{$user->name}}</td>
-                                                <td>{{$user->email}}</td>
-                                                <td>@if ($user->idrol == 0) <span class="label label-success">{{$user->nombre}}</span>
-                                                    @elseif ($user->idrol == 1) <span class="label label-info">{{$user->nombre}}</span>
-                                                    @elseif ($user->idrol == 2) <span class="label label-inverse">{{$user->nombre}}</span>
-                                                    @elseif ($user->idrol == 3) <span class="label label-danger">{{$user->nombre}}</span>
-                                                    @endif
-                                                </td>
-                                                <td>{{$user->razonemp}}</td>
-
-                                                <td>@if ($user->estado == 1) ACTIVO
-                                                    @else INACTIVO
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if ($user->deleted_at != null)
-                                                        <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Usuario"></button>
-                                                    @else
-                                                        <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
-                                                        <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
-                                                        @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
-                                                            <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
-                                                        @endif
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @else
+                            <div class="table-responsive m-t-40">
+                                <table id="zero_config" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Usuarios</small></td>
+
+                                            <th class="text-uppercase">Nombre </th>
+                                            <th class="text-uppercase">Email </th>
+                                            <th class="text-uppercase">Role </th>
+                                            <th class="text-uppercase">Empresa </th>
+                                            <th class="text-uppercase">Estado </th>
+                                            <th class="text-uppercase">Acciones </th>
                                         </tr>
-                                    @endif
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @if ($usuarios->count() > 0)
+                                            @foreach($usuarios as $user)
+                                                <tr>
+
+                                                    <td>{{$user->name}}</td>
+                                                    <td>{{$user->email}}</td>
+                                                    <td>@if ($user->idrol == 0) <span class="label label-success">{{$user->nombre}}</span>
+                                                        @elseif ($user->idrol == 1) <span class="label label-info">{{$user->nombre}}</span>
+                                                        @elseif ($user->idrol == 2) <span class="label label-inverse">{{$user->nombre}}</span>
+                                                        @elseif ($user->idrol == 3) <span class="label label-danger">{{$user->nombre}}</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>{{$user->razonemp}}</td>
+
+                                                    <td>@if ($user->estado == 1) ACTIVO
+                                                        @else INACTIVO
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        @if ($user->deleted_at != null)
+                                                            <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Usuario"></button>
+                                                        @else
+                                                            <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
+                                                            <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
+                                                            @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
+                                                                <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
+                                                            @endif
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Usuarios</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
 
                         </div>
                     </div>
@@ -111,60 +112,59 @@
                             <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" onclick="location.href='/register'" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br>
                         </div>
                         <div class="card-body">
-
-
-                            <table id="zero_confige" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-
-                                        <th class="text-uppercase">Nombre </th>
-                                        <th class="text-uppercase">Email </th>
-                                        <th class="text-uppercase">Role </th>
-                                        <th class="text-uppercase">Empresa </th>
-                                        <th class="text-uppercase">Estado </th>
-                                        <th class="text-uppercase">Acciones </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($usuariosr->count() > 0)
-                                        @foreach($usuariosr as $user)
-                                            <tr>
-
-                                                <td>{{$user->name}}</td>
-                                                <td>{{$user->email}}</td>
-                                                <td>@if ($user->idrol == 0) <span class="label label-success">{{$user->nombre}}</span>
-                                                    @elseif ($user->idrol == 1) <span class="label label-info">{{$user->nombre}}</span>
-                                                    @elseif ($user->idrol == 2) <span class="label label-inverse">{{$user->nombre}}</span>
-                                                    @elseif ($user->idrol == 3) <span class="label label-danger">{{$user->nombre}}</span>
-                                                    @endif
-                                                </td>
-                                                <td>{{$user->razonemp}}</td>
-
-                                                <td>@if ($user->estado == 1) ACTIVO
-                                                    @else INACTIVO
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if ($user->deleted_at != null)
-                                                        <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Usuario"></button>
-                                                    @else
-                                                        <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
-                                                        <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
-                                                        @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
-                                                            <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
-                                                        @endif
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @else
+                            <div class="table-responsive m-t-40">
+                                <table id="zero_confige" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Usuarios</small></td>
-                                        </tr>
-                                    @endif
-                                </tbody>
-                            </table>
 
+                                            <th class="text-uppercase">Nombre </th>
+                                            <th class="text-uppercase">Email </th>
+                                            <th class="text-uppercase">Role </th>
+                                            <th class="text-uppercase">Empresa </th>
+                                            <th class="text-uppercase">Estado </th>
+                                            <th class="text-uppercase">Acciones </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if ($usuariosr->count() > 0)
+                                            @foreach($usuariosr as $user)
+                                                <tr>
+
+                                                    <td>{{$user->name}}</td>
+                                                    <td>{{$user->email}}</td>
+                                                    <td>@if ($user->idrol == 0) <span class="label label-success">{{$user->nombre}}</span>
+                                                        @elseif ($user->idrol == 1) <span class="label label-info">{{$user->nombre}}</span>
+                                                        @elseif ($user->idrol == 2) <span class="label label-inverse">{{$user->nombre}}</span>
+                                                        @elseif ($user->idrol == 3) <span class="label label-danger">{{$user->nombre}}</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>{{$user->razonemp}}</td>
+
+                                                    <td>@if ($user->estado == 1) ACTIVO
+                                                        @else INACTIVO
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        @if ($user->deleted_at != null)
+                                                            <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Usuario"></button>
+                                                        @else
+                                                            <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
+                                                            <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
+                                                            @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
+                                                                <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
+                                                            @endif
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Usuarios</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
