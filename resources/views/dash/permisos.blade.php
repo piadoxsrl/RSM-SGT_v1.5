@@ -56,21 +56,52 @@
                                     {!! csrf_field() !!}
                                         <input type="hidden" name="usuario" value="{{ $usuario->id }}">
                                         @foreach($permisos as $permiso)
-                                        @if ($permiso->selec == $permiso->per)
-                                            <div class="checkbox checkbox-primary">
-                                                    <input class="styled" name="permiso[]" type="checkbox" value="{{ $permiso->id }}" id="permiso[]" style="color:  blue" checked>
-                                                    <label class="form-check-label" for="configCheckDom">
-                                                        {{ $permiso->per }} - {{ $permiso->descrip }}
-                                                    </label>
-                                            </div>
-                                        @else
-                                        <div class="checkbox checkbox-primary">
-                                                <input class="styled" name="permiso[]" type="checkbox" value="{{ $permiso->id }}" id="permiso[]">
-                                                <label class="form-check-label" for="configCheckDom">
-                                                    {{ $permiso->per }} - {{ $permiso->descrip }}
-                                                </label>
-                                            </div>
-                                        @endif
+                                            @if ($permiso->selec == $permiso->per)
+                                                @if ($permiso->id == 5)
+                                                    @if ($usuario->role_id == 0)
+                                                        <div class="checkbox checkbox-primary">
+                                                            <input class="styled" name="permiso[]" type="checkbox" value="{{ $permiso->id }}" id="permiso[]" style="color:  blue" checked>
+                                                            <label class="form-check-label" for="configCheckDom">
+                                                                {{ $permiso->per }} - {{ $permiso->descrip }}
+                                                            </label>
+                                                        </div>
+                                                    @else
+
+                                                    @endif
+
+                                                @else
+                                                    <div class="checkbox checkbox-primary">
+                                                        <input class="styled" name="permiso[]" type="checkbox" value="{{ $permiso->id }}" id="permiso[]" style="color:  blue" checked>
+                                                        <label class="form-check-label" for="configCheckDom">
+                                                            {{ $permiso->per }} - {{ $permiso->descrip }}
+                                                        </label>
+                                                    </div>
+                                                @endif
+
+                                            @else
+                                                @if ($permiso->id == 5)
+                                                    @if ($usuario->role_id == 0)
+                                                        <div class="checkbox checkbox-primary">
+                                                            <input class="styled" name="permiso[]" type="checkbox" value="{{ $permiso->id }}" id="permiso[]">
+                                                            <label class="form-check-label" for="configCheckDom">
+                                                                {{ $permiso->per }} - {{ $permiso->descrip }}
+                                                            </label>
+                                                        </div>
+                                                    @else
+
+                                                    @endif
+
+                                                @else
+                                                    <div class="checkbox checkbox-primary">
+                                                        <input class="styled" name="permiso[]" type="checkbox" value="{{ $permiso->id }}" id="permiso[]">
+                                                        <label class="form-check-label" for="configCheckDom">
+                                                            {{ $permiso->per }} - {{ $permiso->descrip }}
+                                                        </label>
+                                                    </div>
+                                                @endif
+
+
+                                            @endif
 
                                         @endforeach
 

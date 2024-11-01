@@ -48,7 +48,7 @@
                 <!-- ============================================================== -->
                 <!-- Messages -->
                 <!-- ============================================================== -->
-                @if ($emails > 0)
+                {{-- @if ($emails > 0)
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle waves-effect waves-dark" href="" id="2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="icon-note"></i>
                             <div class="notify"> <span class="heartbit"></span> <span class="point"></span> </div>
@@ -88,7 +88,7 @@
                     </li>
                 @else
 
-                @endif
+                @endif --}}
 
                 <!-- ============================================================== -->
                 <!-- End Messages -->
@@ -167,7 +167,13 @@
                         <div class="dropdown-divider"></div>
                         @if (Auth::user()->role_id == 0)
                             <x-jet-dropdown-link style='color: black' href="/adminsegur">
-                                <i class="ti-server"></i> {{ __('Seguridad Sistema') }}
+                                <i class="ti-server"></i> {{ __('Bitácora') }}
+                            </x-jet-dropdown-link>
+                        @endif
+                        @if (Auth::user()->id == 476 || Auth::user()->id == 633)
+                            <div class="dropdown-divider"></div>
+                            <x-jet-dropdown-link style='color: black' href="/logsview">
+                                <i class="ti-link"></i> {{ __('Logs Sistema') }}
                             </x-jet-dropdown-link>
                         @endif
                         <div class="dropdown-divider"></div>

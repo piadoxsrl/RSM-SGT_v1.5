@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\MessageExceptionSystem;
 use Illuminate\Http\Request;
 use App\Models\Empresa;
 use App\Models\Transaccione;
@@ -17,376 +18,662 @@ use App\Models\Tipo_documento;
 use App\Models\Empresa_tipo_documento;
 use App\Models\Mensaje;
 use App\Models\Security;
+use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class DocumentoController extends Controller
 {
     //
     public function index(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        if ($request->session()->has('id_t')) {
+        if (auth()->check()) {
             # code...
-            $request->session()->forget('id_t');
+            if ($request->session()->has('id_t')) {
+                # code...
+                $request->session()->forget('id_t');
+            }
+            $date = Carbon::now();
+            $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+            $id_user = Auth::user()->id;
+            try{
+                DB::beginTransaction();
+                $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id,
+                    DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha, e.id FROM transacciones t
+                    LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
+                $documentos = DB::select($sqldoc);
+                $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+                $permisos = DB::select($sqlpermisos);
+                DB::commit();
+                /* Transaction successful. */
+                return view('/dash.bandejaent',['documentos'=>$documentos, 'permisos'=>$permisos]);
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 1: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 1: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 1: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: index()');
+            return view('/');
         }
-        $date = Carbon::now();
-        $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-        session(['hoy' => $hoy]);
-        $id_user = Auth::user()->id;
-        $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id,
-            DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha, e.id FROM transacciones t
-            LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
-        $documentos = DB::select($sqldoc);
-        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
-        $permisos = DB::select($sqlpermisos);
-        return view('/dash.bandejaent',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
-
-    }
-
-    public function documentos()
-    {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $sqldoc ="SELECT e.deleted_at, e.id, t.id_transaccion, e.nombre AS nombre_empresa, u.name, e.razon AS razon_empresa,
-            u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha
-            FROM transacciones t
-            LEFT JOIN users u ON u.id=t.id_usuario
-            LEFT JOIN empresas e ON u.id_empresa=e.id
-            JOIN archivos a ON t.id_transaccion=a.id_transaccion
-            WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01'
-            GROUP BY t.id_transaccion ORDER BY fecha DESC";
-        $documentos = DB::select($sqldoc);
-        return view('/dash.documentadmin',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos]);
-    }
-
-    public function documentoad($id)
-    {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $id_user = Auth::user()->id;
-        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
-        $documentos = DB::select($sqldoc);
-        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
-        $permisos = DB::select($sqlpermisos);
-        return view('/dash.documentosad',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'permisos'=>$permisos]);
     }
 
     public function documento($id, $id_t)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $id_user = Auth::user()->id;
-        $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
-        $documentos = DB::select($sqldoc);
-        $nom_cliente = $documentos[0]->razon_empresa;
-        $empresa_t = Empresat::where('id', $id_t)->first();
-        if (is_null($empresa_t)) {
+        if (auth()->check()) {
             # code...
-            $empresa = '_';
-        }
-        else {
+            try{
+                DB::beginTransaction();
+                $id_user = Auth::user()->id;
+                $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
+                $documentos = DB::select($sqldoc);
+                $nom_cliente = $documentos[0]->razon_empresa;
+                $empresa_t = Empresat::where('id', $id_t)->first();
+                if (is_null($empresa_t)) {
+                    # code...
+                    $empresa = '_';
+                }
+                else {
+                    # code...
+                    $empresa = $empresa_t->razon;
+                }
+                $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+                $permisos = DB::select($sqlpermisos);
+                session(['id_t' => $id_t]);
+                DB::commit();
+                /* Transaction successful. */
+                return view('/dash.documentos',['documentos'=>$documentos, 'empresa'=>$empresa, 'nom_cliente'=>$nom_cliente, 'permisos'=>$permisos]);
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 2: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 2: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 2: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
+        } else {
             # code...
-            $empresa = $empresa_t->razon;
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: documento()');
+            return view('/');
         }
-
-        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
-        $permisos = DB::select($sqlpermisos);
-        session(['id_t' => $id_t]);
-        return view('/dash.documentos',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'documentos'=>$documentos, 'empresa'=>$empresa, 'nom_cliente'=>$nom_cliente, 'permisos'=>$permisos]);
     }
 
-    public function confirmar($id)
+    public function documentos()
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $nombre = Archivo::find($id);
-        $id_t =  session()->get('id_t');
-        $file = $nombre->id.'.'.$nombre->extension;
-        if (Storage::disk('public')->exists($file)) {
+        if (auth()->check()) {
             # code...
-            DB::table('archivos')
-              ->where('id', $id)
-              ->update(['revisado' => 1]);
-            session()->flash('message', 'Se ha verificado el fichero:'. $nombre->nombre_original);
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'UPDATE';
-            $modulo = 'DOCUMENTOS';
-            $descrip = 'Se ha verificado el Documento '.$nombre->nombre_original;
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-        }
-        else {
+            try{
+                DB::beginTransaction();
+                $sqldoc ="SELECT e.deleted_at, e.id, t.id_transaccion, e.nombre AS nombre_empresa, u.name, e.razon AS razon_empresa,
+                    u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha
+                    FROM transacciones t
+                    LEFT JOIN users u ON u.id=t.id_usuario
+                    LEFT JOIN empresas e ON u.id_empresa=e.id
+                    JOIN archivos a ON t.id_transaccion=a.id_transaccion
+                    WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01'
+                    GROUP BY t.id_transaccion ORDER BY fecha DESC";
+                $documentos = DB::select($sqldoc);
+                DB::commit();
+                /* Transaction successful. */
+                return view('/dash.documentadmin',['documentos'=>$documentos]);
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 3: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 3: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 3: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
+        } else {
             # code...
-            session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: documentos()');
+            return view('/');
         }
-        return redirect()->to('/documento/'. $nombre->id_transaccion .'/'. $id_t);
+    }
+
+    public function documentoad($id)
+    {
+        if (auth()->check()) {
+            # code...
+            try{
+                DB::beginTransaction();
+                $id_user = Auth::user()->id;
+                $sqldoc ="SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano, e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado, t.tipo_documento FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo LEFT JOIN documentos d ON ad.id_documento=d.id_documento LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id LEFT JOIN empresas e ON d.id_cli=e.id WHERE id_transaccion='$id' AND a.revisado!='3' GROUP BY a.id";
+                $documentos = DB::select($sqldoc);
+                $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+                $permisos = DB::select($sqlpermisos);
+                DB::commit();
+                /* Transaction successful. */
+                return view('/dash.documentosad',['documentos'=>$documentos, 'permisos'=>$permisos]);
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 4: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 4: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 4: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: documentoad()');
+            return view('/');
+        }
+
     }
 
     public function confirmarad($id)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $nombre = Archivo::find($id);
-        $file = $nombre->id.'.'.$nombre->extension;
-        if (Storage::disk('public')->exists($file)) {
+        if (auth()->check()) {
             # code...
-            DB::table('archivos')
-              ->where('id', $id)
-              ->update(['revisado' => 1]);
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'UPDATE';
-            $modulo = 'DOCUMENTOS';
-            $descrip = 'Se ha verificado el Documento '.$nombre->nombre_original;
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-           session()->flash('message', 'Se ha verificado el fichero:'. $nombre->nombre_original);
-        }
-        else {
-            # code...
-            session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
-        }
-        return redirect()->to('/documentoad/'. $nombre->id_transaccion);
-    }
+            $nombre = Archivo::find($id);
+            $file = $nombre->id.'.'.$nombre->extension;
+            if (Storage::disk('public')->exists($file)) {
+                # code...
+                try{
+                    DB::beginTransaction();
+                    DB::table('archivos')
+                        ->where('id', $id)
+                        ->update(['revisado' => 1]);
+                    $date = Carbon::now();
+                    $id_user = Auth::user()->id;
+                    $fecha = $date->format('Y-m-d');
+                    $hora = $date->format('h:i:s');
+                    $oper = 'UPDATE';
+                    $modulo = 'DOCUMENTOS';
+                    $descrip = 'Se ha verificado el Documento '.$nombre->nombre_original;
+                    Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fecha,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                    ]);
+                    session()->flash('message', 'Se ha verificado el fichero:'. $nombre->nombre_original);
+                    DB::commit();
+                    /* Transaction successful. */
+                    Log::info('Se ha verificado el Documento '.$nombre->nombre_original,
+                    [
+                        'módulo' => 'DOCUMENTOS',
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                }
+                catch(\Illuminate\Database\QueryException $e)
+                {
+                    DB::rollback();
+                    Log::error('Error # 5: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    session()->flash('messaged', 'Error # 5: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                    $dataexception = array(
+                        'code'      =>  $e->getCode(),
+                        'error'      =>  'Error # 5: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                        'message'   =>   $e->getMessage()
+                    );
+                    $emailexception = 'regis.cacerest@gmail.com';
+                    Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                    return redirect('/dashboard');
+                    /* Transaction failed. */
+                }
 
-    public function noconfirmar($id)
-    {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $nombre = Archivo::find($id);
-        $id_t =  session()->get('id_t');
-        $file = $nombre->id.'.'.$nombre->extension;
-        if (Storage::disk('public')->exists($file)) {
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+            }
+            return redirect()->to('/documentoad/'. $nombre->id_transaccion);
+        } else {
             # code...
-
-            DB::table('archivos')
-              ->where('id', $id)
-              ->update(['revisado' => 2]);
-           // Storage::move($pathSource, $pathDestination);
-           session()->flash('message', 'No se ha verificado el fichero:'. $nombre->nombre_original);
-           $date = Carbon::now();
-           $id_user = Auth::user()->id;
-           $fecha = $date->format('Y-m-d');
-           $hora = $date->format('h:i:s');
-           $oper = 'UPDATE';
-           $modulo = 'DOCUMENTOS';
-           $descrip = 'No se ha verificado el Documento '.$nombre->nombre_original;
-           Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-           ]);
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: confirmarad()');
+            return view('/');
         }
-        else {
-            # code...
-            session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
-        }
-        return redirect()->to('/documento/'. $nombre->id_transaccion .'/'. $id_t);
     }
 
     public function noconfirmarad($id)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $nombre = Archivo::find($id);
-        $file = $nombre->id.'.'.$nombre->extension;
-        if (Storage::disk('public')->exists($file)) {
+        if (auth()->check()) {
             # code...
-            DB::table('archivos')
-              ->where('id', $id)
-              ->update(['revisado' => 2]);
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'UPDATE';
-            $modulo = 'DOCUMENTOS';
-            $descrip = 'No se ha verificado el Documento '.$nombre->nombre_original;
-            Security::create( [
-                 'id_user' =>  $id_user,
-                 'fecha' => $fecha,
-                 'hora' => $hora,
-                 'operacion' => $oper,
-                 'modulo' => $modulo,
-                 'descrip' =>  $descrip,
-            ]);
-           session()->flash('message', 'No se ha verificado el fichero:'. $nombre->nombre_original);
-        }
-        else {
+            $nombre = Archivo::find($id);
+            $file = $nombre->id.'.'.$nombre->extension;
+            if (Storage::disk('public')->exists($file)) {
+                # code...
+                try{
+                    DB::beginTransaction();
+                    DB::table('archivos')
+                        ->where('id', $id)
+                        ->update(['revisado' => 2]);
+                    $date = Carbon::now();
+                    $id_user = Auth::user()->id;
+                    $fecha = $date->format('Y-m-d');
+                    $hora = $date->format('h:i:s');
+                    $oper = 'UPDATE';
+                    $modulo = 'DOCUMENTOS';
+                    $descrip = 'No se ha verificado el Documento '.$nombre->nombre_original;
+                    Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fecha,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                    ]);
+                    session()->flash('message', 'No se ha verificado el fichero:'. $nombre->nombre_original);
+                    DB::commit();
+                    /* Transaction successful. */
+                    Log::info('No se ha verificado el Documento '.$nombre->nombre_original,
+                    [
+                        'módulo' => 'DOCUMENTOS',
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                }
+                catch(\Illuminate\Database\QueryException $e)
+                {
+                    DB::rollback();
+                    Log::error('Error # 6: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    session()->flash('messaged', 'Error # 6: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                    $dataexception = array(
+                        'code'      =>  $e->getCode(),
+                        'error'      =>  'Error # 6: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                        'message'   =>   $e->getMessage()
+                    );
+                    $emailexception = 'regis.cacerest@gmail.com';
+                    Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                    return redirect('/dashboard');
+                    /* Transaction failed. */
+                }
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+            }
+            return redirect()->to('/documentoad/'. $nombre->id_transaccion);
+        } else {
             # code...
-            session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: noconfirmarad()');
+            return view('/');
         }
-        return redirect()->to('/documentoad/'. $nombre->id_transaccion);
-    }
-
-    public function eliminarbe($id)
-    {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $nombre = Archivo::find($id);
-        $file = $nombre->id.'.'.$nombre->extension;
-        $id_t =  session()->get('id_t');
-        if (Storage::disk('public')->exists($file)) {
-            # code...
-            DB::table('archivos')
-              ->where('id', $id)
-              ->update(['revisado' => 3]);
-            Storage::disk('public')->delete($file);
-            session()->flash('message', 'Se ha eliminado correctamente el fichero:'. $nombre->nombre_original);
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'DELETE';
-            $modulo = 'DOCUMENTOS';
-            $descrip = 'Se ha eliminado el Documento '.$nombre->nombre_original;
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-        }
-        else {
-            # code...
-            session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
-        }
-        return redirect()->to('/documento/'. $nombre->id_transaccion .'/'. $id_t);
     }
 
     public function eliminar($id)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $nombre = Archivo::find($id);
-        $file = $nombre->id.'.'.$nombre->extension;
-        if (Storage::disk('public')->exists($file)) {
+        if (auth()->check()) {
             # code...
-            DB::table('archivos')
-              ->where('id', $id)
-              ->update(['revisado' => 3]);
-            Storage::disk('public')->delete($file);
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'DELETE';
-            $modulo = 'DOCUMENTOS';
-            $descrip = 'Se ha eliminado el Documento '.$nombre->nombre_original;
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            session()->flash('message', 'Se ha eliminado correctamente el fichero:'. $nombre->nombre_original);
-        }
-        else {
+            $nombre = Archivo::find($id);
+            $file = $nombre->id.'.'.$nombre->extension;
+            if (Storage::disk('public')->exists($file)) {
+                # code...
+                try{
+                    DB::beginTransaction();
+                    DB::table('archivos')
+                        ->where('id', $id)
+                        ->update(['revisado' => 3]);
+                    Storage::disk('public')->delete($file);
+                    $date = Carbon::now();
+                    $id_user = Auth::user()->id;
+                    $fecha = $date->format('Y-m-d');
+                    $hora = $date->format('h:i:s');
+                    $oper = 'DELETE';
+                    $modulo = 'DOCUMENTOS';
+                    $descrip = 'Se ha eliminado el Documento '.$nombre->nombre_original;
+                    Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fecha,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                    ]);
+                    session()->flash('message', 'Se ha eliminado correctamente el fichero:'. $nombre->nombre_original);
+                    DB::commit();
+                    /* Transaction successful. */
+                    Log::info('Se ha eliminado el Documento '.$nombre->nombre_original,
+                    [
+                        'módulo' => 'DOCUMENTOS',
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                }
+                catch(\Illuminate\Database\QueryException $e)
+                {
+                    DB::rollback();
+                    Log::error('Error # 7: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    session()->flash('messaged', 'Error # 7: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                    $dataexception = array(
+                        'code'      =>  $e->getCode(),
+                        'error'      =>  'Error # 7: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                        'message'   =>   $e->getMessage()
+                    );
+                    $emailexception = 'regis.cacerest@gmail.com';
+                    Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                    return redirect('/dashboard');
+                    /* Transaction failed. */
+                }
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+            }
+            return redirect()->to('/documentoad/'. $nombre->id_transaccion);
+        } else {
             # code...
-            session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: eliminar()');
+            return view('/');
         }
-        return redirect()->to('/documentoad/'. $nombre->id_transaccion);
+    }
+
+    public function confirmar($id)
+    {
+        if (auth()->check()) {
+            # code...
+            $nombre = Archivo::find($id);
+            $id_t =  session()->get('id_t');
+            $file = $nombre->id.'.'.$nombre->extension;
+            if (Storage::disk('public')->exists($file)) {
+                # code...
+                try{
+                    DB::beginTransaction();
+                    DB::table('archivos')
+                        ->where('id', $id)
+                        ->update(['revisado' => 1]);
+                    session()->flash('message', 'Se ha verificado el fichero:'. $nombre->nombre_original);
+                    $date = Carbon::now();
+                    $id_user = Auth::user()->id;
+                    $fecha = $date->format('Y-m-d');
+                    $hora = $date->format('h:i:s');
+                    $oper = 'UPDATE';
+                    $modulo = 'DOCUMENTOS';
+                    $descrip = 'Se ha verificado el Documento '.$nombre->nombre_original;
+                    Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fecha,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                    ]);
+                    DB::commit();
+                    /* Transaction successful. */
+                    Log::info('Se ha verificado el Documento '.$nombre->nombre_original,
+                    [
+                        'módulo' => 'DOCUMENTOS',
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                }
+                catch(\Illuminate\Database\QueryException $e)
+                {
+                    DB::rollback();
+                    Log::error('Error # 8: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    session()->flash('messaged', 'Error # 8: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                    $dataexception = array(
+                        'code'      =>  $e->getCode(),
+                        'error'      =>  'Error # 8: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                        'message'   =>   $e->getMessage()
+                    );
+                    $emailexception = 'regis.cacerest@gmail.com';
+                    Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                    return redirect('/dashboard');
+                    /* Transaction failed. */
+                }
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+            }
+            return redirect()->to('/documento/'. $nombre->id_transaccion .'/'. $id_t);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: confirmar()');
+            return view('/');
+        }
+    }
+
+    public function noconfirmar($id)
+    {
+        if (auth()->check()) {
+            # code...
+            $nombre = Archivo::find($id);
+            $id_t =  session()->get('id_t');
+            $file = $nombre->id.'.'.$nombre->extension;
+            if (Storage::disk('public')->exists($file)) {
+                # code...
+                try{
+                    DB::beginTransaction();
+                    DB::table('archivos')
+                    ->where('id', $id)
+                    ->update(['revisado' => 2]);
+                    session()->flash('message', 'No se ha verificado el fichero:'. $nombre->nombre_original);
+                    $date = Carbon::now();
+                    $id_user = Auth::user()->id;
+                    $fecha = $date->format('Y-m-d');
+                    $hora = $date->format('h:i:s');
+                    $oper = 'UPDATE';
+                    $modulo = 'DOCUMENTOS';
+                    $descrip = 'No se ha verificado el Documento '.$nombre->nombre_original;
+                    Security::create( [
+                            'id_user' =>  $id_user,
+                            'fecha' => $fecha,
+                            'hora' => $hora,
+                            'operacion' => $oper,
+                            'modulo' => $modulo,
+                            'descrip' =>  $descrip,
+                    ]);
+                    DB::commit();
+                    /* Transaction successful. */
+                    Log::info('No se ha verificado el Documento '.$nombre->nombre_original,
+                    [
+                        'módulo' => 'DOCUMENTOS',
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                }
+                catch(\Illuminate\Database\QueryException $e)
+                {
+                    DB::rollback();
+                    Log::error('Error # 9: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    session()->flash('messaged', 'Error # 9: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                    $dataexception = array(
+                        'code'      =>  $e->getCode(),
+                        'error'      =>  'Error # 9: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                        'message'   =>   $e->getMessage()
+                    );
+                    $emailexception = 'regis.cacerest@gmail.com';
+                    Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                    return redirect('/dashboard');
+                    /* Transaction failed. */
+                }
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+            }
+            return redirect()->to('/documento/'. $nombre->id_transaccion .'/'. $id_t);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: noconfirmar()');
+            return view('/');
+        }
+    }
+
+    public function eliminarbe($id)
+    {
+        if (auth()->check()) {
+            # code...
+            $nombre = Archivo::find($id);
+            $file = $nombre->id.'.'.$nombre->extension;
+            $id_t =  session()->get('id_t');
+            if (Storage::disk('public')->exists($file)) {
+                # code...
+                try{
+                    DB::beginTransaction();
+                    DB::table('archivos')
+                        ->where('id', $id)
+                        ->update(['revisado' => 3]);
+                    Storage::disk('public')->delete($file);
+                    session()->flash('message', 'Se ha eliminado correctamente el fichero:'. $nombre->nombre_original);
+                    $date = Carbon::now();
+                    $id_user = Auth::user()->id;
+                    $fecha = $date->format('Y-m-d');
+                    $hora = $date->format('h:i:s');
+                    $oper = 'DELETE';
+                    $modulo = 'DOCUMENTOS';
+                    $descrip = 'Se ha eliminado el Documento '.$nombre->nombre_original;
+                    Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fecha,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                    ]);
+                    DB::commit();
+                    /* Transaction successful. */
+                    Log::info('Se ha eliminado el Documento '.$nombre->nombre_original,
+                    [
+                        'módulo' => 'DOCUMENTOS',
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                }
+                catch(\Illuminate\Database\QueryException $e)
+                {
+                    DB::rollback();
+                    Log::error('Error # 10: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    Log::error('Error # 10: (DocumentoControlller). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    session()->flash('messaged', 'Error # 10: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                    $dataexception = array(
+                        'code'      =>  $e->getCode(),
+                        'error'      =>  'Error # 10: (DocumentoControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                        'message'   =>   $e->getMessage()
+                    );
+                    $emailexception = 'regis.cacerest@gmail.com';
+                    Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                    return redirect('/dashboard');
+                    /* Transaction failed. */
+                }
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Este fichero no existe: '. $nombre->nombre_original);
+            }
+            return redirect()->to('/documento/'. $nombre->id_transaccion .'/'. $id_t);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: eliminarbe()');
+            return view('/');
+        }
     }
 
     public function periodo(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -410,14 +697,6 @@ class DocumentoController extends Controller
 
     public function subirDocumentos(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $id_ter=$request->user()->id_empresa;
         $tercerizacion = Terceriza::where('id_ter', $id_ter)->first();
         $empresa = Empresa::find($tercerizacion->id_cli);
@@ -432,20 +711,11 @@ class DocumentoController extends Controller
         INNER JOIN tipo_documentos ON tipo_documentos.id = empresa_tipo_documentos.id_tipo_doc
         WHERE empresas.id = ".$id;
         $tipos = DB::select($sqldoc);
-        //return response()->json($tipos);
-        return view('/dash.upload',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'tipo_docs'=>$tipos]);
+        return view('/dash.upload',['tipo_docs'=>$tipos]);
     }
 
     public function store(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $validated = $request->validate([
             'file'=>'required',
             'tip_doc'=>'required',
@@ -509,78 +779,63 @@ class DocumentoController extends Controller
                     $doc_archivo->save();
                     return redirect('/subdocumentos')->with('success', 'Documento subido con éxito');
                 }
-
-
             }
-
-
         return redirect('/subdocumentos')->with('error', 'Error al subir el documento');
-
     }
 
     //Documentaciones
     public function document(Request $request)
     {
         # code...
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        if ($request->session()->has('fechadocum')) {
+        if (auth()->check()) {
             # code...
-            $request->session()->forget('fechadocum');
-            $request->session()->forget('id_cli_docum');
-            $request->session()->forget('id_ter_docum');
+            if ($request->session()->has('fechadocum')) {
+                # code...
+                $request->session()->forget('fechadocum');
+                $request->session()->forget('id_cli_docum');
+                $request->session()->forget('id_ter_docum');
+            }
+            $date = Carbon::now();
+            $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+            $data = Empresa::where('tipo', 0)
+                    ->wherenot('id', 0)
+                    ->get();
+            return view('/dash.document',['empresas'=>$data]);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: document()');
+            return view('/');
         }
-        $date = Carbon::now();
-        $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-        session(['hoy' => $hoy]);
-        $data = Empresa::where('tipo', 0)
-                ->wherenot('id', 0)
-                ->get();
-        return view('/dash.document',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data]);
     }
 
     public function documempter($id)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        session(['id_cli_docum' => $id]);
-        $fecha =  session()->get('fechadocum');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
+        if (auth()->check()) {
+            # code...
+            session(['id_cli_docum' => $id]);
+            $fecha =  session()->get('fechadocum');
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            $sqlempter = "SELECT * FROM empresas e WHERE e.id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') AND e.deleted_at IS NULL ORDER BY razon";
+            $empresas = DB::select($sqlempter);
+            $cliente = Empresa::find($id);
+            $nom_cliente = $cliente->nombre;
+            return view('/dash.documempter',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: documempter()');
+            return view('/');
         }
-        $sqlempter = "SELECT * FROM empresas e WHERE e.id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') AND e.deleted_at IS NULL ORDER BY razon";
-        $empresas = DB::select($sqlempter);
-        $cliente = Empresa::find($id);
-        $nom_cliente = $cliente->nombre;
-        return view('/dash.documempter',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
 
     }
 
     public function periododoc(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -605,113 +860,103 @@ class DocumentoController extends Controller
     public function tercdoc($id_ter)
     {
         # code...
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        session(['id_ter_docum' => $id_ter]);
-        $fecha =  session()->get('fechadocum');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        if (session()->has('id_cli_docum')) {
+        if (auth()->check()) {
             # code...
-            $id_cli = session()->get('id_cli_docum');
-            $cliente = Empresa::find($id_cli);
-            $nom_cliente = $cliente->razon;
-            $tercerizada = Empresat::find($id_ter);
-            $nom_ter = $tercerizada->razon;
+            session(['id_ter_docum' => $id_ter]);
+            $fecha =  session()->get('fechadocum');
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            if (session()->has('id_cli_docum')) {
+                # code...
+                $id_cli = session()->get('id_cli_docum');
+                $cliente = Empresa::find($id_cli);
+                $nom_cliente = $cliente->razon;
+                $tercerizada = Empresat::find($id_ter);
+                $nom_ter = $tercerizada->razon;
 
-            $sqldocum = "SELECT d.id as iddoc, d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id as idtipo, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor
-            FROM tipo_documentos t
-            LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
-            AND d.id_cli='$id_cli'
-            AND d.id_ter='$id_ter'
-            AND d.mes='$mes' AND d.anio='$anio'
-            WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')";
-            $docum = DB::select($sqldocum);
-            $sqlarchivos = "SELECT d.id_documento, d.id_cli, d.id_ter, e.razon, e.fecha_bps, e.fecha_dgi, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor,
-            d.created_at, a.id as idarchivo, a.id_transaccion, a.nombre_original, a.extension
-            FROM tipo_documentos t
-            LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
-            JOIN documento_archivos da ON da.id_documento=d.id_documento
-            JOIN archivos a ON a.id=da.id_archivo
-            JOIN empresas e ON d.id_ter=e.id
-            AND d.id_cli='$id_cli'
-            AND d.id_ter='$id_ter'
-            AND d.mes='$mes' AND d.anio='$anio'
-            AND a.revisado='1'
-            WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli')
-            GROUP BY d.id_tipo_doc";
-            $fechadocum = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-28';
-            $archivos = DB::select($sqlarchivos);
-            $fecempresa = Empresa::find($id_ter);
-            $fecha_bps = $fecempresa->fecha_bps;
-            $fecha_dgi = $fecempresa->fecha_dgi;
-            return view('/dash.tercdoc', ['fechadocum'=>$fechadocum, 'fecha_bps'=>$fecha_bps, 'fecha_dgi'=>$fecha_dgi, 'bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
-
-
-	    }
-        else {
+                $sqldocum = "SELECT d.id as iddoc, d.id_documento, d.id_cli, d.id_ter, d.mes, d.anio, d.id_tipo_doc, t.id as idtipo, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor
+                FROM tipo_documentos t
+                LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
+                AND d.id_cli='$id_cli'
+                AND d.id_ter='$id_ter'
+                AND d.mes='$mes' AND d.anio='$anio'
+                WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli' and mes='$mes' and anio='$anio')";
+                $docum = DB::select($sqldocum);
+                $sqlarchivos = "SELECT d.id_documento, d.id_cli, d.id_ter, e.razon, e.fecha_bps, e.fecha_dgi, d.mes, d.anio, d.id_tipo_doc, t.id, t.tipo_documento, IFNULL(d.valor, ' - ') AS valor,
+                d.created_at, a.id as idarchivo, a.id_transaccion, a.nombre_original, a.extension
+                FROM tipo_documentos t
+                LEFT OUTER JOIN documentos d ON t.id = d.id_tipo_doc
+                JOIN documento_archivos da ON da.id_documento=d.id_documento
+                JOIN archivos a ON a.id=da.id_archivo
+                JOIN empresas e ON d.id_ter=e.id
+                AND d.id_cli='$id_cli'
+                AND d.id_ter='$id_ter'
+                AND d.mes='$mes' AND d.anio='$anio'
+                AND a.revisado='1'
+                WHERE t.id IN (SELECT id_tipo_doc FROM empresa_tipo_documentos WHERE id='$id_cli' and mes='$mes' and anio='$anio')
+                GROUP BY d.id_tipo_doc";
+                $fechadocum = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-28';
+                $archivos = DB::select($sqlarchivos);
+                $fecempresa = Empresa::find($id_ter);
+                $fecha_bps = $fecempresa->fecha_bps;
+                $fecha_dgi = $fecempresa->fecha_dgi;
+                return view('/dash.tercdoc', ['fechadocum'=>$fechadocum, 'fecha_bps'=>$fecha_bps, 'fecha_dgi'=>$fecha_dgi, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'documentos'=>$docum, 'archivos'=>$archivos]);
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Error # 11: (DocumentoControlller). Ha ocurrido un error inesperado, su sesión de usuario ha caducado.');
+                return redirect('/dashboard/');
+            }
+        } else {
             # code...
-            return redirect('/dashboard/');
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: tercdoc()');
+            return view('/');
         }
     }
 
     public function archivoview($id_tipo_doc)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $fecha =  session()->get('fechadocum');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        if (session()->has('id_cli_docum')) {
+        if (auth()->check()) {
             # code...
-            $id_cli = session()->get('id_cli_docum');
-            $id_ter = session()->get('id_ter_docum');
-            $cliente = Empresa::find($id_cli);
-            $nom_cliente = $cliente->nombre;
-            $tercerizada = Empresat::find($id_ter);
-            $nom_ter = $tercerizada->razon;
-            $sqlarchivos = "SELECT a.id, a.id_transaccion, a.nombre_original, a.extension FROM archivos a LEFT OUTER JOIN documento_archivos da ON a.id=da.id_archivo
-            LEFT OUTER JOIN documentos d ON da.id_documento=d.id_documento WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND d.anio='$anio' AND d.mes='$mes' AND d.id_tipo_doc='$id_tipo_doc' AND a.revisado='1'";
-            $archivos = DB::select($sqlarchivos);
-            return view('/dash.tercdocview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'archivos'=>$archivos]);
-	    }
-        else {
+            $fecha =  session()->get('fechadocum');
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            if (session()->has('id_cli_docum')) {
+                # code...
+                $id_cli = session()->get('id_cli_docum');
+                $id_ter = session()->get('id_ter_docum');
+                $cliente = Empresa::find($id_cli);
+                $nom_cliente = $cliente->nombre;
+                $tercerizada = Empresat::find($id_ter);
+                $nom_ter = $tercerizada->razon;
+                $sqlarchivos = "SELECT a.id, a.id_transaccion, a.nombre_original, a.extension FROM archivos a LEFT OUTER JOIN documento_archivos da ON a.id=da.id_archivo
+                LEFT OUTER JOIN documentos d ON da.id_documento=d.id_documento WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND d.anio='$anio' AND d.mes='$mes' AND d.id_tipo_doc='$id_tipo_doc' AND a.revisado='1'";
+                $archivos = DB::select($sqlarchivos);
+                return view('/dash.tercdocview', ['nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'archivos'=>$archivos]);
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Error # 12: (DocumentoControlller). Ha ocurrido un error inesperado, su sesión de usuario ha caducado.');
+                return redirect('/dashboard/');
+            }
+        } else {
             # code...
-            return redirect('/dashboard/');
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: archivoview()');
+            return view('/');
         }
     }
 
     public function storeformdocument(Request $request)
     {
         # code...
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $input = $request->all();
         $mes = $request->mes;
         $anio = $request->anio;
@@ -786,6 +1031,12 @@ class DocumentoController extends Controller
                 'modulo' => $modulo,
                 'descrip' =>  $descrip,
         ]);
+        Log::info('Se han actualizado el Control de Documentos de la Empresa '.$empresa->razon,
+                    [
+                        'módulo' => 'DOCUMENTOS',
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
         session()->flash('messagecont', 'Se ha introducido Notificaciones de Documentos');
         return redirect()->to('/tercdoc/'. $id_ter);
     }
@@ -793,318 +1044,303 @@ class DocumentoController extends Controller
     public function bpsvencimiento(Request $request)
     {
         # code...
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $input = $request->all();
-        //$fecha = $request->fecha;
-        $fecha = Carbon::parse($request->fecha);
-
-        if ($request->estado) {
+        if (auth()->check()) {
             # code...
-            $fechavenc = null;
-            $id_cli = $request->id_cli;
-            $id_ter = $request->id_ter;
-            Empresa::where('id', $id_ter)
-                    ->update(['fecha_bps' => $fechavenc]);
+            $input = $request->all();
+            $fecha = Carbon::parse($request->fecha);
+            if ($request->estado) {
+                # code...
+                $fechavenc = null;
+                $id_cli = $request->id_cli;
+                $id_ter = $request->id_ter;
+                Empresa::where('id', $id_ter)
+                        ->update(['fecha_bps' => $fechavenc]);
+            }
+            else{
+                $fechavenc = $fecha->format('Y-m-d');
+                $id_cli = $request->id_cli;
+                $id_ter = $request->id_ter;
+                Empresa::where('id', $id_ter)
+                        ->update(['fecha_bps' => $fechavenc]);
+            }
+            return redirect()->to('/tercdoc/'. $id_ter);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: bpsvencimiento()');
+            return view('/');
         }
-        else{
-            $fechavenc = $fecha->format('Y-m-d');
-            $id_cli = $request->id_cli;
-            $id_ter = $request->id_ter;
-            Empresa::where('id', $id_ter)
-                    ->update(['fecha_bps' => $fechavenc]);
-        }
-
-        return redirect()->to('/tercdoc/'. $id_ter);
     }
 
     public function dgivencimiento(Request $request)
     {
         # code...
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $input = $request->all();
-        //$fecha = $request->fecha;
-        $fecha = Carbon::parse($request->fecha);
-        if ($request->estado) {
+        if (auth()->check()) {
             # code...
-            $fechavenc = null;
-            $id_cli = $request->id_cli;
-            $id_ter = $request->id_ter;
-            Empresa::where('id', $id_ter)
-                    ->update(['fecha_dgi' => $fechavenc]);
-        }
-        else {
+            $input = $request->all();
+            $fecha = Carbon::parse($request->fecha);
+            if ($request->estado) {
+                # code...
+                $fechavenc = null;
+                $id_cli = $request->id_cli;
+                $id_ter = $request->id_ter;
+                Empresa::where('id', $id_ter)
+                        ->update(['fecha_dgi' => $fechavenc]);
+            }
+            else {
+                # code...
+                $fechavenc = $fecha->format('Y-m-d');
+                $id_cli = $request->id_cli;
+                $id_ter = $request->id_ter;
+                Empresa::where('id', $id_ter)
+                        ->update(['fecha_dgi' => $fechavenc]);
+            }
+            return redirect()->to('/tercdoc/'. $id_ter);
+        } else {
             # code...
-            $fechavenc = $fecha->format('Y-m-d');
-            $id_cli = $request->id_cli;
-            $id_ter = $request->id_ter;
-            Empresa::where('id', $id_ter)
-                    ->update(['fecha_dgi' => $fechavenc]);
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: dgivencimiento()');
+            return view('/');
         }
-
-        return redirect()->to('/tercdoc/'. $id_ter);
     }
 
     public function empleadosvencim($id_cli, $id_ter, $id_tipo_doc)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $cliente = Empresa::find($id_cli);
-        $nom_cliente = $cliente->razon;
-        $tercerizada = Empresat::find($id_ter);
-        $nom_ter = $tercerizada->razon;
-        $date = Carbon::now();
-        $date = $date->format('Y-m-d');
-        $fecha =  session()->get('fechadocum');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        $accion = 1;
-        $egreso = '0000-00-00';
-        $fechaanalisis = $anio.'-'.$mes.'-01';
-        $fechadocum = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
+        if (auth()->check()) {
+            # code...
+            $cliente = Empresa::find($id_cli);
+            $nom_cliente = $cliente->razon;
+            $tercerizada = Empresat::find($id_ter);
+            $nom_ter = $tercerizada->razon;
+            $date = Carbon::now();
+            $date = $date->format('Y-m-d');
+            $fecha =  session()->get('fechadocum');
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            $accion = 1;
+            $egreso = '0000-00-00';
+            $fechaanalisis = $anio.'-'.$mes.'-01';
+            $fechadocum = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
 
-        $data = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->where('empleado_empresas.egreso', $egreso)
-                    ->orderby('empleados.id')
-                    ->get();
-        $tipo_doc = Tipo_documento::find($id_tipo_doc);
-        if ($id_tipo_doc == 229) {
+            $data = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                        ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->where('empleado_empresas.egreso', $egreso)
+                        ->orderby('empleados.id')
+                        ->get();
+            $tipo_doc = Tipo_documento::find($id_tipo_doc);
+            if ($id_tipo_doc == 229) {
+                # code...
+                $tipo = $tipo_doc->tipo_documento;
+                $id_tipo = $id_tipo_doc;
+                $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_altabps', null)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_altabps', '>', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_altabps', '<', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
+            }
+            elseif ($id_tipo_doc == 232) {
+                # code...
+                $tipo = $tipo_doc->tipo_documento;
+                $id_tipo = $id_tipo_doc;
+                $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_csalud', null)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_csalud', '>', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_csalud', '<', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
+            }
+            elseif ($id_tipo_doc == 233) {
+                # code...
+                $tipo = $tipo_doc->tipo_documento;
+                $id_tipo = $id_tipo_doc;
+                $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_didentidad', null)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_didentidad', '>', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_didentidad', '<', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
+            }
+            elseif ($id_tipo_doc == 236) {
+                # code...
+                $tipo = $tipo_doc->tipo_documento;
+                $id_tipo = $id_tipo_doc;
+                $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_cbconducta', null)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_cbconducta', '>', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_cbconducta', '<', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
+            }
+            else {
+                # code...
+                $tipo = $tipo_doc->tipo_documento;
+                $id_tipo = $id_tipo_doc;
+                $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_lconducir', null)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_lconducir', '>', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                        ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                        ->where('empleado_empresas.id_cli',$id_cli)
+                        ->where('empleado_empresas.id_ter',$id_ter)
+                        ->where('fecha_lconducir', '<', $fechadocum)
+                        ->where('empleado_standbies.fecha', $fechaanalisis)
+                        ->where('empleado_standbies.accion', $accion)
+                        ->orderby('empleados.id')
+                        ->get()
+                        ->count();
+                return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
+            }
+        } else {
             # code...
-            $tipo = $tipo_doc->tipo_documento;
-            $id_tipo = $id_tipo_doc;
-            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_altabps', null)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_altabps', '>', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_altabps', '<', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DocumentoController, function: empleadosvencim()');
+            return view('/');
         }
-        elseif ($id_tipo_doc == 232) {
-            # code...
-            $tipo = $tipo_doc->tipo_documento;
-            $id_tipo = $id_tipo_doc;
-            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_csalud', null)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_csalud', '>', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_csalud', '<', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
-        }
-        elseif ($id_tipo_doc == 233) {
-            # code...
-            $tipo = $tipo_doc->tipo_documento;
-            $id_tipo = $id_tipo_doc;
-            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_didentidad', null)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_didentidad', '>', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_didentidad', '<', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
-        }
-        elseif ($id_tipo_doc == 236) {
-            # code...
-            $tipo = $tipo_doc->tipo_documento;
-            $id_tipo = $id_tipo_doc;
-            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_cbconducta', null)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_cbconducta', '>', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_cbconducta', '<', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
-        }
-        else {
-            # code...
-            $tipo = $tipo_doc->tipo_documento;
-            $id_tipo = $id_tipo_doc;
-            $datafalta = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_lconducir', null)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavigente = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_lconducir', '>', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            $datavencido = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                    ->where('empleado_empresas.id_cli',$id_cli)
-                    ->where('empleado_empresas.id_ter',$id_ter)
-                    ->where('fecha_lconducir', '<', $fechadocum)
-                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                    ->where('empleado_standbies.accion', $accion)
-                    ->orderby('empleados.id')
-                    ->get()
-                    ->count();
-            return view('/dash.tercdoctipo', ['empleados'=>$data, 'fechadocum'=>$fechadocum, 'datavigente'=>$datavigente,'datavencido'=>$datavencido, 'datafalta'=>$datafalta, 'tipo'=>$tipo, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'id_tipo'=>$id_tipo]);
-        }
+
     }
 
     public function storeformvencim(Request $request)
     {
         # code...
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $input = $request->all();
         $id_cli = $request->id_cli;
         $id_ter = $request->id_ter;
@@ -1140,9 +1376,7 @@ class DocumentoController extends Controller
                     ->where('id_ter', $id_ter)
                     ->update(['fecha_altabps' => $fecha[$i]]);
                 }
-
             }
-
         }
         elseif ($id_tipo == 232) {
             # code...
@@ -1171,7 +1405,6 @@ class DocumentoController extends Controller
                         ->update(['fecha_csalud' => $fecha[$i]]);
                 }
             }
-
         }
         elseif ($id_tipo == 233) {
             # code...
@@ -1200,9 +1433,7 @@ class DocumentoController extends Controller
                     ->where('id_ter', $id_ter)
                     ->update(['fecha_didentidad' => $fecha[$i]]);
                 }
-
             }
-
         }
         elseif ($id_tipo == 236) {
             # code...
@@ -1231,9 +1462,7 @@ class DocumentoController extends Controller
                     ->where('id_ter', $id_ter)
                     ->update(['fecha_cbconducta' => $fecha[$i]]);
                 }
-
             }
-
         }
         else {
             # code...
@@ -1263,9 +1492,7 @@ class DocumentoController extends Controller
                     ->update(['fecha_lconducir' => $fecha[$i]]);
                 }
             }
-
         }
-
         //
         $cliente = Empresa::find($id_cli);
         $nom_cliente = $cliente->razon;
@@ -1493,5 +1720,4 @@ class DocumentoController extends Controller
         }
         //
     }
-
 }

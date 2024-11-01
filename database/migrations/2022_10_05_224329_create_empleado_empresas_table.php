@@ -17,10 +17,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('id_cli')->constrained('empresas');
             $table->foreignId('id_ter')->constrained('empresats');
-            /*$table->unsignedBigInteger('id_cli')->index();
-            $table->foreign("id_cli")->references("id")->on("empresas");
-            $table->unsignedBigInteger('id_ter')->index();
-            $table->foreign("id_ter")->references("id")->on("empresats");*/
             $table->string('subseccion', 30)->nullable()->default('');
             $table->unsignedBigInteger('id_empl')->index();
             $table->foreign("id_empl")->references("id")->on("empleados");

@@ -8,10 +8,15 @@ use App\Models\Tipo_control;
 use App\Models\Control_empleado;
 use App\Models\Security;
 use App\Models\Empresa_tipo_documento;
+use App\Models\Permiso;
 use App\Models\Tipo_documento;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use App\Mail\MessageExceptionSystem;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Mail\SentMessage;
 
 class Admindocum extends Component
 {
@@ -58,19 +63,32 @@ class Admindocum extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
+                $id_user = Auth::user()->id;
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
+                $permiso = Permiso::where('id_usuario', $id_user)
+                            ->where('permiso', 'EDT')
+                            ->first();
+                if (empty($permiso)) {
+                    # code...
+                    $perm = 'N';
+                }
+                else{
+                    $perm = $permiso->permiso;
+                }
                 $data = DB::table('tipo_documentos')->get();
-                return view('livewire.admindocum', ['tdocumentos'=>$data])->layout('livewire.layouts.base');
+                return view('livewire.admindocum', ['tdocumentos'=>$data, 'perm'=>$perm])->layout('livewire.layouts.base');
             }
             else {
                 # code...
+                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
                 return view('error.403');
             }
         }
         else {
             # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Adminempresast.');
             return view('/');
         }
     }
@@ -83,37 +101,71 @@ class Admindocum extends Component
         ];
         $this->validate($this->rules, $this->message, $data);
         //Registrar datos de tipo de documento
-        Tipo_documento::create( [
-            'tipo_documento' =>  $this->tipo_documento,
-        ]);
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'REGISTRAR';
-        $modulo = 'DOCUMENTOS';
-        $descrip = 'Registrado Tipo de Documento: '. $this->tipo_documento;
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        session()->flash('message', 'Nuevo Tipo de Documento ha sido registrado correctamente !!!');
+        try{
+            DB::beginTransaction();
+            Tipo_documento::create( [
+                'tipo_documento' =>  $this->tipo_documento,
+            ]);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'REGISTRAR';
+            $modulo = 'DOCUMENTOS';
+            $descrip = 'Registrado Tipo de Documento: '. $this->tipo_documento;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            session()->flash('message', 'Nuevo Tipo de Documento ha sido registrado correctamente !!!');
+            DB::commit();
+            Log::info(''. $descrip .'',
+            [
+                'módulo' => 'DOCUMENTOS',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 1: (Admindocum). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 1: (Admindocum). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 1: (Admindocum). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
+
         //Limpiar
         $this->cleanVars();
         //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal-tipo_documento');
         return redirect()->to('/admdocum');
     }
+
     public function creartipo_documento()
     {
         $this->resetValidation();
         $this->cleanVars();
         $this->dispatchBrowserEvent('show-crear-tipo_documento-modal');
     }
+
     public function cancelcrear()
     {
         $this->cleanVars();
@@ -153,16 +205,47 @@ class Admindocum extends Component
             $this->validate($this->rules, $this->message);
             session()->flash('message', 'Se ha actualizado correctamente el Tipo de Documento !!!');
         }
-        //Registrar datos de Tipo de Documento
-        $documento->save();
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
+        try{
+            DB::beginTransaction();
+            $documento->save();
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            DB::commit();
+            Log::info(''. $descrip .'',
+            [
+                'módulo' => 'DOCUMENTOS',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 2: (Adminempleados). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 2: (Adminempleados). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 2: (Adminempleados). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
+
         f:
         //Limpiar
         $this->resetInputs();
@@ -205,27 +288,55 @@ class Admindocum extends Component
             session()->flash('messaged', 'Tipo de Documento activo, no puede borrarse. !!!');
         }
         else{
-            $documento->delete();
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'DELETE';
-            $modulo = 'DOCUMENTOS';
-            $descrip = 'Se ha borrado Tipo de Documento: '. $documento->tipo_documento;
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            session()->flash('message', 'Tipo de Documento Borrado Correctamente.');
+            try{
+                DB::beginTransaction();
+                $documento->delete();
+                $date = Carbon::now();
+                $id_user = Auth::user()->id;
+                $fecha = $date->format('Y-m-d');
+                $hora = $date->format('h:i:s');
+                $oper = 'DELETE';
+                $modulo = 'DOCUMENTOS';
+                $descrip = 'Se ha borrado Tipo de Documento: '. $documento->tipo_documento;
+                Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+                ]);
+                session()->flash('message', 'Tipo de Documento Borrado Correctamente.');
+                DB::commit();
+                Log::info(''. $descrip .'',
+                [
+                    'módulo' => 'DOCUMENTOS',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 3: (Adminempleados). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 3: (Adminempleados). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 3: (Adminempleados). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
         }
-
-
-
         $this->dispatchBrowserEvent('close-modal_tipo_documento');
         $this->tipo_documento_delete_id = '';
         return redirect()->to('/admdocum');

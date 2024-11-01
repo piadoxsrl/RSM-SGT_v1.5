@@ -36,7 +36,9 @@
                     <div class="card">
                         <div class="card-header">
                             <strong>Registrar, editar y eliminar Tipos de Documentos del Sistema.</strong>
-                            <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_documento()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Documento" > </button></br>
+                            @if ($perm != 'EDT')
+                                <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_documento()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Documento" > </button></br>
+                            @endif
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -61,8 +63,12 @@
 
                                                 <td>{{$tdocumento->tipo_documento}}</td>
                                                 <td>
-                                                    <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Documento({{ $tdocumento->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Documento"></button>
-                                                    <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tdocumento->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Documento"></button>
+                                                    @if ($perm != 'EDT')
+                                                        <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Documento({{ $tdocumento->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Documento"></button>
+                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tdocumento->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Documento"></button>
+                                                    @else
+
+                                                    @endif
                                                 </td>
                                             </tr>
                                         @endforeach

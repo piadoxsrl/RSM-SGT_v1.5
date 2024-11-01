@@ -52,28 +52,44 @@
                                         @foreach ($errors->all() as $error)
                                             <p class="alert alert-danger">{{ $error }}</p><br>
                                         @endforeach
+                                        <div class="form-group row">
+                                            <div class="col-1">
+                                                <label for="nombre">Período:</label>
+                                            </div>
+                                            <div class="col-3">
+                                                <input type="text" autocomplete="off" class="form-control" name="periododoc" id="periododoc" required>
+                                               @error('periododoc')
+                                                    <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                                                @enderror
+                                            </div>
+                                            <div class="col-6">
+                                                <label for="nombre">Último Período de Documentos de Control:</label>
+                                                <div class="form-check">
+                                                        <label class="form-check-label" for="config">
+                                                            {{ $mesdoc }} - {{ $aniodoc }}
+                                                        </label>
+                                                </div>
+                                            </div>
+                                        </div>
                                     {!! csrf_field() !!}
                                         <input type="hidden" name="empresa" value="{{ $empresas->id }}">
                                         @foreach($documentos as $documento)
-                                        @if ($documento->selec == $documento->id)
-                                             <div class="checkbox checkbox-primary">
-                                                    <input class="styled" name="documento[]" type="checkbox" value="{{ $documento->id }}" id="documento[]" checked>
+                                            @if ($documento->selec == $documento->id)
+                                                <div class="checkbox checkbox-primary">
+                                                        <input class="styled" name="documento[]" type="checkbox" value="{{ $documento->id }}" id="documento[]" checked>
+                                                        <label class="form-check-label" for="configCheckDom">
+                                                            {{ $documento->tipo_documento }}
+                                                        </label>
+                                                </div>
+                                            @else
+                                                <div class="checkbox checkbox-primary">
+                                                    <input class="styled" name="documento[]" type="checkbox" value="{{ $documento->id }}" id="documento[]">
                                                     <label class="form-check-label" for="configCheckDom">
-                                                         {{ $documento->tipo_documento }}
+                                                        {{ $documento->tipo_documento }}
                                                     </label>
-                                            </div>
-                                        @else
-                                            <div class="checkbox checkbox-primary">
-                                                <input class="styled" name="documento[]" type="checkbox" value="{{ $documento->id }}" id="documento[]">
-                                                <label class="form-check-label" for="configCheckDom">
-                                                     {{ $documento->tipo_documento }}
-                                                </label>
-                                            </div>
-                                        @endif
-
+                                                </div>
+                                            @endif
                                         @endforeach
-
-
                                 <div class="border-top">
                                     <div class="card-body">
                                         <button type="submit" class="text-white btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
@@ -107,27 +123,114 @@
                                             <p class="alert alert-danger">{{ $error }}</p><br>
                                         @endforeach
                                     {!! csrf_field() !!}
+                                            <div class="form-group row">
+                                                <div class="col-1">
+                                                    <label for="nombre">Período:</label>
+                                                </div>
+                                                <div class="col-3">
+                                                    <input type="text" autocomplete="off" class="form-control" name="periodocon" id="periodocon" required>
+                                                    @error('periodocon')
+                                                        <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                                                    @enderror
+                                                </div>
+                                                <div class="col-6">
+                                                    <label for="nombre">Último Período de Control:</label>
+                                                    <div class="form-check">
+                                                            <label class="form-check-label" for="config">
+                                                                {{ $mescon }} - {{ $aniocon }}
+                                                            </label>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         <input type="hidden" name="empresa" value="{{ $empresas->id }}">
                                         @foreach($controles as $control)
-                                        @if ($control->selec == $control->id)
-                                             <div class="form-check">
-                                                    <input class="checkbox checkbox-primary" name="control[]" type="checkbox" value="{{ $control->id }}" id=".control[]" checked>
+                                            @if ($control->selec == $control->id)
+                                                <div class="form-check">
+                                                        <input class="checkbox checkbox-primary" name="control[]" type="checkbox" value="{{ $control->id }}" id=".control[]" checked>
+                                                        <label class="form-check-label" for="configCheckCon">
+                                                            {{ $control->tipo_control }}
+                                                        </label>
+                                                </div>
+                                            @else
+                                                <div class="form-check">
+                                                    <input class="checkbox checkbox-primary" name="control[]" type="checkbox" value="{{ $control->id }}" id=".control[]">
                                                     <label class="form-check-label" for="configCheckCon">
-                                                         {{ $control->tipo_control }}
+                                                        {{ $control->tipo_control }}
                                                     </label>
+                                                </div>
+                                            @endif
+                                        @endforeach
+                                <div class="border-top">
+                                    <div class="card-body">
+                                        <button type="submit" class="text-white btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+
+                        </div>
+                        <div class="card-body">
+                            @if (session()->has('messagecat'))
+                                <div class="text-center alert alert-success">{{ session('messagecat') }}</div>
+                            @endif
+                            @if (session()->has('messagedcat'))
+                                <div class="text-center alert alert-danger">{{ session('messagedcat') }}</div>
+                            @endif
+                            <form class="form-horizontal" method="POST" action="/storeformcat">
+                                <div class="card-body">
+                                    <h4 class="card-title">Tipos de categorizaciones de empresa tercerizada</h4>
+                                    <p>Seleccione las categorías que van a aparecer en el pdf de estado de la empresa.</p>
+			                        <br>
+                                        @foreach ($errors->all() as $error)
+                                            <p class="alert alert-danger">{{ $error }}</p><br>
+                                        @endforeach
+                                    {!! csrf_field() !!}
+                                            <div class="form-group row">
+                                                <div class="col-1">
+                                                    <label for="nombre">Período:</label>
+                                                </div>
+                                                <div class="col-3">
+                                                    <input type="text" autocomplete="off" class="form-control" name="periodocat" id="periodocat" required>
+                                                    @error('periodocat')
+                                                        <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                                                    @enderror
+                                                </div>
+                                                <div class="col-6">
+                                                    <label for="nombre">Último Período de Control:</label>
+                                                    <div class="form-check">
+                                                            <label class="form-check-label" for="config">
+                                                                {{ $mescat }} - {{ $aniocat }}
+                                                            </label>
+                                                    </div>
+                                                </div>
                                             </div>
-                                        @else
-                                            <div class="form-check">
-                                                <input class="checkbox checkbox-primary" name="control[]" type="checkbox" value="{{ $control->id }}" id=".control[]">
-                                                <label class="form-check-label" for="configCheckCon">
-                                                     {{ $control->tipo_control }}
-                                                </label>
-                                            </div>
-                                        @endif
+                                        <input type="hidden" name="empresa" value="{{ $empresas->id }}">
+                                        @foreach($categorias as $categoria)
+                                            @if ($categoria->selec == $categoria->valor)
+                                                <div class="form-check">
+                                                        <input class="checkbox checkbox-primary" name="categorias[]" type="checkbox" value="{{ $categoria->valor }}" id="categorias[]" checked>
+                                                        <label class="form-check-label" for="configestado">
+                                                            {{ $categoria->estado }}
+                                                        </label>
+                                                </div>
+                                            @else
+                                                <div class="form-check">
+                                                    <input class="checkbox checkbox-primary" name="categorias[]" type="checkbox" value="{{ $categoria->valor }}" id="categorias[]">
+                                                    <label class="form-check-label" for="configestado">
+                                                        {{ $categoria->estado }}
+                                                    </label>
+                                                </div>
+                                            @endif
 
                                         @endforeach
-
-
                                 <div class="border-top">
                                     <div class="card-body">
                                         <button type="submit" class="text-white btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
@@ -147,10 +250,10 @@
                         </div>
                         <div class="card-body">
                             @if (session()->has('messageper'))
-                                <div class="text-center alert alert-success">{{ session('messagecon') }}</div>
+                                <div class="text-center alert alert-success">{{ session('messageper') }}</div>
                             @endif
                             @if (session()->has('messagedper'))
-                                <div class="text-center alert alert-danger">{{ session('messagedcon') }}</div>
+                                <div class="text-center alert alert-danger">{{ session('messagedper') }}</div>
                             @endif
                             <form name="f1" class="form-horizontal" method="POST" action="/storeperempresa">
                                 {!! csrf_field() !!}
@@ -166,7 +269,7 @@
                                             </div>
                                             <div class="col-3">
                                                 <input type="text" autocomplete="off" class="form-control" name="periodo" id="periodo" required>
-                                               @error('periodo')
+                                                @error('periodo')
                                                     <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
                                                 @enderror
                                             </div>
@@ -191,7 +294,7 @@
                                                         </label>
                                                     </div>
 
-                                                    @endforeach
+                                                @endforeach
                                             @endif
                                         </div>
                                         <div class="mb-3">

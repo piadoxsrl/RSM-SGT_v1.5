@@ -102,7 +102,6 @@
                                                     @if ($documento->revisado == 3)
 
                                                     @endif
-
                                                 </td>
                                             </tr>
                                         @endforeach

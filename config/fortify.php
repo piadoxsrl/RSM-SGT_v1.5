@@ -13,10 +13,10 @@ return [
     | Here you may specify which authentication guard Fortify will use while
     | authenticating users. This value should correspond with one of your
     | guards that is already present in your "auth" configuration file.
-    |   
-    |    Aquí puede especificar qué protección de autenticación utilizará 
-    |    Fortify al autenticar a los usuarios. Este valor debe corresponder 
-    |    con uno de sus protectores que ya está presente en su archivo de 
+    |
+    |    Aquí puede especificar qué protección de autenticación utilizará
+    |    Fortify al autenticar a los usuarios. Este valor debe corresponder
+    |    con uno de sus protectores que ya está presente en su archivo de
     |    configuración de "autenticación".
     */
 
@@ -141,11 +141,11 @@ return [
         Features::emailVerification(),
         Features::updateProfileInformation(),
         Features::updatePasswords(),
-        /*Features::twoFactorAuthentication([
+        /* Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
             // 'window' => 0,
-        ]),*/
+        ]), */
     ],
 
 ];

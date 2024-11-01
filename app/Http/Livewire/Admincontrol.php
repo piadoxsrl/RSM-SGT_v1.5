@@ -8,12 +8,18 @@ use App\Models\Tipo_control;
 use App\Models\Security;
 use App\Models\Control_empleado;
 use App\Models\Empresa_tipo_control;
+use App\Models\Permiso;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Mail\MessageExceptionSystem;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Mail\SentMessage;
 
 class Admincontrol extends Component
 {
-    public $tipocontrol, $edit_tipo_control_id, $tipo_control, $visual, $orden, $edit_tipo_control_nombre, $tipo_control_restaurar_id, $tipo_control_delete_id;
+    public $tipocontrol, $edit_tipo_control_id, $permiso, $tipo_control, $visual, $orden, $edit_tipo_control_nombre, $tipo_control_restaurar_id, $tipo_control_delete_id;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
@@ -65,19 +71,32 @@ class Admincontrol extends Component
             # code...
             if (Auth::user()->role_id == 0) {
                 # code...
+                $id_user = Auth::user()->id;
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
+                $permiso = Permiso::where('id_usuario', $id_user)
+                            ->where('permiso', 'EDT')
+                            ->first();
+                if (empty($permiso)) {
+                    # code...
+                    $perm = 'N';
+                }
+                else{
+                    $perm = $permiso->permiso;
+                }
                 $data = Tipo_control::all();
-                return view('livewire.admincontrol', ['tcontroles'=>$data])->layout('livewire.layouts.base');
+                return view('livewire.admincontrol', ['tcontroles'=>$data, 'perm'=>$perm])->layout('livewire.layouts.base');
             }
             else {
                 # code...
+                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
                 return view('error.403');
             }
         }
         else {
             # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Adminempresast.');
             return view('/');
         }
     }
@@ -91,26 +110,57 @@ class Admincontrol extends Component
         ];
         $this->validate($this->rules, $this->message, $data);
         //Registrar datos de tipo de control
-        Tipo_control::create( [
-            'tipo_control' =>  $this->tipo_control,
-            'visual' => $this->visual,
-        ]);
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'REGISTRAR';
-        $modulo = 'CONTROLES';
-        $descrip = 'Registrado Tipo de Control: '. $this->tipo_control;
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        session()->flash('message', 'Nuevo Tipo de Control ha sido registrado correctamente !!!');
+        try{
+            DB::beginTransaction();
+            Tipo_control::create( [
+                'tipo_control' =>  $this->tipo_control,
+                'visual' => $this->visual,
+            ]);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'REGISTRAR';
+            $modulo = 'CONTROLES';
+            $descrip = 'Registrado Tipo de Control: '. $this->tipo_control;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            session()->flash('message', 'Nuevo Tipo de Control ha sido registrado correctamente !!!');
+            DB::commit();
+            Log::info(''. $descrip .'',
+            [
+                'módulo' => 'CONTROLES',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 1: (Admincontrol). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 1: (Admincontrol). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 1: (Admincontrol). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
         //Limpiar
         $this->cleanVars();
         //Para ocultar la modal
@@ -226,15 +276,48 @@ class Admincontrol extends Component
             }
         }
         //Adicionar datos de Tipo de Control
-        $control->save();
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
+        try{
+            DB::beginTransaction();
+            $control->save();
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            DB::commit();
+            Log::info(''. $descrip .'',
+            [
+                'módulo' => 'CONTROLES',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 2: (Admincontrol). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 2: (Admincontrol). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 2: (Admincontrol). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
+
         f:
         //Limpiar
         $this->resetInputs();
@@ -262,7 +345,7 @@ class Admincontrol extends Component
     }
     //Fin Editar
 
-    //Borrar Rol
+    //Borrar Tipo Control
     //Delete Confirmation
     public function deleteConfirmation($id)
     {
@@ -280,24 +363,54 @@ class Admincontrol extends Component
             session()->flash('messaged', 'Tipo de Control activo, no puede borrarse. !!!');
         }
         else{
-
-            $control->delete();
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'DELETE';
-            $modulo = 'CONTROLES';
-            $descrip = 'Se ha borrado Tipo de Control: '. $control->tipo_control;
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            session()->flash('message', 'Tipo de Control Borrado Correctamente.');
+            try{
+                DB::beginTransaction();
+                $control->delete();
+                $date = Carbon::now();
+                $id_user = Auth::user()->id;
+                $fecha = $date->format('Y-m-d');
+                $hora = $date->format('h:i:s');
+                $oper = 'DELETE';
+                $modulo = 'CONTROLES';
+                $descrip = 'Se ha borrado Tipo de Control: '. $control->tipo_control;
+                Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+                ]);
+                session()->flash('message', 'Tipo de Control Borrado Correctamente.');
+                DB::commit();
+                Log::info(''. $descrip .'',
+                [
+                    'módulo' => 'CONTROLES',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 3: (Admincontrol). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 3: (Admincontrol). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 3: (Admincontrol). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
         }
         $this->dispatchBrowserEvent('close-modal_tipo_control');
         $this->tipo_control_delete_id = '';

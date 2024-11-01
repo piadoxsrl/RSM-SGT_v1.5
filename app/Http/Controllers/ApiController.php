@@ -27,8 +27,5 @@ class ApiController extends Controller
             $empresas = Empresa::where('tipo', 2)->get();
         }
         return $empresas;
-        //return dd(json_encode($empresas));
-        //return $empresas->toArray();
-        //return dd ($empresas)->json_encode();
     }
 }

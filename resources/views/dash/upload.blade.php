@@ -43,19 +43,19 @@
                           @endif
 
                           @if (!session()->has('fecha'))
-                          <div class="form-group row">
-                              <div class="col-3"></div>
-                              <div class="col-4">
-                                  <form method="POST" action="/periodo">
-                                      @csrf
-                                      <div class="mb-3">
-                                          <label class="form-label" for="datepicker">Escoja un Período</label>
-                                          <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo">
-                                      </div>
-                                          <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
-                                  </form>
-                              </div>
-                          </div>
+                            <div class="form-group row">
+                                <div class="col-3"></div>
+                                <div class="col-4">
+                                    <form method="POST" action="/periodo">
+                                        @csrf
+                                        <div class="mb-3">
+                                            <label class="form-label" for="datepicker">Escoja un Período</label>
+                                            <input autocomplete="off" type="text" class="form-control" name="periodo" id="periodo">
+                                        </div>
+                                            <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                                    </form>
+                                </div>
+                            </div>
                                   @if ($message = Session::get('error'))
                                       <div class="alert alert-danger alert-block">
                                        <strong>{{ $message }}</strong>
@@ -65,7 +65,7 @@
                           <div class='form-group row'>
                               <div class="col-1">
                               </div>
-                              <div class="col-6 card" style="margin-top: 10px">
+                              <div class="col-5 card" style="margin-top: 10px">
                                 <form action="/storeDoc" name="UpForm" method="POST" enctype="multipart/form-data" class="card-body">
                                     @csrf
 
@@ -92,7 +92,7 @@
                                             placeholder="Escoja archivos"
                                             class="form-control @error('files') is-invalid @enderror" multiple>
                                         @if ($message = Session::get('error'))
-                                            <div class="alert alert-danger alert-block">
+                                            <div class="alert alert-success alert-block">
                                             <strong>{{ $message }}</strong>
                                             </div>
                                         @endif
@@ -105,9 +105,9 @@
                                         <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
                                     </div>
                                 </form>
-                              <a href="/refresh"><button class="mdi mdi-sync"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Cambiar Período"></button></a>
+                                <a href="/refresh"><button class="mdi mdi-sync"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Cambiar Período"></button></a>
                               </div>
-                              <div class="col-4">
+                              <div class="col-6">
                                   <form class="form-horizontal" method="POST" action="">
                                       <div class="card-body">
                                         <div class="card-header">
@@ -116,14 +116,14 @@
                                         @foreach ( $check_list as $check)
 
                                             @if ($check->tipo_id != null)
-                                                <div class="form-check">
+                                                <div class="checkbox checkbox-primary">
                                                     <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}"  checked>
                                                     <label class="form-check-label" for="configCheckDom">
                                                         {{ $check->tipo_documento }}
                                                     </label>
                                                 </div>
                                             @else
-                                                <div class="form-check">
+                                                <div class="checkbox checkbox-primary">
                                                     <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}">
                                                     <label class="form-check-label" for="configCheckDom">
                                                         {{ $check->tipo_documento }}
@@ -134,7 +134,35 @@
 
                                       </div>
                                   </form>
+                                </br>
+                                <form class="form-horizontal" method="POST" action="">
+                                    <div class="card-body">
+                                      <div class="card-header">
+                                          Documentos sin verificar
+                                      </div>
+                                      @foreach ( $nocheckList as $nocheck)
+
+                                          @if ($nocheck->tipo_id != null)
+                                              <div class="form-check">
+                                                  <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $nocheck->tipo_id }}" id="{{ $nocheck->tipo_id }}"  >
+                                                  <label class="form-check-label" for="configCheckDom">
+                                                      {{ $nocheck->tipo_documento }}
+                                                  </label>
+                                              </div>
+                                          @else
+                                              <div class="form-check">
+                                                  <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $nocheck->tipo_id }}" id="{{ $nocheck->tipo_id }}">
+                                                  <label class="form-check-label" for="configCheckDom">
+                                                      {{ $nocheck->tipo_documento }}
+                                                  </label>
+                                              </div>
+                                          @endif
+                                      @endforeach
+
+                                    </div>
+                                </form>
                               </div>
+
                           </div>
                           @endif
 

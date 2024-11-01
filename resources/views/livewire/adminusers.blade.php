@@ -80,11 +80,28 @@
                                                         @if ($user->deleted_at != null)
                                                             <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Usuario"></button>
                                                         @else
-                                                            <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
-                                                            <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
-                                                            @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
-                                                                <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
+                                                            @if ($user->id == 476)
+                                                                @if (Auth::user()->id == 476)
+                                                                    <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
+                                                                    <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
+                                                                    @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
+                                                                        @if ($perm != 'EDT')
+                                                                            <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
+                                                                        @endif
+                                                                    @endif
+                                                                @else
+
+                                                                @endif
+                                                            @else
+                                                                <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
+                                                                <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
+                                                                @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
+                                                                    @if ($perm != 'EDT')
+                                                                        <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
+                                                                    @endif
+                                                                @endif
                                                             @endif
+
                                                         @endif
                                                     </td>
                                                 </tr>
@@ -109,7 +126,6 @@
                     <div class="card">
                         <div class="card-header">
                             <strong>Restaurar Usuario del Sistema.</strong>
-                            <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" onclick="location.href='/register'" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive m-t-40">
@@ -148,11 +164,11 @@
                                                         @if ($user->deleted_at != null)
                                                             <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Usuario"></button>
                                                         @else
-                                                            <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
+                                                            {{-- <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
                                                             <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
                                                             @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
                                                                 <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
-                                                            @endif
+                                                            @endif --}}
                                                         @endif
                                                     </td>
                                                 </tr>

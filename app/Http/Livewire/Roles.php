@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire;
 
+use App\Mail\MessageExceptionSystem;
 use Livewire\Component;
 use App\Models\Role;
 use App\Models\User;
@@ -9,8 +10,11 @@ use Illuminate\Support\Carbon;
 use App\Models\Mensaje;
 use App\Models\Security;
 use Illuminate\Http\Request;
-
+use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class Roles extends Component
 {
@@ -73,24 +77,18 @@ class Roles extends Component
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
-               $data = Role::withTrashed()->get();
-               $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                        ->where('id_userR', Auth::user()->id)
-                        ->where('mensajes.estado', '=', '1')
-                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                        ->get();
-                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
-                return view('livewire.roles', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'roles'=>$data])->layout('livewire.layouts.base');
+                $data = Role::withTrashed()->get();
+                return view('livewire.roles', ['roles'=>$data])->layout('livewire.layouts.base');
             }
             else {
                 # code...
+                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
                 return view('error.403');
             }
         }
         else {
             # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Roles.');
             return view('/');
         }
 
@@ -105,27 +103,59 @@ class Roles extends Component
         ];
         $this->validate($this->rules, $this->message, $data);
         //Registrar datos Rol
-        Role::create( [
-            'nombre' =>  mb_strtoupper($this->nombre),
-            'slug' =>  mb_strtoupper($this->slug),
-            'user_id' => auth()->user()->id,
-        ]);
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'REGISTRAR';
-        $modulo = 'ROLES';
-        $descrip = 'Se ha creado el Rol: '. mb_strtoupper($this->nombre) .'';
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        session()->flash('message', 'Nuevo Rol ha sido registrado correctamente !!!');
+        try{
+            DB::beginTransaction();
+            Role::create( [
+                'nombre' =>  $this->nombre,
+                'slug' =>  $this->slug,
+                'user_id' => auth()->user()->id,
+            ]);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'REGISTRAR';
+            $modulo = 'ROLES';
+            $descrip = 'Se ha creado el Rol: '. mb_strtoupper($this->nombre) .'';
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            DB::commit();
+            Log::info('Se ha creado el Rol: '. mb_strtoupper($this->nombre) .'',
+            [
+                'módulo' => 'PERMISOS',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('message', 'Nuevo Rol ha sido registrado correctamente !!!');
+            /* Transaction successful. */
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 1: (Roles). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 1: (Roles). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 1: (Roles). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
         //Limpiar
         $this->cleanVars();
         //Para ocultar la modal
@@ -151,64 +181,92 @@ class Roles extends Component
     {
         $rol = Role::where('id', $id)->first();
         $this->edit_rol_id = $rol->id;
-        $this->edit_rol_nombre = mb_strtoupper($rol->nombre);
-        $this->nombre =  mb_strtoupper($rol->nombre);
-        $this->slug =  mb_strtoupper($rol->slug);
+        $this->edit_rol_nombre = $rol->nombre;
+        $this->nombre = $rol->nombre;
+        $this->slug = $rol->slug;
         $this->dispatchBrowserEvent('show-edit-rol-modal');
     }
 
     public function editRolData()
     {
-        $rol = Role::where('id', $this->edit_rol_id)->first();
-
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'UPDATE';
-        $modulo = 'ROLES';
-        $descrip = 'ACTUALIZADO Rol: '. $rol->nombre .' -> '.$this->nombre.' - Slug: '. $rol->slug .' -> '.$this->slug.'';
-
-        if ($rol->nombre === $this->nombre) {
-            # code...
-            if ($rol->slug === $this->slug) {
+        try{
+            DB::beginTransaction();
+            $rol = Role::where('id', $this->edit_rol_id)->first();
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'UPDATE';
+            $modulo = 'ROLES';
+            $descrip = 'ACTUALIZADO Rol: '. $rol->nombre .' -> '.$this->nombre.' - Slug: '. $rol->slug .' -> '.$this->slug.'';
+            if ($rol->nombre === $this->nombre) {
                 # code...
-                session()->flash('message', 'No se han cambiado datos en Rol !!!');
-                goto f;
+                if ($rol->slug === $this->slug) {
+                    # code...
+                    session()->flash('message', 'No se han cambiado datos en Rol !!!');
+                }
+                else {
+                    # code...
+                    $this->validate($this->ruleslug, $this->message);
+                    $rol->slug = $this->slug;
+                    session()->flash('message', 'Se ha actualizado correctamente el Slug del Rol !!!');
+                }
             }
             else {
                 # code...
-                $this->validate($this->ruleslug, $this->message);
-                $rol->slug = mb_strtoupper($this->slug);
-                session()->flash('message', 'Se ha actualizado correctamente el Slug del Rol !!!');
+                if ($rol->slug === $this->slug) {
+                    # code...
+                    $this->validate($this->rulesnom, $this->message);
+                    $rol->nombre = $this->nombre;
+                    session()->flash('message', 'Se ha actualizado correctamente el Nombre del Rol !!!');
+                }
+                else {
+                    # code...
+                    $this->validate($this->rules, $this->message);
+                    $rol->nombre = $this->nombre;
+                    $rol->slug = $this->slug;
+                    session()->flash('message', 'Se ha actualizado correctamente el Nombre, Slug del Rol !!!');
+                }
             }
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            $rol->save();
+            DB::commit();
+            Log::info('ACTUALIZADO Rol: '. $rol->nombre .' -> '.$this->nombre.' - Slug: '. $rol->slug .' -> '.$this->slug.'',
+            [
+                'módulo' => 'ROLES',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            /* Transaction successful. */
         }
-        else {
-            # code...
-            if ($rol->slug === $this->slug) {
-                # code...
-                $this->validate($this->rulesnom, $this->message);
-                $rol->nombre = mb_strtoupper($this->nombre);
-                session()->flash('message', 'Se ha actualizado correctamente el Nombre del Rol !!!');
-            }
-            else {
-                # code...
-                $this->validate($this->rules, $this->message);
-                $rol->nombre = mb_strtoupper($this->nombre);
-                $rol->slug = mb_strtoupper($this->slug);
-                session()->flash('message', 'Se ha actualizado correctamente el Nombre, Slug del Rol !!!');
-            }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 2: (Roles). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 2: (Roles). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 2: (Roles). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
         }
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        $rol->save();
-        f:
         //Limpiar
         $this->resetInputs();
         //Para ocultar la modal
@@ -244,33 +302,65 @@ class Roles extends Component
 
     public function delete()
     {
-        $rol = Role::where('id', $this->rol_delete_id)->first();
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'DELETE';
-        $modulo = 'ROLES';
-        $descrip = 'Se ha borrado Rol: '. $rol->nombre .'';
+        try{
+            DB::beginTransaction();
+            $rol = Role::where('id', $this->rol_delete_id)->first();
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'DELETE';
+            $modulo = 'ROLES';
+            $descrip = 'Se ha borrado Rol: '. $rol->nombre .'';
 
-        $rolact = User::where('role_id', $rol->id)->first();
-        if (isset($rolact)) {
-            # code...
-            session()->flash('messaged', 'Existen usuarios con este Rol activos, no puede borrarse. !!!');
-        }
-        else{
-            $rol->delete();
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
+            $rolact = User::where('role_id', $rol->id)->first();
+            if (isset($rolact)) {
+                # code...
+                session()->flash('messaged', 'Existen usuarios con este Rol activos, no puede borrarse. !!!');
+            }
+            else{
+                $rol->delete();
+                Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+                ]);
+            }
+            DB::commit();
+            Log::info('Se ha borrado Rol: '. $rol->nombre .'',
+                [
+                    'módulo' => 'ROLES',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
             session()->flash('message', 'Rol Borrado Correctamente.');
+            /* Transaction successful. */
         }
-        session()->flash('message', 'Rol Borrado Correctamente.');
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 3: (Roles). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 3: (Roles). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 3: (Roles). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
+
         $this->dispatchBrowserEvent('close-modal_rol');
         $this->rol_delete_id = '';
         return redirect()->to('/roles');
@@ -294,25 +384,58 @@ class Roles extends Component
 
     public function restaurar()
     {
-        $rol = Role::withTrashed()
-            ->where('id', $this->rol_restaurar_id)->first();
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'RESTAURAR';
-        $modulo = 'ROLES';
-        $descrip = 'Se ha restaurado Rol: '. $rol->nombre .'';
-        $rol->restore();
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        session()->flash('message', 'Rol Restaurado Correctamente.');
+        try{
+            DB::beginTransaction();
+            $rol = Role::withTrashed()
+                ->where('id', $this->rol_restaurar_id)->first();
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'RESTAURAR';
+            $modulo = 'ROLES';
+            $descrip = 'Se ha restaurado Rol: '. $rol->nombre .'';
+            $rol->restore();
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            DB::commit();
+            Log::info('Se ha restaurado Rol: '. $rol->nombre .'',
+            [
+                'módulo' => 'ROLES',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('message', 'Rol Restaurado Correctamente.');
+            /* Transaction successful. */
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 4: (Roles). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 4: (Roles). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 4: (Roles). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
+
         $this->dispatchBrowserEvent('close-modal_rol');
         $this->rol_restaurar_id = '';
         return redirect()->to('/roles');

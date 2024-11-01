@@ -43,7 +43,7 @@
             </p>
             <p><i class="fa fa-phone-alt me-3"></i>+598 2903 0313</p>
             <p><i class="fa fa-envelope me-3"></i>agustina.silva@rsm.uy</p>
-            <p><i class="fa fa-envelope me-3"></i>juan.santana@rsm.uy</p>
+            <p><i class="fa fa-envelope me-3"></i>gabriel.techera@rsm.uy</p>
             <p><i class="fa fa-envelope me-3"></i>tercerizacion@rsm.uy</p>
           </div>
           <div class="col-lg-3 col-md-6">

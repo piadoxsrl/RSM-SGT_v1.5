@@ -34,6 +34,7 @@
                   <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-credit-card-multiple"></i><span class="hide-menu">Administrar Documentos <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                     <ul aria-expanded="false" class="collapse">
                         <li><a href="/bandent"><i class="icon-map"></i> Bandeja de Entrada </a></li>
+                        <li><a href="/bandppal"><i class="icon-note"></i> Bandeja Principal </a></li>
                         <li><a href="/admdocum"><i class="icon-doc"></i> Tipo Documentos </a></li>
                         <li><a href="/documentos"><i class="icon-docs"></i> Administración </a></li>
                         <li><a href="/document"><i class="icon-book-open"></i> Documentos </a></li>
@@ -42,7 +43,16 @@
                   <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-library"></i><span class="hide-menu">Administrar Controles <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                     <ul aria-expanded="false" class="collapse">
                         <li><a href="/admcontrol"><i class="icon-folder-alt"></i> Tipo Controles </a></li>
+                        <li><a href="/subcontrol"><i class="icon-list"></i> Tipo Subcontroles </a></li>
                         <li><a href="/controles"><i class="icon-folder"></i> Controles </a></li>
+                        <li><a href="/categorias"><i class="icon-drawar"></i> Categorías </a></li>
+                    </ul>
+                  </li>
+                  <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-arrow-compress-all"></i><span class="hide-menu">Convenios <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
+                    <ul aria-expanded="false" class="collapse">
+                        <li><a href="/grupos"><i class="icon-layers"></i> Grupos </a></li>
+                        <li><a href="/convenios"><i class="icon-shuffle"></i> Convenios </a></li>
+                       {{--  <li><a href="/partidas"><i class="icon-vector"></i> Partidas </a></li> --}}
                     </ul>
                   </li>
                   <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-information"></i><span class="hide-menu">Administrar Informes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
@@ -51,11 +61,13 @@
                         <li><a href="/adminfo"><i class="icons-Inbox-Full"></i> Informes </a></li>
                     </ul>
                   </li>
-                  <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-mailbox"></i><span class="hide-menu">Mensajes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
+
+
+                  {{-- <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-mailbox"></i><span class="hide-menu">Mensajes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                     <ul aria-expanded="false" class="collapse">
                         <li><a href="/mailadm"><i class="icons-Mail-Inbox"></i> Bandeja de Entrada </a></li>
                     </ul>
-                  </li>
+                  </li> --}}
 
             </ul>
         </nav>
@@ -122,11 +134,7 @@
                     <li><a href="/informeview"><i class="icons-Inbox-Full"></i> Ver Informes </a></li>
                 </ul>
               </li>
-              <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-mailbox"></i><span class="hide-menu">Mensajes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
-                <ul aria-expanded="false" class="collapse">
-                    <li><a href="/mailadm"><i class="icons-Mail-Inbox"></i> Bandeja de Entrada </a></li>
-                </ul>
-              </li>
+
         </ul>
     </nav>
 
@@ -177,11 +185,7 @@
 
                 </ul>
               </li>
-              <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-mailbox"></i><span class="hide-menu">Mensajes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
-                <ul aria-expanded="false" class="collapse">
-                    <li><a href="/mailadm"><i class="icons-Mail-Inbox"></i> Bandeja de Entrada </a></li>
-                </ul>
-              </li>
+
         </ul>
     </nav>
 
@@ -218,11 +222,7 @@
                     <li><a href="/ctremperterceriza"><i class="icon-docs"></i> Controles </a></li>
                 </ul>
               </li>
-              <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-mailbox"></i><span class="hide-menu">Mensajes <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
-                <ul aria-expanded="false" class="collapse">
-                    <li><a href="/mailadm"><i class="icons-Mail-Inbox"></i> Bandeja de Entrada </a></li>
-                </ul>
-              </li>
+
         </ul>
     </nav>
 

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
 use App\Models\Transaccione;
 use App\Models\Archivo;
 use App\Models\User;
@@ -30,10 +29,13 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Faker\Factory;
 use PhpParser\Node\Stmt\TryCatch;
 use Exception;
+use App\Mail\MessageExceptionSystem;
+use Illuminate\Mail\SentMessage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class InfoController extends Controller
 {
-    //
     public function __construct()
     {
         set_time_limit(0);
@@ -43,82 +45,77 @@ class InfoController extends Controller
 
     public function index(Request $request)
     {
-        if ($request->session()->has('fechainfo')) {
+        if (auth()->check()) {
             # code...
-            $request->session()->forget('fechainfo');
-            $request->session()->forget('id_cli_info');
+            if ($request->session()->has('fechainfo')) {
+                # code...
+                $request->session()->forget('fechainfo');
+                $request->session()->forget('id_cli_info');
+            }
+            $date = Carbon::now();
+            $date = $date->format('Y-m-d');
+            $fecha = Carbon::parse($date);
+            $date1 = Carbon::now();
+            $hoy = $date1->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+            $mes = $fecha->month;
+            $dia = $fecha->day;
+            $anio = $fecha->year;
+            $fechaant = $fecha->subYear();
+            $mes_ant = $fechaant->month;
+            $dia_ant = $fechaant->day;
+            $anio_ant = $fechaant->year;
+            $data = Empresa::where('tipo', 0)
+                    ->wherenot('id', 0)
+                    ->get();
+            $sqlinformespdf = "SELECT * FROM empresas e LEFT JOIN empresa_informes ei ON e.id=ei.id_cli
+            WHERE ei.creacion BETWEEN '$anio-1-01' AND '$anio-12-31'";
+            $informespdf = DB::select($sqlinformespdf);
+            $sqlinformespdfa = "SELECT * FROM empresas e LEFT JOIN empresa_informes ei ON e.id=ei.id_cli
+            WHERE ei.creacion BETWEEN '$anio_ant-1-01' AND '$anio_ant-12-31'";
+            $informespdfa = DB::select($sqlinformespdfa);
+            return view('/dash.admininfo',['empresas'=>$data, 'informespdf'=>$informespdf, 'informespdfa'=>$informespdfa, 'afecha'=>$anio, 'aafecha'=>$anio_ant]);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: index()');
+            return view('/');
         }
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $date = Carbon::now();
-        $date = $date->format('Y-m-d');
-        $fecha = Carbon::parse($date);
-        $date1 = Carbon::now();
-        $hoy = $date1->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-        session(['hoy' => $hoy]);
-        $mes = $fecha->month;
-        $dia = $fecha->day;
-        $anio = $fecha->year;
-        $fechaant = $fecha->subYear();
-        $mes_ant = $fechaant->month;
-        $dia_ant = $fechaant->day;
-        $anio_ant = $fechaant->year;
-        $data = Empresa::where('tipo', 0)
-                ->wherenot('id', 0)
-                ->get();
-        $sqlinformespdf = "SELECT * FROM empresas e LEFT JOIN empresa_informes ei ON e.id=ei.id_cli
-        WHERE ei.creacion BETWEEN '$anio-1-01' AND '$anio-12-31'";
-        $informespdf = DB::select($sqlinformespdf);
-        $sqlinformespdfa = "SELECT * FROM empresas e LEFT JOIN empresa_informes ei ON e.id=ei.id_cli
-        WHERE ei.creacion BETWEEN '$anio_ant-1-01' AND '$anio_ant-12-31'";
-        $informespdfa = DB::select($sqlinformespdfa);
-        return view('/dash.admininfo',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data, 'informespdf'=>$informespdf, 'informespdfa'=>$informespdfa, 'afecha'=>$anio, 'aafecha'=>$anio_ant]);
     }
 
     public function newinfo(Request $request)
     {
-        if ($request->session()->has('fechanewinfo')) {
+        if (auth()->check()) {
             # code...
-            $request->session()->forget('fechanewinfo');
-            $request->session()->forget('id_cli_newinfo');
-
+            if ($request->session()->has('fechanewinfo')) {
+                # code...
+                $request->session()->forget('fechanewinfo');
+                $request->session()->forget('id_cli_newinfo');
+            }
+            $data = Empresa::where('tipo', 0)
+                    ->get();
+            $emp = '1';
+            $nom_cliente = '';
+            return view('/dash.newinfo',[ 'empresas'=>$data, 'emp'=>$emp, 'nom_cliente'=>$nom_cliente]);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: newinfo()');
+            return view('/');
         }
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $data = Empresa::where('tipo', 0)
-                ->get();
-        $emp = '1';
-        $nom_cliente = '';
-        return view('/dash.newinfo',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data, 'emp'=>$emp, 'nom_cliente'=>$nom_cliente]);
     }
 
     public function infoempresa($id)
     {
-        session(['id_cli_newinfo' => $id]);
-        $cliente = Empresa::find($id);
-        $nom_cliente = $cliente->nombre;
-        $emp = '2';
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        return view('/dash.newinfo', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'emp'=>$emp, 'nom_cliente'=>$nom_cliente]);
+        if (auth()->check()) {
+            # code...
+            session(['id_cli_newinfo' => $id]);
+            $cliente = Empresa::find($id);
+            $nom_cliente = $cliente->nombre;
+            $emp = '2';
+            return view('/dash.newinfo', [ 'emp'=>$emp, 'nom_cliente'=>$nom_cliente]);
+        } else {
+            # code...
+        }
+
     }
 
     public function mensajeper($id)
@@ -126,28 +123,12 @@ class InfoController extends Controller
         $emp = '2';
         $cliente = Empresa::find($id);
         $nom_cliente = $cliente->nombre;
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        return view('/dash.newinfo', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'emp'=>$emp, 'nom_cliente'=>$nom_cliente]);
+        return view('/dash.newinfo', [ 'emp'=>$emp, 'nom_cliente'=>$nom_cliente]);
     }
 
     public function periodo(Request $request)
     {
         //code...
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -174,27 +155,21 @@ class InfoController extends Controller
                 # code...
                 session(['fechainfo' => $fecha]);
                 $fecha1 =  session()->get('fechainfo');
-
+                session(['fecha' => $fecha]);
+                session(['id_cli_control' => $id_cli]);
                 return redirect()->to('/infoview/'. $id_cli);
             }
 
 	    }
         else {
             # code...
+            session()->flash('messaged', 'Error # 1. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
             return redirect('/dashboard/');
         }
     }
 
     public function periodoinfo(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $fecha = $request->input('periodo');
         $anio = substr($fecha,3);
         $mes = substr($fecha,0,2);
@@ -216,7 +191,7 @@ class InfoController extends Controller
                 session(['fechanewinfo' => $fecha]);
                 $emp = '3';
                 $images = Storage::files('public/images');
-                return view('/dash.newinfo', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
+                return view('/dash.newinfo', [ 'id_cli'=>$id_cli, 'emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
             }
 
             return redirect('/mensajeper/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
@@ -224,6 +199,7 @@ class InfoController extends Controller
 	    }
         else {
             # code...
+            session()->flash('messaged', 'Error # 2. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
             return redirect('/dashboard/');
         }
 
@@ -231,208 +207,210 @@ class InfoController extends Controller
 
     public function infoper($id)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        session(['id_cli_info' => $id]);
-        $cliente = Empresa::find($id);
-        $nom_cliente = $cliente->nombre;
-        $fecha =  session()->get('fechainfo');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
+        if (auth()->check()) {
+            # code...
+            session(['id_cli_info' => $id]);
+            session(['id_cli_control' => $id]);
+            $cliente = Empresa::find($id);
+            $nom_cliente = $cliente->nombre;
+            $fecha =  session()->get('fechainfo');
+
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            return view('/dash.infoviewadp', [ 'nom_cliente'=>$nom_cliente]);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: infoper()');
+            return view('/');
         }
-        return view('/dash.infoviewadp', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nom_cliente'=>$nom_cliente]);
     }
 
     public function infoview($id)
     {
-        $cliente = Empresa::find($id);
-        $nom_cliente = $cliente->nombre;
-        $fecha =  session()->get('fechainfo');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        //EMPRESAS TERCERIZADAS DEL CLIENTE
-        $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE, e.razon AS RAZON FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
-        WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id'";
-        $tercerizadas = DB::select($sqltercerizadas);
-        //MESES ANTERIORES
-        $sqlmeses = "SELECT (MONTH(DATE_SUB('$anio-$mes-01', INTERVAL 1 MONTH))) as mes_hace_1,
-        (MONTH(DATE_SUB('$anio-$mes-01', INTERVAL 2 MONTH))) as mes_hace_2,
-        (YEAR(DATE_SUB('$anio-$mes-01', INTERVAL 1 MONTH))) as anio_hace_1,
-        (YEAR(DATE_SUB('$anio-$mes-01', INTERVAL 2 MONTH))) as anio_hace_2";
-        $mesesanteriores = DB::select($sqlmeses);
-
-        $num_mes_1 = ($mesesanteriores) ? $mesesanteriores[0]->mes_hace_1 : null;
-        $num_mes_2 = ($mesesanteriores) ? $mesesanteriores[0]->mes_hace_2 : null;
-        $num_anio_1 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_1 : null;
-        $num_anio_2 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_2 : null;
-
-        //COMPROBR PERMISOS
-        $id_user = Auth::user()->id;
-        $sqlpermisos = "SELECT GROUP_CONCAT(permiso) as permisos FROM permisos WHERE id_usuario='$id_user' GROUP BY id_usuario";
-        $permisos = DB::select($sqlpermisos);
-        //VER PDF
-        $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
-        FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01'";
-        $informespdf = DB::select($sqlinformespdf);
-        //CANTIDAD DE EMPLEADOS AL SERVICIOS
-        $sqlcantidadempleados = "SELECT *
-        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
-        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
-        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
-        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
-        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-        LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
-        LEFT OUTER JOIN tercerizas t ON t.id_cli=em.id_cli AND t.id_ter=em.id
-        WHERE ee.id_cli='$id' AND t.mes='$mes' AND t.anio='$anio' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
-        AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
-        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
-        $cantidadempleados = DB::select($sqlcantidadempleados);
-
-        //LISTA DE CONTROLES
-        $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
-        FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
-        WHERE etc.id='$id' AND tc.visual!='egresados' ORDER BY tc.orden";
-        $listacontroles = DB::select($sqlliscontrol);
-        //ESTADO DE LAS EMPRESAS
-        $sqlestadoempresas = "SELECT e.id, rut, razon, t.estado, coment_emp as observacion, id_tercerizacion,
-        (SELECT MAX(estado) FROM tercerizas tr1 WHERE e.id=t.id_ter AND tr1.id_cli='$id'
-        AND t.id_ter=tr1.id_ter AND t.subseccion=tr1.subseccion AND mes='$num_mes_1' AND anio='$num_anio_1') AS hace_1,
-        (SELECT MAX(estado) FROM tercerizas tr2 WHERE e.id=t.id_ter AND tr2.id_cli='$id'
-        AND t.id_ter=tr2.id_ter AND t.subseccion=tr2.subseccion AND mes='$num_mes_2' AND anio='$num_anio_2') AS hace_2,
-				(SELECT COUNT(es.accion) FROM empleado_standbies es WHERE es.accion='1'
-				AND es.fecha='$anio-$mes-01' AND es.id_cli='$id'
-				AND es.id_cli=t.id_cli
-				AND es.id_ter=t.id_ter) AS accion
-        FROM empresas e, tercerizas t
-        WHERE e.id=t.id_ter
-        AND t.id_cli='$id'
-        AND mes='$mes'
-        AND anio='$anio'
-        ORDER BY razon";
-        $estadoempresas = DB::select($sqlestadoempresas);
-        //DOCUMENTOS
-        $sqldocumentos = "SELECT
-        td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
-        FROM tipo_documentos td
-        LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id'
-        LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
-        LEFT JOIN archivos a ON dar.id_archivo=a.id
-        WHERE d.mes='$mes' AND d.anio='$anio'
-        GROUP BY td.id, d.id_ter";
-        $documentos = DB::select($sqldocumentos);
-        //EMPLEADOS ACTIVOS
-
-        $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
-        ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
-        $sqlempleadosactivos2 = "";
-
-        foreach ($listacontroles as $listacontrol) {
+        if (auth()->check()) {
             # code...
-            $sqlempleadosactivos2.=", (SELECT MAX(valor) FROM control_empleados ce
-                WHERE ce.id_cli=ee.id_cli
-                AND ce.id_ter=ee.id_ter
-                AND ce.subseccion=ee.subseccion
-                AND ce.id_empl=ee.id_empl
-                AND id_tipo_control='".$listacontrol->id_tipo_control."'
-                AND mes='$mes'
-                AND anio='$anio'
-                AND ee.id_cli='$id'
-                AND ee.subseccion='' ) AS '".$listacontrol->id_tipo_control."'";
+            $cliente = Empresa::find($id);
+            $nom_cliente = $cliente->nombre;
+            $fecha =  session()->get('fechainfo');
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            //EMPRESAS TERCERIZADAS DEL CLIENTE
+            $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE, e.razon AS RAZON FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
+            WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id'";
+            $tercerizadas = DB::select($sqltercerizadas);
+            //MESES ANTERIORES
+            $sqlmeses = "SELECT (MONTH(DATE_SUB('$anio-$mes-01', INTERVAL 1 MONTH))) as mes_hace_1,
+            (MONTH(DATE_SUB('$anio-$mes-01', INTERVAL 2 MONTH))) as mes_hace_2,
+            (YEAR(DATE_SUB('$anio-$mes-01', INTERVAL 1 MONTH))) as anio_hace_1,
+            (YEAR(DATE_SUB('$anio-$mes-01', INTERVAL 2 MONTH))) as anio_hace_2";
+            $mesesanteriores = DB::select($sqlmeses);
+
+            $num_mes_1 = ($mesesanteriores) ? $mesesanteriores[0]->mes_hace_1 : null;
+            $num_mes_2 = ($mesesanteriores) ? $mesesanteriores[0]->mes_hace_2 : null;
+            $num_anio_1 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_1 : null;
+            $num_anio_2 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_2 : null;
+
+            //COMPROBR PERMISOS
+            $id_user = Auth::user()->id;
+            $sqlpermisos = "SELECT GROUP_CONCAT(permiso) as permisos FROM permisos WHERE id_usuario='$id_user' GROUP BY id_usuario";
+            $permisos = DB::select($sqlpermisos);
+            //VER PDF
+            $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
+            FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01'";
+            $informespdf = DB::select($sqlinformespdf);
+            //CANTIDAD DE EMPLEADOS AL SERVICIOS
+            $sqlcantidadempleados = "SELECT *
+            FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
+            AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
+            AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
+            FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+            AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+            AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
+            LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
+            LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
+            LEFT OUTER JOIN tercerizas t ON t.id_cli=em.id_cli AND t.id_ter=em.id
+            WHERE ee.id_cli='$id' AND t.mes='$mes' AND t.anio='$anio' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
+            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
+            $cantidadempleados = DB::select($sqlcantidadempleados);
+
+            //LISTA DE CONTROLES
+            $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
+            FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
+            WHERE etc.id='$id' AND tc.visual!='egresados' and etc.mes='$mes' and etc.anio='$anio' ORDER BY tc.orden";
+            $listacontroles = DB::select($sqlliscontrol);
+            //ESTADO DE LAS EMPRESAS
+            $sqlestadoempresas = "SELECT e.id, rut, razon, t.estado, coment_emp as observacion, id_tercerizacion,
+            (SELECT MAX(estado) FROM tercerizas tr1 WHERE e.id=t.id_ter AND tr1.id_cli='$id'
+            AND t.id_ter=tr1.id_ter AND t.subseccion=tr1.subseccion AND mes='$num_mes_1' AND anio='$num_anio_1') AS hace_1,
+            (SELECT MAX(estado) FROM tercerizas tr2 WHERE e.id=t.id_ter AND tr2.id_cli='$id'
+            AND t.id_ter=tr2.id_ter AND t.subseccion=tr2.subseccion AND mes='$num_mes_2' AND anio='$num_anio_2') AS hace_2,
+                    (SELECT COUNT(es.accion) FROM empleado_standbies es WHERE es.accion='1'
+                    AND es.fecha='$anio-$mes-01' AND es.id_cli='$id'
+                    AND es.id_cli=t.id_cli
+                    AND es.id_ter=t.id_ter) AS accion
+            FROM empresas e, tercerizas t
+            WHERE e.id=t.id_ter
+            AND t.id_cli='$id'
+            AND mes='$mes'
+            AND anio='$anio'
+            ORDER BY razon";
+            $estadoempresas = DB::select($sqlestadoempresas);
+            //DOCUMENTOS
+            $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
+                GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado FROM empresa_tipo_documentos etd
+                LEFT JOIN tipo_documentos td ON etd.id_tipo_doc=td.id
+                LEFT JOIN documentos d ON etd.id=d.id_cli
+                LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
+                LEFT JOIN archivos a ON dar.id_archivo=a.id
+                WHERE etd.mes='$mes' AND etd.anio='$anio' AND etd.id='$id'
+                GROUP BY td.id, d.id_ter";
+            $documentos = DB::select($sqldocumentos);
+            //EMPLEADOS ACTIVOS
+
+            $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
+            ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
+            $sqlempleadosactivos2 = "";
+
+            foreach ($listacontroles as $listacontrol) {
+                # code...
+                $sqlempleadosactivos2.=", (SELECT MAX(valor) FROM control_empleados ce
+                    WHERE ce.id_cli=ee.id_cli
+                    AND ce.id_ter=ee.id_ter
+                    AND ce.subseccion=ee.subseccion
+                    AND ce.id_empl=ee.id_empl
+                    AND id_tipo_control='".$listacontrol->id_tipo_control."'
+                    AND mes='$mes'
+                    AND anio='$anio'
+                    AND ee.id_cli='$id'
+                    AND ee.subseccion='' ) AS '".$listacontrol->id_tipo_control."'";
+            }
+            $sqlempleadosactivos3 = ",
+            ee.id_ter, accion
+            FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
+            AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
+            AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
+            FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+            AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+            AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
+            LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
+            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
+            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
+            $sqlempleadosactivos = $sqlempleadosactivos1.''.$sqlempleadosactivos2.''.$sqlempleadosactivos3;
+            $empleadosactivos = DB::select($sqlempleadosactivos);
+            //EMPLEADOS EGRESADOS
+            $sqlempleadosegresados = "SELECT CONCAT (e.apellido,', ',e.nombre) as nombre, e.id, e.ci, ee.ingreso, ee.id_ter, ce.valor AS BAJA,
+                    cargo, egreso, fecha, accion
+                            FROM empleado_empresas ee
+                            LEFT OUTER JOIN control_empleados ce ON ee.id_empl=ce.id_empl AND ee.id_cli=ce.id_cli AND ee.id_ter=ce.id_ter
+                            LEFT OUTER JOIN empleado_standbies s
+                            ON ee.id_cli=s.id_cli
+                                AND ee.id_ter=s.id_ter
+                                AND ee.subseccion=s.subseccion
+                                AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+                                AND s.id_cli=s1.id_cli
+                                AND s.id_ter=s1.id_ter
+                                AND s.subseccion=s1.subseccion
+                                AND fecha <= '$anio-$mes-01')
+                            LEFT OUTER JOIN empleados e
+                                ON  e.id=ee.id_empl
+                            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
+                                AND ee.subseccion = ''
+                                AND ce.id_tipo_control='220'
+                                AND ce.mes='$mes'
+                                AND ce.anio='$anio'
+                                AND (ee.egreso != '0000-00-00' AND  ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+                                AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+                                AND accion='1'
+                            ORDER BY nombre";
+            $empleadosegresados = DB::select($sqlempleadosegresados);
+            $id_user = Auth::user()->id;
+            $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
+            $permisos = DB::select($sqlpermisos);
+            $sqlcategorias = "select * from categoria_clientes cc left join relacion_cliente_categorias rcc on
+            rcc.id_estado=cc.valor where rcc.id_cliente='$id' and rcc.mes='$mes' and rcc.anio='$anio'";
+            $categorias = DB::select($sqlcategorias);
+            return view('/dash.infoview', ['categorias'=>$categorias, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados]);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: infoview()');
+            return view('/');
         }
-        $sqlempleadosactivos3 = ",
-        ee.id_ter, accion
-        FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
-        AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
-        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
-        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-        AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
-        LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-        WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
-        AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
-        AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
-        $sqlempleadosactivos = $sqlempleadosactivos1.''.$sqlempleadosactivos2.''.$sqlempleadosactivos3;
-        $empleadosactivos = DB::select($sqlempleadosactivos);
-        //EMPLEADOS EGRESADOS
-        $sqlempleadosegresados = "SELECT CONCAT (e.apellido,', ',e.nombre) as nombre, e.id, e.ci, ee.ingreso, ee.id_ter, ce.valor AS BAJA,
-                cargo, egreso, fecha, accion
-                        FROM empleado_empresas ee
-                        LEFT OUTER JOIN control_empleados ce ON ee.id_empl=ce.id_empl AND ee.id_cli=ce.id_cli AND ee.id_ter=ce.id_ter
-                        LEFT OUTER JOIN empleado_standbies s
-                        ON ee.id_cli=s.id_cli
-                            AND ee.id_ter=s.id_ter
-                            AND ee.subseccion=s.subseccion
-                            AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-                            AND s.id_cli=s1.id_cli
-                            AND s.id_ter=s1.id_ter
-                            AND s.subseccion=s1.subseccion
-                            AND fecha <= '$anio-$mes-01')
-                        LEFT OUTER JOIN empleados e
-                            ON  e.id=ee.id_empl
-                        WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
-                            AND ee.subseccion = ''
-                            AND ce.id_tipo_control='220'
-                            AND ce.mes='$mes'
-                            AND ce.anio='$anio'
-                            AND (ee.egreso != '0000-00-00' AND  ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
-                            AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
-                            AND accion='1'
-                        ORDER BY nombre";
-        $empleadosegresados = DB::select($sqlempleadosegresados);
-        $id_user = Auth::user()->id;
-        $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
-        $permisos = DB::select($sqlpermisos);
-        return view('/dash.infoview', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados]);
     }
 
     public function infodocumento($id_ter, $id_documento)
     {
         # code...
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-        $fecha =  session()->get('fechainfo');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
+        if (auth()->check()) {
+            # code...
+            $fecha =  session()->get('fechainfo');
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            $id_cli = session('id_cli_info');
+            $sqldocter = "SELECT * from tipo_documentos t LEFT JOIN documentos d ON t.id=d.id_tipo_doc
+            LEFT JOIN documento_archivos da ON d.id_documento=da.id_documento
+            LEFT JOIN archivos a ON da.id_archivo=a.id
+            WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND t.id='$id_documento' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado = '1'";
+            $doctercerizadas = DB::select($sqldocter);
+            return view('/dash.doctercer', [ 'doctercerizadas'=>$doctercerizadas]);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: infodocumento()');
+            return view('/');
         }
-        $id_cli = session('id_cli_info');
-        $sqldocter = "SELECT * from tipo_documentos t LEFT JOIN documentos d ON t.id=d.id_tipo_doc
-        LEFT JOIN documento_archivos da ON d.id_documento=da.id_documento
-        LEFT JOIN archivos a ON da.id_archivo=a.id
-        WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND t.id='$id_documento' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado = '1'";
-        $doctercerizadas = DB::select($sqldocter);
-        return view('/dash.doctercer', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'doctercerizadas'=>$doctercerizadas]);
     }
 
     //MARCO
@@ -459,19 +437,12 @@ class InfoController extends Controller
             $nom_cliente = $cliente->nombre;
             $images = Storage::files('public/images');
             $emp = '3';
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                    ->where('id_userR', Auth::user()->id)
-                    ->where('mensajes.estado', '=', '1')
-                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                    ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
-            return view('/dash.newinfo', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
+            return view('/dash.newinfo', [ 'emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
 
 	    }
         else {
             # code...
+            session()->flash('messaged', 'Error # 3. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
             return redirect('/dashboard/');
         }
     }
@@ -495,14 +466,6 @@ class InfoController extends Controller
                 # code...
                 $mes = $mesc;
             }
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                    ->where('id_userR', Auth::user()->id)
-                    ->where('mensajes.estado', '=', '1')
-                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                    ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
             //EMPRESAS TERCERIZADAS DEL CLIENTE
             $sqltercerizadas = "SELECT t.id_ter, t.estado as ESTADO, t.coment_emp as OBSERVACIONES, e.rut as RUT, e.nombre AS NOMBRE, e.razon AS RAZON FROM tercerizas t JOIN empresats e ON t.id_ter=e.id
             WHERE t.anio='$anio' AND t.mes='$mes' AND t.id_cli='$id' order by e.razon";
@@ -559,12 +522,12 @@ class InfoController extends Controller
             //LISTA DE CONTROLES
             $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
             FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
-            WHERE etc.id='$id' AND tc.visual!='egresados' ORDER BY tc.orden";
+            WHERE etc.id='$id' AND tc.visual!='egresados' and etc.mes='$mes' and etc.anio='$anio' ORDER BY tc.orden";
             $listacontroles = DB::select($sqlliscontrol);
             //LISTA DE CONTROELS EGRESADOS
             $sqlliscontrole = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
             FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
-            WHERE etc.id='$id' AND tc.visual='egresados' ORDER BY tc.orden";
+            WHERE etc.id='$id' AND tc.visual='egresados' and etc.mes='$mes' and etc.anio='$anio' ORDER BY tc.orden";
             $listacontrolees = DB::select($sqlliscontrole);
             //ESTADO DE LAS EMPRESAS
             $sqlestadoempresas = "SELECT e.id, rut, razon, t.estado, coment_emp as observacion, id_tercerizacion,
@@ -584,21 +547,19 @@ class InfoController extends Controller
             ORDER BY razon";
             $estadoempresas = DB::select($sqlestadoempresas);
             //DOCUMENTOS
-            $sqldocumentos = "SELECT
-            td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
-            FROM tipo_documentos td
-            LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id'
+            $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
+            GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado FROM empresa_tipo_documentos etd
+            LEFT JOIN tipo_documentos td ON etd.id_tipo_doc=td.id
+            LEFT JOIN documentos d ON etd.id=d.id_cli
             LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
             LEFT JOIN archivos a ON dar.id_archivo=a.id
-            WHERE d.mes='$mes' AND d.anio='$anio'
+            WHERE etd.mes='$mes' AND etd.anio='$anio' AND etd.id='$id'
             GROUP BY td.id, d.id_ter";
             $documentos = DB::select($sqldocumentos);
             //EMPLEADOS ACTIVOS
-
             $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
             ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
             $sqlempleadosactivos2 = "";
-
             foreach ($listacontroles as $listacontrol) {
                 # code...
                 $sqlempleadosactivos2.=", (SELECT MAX(valor) FROM control_empleados ce
@@ -654,13 +615,16 @@ class InfoController extends Controller
                             ORDER BY nombre";
             $empleadosegresados = DB::select($sqlempleadosegresados);
             $countempleadosegresados = sizeof($empleadosegresados);
+            $sqlcategorias = "select * from categoria_clientes cc left join relacion_cliente_categorias rcc on
+            rcc.id_estado=cc.valor where rcc.id_cliente='$id' and rcc.mes='$mes' and rcc.anio='$anio'";
+            $categorias = DB::select($sqlcategorias);
             //FIN GENERAR DATOS
 
             $faker = Factory::create();
             $informe = new Empresa_informe;
             $images = Storage::files('public/images');
-            view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre]);
-            $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'listacontrolees'=>$listacontrolees, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre]);
+            view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias]);
+            $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'listacontrolees'=>$listacontrolees, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias]);
 
             $pdf->setPaper('letter', 'portrait');
             $pdf->set_option('defaultFont', 'Courier');
@@ -705,6 +669,7 @@ class InfoController extends Controller
 	    }
         else {
             # code...
+            session()->flash('messaged', 'Error # 4. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
             return redirect('/dashboard/');
         }
     }
@@ -720,19 +685,11 @@ class InfoController extends Controller
             $id_cli = session('id_cli_newinfo');
             $cliente = Empresa::find($id_cli);
             $nom_cliente = $cliente->nombre;
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                    ->where('id_userR', Auth::user()->id)
-                    ->where('mensajes.estado', '=', '1')
-                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                    ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
-            return view('/dash.newinfo', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
-
+            return view('/dash.newinfo', [ 'emp'=>$emp, 'imagenes'=> $images, 'nom_cliente'=>$nom_cliente]);
 	    }
         else {
             # code...
+            session()->flash('messaged', 'Error # 5. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
             return redirect('/dashboard/');
         }
     }
@@ -746,7 +703,6 @@ class InfoController extends Controller
             $emp = '3';
             $empresainforme = Empresa_informe::where('nombre_archivo', $name)->first();
             $empresacli = Empresa::where('id', $empresainforme->id_cli)->first();
-
             Empresa_informe::where('nombre_archivo', $name)->delete();
             $date = Carbon::now();
             $id_user = Auth::user()->id;
@@ -763,17 +719,7 @@ class InfoController extends Controller
                     'modulo' => $modulo,
                     'descrip' =>  $descrip,
             ]);
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                    ->where('id_userR', Auth::user()->id)
-                    ->where('mensajes.estado', '=', '1')
-                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                    ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
             session()->flash('message', 'Se ha eliminado el informe correctamente.');
             return redirect()->to('/adminfo');
-
     }
-
 }

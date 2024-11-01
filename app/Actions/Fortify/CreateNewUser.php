@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Laravel\Jetstream\Jetstream;
 use Illuminate\Support\Carbon;
+use App\Mail\MessageExceptionSystem;
+use Illuminate\Mail\SentMessage;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -47,6 +52,12 @@ class CreateNewUser implements CreatesNewUsers
             'modulo' => $modulo,
             'descrip' =>  $descrip,
         ]);
+        Log::info(''. $descrip.'',
+        [
+            'módulo' => 'USUARIOS',
+            'user_id' => Auth::user()->id,
+            'user_name' => Auth::user()->name
+        ]);
         //
         return User::create([
             'name' => mb_strtoupper($input['name']),
@@ -55,6 +66,7 @@ class CreateNewUser implements CreatesNewUsers
             'role_id'=> $input['rol'],
             //'role_id'=> $input['rol'],
         ]);
+
 
     }
 }

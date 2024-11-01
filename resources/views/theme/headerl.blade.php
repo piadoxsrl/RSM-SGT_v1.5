@@ -127,7 +127,13 @@
                         <div class="dropdown-divider"></div>
                         @if (Auth::user()->role_id == 0)
                             <x-jet-dropdown-link style='color: black' href="/adminsegur">
-                                <i class="ti-server"></i> {{ __('Seguridad Sistema') }}
+                                <i class="ti-server"></i> {{ __('Bitácora') }}
+                            </x-jet-dropdown-link>
+                        @endif
+                        @if (Auth::user()->id == 476 || Auth::user()->id == 633)
+                            <div class="dropdown-divider"></div>
+                            <x-jet-dropdown-link style='color: black' href="/logsview">
+                                <i class="ti-link"></i> {{ __('Logs Sistema') }}
                             </x-jet-dropdown-link>
                         @endif
                         <div class="dropdown-divider"></div>

@@ -99,14 +99,6 @@
                                             <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
                                         @enderror
                                     </div>
-                                    <!-- FICHERO ADJUNTO
-                                    <h4><i class="ti-link"></i> Attachment</h4>
-                                    <form action="#" class="dropzone">
-                                        <div class="fallback">
-                                            <input name="file" type="file" multiple />
-                                        </div>
-                                    </form>
-                                    -->
                                     <button type="submit" class="text-white btn btn-success m-t-20"><i class="fa fa-envelope-o"></i> Enviar</button>
                                     <button class="btn btn-dark m-t-20"><a href="/mailadm" style="color:white"><i class="fa fa-times"></i> Cancelar</a></button>
                                 </form>

@@ -36,8 +36,10 @@
                     <div class="card">
                         <div class="card-header">
                             <strong>Registrar, editar y eliminar Permisos del Sistema.</strong>
-                            <button class="mdi mdi-account-settings mdi-18px btn-success" style="float: right;" wire:click="crearpermiso()" data-toggle="tooltip" data-placement="top" title="Registrar Permiso" > </button></br>
-                        </div>
+                            @if (Auth::user()->id == 476 )
+                                <button class="mdi mdi-account-settings mdi-18px btn-success" style="float: right;" wire:click="crearpermiso()" data-toggle="tooltip" data-placement="top" title="Registrar Permiso" > </button></br>
+                            @endif
+                            </div>
                         <div class="card-body">
                             @if (session()->has('message'))
                                 <div class="text-center alert alert-success">{{ session('message') }}</div>
@@ -64,7 +66,9 @@
                                                 <td>{{$permiso->descrip}}</td>
                                                 <td>
                                                     <button class="mdi mdi-table-edit text-info" wire:click="editPermiso({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Editar Permiso"></button>
-                                                    <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Permiso"></button>
+                                                    @if (Auth::user()->id == 476 )
+                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Permiso"></button>
+                                                    @endif
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -143,7 +147,12 @@
                     <div class="form-group row">
                         <label for="permiso" class="col-3">Permiso:</label>
                         <div class="col-9">
-                            <input type="text" autocomplete="off" id="permiso" class="form-control" wire:model.lazy="permiso">
+                            @if (Auth::user()->id == 476 )
+                                <input type="text" autocomplete="off" id="permiso" class="form-control" wire:model.lazy="permiso">
+                            @else
+                                <input type="text" autocomplete="off" id="permiso" readonly class="form-control" wire:model.lazy="permiso">
+                            @endif
+
 
                             @error('permiso')
                                 <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>

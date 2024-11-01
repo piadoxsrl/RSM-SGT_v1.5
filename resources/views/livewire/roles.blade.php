@@ -36,7 +36,10 @@
                     <div class="card">
                         <div class="card-header">
                             <strong>Registrar, editar, eliminar y restaurar Roles del Sistema.</strong>
-                            <button class="mdi mdi-account-multiple-plus mdi-18px btn-success" style="float: right;" wire:click="crearrol()" data-toggle="tooltip" data-placement="top" title="Registrar Rol" > </button></br>
+                            @if (Auth::user()->id == 476 )
+                                <button class="mdi mdi-account-multiple-plus mdi-18px btn-success" style="float: right;" wire:click="crearrol()" data-toggle="tooltip" data-placement="top" title="Registrar Rol" > </button></br>
+                            @endif
+
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -69,7 +72,9 @@
                                                         <button class="mdi mdi-restore text-success" wire:click="restaurarConfirmation({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Rol"></button>
                                                     @else
                                                         <button class="mdi mdi-table-edit text-info" wire:click="editRol({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Rol"></button>
-                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Rol"></button>
+                                                        @if (Auth::user()->id == 476 )
+                                                            <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Rol"></button>
+                                                        @endif
                                                     @endif
                                                 </td>
                                             </tr>

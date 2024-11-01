@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\MessageExceptionSystem;
 use App\Models\Empleado_standby;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -13,8 +14,16 @@ use App\Models\Terceriza;
 use App\Models\Security;
 use App\Models\Control_empleado;
 use App\Models\Empleado;
+use App\Models\Empleado_control_subcontrol;
+use App\Models\EstadoDocument;
 use App\Models\Mensaje;
+use App\Models\Relacion_cliente_categoria;
+use App\Models\Relacion_control_subcontrol;
+use App\Models\Tipo_control;
+use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Symfony\Component\HttpFoundation\Session\Session;
 
 class CtrlController extends Controller
@@ -23,14 +32,8 @@ class CtrlController extends Controller
     public function index(Request $request)
     {
         # code...
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
+        if (auth()->check()) {
+            # code...
             if ($request->session()->has('fecha')) {
                 # code...
                 $request->session()->forget('fecha');
@@ -40,55 +43,69 @@ class CtrlController extends Controller
             $date = Carbon::now();
             $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
             session(['hoy' => $hoy]);
-            $data = Empresa::where('tipo', 0)
-                    ->wherenot('id', 0)
-                    ->get();
-            return view('/dash.controles',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$data]);
-
+            try{
+                DB::beginTransaction();
+                $data = Empresa::where('tipo', 0)
+                            ->wherenot('id', 0)
+                            ->get();
+                DB::commit();
+                /* Transaction successful. */
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 1: (CtrlController). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 1: (CtrlController). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 1: (CtrlController). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
+            return view('/dash.controles',['empresas'=>$data]);
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: index()');
+            return view('/');
+        }
     }
 
     public function periodo(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
-            $fecha = $request->input('periodo');
-            $anio = substr($fecha,3);
-            $mes = substr($fecha,0,2);
-            if(substr($mes,0,1)==0)
-            {
-                $mes = substr($mes,1);
-            }
-            //$user=$request->user();
-            $id_cli = $request->session()->get('id_cli_control');
-            $tercerizacion = Terceriza::where('id_cli', $id_cli)
+        $fecha = $request->input('periodo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        if(substr($mes,0,1)==0)
+        {
+            $mes = substr($mes,1);
+        }
+        $id_cli = $request->session()->get('id_cli_control');
+        $tercerizacion = Terceriza::where('id_cli', $id_cli)
                 ->where('anio',$anio)
                 ->where('mes',$mes)
                 ->first();
-            if($tercerizacion)
-            {
-                session(['fecha' => $fecha]);
-                return redirect()->to('/controlempter/'. $id_cli);
-            }
-            return redirect('/controlempter/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
-
+        if($tercerizacion)
+        {
+            session(['fecha' => $fecha]);
+            return redirect()->to('/controlempter/'. $id_cli);
+        }
+        return redirect('/controlempter/'. $id_cli)->with('error', 'No hay trabajo planificado para ese Período');
     }
 
     public function controlempter($id)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
+        if (auth()->check()) {
+            # code...
             session(['id_cli_control' => $id]);
             $fecha =  session()->get('fecha');
             $anio = substr($fecha,3);
@@ -97,32 +114,91 @@ class CtrlController extends Controller
             {
                 $mes = substr($mes,1);
             }
-            $sqlempter = "SELECT * FROM empresas e WHERE e.id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') AND e.deleted_at IS NULL ORDER BY razon";
-            $empresas = DB::select($sqlempter);
+            try{
+                DB::beginTransaction();
+                $sqlempter = "SELECT * FROM empresas e WHERE e.id IN (SELECT id_ter FROM tercerizas WHERE id_cli = '$id' AND anio='$anio' AND mes='$mes') AND e.deleted_at IS NULL ORDER BY razon";
+                $empresas = DB::select($sqlempter);
+                DB::commit();
+                /* Transaction successful. */
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 2: (CtrlController). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 2: (CtrlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 2: (CtrlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
             if (session()->has('id_cli_control')) {
                 # code...
-                $cliente = Empresa::find($id);
-                $nom_cliente = $cliente->razon;
-                return view('/dash.controlempter',['bandejas'=>$bandeja, 'emails'=>$mailcount, 'empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+                try {
+                    //code...
+                    DB::beginTransaction();
+                    $cliente = Empresa::find($id);
+                    $nom_cliente = $cliente->razon;
+                    DB::commit();
+                    return view('/dash.controlempter',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+                }
+                catch(\Illuminate\Database\QueryException $e)
+                {
+                    DB::rollback();
+                    Log::error('Error # 3: (CtrlController). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    session()->flash('messaged', 'Error # 3: (CtrlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                    $dataexception = array(
+                        'code'      =>  $e->getCode(),
+                        'error'      =>  'Error # 3: (CtrlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                        'message'   =>   $e->getMessage()
+                    );
+                    $emailexception = 'regis.cacerest@gmail.com';
+                    Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                    return redirect('/dashboard');
+                    /* Transaction failed. */
+                }
             }
             else {
                 # code...
+                Log::error('Error # 4: (CtrlController). Ha ocurrido un error inesperado.',
+                [
+                    'error' => 'Variable session->id_cli_control no existe, session de usuario ha caducado.',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 4. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
                 return redirect('/dashboard/');
             }
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: controlempter()');
+            return view('/');
+        }
+
     }
 
     public function tercempl($id_ter)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
+        if (auth()->check()) {
+            # code...
             session(['id_ter_control' => $id_ter]);
-            $fecha =  session()->get('fecha');
+            $fecha = session()->get('fecha');
             $anio = substr($fecha,3);
             $mes = substr($fecha,0,2);
             if(substr($mes,0,1)==0)
@@ -131,82 +207,126 @@ class CtrlController extends Controller
             }
             if (session()->has('id_cli_control')) {
                 # code...
-                $id_cli = session()->get('id_cli_control');
-                $cliente = Empresa::find($id_cli);
-                $nom_cliente = $cliente->razon;
-                $tercerizada = Empresat::where('id', $id_ter)->first();
-                $nom_ter = $tercerizada->razon;
-                $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
-                $terempl = DB::select($sqlter);
-                $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
-                FROM empleado_empresas ee
-                LEFT OUTER JOIN empleado_standbies s
-                ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
-                AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
-                AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
-                FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-                AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-                AND s.subseccion=s1.subseccion
-                AND fecha <= '$anio-$mes-01')
-                LEFT OUTER JOIN empleados e
-                ON e.id=ee.id_empl
-                WHERE ISNULL(e.deleted_at) AND (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
-                AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
-                AND ee.id_cli='$id_cli'
-                AND ee.id_ter='$id_ter'
-                AND (ee.subseccion='' OR ee.subseccion=NULL)
-                ORDER BY nombre, e.ci";
-                $empleados = DB::select($sqlempledos);
-                $sqlempledosegre = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.egreso, cargo, fecha, accion
-                FROM empleado_empresas ee
-                LEFT OUTER JOIN empleado_standbies s
-                ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
-                AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
-                AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
-                FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-                AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
-                AND s.subseccion=s1.subseccion
-                AND fecha <= '$anio-$mes-01')
-                LEFT OUTER JOIN empleados e
-                ON e.id=ee.id_empl
-                WHERE ISNULL(e.deleted_at) AND (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
-                AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
-                AND ee.id_cli='$id_cli'
-                AND ee.id_ter='$id_ter'
-                AND (ee.subseccion='' OR ee.subseccion=NULL)
-                ORDER BY nombre, e.ci";
-                $empleadosegre = DB::select($sqlempledosegre);
-                $sqldocumentos = "SELECT
-                td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
-                FROM tipo_documentos td
-                LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id_cli' AND d.id_ter='$id_ter'
-                LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
-                LEFT JOIN archivos a ON dar.id_archivo=a.id
-                WHERE d.mes='$mes' AND d.anio='$anio'
-                GROUP BY td.id, d.id_ter";
-                $documentosmes = DB::select($sqldocumentos);
-                //COMPROBR PERMISOS
-                $id_user = Auth::user()->id;
-                $sqlpermisos = "SELECT permiso FROM permisos WHERE id_usuario='$id_user'";
-                $permisos = DB::select($sqlpermisos);
-                return view('/dash.tercempl', ['bandejas'=>$bandeja, 'permisos'=>$permisos, 'documentosmes'=>$documentosmes, 'emails'=>$mailcount, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+                try{
+                    DB::beginTransaction();
+                    $id_cli = session()->get('id_cli_control');
+                    $cliente = Empresa::find($id_cli);
+                    $nom_cliente = $cliente->razon;
+                    $tercerizada = Empresat::where('id', $id_ter)->first();
+                    $nom_ter = $tercerizada->razon;
+                    $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion,
+                        coment_emp, nro_poliza, cc.valor, cc.estado as categ, cc.color
+                        FROM empresas e, tercerizas t
+                        LEFT JOIN relacion_cliente_categorias rcc ON rcc.id_estado=t.estado AND rcc.mes=t.mes AND rcc.anio=t.anio and rcc.id_cliente=t.id_cli
+                        LEFT JOIN categoria_clientes cc ON rcc.id_estado=cc.valor
+                        WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli'
+                        AND subseccion='' AND t.mes='$mes' AND t.anio='$anio'";
+                    $terempl = DB::select($sqlter);
+                    $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
+                        FROM empleado_empresas ee
+                        LEFT OUTER JOIN empleado_standbies s
+                        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+                        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+                        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+                        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+                        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+                        AND s.subseccion=s1.subseccion
+                        AND fecha <= '$anio-$mes-01')
+                        LEFT OUTER JOIN empleados e
+                        ON e.id=ee.id_empl
+                        WHERE ISNULL(e.deleted_at) AND (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+                        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+                        AND ee.id_cli='$id_cli'
+                        AND ee.id_ter='$id_ter'
+                        AND (ee.subseccion='' OR ee.subseccion=NULL)
+                        ORDER BY nombre, e.ci";
+                    $empleados = DB::select($sqlempledos);
+                    $sqlempledosegre = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.egreso, cargo, fecha, accion
+                        FROM empleado_empresas ee
+                        LEFT OUTER JOIN empleado_standbies s
+                        ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
+                        AND ee.subseccion=s.subseccion AND s.id_empl=ee.id_empl
+                        AND s.ingreso=ee.ingreso AND s.fecha=(SELECT MAX(fecha)
+                        FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+                        AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+                        AND s.subseccion=s1.subseccion
+                        AND fecha <= '$anio-$mes-01')
+                        LEFT OUTER JOIN empleados e
+                        ON e.id=ee.id_empl
+                        WHERE ISNULL(e.deleted_at) AND (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+                        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
+                        AND ee.id_cli='$id_cli'
+                        AND ee.id_ter='$id_ter'
+                        AND (ee.subseccion='' OR ee.subseccion=NULL)
+                        ORDER BY nombre, e.ci";
+                    $empleadosegre = DB::select($sqlempledosegre);
+                    $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
+                        GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado FROM empresa_tipo_documentos etd
+                        LEFT JOIN tipo_documentos td ON etd.id_tipo_doc=td.id
+                        LEFT JOIN documentos d ON etd.id=d.id_cli
+                        LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
+                        LEFT JOIN archivos a ON dar.id_archivo=a.id
+                        WHERE etd.mes='$mes' AND etd.anio='$anio' AND d.id_cli='$id_cli' AND d.id_ter='$id_ter'
+                        GROUP BY td.id, d.id_ter";
+                    $documentosmes = DB::select($sqldocumentos);
+                    //COMPROBR PERMISOS
+                    $id_user = Auth::user()->id;
+                    $sqlpermisos = "SELECT permiso FROM permisos WHERE id_usuario='$id_user'";
+                    $permisos = DB::select($sqlpermisos);
+                    $estados = DB::table('relacion_cliente_categorias')
+                                    ->leftJoin('categoria_clientes', 'categoria_clientes.valor', '=', 'relacion_cliente_categorias.id_estado')
+                                    ->select('relacion_cliente_categorias.*', 'categoria_clientes.estado', 'categoria_clientes.valor')
+                                    ->where('relacion_cliente_categorias.mes', '=', $mes)
+                                    ->where('relacion_cliente_categorias.anio', '=', $anio)
+                                    ->where('relacion_cliente_categorias.id_cliente', '=', $id_cli)
+                                    ->get();
+                    DB::commit();
+                    /* Transaction successful. */
+                    return view('/dash.tercempl', ['permisos'=>$permisos, 'documentosmes'=>$documentosmes, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre, 'estados'=>$estados]);
+                }
+                catch(\Illuminate\Database\QueryException $e)
+                {
+                    DB::rollback();
+                    Log::error('Error # 6: (CrtlControlller). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    session()->flash('messaged', 'Error # 6: (CrtlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                    $dataexception = array(
+                        'code'      =>  $e->getCode(),
+                        'error'      =>  'Error # 6: (CrtlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                        'message'   =>   $e->getMessage()
+                    );
+                    $emailexception = 'regis.cacerest@gmail.com';
+                    Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                    return redirect('/dashboard');
+                    /* Transaction failed. */
+                }
             }
             else {
                 # code...
+                Log::error('Error # 5: (CrtlControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => 'Variable session->id_cli_control no existe, session de usuario ha caducado.',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 5. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
                 return redirect('/dashboard/');
             }
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: tercempl()');
+            return view('/');
+        }
     }
 
+    //FORMULARIOS
     public function storeformhab(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $input = $request->all();
         $id = $request->id;
         $ci = $request->ci;
@@ -278,15 +398,6 @@ class CtrlController extends Controller
 
     public function storeformhaball()
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-
         $fechacon =  session()->get('fecha');
         $anio = substr($fechacon,3);
         $mes = substr($fechacon,0,2);
@@ -313,11 +424,11 @@ class CtrlController extends Controller
         foreach ($empleados_st as $empleado_st) {
             # code...
             $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
-            ->where('id_ter',$id_ter)
-            ->where('id_empl',$empleado_st->id_empl)
-            ->where('ingreso',$empleado_st->ingreso)
-            ->where('fecha',$fechacontrol)
-            ->first();
+                                ->where('id_ter',$id_ter)
+                                ->where('id_empl',$empleado_st->id_empl)
+                                ->where('ingreso',$empleado_st->ingreso)
+                                ->where('fecha',$fechacontrol)
+                                ->first();
             if (is_null($empleado_stb) || $empleado_stb->accion == '') {
                 Empleado_standby::create( [
                     'id_cli' => $id_cli,
@@ -334,13 +445,13 @@ class CtrlController extends Controller
                 if ($empleado_stb['fecha'] == $fechacontrol) {
                     # code...
                     Empleado_standby::where('id_cli', $id_cli)
-                            ->where('id_ter', $id_ter)
-                            ->where('id_empl', $empleado_st->id_empl)
-                            ->where('ingreso', $empleado_st->ingreso)
-                            ->where('fecha', $fechacontrol)
-                            ->update([
-                                'accion' => $hab
-                        ]);
+                                    ->where('id_ter', $id_ter)
+                                    ->where('id_empl', $empleado_st->id_empl)
+                                    ->where('ingreso', $empleado_st->ingreso)
+                                    ->where('fecha', $fechacontrol)
+                                    ->update([
+                                        'accion' => $hab
+                                    ]);
                 }
                 else {
                     # code...
@@ -360,18 +471,8 @@ class CtrlController extends Controller
         return redirect('/tercempl/'. $id_ter);
     }
 
-
     public function storeformhabnot()
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
-
         $fechacon =  session()->get('fecha');
         $anio = substr($fechacon,3);
         $mes = substr($fechacon,0,2);
@@ -401,14 +502,12 @@ class CtrlController extends Controller
         foreach ($empleados_st as $empleado_st) {
             # code...
             $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
-            ->where('id_ter',$id_ter)
-            ->where('id_empl',$empleado_st->id_empl)
-            ->where('ingreso',$empleado_st->ingreso)
-            ->where('fecha',$fechacontrol)
-            ->first();
+                                ->where('id_ter',$id_ter)
+                                ->where('id_empl',$empleado_st->id_empl)
+                                ->where('ingreso',$empleado_st->ingreso)
+                                ->where('fecha',$fechacontrol)
+                                ->first();
             if (is_null($empleado_stb) || $empleado_stb->accion == '') {
-                //INSERT INTO empleado_standby (id_cli, id_ter, subseccion, id_empl, fecha, accion, ingreso)
-                    //VALUES($id_cli, $id_ter, $insert_subseccion, $id_empl, '$fecha', -1, '$ingreso')
                 Empleado_standby::create( [
                     'id_cli' => $id_cli,
                     'id_ter' => $id_ter,
@@ -422,15 +521,14 @@ class CtrlController extends Controller
             else {
                 # code...
                 if ($empleado_stb['fecha'] == $fechacontrol) {
-                    # code... UPDATE empleado_standby SET accion= $valor WHERE  id_cli=$id_cli AND id_ter=$id_ter AND $comp_subseccion AND id_empl=$id_empl AND fecha='".$resultado['fecha']."' AND ingreso='$ingreso'
                     Empleado_standby::where('id_cli', $id_cli)
-                    ->where('id_ter', $id_ter)
-                    ->where('id_empl', $empleado_st->id_empl)
-                    ->where('ingreso', $empleado_st->ingreso)
-                    ->where('fecha', $fechacontrol)
-                    ->update([
-                        'accion' => $hab
-                    ]);
+                                    ->where('id_ter', $id_ter)
+                                    ->where('id_empl', $empleado_st->id_empl)
+                                    ->where('ingreso', $empleado_st->ingreso)
+                                    ->where('fecha', $fechacontrol)
+                                    ->update([
+                                        'accion' => $hab
+                                    ]);
                 }
                 else {
                     # code...
@@ -463,11 +561,11 @@ class CtrlController extends Controller
         foreach ($empleados_ste as $empleado_ste) {
             # code...
             $empleado_stbe = Empleado_standby::where('id_cli', $id_cli)
-            ->where('id_ter',$id_ter)
-            ->where('id_empl',$empleado_ste->id_empl)
-            ->where('ingreso',$empleado_ste->ingreso)
-            ->where('fecha',$fechacontrol)
-            ->first();
+                                ->where('id_ter',$id_ter)
+                                ->where('id_empl',$empleado_ste->id_empl)
+                                ->where('ingreso',$empleado_ste->ingreso)
+                                ->where('fecha',$fechacontrol)
+                                ->first();
             if (is_null($empleado_stbe) || $empleado_stbe->accion == '') {
                 Empleado_standby::create( [
                     'id_cli' => $id_cli,
@@ -513,14 +611,6 @@ class CtrlController extends Controller
 
     public function storeformhabe1(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $input = $request->all();
         $id = $request->id;
         $ci = $request->ci;
@@ -544,14 +634,6 @@ class CtrlController extends Controller
 
     public function storeformhabe(Request $request)
     {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-        $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                ->where('estado', '=', '1')
-                ->count();
         $input = $request->all();
         $id = $request->id;
         $ci = $request->ci;
@@ -575,11 +657,11 @@ class CtrlController extends Controller
         $id_ter = session()->get('id_ter_control');
 
         $empleado_ste = Empleado_standby::where('id_cli', $id_cli)
-            ->where('id_ter',$id_ter)
-            ->where('id_empl',$id)
-            ->where('ingreso',$ingreso)
-            ->where('fecha',$fechacontrol)
-            ->first();
+                            ->where('id_ter',$id_ter)
+                            ->where('id_empl',$id)
+                            ->where('ingreso',$ingreso)
+                            ->where('fecha',$fechacontrol)
+                            ->first();
         if (is_null($empleado_ste) || $empleado_ste->accion == '') {
                 Empleado_standby::create( [
                     'id_cli' => $id_cli,
@@ -620,83 +702,6 @@ class CtrlController extends Controller
         return redirect('/tercempl/'. $id_ter);
     }
 
-    public function empleadocont($id_empl)
-    {
-        $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                ->where('id_userR', Auth::user()->id)
-                ->where('mensajes.estado', '=', '1')
-                ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                    ->where('estado', '=', '1')
-                    ->count();
-            $id_cli = session()->get('id_cli_control');
-            $id_ter = session()->get('id_ter_control');
-            $fecha =  session()->get('fecha');
-            $anio = substr($fecha,3);
-            $mes = substr($fecha,0,2);
-            if(substr($mes,0,1)==0)
-            {
-                $mes = substr($mes,1);
-            }
-            if (session()->has('id_cli_control')) {
-                # code...
-                $sqldocumentosmes = "SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano,
-                e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio,
-                a.revisado, t.tipo_documento
-                FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo
-                LEFT JOIN documentos d ON ad.id_documento=d.id_documento
-                LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id
-                LEFT JOIN empresas e ON d.id_cli=e.id
-                    WHERE d.id_ter='$id_ter' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado='1'";
-                $documentosmes = DB::select($sqldocumentosmes);
-                $sqlcontempl = "SELECT id, tipo_control
-                FROM tipo_controls
-                WHERE id
-                NOT IN (SELECT id_tipo_control FROM control_empleados
-                    WHERE id_empl='$id_empl'
-                    AND mes='$mes'
-                    AND anio='$anio'
-                    AND id_cli='$id_cli'
-                    AND id_ter='$id_ter')
-                AND id
-                IN (SELECT id_tipo_control
-                    FROM empresa_tipo_controls
-                    WHERE id = '$id_cli')
-                ORDER BY id";
-                $sqlcontempling ="SELECT c.id_tipo_control, tipo_control, dir_img, valor
-                FROM control_empleados c, tipo_controls t , empleado_empresas ee
-                WHERE c.id_cli=ee.id_cli
-                AND c.id_ter=ee.id_ter
-                AND c.subseccion=ee.subseccion
-                AND  c.id_empl='$id_empl'
-                AND c.id_tipo_control = t.id
-                AND ee.id_empl=c.id_empl
-                AND mes='$mes'
-                AND anio='$anio'
-                AND ee.id_cli='$id_cli'
-                AND ee.id_ter='$id_ter'
-                ORDER BY c.id_tipo_control";
-                $contempleados = DB::select($sqlcontempl);
-                $contemplingresados = DB::select($sqlcontempling);
-                $countempleados = sizeof($contempleados);
-                $countemplingresados = sizeof($contemplingresados);
-                $cliente = Empresa::find($id_cli);
-                $nom_cliente = $cliente->nombre;
-                $empleado = Empleado::find($id_empl);
-                $nombre_empleado = $empleado->nombre;
-                $apellido_empleado = $empleado->apellido;
-                $tercerizada = Empresat::find($id_ter);
-                $nom_ter = $tercerizada->nombre;
-                return view('/dash.contempleado', ['bandejas'=>$bandeja, 'documentosmes'=>$documentosmes, 'nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado, 'emails'=>$mailcount, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados]);
-
-            }
-            else {
-                # code...
-                return redirect('/dashboard/');
-            }
-    }
-
     public function storeformempcont(Request $request)
     {
         # code...
@@ -707,12 +712,16 @@ class CtrlController extends Controller
         $anio = $request->anio;
         $id_cli = $request->id_cli;
         $id_ter = $request->id_ter;
+        $input['nota'] = $request->input('nota');
+        $input['id_tiposubcontrol'] = $request->input('id_tiposubcontrol');
         $input['comentario'] = $request->input('comentario');
         $input['id'] = $request->input('id');
 
         //Insertar documento de Empresa
         $comentarios=$request->input('comentario');
         $id_tipos=$request->input('id');
+        $nota=$request->input('nota');
+        $id_tiposc=$request->input('id_tiposubcontrol');
         $count = count($id_tipos);
         for ($i=0; $i < count($id_tipos); $i++) {
             $ids=new Control_empleado();
@@ -727,6 +736,14 @@ class CtrlController extends Controller
             $ids->id_ter=$id_ter;
             $ids->subseccion='';
             $ids->save();
+            for ($j=0; $j < count($id_tiposc); $j++){
+                Empleado_control_subcontrol::where('id_tipo_control', $id_tipos[$i])
+                    ->where('id_empl', $id_empl)
+                    ->where('id_tipo_subcontrol', $id_tiposc[$j])
+                    ->where('mes', $mes)
+                    ->where('anio', $anio)
+                    ->update(['nota' => $nota[$j]]);
+            }
         }
         $date = Carbon::now();
         $id_user = Auth::user()->id;
@@ -743,9 +760,14 @@ class CtrlController extends Controller
             'modulo' => $modulo,
             'descrip' =>  $descrip,
         ]);
+        Log::info('Se ha introducido Controles de Empleado '.$empleado->nombre.' '.$empleado->apellido,
+        [
+            'módulo' => 'CONTROLES',
+            'user_id' => Auth::user()->id,
+            'user_name' => Auth::user()->name
+        ]);
         session()->flash('messagecont', 'Se ha introducido Controles del Empleado');
         return redirect('/empleadocont/'. $id_empl);
-
     }
 
     public function storeformempconting(Request $request)
@@ -760,11 +782,16 @@ class CtrlController extends Controller
         $id_ter = $request->id_ter;
         $input['comentario'] = $request->input('comentario');
         $input['id'] = $request->input('id');
+        $input['nota'] = $request->input('nota');
+        $input['id_tiposubcontrol'] = $request->input('id_tiposubcontrol');
 
         //Insertar documento de Empresa
         $comentarios=$request->input('comentario');
         $id_tipos=$request->input('id');
+        $nota=$request->input('nota');
+        $id_tiposc=$request->input('id_tiposubcontrol');
         $count = count($id_tipos);
+        $count1 = count($id_tiposc);
         for ($i=0; $i < count($id_tipos); $i++) {
             Control_empleado::where('id_tipo_control', $id_tipos[$i])
                 ->where('id_empl', $id_empl)
@@ -773,6 +800,14 @@ class CtrlController extends Controller
                 ->where('mes', $mes)
                 ->where('anio', $anio)
                 ->update(['valor' => $comentarios[$i]]);
+            for ($j=0; $j < count($id_tiposc); $j++){
+                    Empleado_control_subcontrol::where('id_tipo_control', $id_tipos[$i])
+                        ->where('id_empl', $id_empl)
+                        ->where('id_tipo_subcontrol', $id_tiposc[$j])
+                        ->where('mes', $mes)
+                        ->where('anio', $anio)
+                        ->update(['nota' => $nota[$j]]);
+            }
         }
         $date = Carbon::now();
         $id_user = Auth::user()->id;
@@ -789,9 +824,14 @@ class CtrlController extends Controller
             'modulo' => $modulo,
             'descrip' =>  $descrip,
         ]);
+        Log::info('Se ha actualizado Controles de Empleado '.$empleado->nombre.' '.$empleado->apellido,
+        [
+            'módulo' => 'CONTROLES',
+            'user_id' => Auth::user()->id,
+            'user_name' => Auth::user()->name
+        ]);
         session()->flash('messageconti', 'Se ha actualizado Controles del Empleado');
         return redirect('/empleadocont/'. $id_empl);
-
     }
 
     public function storeformcomentestad(Request $request)
@@ -832,6 +872,354 @@ class CtrlController extends Controller
             'modulo' => $modulo,
             'descrip' =>  $descrip,
         ]);
+        Log::info('Se ha actualizado Estado y Comentarios del Informe de la Empresa '.$empresa->razon,
+        [
+            'módulo' => 'CONTROLES',
+            'user_id' => Auth::user()->id,
+            'user_name' => Auth::user()->name
+        ]);
         return redirect('/tercempl/'. $id_ter);
+    }
+    //FIN FORMULARIO
+    public function empleadocont($id_empl)
+    {
+        if (auth()->check()) {
+            # code...
+            $id_cli = session()->get('id_cli_control');
+            $id_ter = session()->get('id_ter_control');
+            $fecha =  session()->get('fecha');
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            if (session()->has('id_cli_control')) {
+                # code...
+                try {
+                    //code...
+                    DB::beginTransaction();
+                    $sqldocumentosmes = "SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano,
+                        e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio,
+                        a.revisado, t.tipo_documento
+                        FROM archivos a LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo
+                        LEFT JOIN documentos d ON ad.id_documento=d.id_documento
+                        LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id
+                        LEFT JOIN empresas e ON d.id_cli=e.id
+                        WHERE d.id_ter='$id_ter' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado='1'";
+                    $documentosmes = DB::select($sqldocumentosmes);
+                    $sqlcontempl = "SELECT id, tipo_control
+                        FROM tipo_controls
+                        WHERE id
+                        NOT IN (SELECT id_tipo_control FROM control_empleados
+                            WHERE id_empl='$id_empl'
+                            AND mes='$mes'
+                            AND anio='$anio'
+                            AND id_cli='$id_cli'
+                            AND id_ter='$id_ter')
+                        AND id
+                        IN (SELECT id_tipo_control
+                            FROM empresa_tipo_controls
+                            WHERE id = '$id_cli' and mes='$mes' and anio='$anio')
+                        ORDER BY id";
+                    $sqlcontempling = "SELECT c.id_tipo_control, tipo_control, dir_img, valor FROM empresa_tipo_controls etc, tipo_controls t, control_empleados c, empleado_empresas ee
+                        WHERE etc.id_tipo_control=t.id AND c.mes=etc.mes AND c.anio=etc.anio
+                        AND c.id_cli=ee.id_cli
+                        AND c.id_ter=ee.id_ter
+                        AND c.subseccion=ee.subseccion
+                        AND  c.id_empl='$id_empl'
+                        AND c.id_tipo_control = t.id
+                        AND ee.id_empl=c.id_empl
+                        AND etc.mes='$mes'
+                        AND etc.anio='$anio'
+                        AND etc.id='$id_cli'
+                        AND ee.id_ter='$id_ter'
+                        ORDER BY c.id_tipo_control";
+                    $contempleados = DB::select($sqlcontempl);
+                    $contemplingresados = DB::select($sqlcontempling);
+                    $countempleados = sizeof($contempleados);
+                    $countemplingresados = sizeof($contemplingresados);
+                    $cliente = Empresa::find($id_cli);
+                    $nom_cliente = $cliente->nombre;
+                    $empleado = Empleado::find($id_empl);
+                    $nombre_empleado = $empleado->nombre;
+                    $apellido_empleado = $empleado->apellido;
+                    $tercerizada = Empresat::find($id_ter);
+                    $nom_ter = $tercerizada->nombre;
+                    $relaciones = DB::table('relacion_control_subcontrols')
+                                    ->select('*')
+                                    ->where('mes', '=', $mes)
+                                    ->where('anio', '=', $anio)
+                                    ->get();
+                    for ($i=0; $i < count($relaciones); $i++) {
+                        # code...
+                        $empleadorel = Empleado_control_subcontrol::where('id_empl', $id_empl)
+                                            ->where('id_tipo_control', $relaciones[$i]->id_tipo_control,)
+                                            ->where('id_tipo_subcontrol', $relaciones[$i]->id_tipo_subcontrol,)
+                                            ->where('mes', $relaciones[$i]->mes)
+                                            ->where('anio', $relaciones[$i]->anio)
+                                            ->first();
+                        if (is_null($empleadorel)) {
+                            # code...
+                            Empleado_control_subcontrol::create([
+                                'id_empl' => $id_empl,
+                                'id_tipo_control' => $relaciones[$i]->id_tipo_control,
+                                'id_tipo_subcontrol' => $relaciones[$i]->id_tipo_subcontrol,
+                                'mes' => $relaciones[$i]->mes,
+                                'anio' => $relaciones[$i]->anio,
+                            ]);
+                        }
+                    }
+                    $sqlcontrol_subcontroles = "select * from tipo_subcontrols ts left join relacion_control_subcontrols rcs on
+                                ts.id=rcs.id_tipo_subcontrol left join empleado_control_subcontrols ecs on
+                                rcs.id_tipo_control=ecs.id_tipo_control and rcs.id_tipo_subcontrol=ecs.id_tipo_subcontrol
+                                and rcs.mes=ecs.mes and rcs.anio=ecs.anio where id_empl='$id_empl' and ecs.mes='$mes' and
+                                ecs.anio='$anio'";
+                    $control_subcontroles = DB::select($sqlcontrol_subcontroles);
+                    DB::commit();
+                    /* Transaction successful. */
+                    return view('/dash.contempleado', ['documentosmes'=>$documentosmes, 'nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados, 'control_subcontroles'=>$control_subcontroles]);
+                }
+                catch(\Illuminate\Database\QueryException $e)
+                {
+                    DB::rollback();
+                    Log::error('Error # 8: (CrtlControlller). Ha ocurrido un error inesperado.',
+                    [
+                        'error' => $e->getMessage(),
+                        'code' =>  $e->getCode(),
+                        'user_id' => Auth::user()->id,
+                        'user_name' => Auth::user()->name
+                    ]);
+                    session()->flash('messaged', 'Error # 8: (CrtlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                    $dataexception = array(
+                        'code'      =>  $e->getCode(),
+                        'error'      =>  'Error # 8: (CrtlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                        'message'   =>   $e->getMessage()
+                    );
+                    $emailexception = 'regis.cacerest@gmail.com';
+                    Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                    return redirect('/dashboard');
+                    /* Transaction failed. */
+                }
+            }
+            else {
+                # code...
+                Log::error('Error # 7: (CtrlController). Ha ocurrido un error inesperado.',
+                [
+                    'error' => 'Variable session->id_cli_control no existe, session de usuario ha caducado.',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 7. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
+                return redirect('/dashboard/');
+            }
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: empleadocont()');
+            return view('/');
+        }
+
+    }
+
+    //Subcontroles
+    public function subcontrol()
+    {
+        if (auth()->check()) {
+            # code...
+            return view('/dash.subcontroles');
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: subcontrol()');
+            return view('/');
+        }
+    }
+
+    //Configurar subcontroles
+    public function configcontrol($id_control)
+    {
+        if (auth()->check()) {
+            # code...
+            try {
+                //code...
+                DB::beginTransaction();
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
+                $control = Tipo_control::find($id_control);
+                $anio = Relacion_control_subcontrol::where('id_tipo_control', $id_control)
+                    ->max('anio');
+                $mes = Relacion_control_subcontrol::where('id_tipo_control', $id_control)
+                    ->where('anio', $anio)
+                    ->max('mes');
+                $sqlsubcontroles = "SELECT distinct t.id id, e.id_tipo_control selec, t.tipo_subcontrol FROM tipo_subcontrols t
+                                LEFT JOIN relacion_control_subcontrols e ON t.id=e.id_tipo_subcontrol AND e.id_tipo_control='$id_control' and e.mes='$mes'
+                                and e.anio='$anio' WHERE t.deleted_at IS NULL order by t.id ASC";
+                $subcontroles = DB::select($sqlsubcontroles);
+                DB::commit();
+                return view('/dash.configcontrol',['subcontroles'=>$subcontroles, 'control'=>$control, 'mes'=>$mes, 'anio'=>$anio]);
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 9: (CtrlController). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 9: (CtrlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 9: (CtrlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
+
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: configcontrol()');
+            return view('/');
+        }
+
+    }
+
+    //Guardar relaciones Control - Subcontroles
+    public function storeformcontrol(Request $request)
+    {
+        $input = $request->all();
+        $id_control = $request->control;
+        $input['subcontrol'] = $request->input('subcontrol');
+        $fecha = $request->input('periodo');
+        $anio = substr($fecha,3);
+        $mes = substr($fecha,0,2);
+        //Borrar datos de control
+        try{
+            DB::beginTransaction();
+            //
+            DB::table('relacion_control_subcontrols')
+                ->where([['id_tipo_control', $id_control]])
+                ->where([['mes', $mes]])
+                ->where([['anio', $anio]])
+                ->delete();
+            //
+            DB::commit();
+           /* Transaction successful. */
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 10: (CtrlController). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 10: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han eliminados los datos, debe notificar al Administrador del Sistema.');
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
+
+        //Insertar documento de Empresa
+        $subcontroles=$request->input('subcontrol');
+
+        if (empty($subcontroles)) {
+            # code...
+        }
+        else {
+            # code...
+            try{
+                DB::beginTransaction();
+                foreach($subcontroles as $subcontrol){
+
+                        $ids=new Relacion_control_subcontrol();
+                        $ids->id_tipo_control=$id_control;
+                        $ids->id_tipo_subcontrol=$subcontrol;
+                        $ids->mes=$mes;
+                        $ids->anio=$anio;
+                        $ids->save();
+                }
+                //
+                DB::commit();
+               /* Transaction successful. */
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 11: (CtrlController). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 11: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
+        }
+
+        $control = Tipo_control::find($id_control);
+        $date = Carbon::now();
+        $id_user = Auth::user()->id;
+        $fecha = $date->format('Y-m-d');
+        $hora = $date->format('h:i:s');
+        $oper = 'UPDATE';
+        $modulo = 'CONTROLES';
+        $descrip = 'Se ha configurado el Tipo de Control: '. $control->tipo_control;
+        try{
+            DB::beginTransaction();
+            //
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            //
+            DB::commit();
+           /* Transaction successful. */
+            Log::info('Se ha configurado el Tipo de Control: '. $control->tipo_control,
+            [
+                'módulo' => 'CONTROLES',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 12: (CtrlController). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 12: (CtrlControlller) - Código de error:  ' . $e->getCode() . ' - ' . $e->getMessage() . '. Ha ocurrido un error inesperado, no se han guardado los datos de Sistema de Seguridad, debe notificar al Administrador del Sistema.');
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
+        session()->flash('message', 'Se ha configurado los Tipos de Controles: '. $control->tipo_control);
+        return redirect()->to('/configcontrol/'. $id_control);
+    }
+
+    public function categorias()
+    {
+        if (auth()->check()) {
+            # code...
+            return view('/dash.categorias');
+        } else {
+            # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: categorias()');
+            return view('/');
+        }
     }
 }

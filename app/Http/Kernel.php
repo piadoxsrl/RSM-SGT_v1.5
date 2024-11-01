@@ -68,6 +68,7 @@ class Kernel extends HttpKernel
         'user' => \App\Http\Middleware\UsuarioMiddleware::class,
         'client' => \App\Http\Middleware\ClienteMiddleware::class,
         'tercer' => \App\Http\Middleware\TercerizaMiddleware::class,
+        'XssSanitizer' => \App\Http\Middleware\XssSanitization::class,
         //
     ];
 }

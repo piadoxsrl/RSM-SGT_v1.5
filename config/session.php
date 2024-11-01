@@ -31,7 +31,7 @@ return [
     |
     */
 
-    'lifetime' => env('SESSION_LIFETIME', 120),
+    'lifetime' => env('SESSION_LIFETIME', 10),
     //'lifetime' => 525600,
 
     //'expire_on_close' => true,
@@ -48,7 +48,7 @@ return [
     |
     */
 
-    'encrypt' => false,
+    'encrypt' => true,
 
     /*
     |--------------------------------------------------------------------------
@@ -157,7 +157,8 @@ return [
     |
     */
 
-    'domain' => env('SESSION_DOMAIN'),
+    /* 'domain' => env('SESSION_DOMAIN'), */
+    'domain' => null,
 
     /*
     |--------------------------------------------------------------------------
@@ -170,7 +171,8 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    //'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => null,
 
     /*
     |--------------------------------------------------------------------------

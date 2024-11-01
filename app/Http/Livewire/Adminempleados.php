@@ -11,11 +11,15 @@ use App\Models\Empleado_standby;
 use App\Models\Empresat;
 use App\Models\Empresa;
 use App\Models\Security;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Mail\MessageExceptionSystem;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Mail\SentMessage;
 
 class Adminempleados extends Component
 {
@@ -142,63 +146,86 @@ class Adminempleados extends Component
     //Render
     public function render()
     {
-        if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
+        try{
+            if (auth()->check()) {
                 # code...
-                $date = Carbon::now();
-                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-                session(['hoy' => $hoy]);
-                if (session()->has('idempresa')) {
+                if (Auth::user()->role_id == 0) {
                     # code...
-                    $tipo =  session()->get('tipo');
-                $idempresa =  session()->get('idempresa');
-                if ($tipo == 1) {
-                    # code...
-                    $cliente = Empresa::withTrashed()->find($idempresa);
-                    $nom_empresa = $cliente->nombre;
-                    $raz_empresa = $cliente->razon;
-                    $empresas = DB::table('empresas')->where('tipo', '>=', 1)
-                                                     ->where('tipo', '!=', 3)
-                                                     ->whereNull('deleted_at')->get();
-                    $data = Empleado::withTrashed()
-                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
-                    ->whereNull('empresats.deleted_at')
-                    ->where('empresats.id_cli', $idempresa)
-                    ->orderby('empleado_empresas.id')
-                    ->get();
-                } else {
-                    # code...
-                    $tercerizada = Empresat::withTrashed()->find($idempresa);
-                    $nom_empresa = $tercerizada->nombre;
-                    $raz_empresa = $tercerizada->razon;
-                    $empresas = DB::table('empresas')->where('tipo', '>=', 1)
-                                                     ->where('tipo', '!=', 3)
-                                                     ->whereNull('deleted_at')->get();
-                    $data = Empleado::withTrashed()
-                    ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
-                    ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
-                    ->whereNull('empresats.deleted_at')
-                    ->where('empresats.id', $tercerizada->id)
-                    ->orderby('empleado_empresas.id')
-                    ->get();
+                    $date = Carbon::now();
+                    $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                    session(['hoy' => $hoy]);
+                    if (session()->has('idempresa')) {
+                        # code...
+                        $tipo =  session()->get('tipo');
+                        $idempresa =  session()->get('idempresa');
+                        if ($tipo == 1) {
+                            # code...
+                            $cliente = Empresa::withTrashed()->find($idempresa);
+                            $nom_empresa = $cliente->nombre;
+                            $raz_empresa = $cliente->razon;
+                            $empresas = DB::table('empresats')->where('id_cli', '=', $idempresa)
+                                                            ->where('tipo', '>=', 1)
+                                                            ->where('tipo', '!=', 3)
+                                                            ->whereNull('deleted_at')->get();
+                            $data = Empleado::withTrashed()
+                            ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                            ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                            ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                            ->whereNull('empresats.deleted_at')
+                            ->where('empresats.id_cli', $idempresa)
+                            ->orderby('empleado_empresas.id')
+                            ->get();
+                        } else {
+                            # code...
+                            $tercerizada = Empresat::withTrashed()->find($idempresa);
+                            $nom_empresa = $tercerizada->nombre;
+                            $raz_empresa = $tercerizada->razon;
+                            $empresas = DB::table('empresats')->where('id', '=', $tercerizada->id)
+                                                            ->where('tipo', '>=', 1)
+                                                            ->where('tipo', '!=', 3)
+                                                            ->whereNull('deleted_at')->get();
+                            $data = Empleado::withTrashed()
+                            ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
+                            ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
+                            ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empresats.deleted_at", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.id_cli AS ID_CLI", "empresats.nombre AS NOMBRE_EMPRESA", "empresats.razon AS RAZON_EMPRESA", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
+                            ->whereNull('empresats.deleted_at')
+                            ->where('empresats.id', $tercerizada->id)
+                            ->orderby('empleado_empresas.id')
+                            ->get();
+                        }
+                        return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa, 'raz_empresa'=>$raz_empresa])->layout('livewire.layouts.base');
+                    }
+                    else {
+                        # code...¨
+                        $date = Carbon::now();
+                        $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                        session(['hoy' => $hoy]);
+                        $data = Empresa::where('tipo', 0)
+                                ->wherenot('id', 0)
+                                ->get();
+                        return view('/dash.empleadosadcli',['empresas'=>$data])->layout('theme.appdash');
+                    }
                 }
-
-                return view('livewire.adminempleados', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa, 'raz_empresa'=>$raz_empresa])->layout('livewire.layouts.base');
+                else {
+                    # code...
+                    Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
+                    return view('error.403');
                 }
-
             }
             else {
                 # code...
-                return view('error.403');
+                Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Adminempresast.');
+                return view('/');
             }
         }
-        else {
-            # code...
-            return view('/');
+        catch (\Exception $e) {
+            // Maneja la excepción
+            // Puedes registrar el error o devolver una vista de error
+            Log::error('Error en el render: ' . $e->getMessage());
+
+            // Opcionalmente, puedes devolver una vista de error
+            //return view('dash.dash'); // Asegúrate de tener esta vista
+            return redirect('/dashboard');
         }
     }
 
@@ -223,67 +250,97 @@ class Adminempleados extends Component
         $this->validate($this->rulesregister, $this->message, $data);
         $empresacliente = Empresat::where('id', $this->id_empresa)->first();
         //Registrar datos de Empleado
-        $save_empleado = Empleado::firstOrCreate(
-            [
-                'ci' => $this->ci
-            ],
-            [
-                'nombre' => mb_strtoupper($this->nombre),
-                'apellido' => mb_strtoupper($this->apellido),
-                'sug_laudo' => mb_strtoupper($this->sug_laudo),
-                'sug_carne_salud' => mb_strtoupper($this->sug_carne_salud),
-                'sug_lic_conducir' => mb_strtoupper($this->sug_lic_conducir),
-            ]
-        );
+        try{
+            DB::beginTransaction();
+            $save_empleado = Empleado::firstOrCreate(
+                [
+                    'ci' => $this->ci
+                ],
+                [
+                    'nombre' => mb_strtoupper($this->nombre),
+                    'apellido' => mb_strtoupper($this->apellido),
+                    'sug_laudo' => mb_strtoupper($this->sug_laudo),
+                    'sug_carne_salud' => mb_strtoupper($this->sug_carne_salud),
+                    'sug_lic_conducir' => mb_strtoupper($this->sug_lic_conducir),
+                ]
+            );
+            $empleado = Empleado::where('ci', $this->ci)->first();
+            //Registrar Empleado a Empleado_empresa
+            $empl_empresa = Empleado_empresa::where('id_empl', $empleado->id)
+                ->where('id_cli', $empresacliente->id_cli)
+                ->where('id_ter', $this->id_empresa)
+                ->first();
+            if (is_null($empl_empresa)) {
+                # code... Registrar Empleado a Empleado_empresa
+                Empleado_empresa::create( [
+                    'cargo' => mb_strtoupper($this->cargo),
+                    'ingreso' => $this->fecha_ingreso,
+                    'egreso' => '0000-00-00',
+                    'id_cli' => $empresacliente->id_cli,
+                    'id_ter' => $this->id_empresa,
+                    'id_empl' => $empleado->id,
+                ]);
+                #code ... Registrar Empleado a Empleado_standby
+                Empleado_standby::create( [
+                    'id_cli' => $empresacliente->id_cli,
+                    'id_ter' => $this->id_empresa,
+                    'id_empl' => $empleado->id,
+                    'subseccion' => '',
+                    'ingreso' => $this->fecha_ingreso,
+                    'fecha' => $this->fecha_ingreso,
+                    'accion' => '-1',
+                ]);
+                $date = Carbon::now();
+                $id_user = Auth::user()->id;
+                $fecha = $date->format('Y-m-d');
+                $hora = $date->format('h:i:s');
+                $oper = 'REGISTRAR';
+                $modulo = 'EMPLEADOS';
+                $descrip = 'Se ha creado el Empleado: '. mb_strtoupper($this->nombre) .' '. mb_strtoupper($this->apellido) .'';
+                Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+                ]);
+                session()->flash('message', 'Nuevo Empleado ha sido registrado correctamente !!!');
+                Log::info(''. $descrip .'',
+                [
+                    'módulo' => 'EMPLEADOS',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+            }
+            else {
+                # code...
+                session()->flash('messaged', 'Este Empleado ya trabaja en la Empresa '. $empresacliente->nombre);
+            }
+            DB::commit();
 
-        $empleado = Empleado::where('ci', $this->ci)->first();
-        //Registrar Empleado a Empleado_empresa
-        $empl_empresa = Empleado_empresa::where('id_empl', $empleado->id)
-            ->where('id_cli', $empresacliente->id_cli)
-            ->where('id_ter', $this->id_empresa)
-            ->first();
-        if (is_null($empl_empresa)) {
-            # code... Registrar Empleado a Empleado_empresa
-            Empleado_empresa::create( [
-                'cargo' => mb_strtoupper($this->cargo),
-                'ingreso' => $this->fecha_ingreso,
-                'egreso' => '0000-00-00',
-                'id_cli' => $empresacliente->id_cli,
-                'id_ter' => $this->id_empresa,
-                'id_empl' => $empleado->id,
-            ]);
-            #code ... Registrar Empleado a Empleado_standby
-            Empleado_standby::create( [
-                'id_cli' => $empresacliente->id_cli,
-                'id_ter' => $this->id_empresa,
-                'id_empl' => $empleado->id,
-                'subseccion' => '',
-                'ingreso' => $this->fecha_ingreso,
-                'fecha' => $this->fecha_ingreso,
-                'accion' => '-1',
-            ]);
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'REGISTRAR';
-            $modulo = 'EMPLEADOS';
-            $descrip = 'Se ha creado el Empleado: '. mb_strtoupper($this->nombre) .' '. mb_strtoupper($this->apellido) .'';
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            session()->flash('message', 'Nuevo Empleado ha sido registrado correctamente !!!');
         }
-        else {
-            # code...
-            session()->flash('messaged', 'Este Empleado ya trabaja en la Empresa '. $empresacliente->nombre);
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 1: (Adminempleados). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 1: (Adminempleados). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 1: (Adminempleados). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
         }
-
         //Limpiar
         $this->cleanVars();
         //Para ocultar la modal

@@ -9,6 +9,11 @@ use App\Models\Security;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Mail\MessageExceptionSystem;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Mail\SentMessage;
 
 class Adminempresas extends Component
 {
@@ -133,11 +138,13 @@ class Adminempresas extends Component
             }
             else {
                 # code...
+                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
                 return view('error.403');
             }
         }
         else {
             # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Adminempresast.');
             return view('/');
         }
     }
@@ -153,35 +160,65 @@ class Adminempresas extends Component
             $this->nro_poliza,
             $this->estado
         ];
-
         $this->validate($this->rules, $this->message, $data);
-        //Registrar datos de Empresa
-        $this->estado = 1;
-        Empresa::create( [
-            'nombre' =>  $this->nombre,
-            'rut' =>  $this->rut,
-            'razon' =>  $this->razon,
-            'tipo' =>  $this->tipo,
-            'nro_poliza' =>  $this->nro_poliza,
-            'estado' =>  $this->estado,
-            'user_id' => auth()->user()->id,
-        ]);
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'REGISTRAR';
-        $modulo = 'EMPRESAS';
-        $descrip = 'Se ha creado la Empresa Cliente: '. mb_strtoupper($this->nombre) .'';
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        session()->flash('message', 'Empresa ha sido registrada correctamente !!!');
+        try{
+            DB::beginTransaction();
+            //Registrar datos de Empresa
+            $this->estado = 1;
+            Empresa::create( [
+                'nombre' =>  $this->nombre,
+                'rut' =>  $this->rut,
+                'razon' =>  $this->razon,
+                'tipo' =>  $this->tipo,
+                'nro_poliza' =>  $this->nro_poliza,
+                'estado' =>  $this->estado,
+                'user_id' => auth()->user()->id,
+            ]);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'REGISTRAR';
+            $modulo = 'EMPRESAS';
+            $descrip = 'Se ha creado la Empresa Cliente: '. mb_strtoupper($this->nombre) .'';
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            session()->flash('message', 'Empresa ha sido registrada correctamente !!!');
+            Log::info(''. $descrip .'',
+            [
+                'módulo' => 'EMPRESAS',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            DB::commit();
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 1: (Adminempresas). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 1: (Adminempresas). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 1: (Adminempresas). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
         //Limpiar
         $this->cleanVars();
         //Para ocultar la modal
@@ -6216,17 +6253,48 @@ class Adminempresas extends Component
                 }
             }
         }
-
+        try{
+            DB::beginTransaction();
+            $empresa->save();
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            Log::info(''. $descrip .'',
+            [
+                'módulo' => 'EMPRESAS',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            DB::commit();
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 2: (Adminempresas). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 2: (Adminempresas). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 2: (Adminempresas). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
         //Actualizar datos de Empresa
-        $empresa->save();
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
+
         f:
         //Limpiar
         $this->resetInputs();
@@ -6258,7 +6326,6 @@ class Adminempresas extends Component
     {
         $empresa = Empresa::where('id', $this->empresa_delete_id)->first();
         $tercerizact = Empresat::where('id_cli', $this->empresa_delete_id)->first();
-        //$deleted = DB::table('users')->where('votes', '>', 100)->delete();
         User::where('id_empresa', $this->empresa_delete_id)->delete();
         $date = Carbon::now();
         $id_user = Auth::user()->id;
@@ -6272,16 +6339,47 @@ class Adminempresas extends Component
             session()->flash('messaged', 'Existen Empresas Tercerizadas asignadas, no puede borrarse. !!!');
         }
         else{
-            $empresa->delete();
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            session()->flash('message', 'Empresa Borrada Correctamente.');
+            try{
+                DB::beginTransaction();
+                $empresa->delete();
+                Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+                ]);
+                session()->flash('message', 'Empresa Borrada Correctamente.');
+                DB::commit();
+                Log::info(''. $descrip .'',
+                [
+                    'módulo' => 'EMPRESAS',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+            }
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 3: (Adminempresas). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 3: (Adminempresas). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 3: (Adminempresas). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
         }
         $this->dispatchBrowserEvent('close-modal_empresa');
         $this->empresa_delete_id = '';
@@ -6315,16 +6413,47 @@ class Adminempresas extends Component
         $oper = 'DELETE';
         $modulo = 'EMPRESAS';
         $descrip = 'Se ha restaurado Empresa: '. $empresa->nombre .'';
-        $empresa->restore();
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        session()->flash('message', 'Empresa Restaurada Correctamente.');
+        try{
+            DB::beginTransaction();
+            $empresa->restore();
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            session()->flash('message', 'Empresa Restaurada Correctamente.');
+            DB::commit();
+            Log::info(''. $descrip .'',
+            [
+                'módulo' => 'EMPRESAS',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 4: (Adminempresas). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 4: (Adminempresas). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 4: (Adminempresas). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
         $this->dispatchBrowserEvent('close-modal_empresa');
         $this->empresa_restaurar_id = '';
         return redirect()->to('/admempresas');

@@ -36,7 +36,9 @@
                     <div class="card">
                         <div class="card-header">
                             <strong>Registrar, editar y eliminar Tipos de Control del Sistema.</strong>
-                            <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_control()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Control" > </button></br>
+                            @if ($perm != 'EDT')
+                                <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_control()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Control" > </button></br>
+                            @endif
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -51,8 +53,6 @@
                                     <tr>
 
                                         <th class="text-uppercase">Tipo Control </th>
-                                        <th class="text-uppercase">Orden </th>
-                                        <th class="text-uppercase">Visual Tipo </th>
                                         <th class="text-uppercase">Acciones </th>
                                     </tr>
                                 </thead>
@@ -62,11 +62,15 @@
                                             <tr>
 
                                                 <td>{{$tcontrol->tipo_control}}</td>
-                                                <td>{{$tcontrol->orden}}</td>
-                                                <td>{{$tcontrol->visual}}</td>
                                                 <td>
-                                                    <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Control({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Control"></button>
-                                                    <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Control"></button>
+                                                    @if ($perm != 'EDT')
+                                                        <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Control({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Control"></button>
+                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Control"></button>
+                                                        <a href="/configcontrol/{{ $tcontrol->id}}" style='color: black'><button class="mdi mdi-cloud-upload text-dark" data-toggle="tooltip" data-placement="top" title="Configurar Tipo de Subcontroles"></button></a>
+                                                    @else
+
+                                                    @endif
+
                                                 </td>
                                             </tr>
                                         @endforeach

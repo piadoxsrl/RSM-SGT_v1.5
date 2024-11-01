@@ -60,9 +60,12 @@
                                                 <td>{{$documento->nombre_original}}</td>
 
                                                 <td>{{$documento->tipo_documento}}</td>
-                                                <td>@if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
+                                                <td>
+                                                    @if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
+                                                    @elseif ($documento->revisado == 2) <span class="label label-warning">NO VERIFICADO</span>
+                                                    @elseif ($documento->revisado == 3) <span class="label label-danger">ELIMINADO</span>
                                                     @else <span class="label label-info">REVISAR</span>
-                                                    @endif</td>
+                                                    @endif
                                                 </td>
                                                 <td>
                                                     @if ($documento->revisado == 0)

@@ -82,6 +82,27 @@
                                                         </td>
                                                         <td>
                                                             <label class="form-check-label" name="tipo_control" value="{{ $contempleado->tipo_control }}" id="tipo_control">{{ $contempleado->tipo_control }}</label>
+                                                            <table>
+                                                                @foreach ($control_subcontroles as $control_subcontrol)
+                                                                    @if ($control_subcontrol->id_tipo_control == $contempleado->id)
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input class="form-control" name="id_tiposubcontrol[]" value="{{ $control_subcontrol->id_tipo_subcontrol }}" id="id_tiposubcontrol[]" type="hidden">
+                                                                            </td>
+                                                                            <td>
+                                                                                <label class="form-check-label" name="tipo_subcontrol" value="{{ $control_subcontrol->tipo_subcontrol }}" id="tipo_subcontrol">{{ $control_subcontrol->tipo_subcontrol }}</label>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input class="form-control" name="nota[]" id="nota[]" value="{{ $control_subcontrol->nota }}" type="text" autocomplete="off">
+                                                                            </td>
+                                                                        </tr>
+
+                                                                    @else
+
+                                                                    @endif
+
+                                                                @endforeach
+                                                            </table>
                                                         </td>
                                                         <td>
                                                             <input class="form-control" name="comentario[]" id="comentario[]" type="text" required autocomplete="off">
@@ -143,6 +164,7 @@
                                         <table id="zero_configspc2">
                                             <thead>
                                                 <tr>
+                                                    {{-- <th class="text-uppercase"> </th> --}}
                                                     <th class="text-uppercase">ID </th>
                                                     <th class="text-uppercase">TIPO </th>
                                                     <th class="text-uppercase">NOTAS </th>
@@ -159,12 +181,35 @@
                                                             </td>
                                                             <td>
                                                                 <label class="form-check-label" name="tipo_control" value="{{ $contemplingresado->tipo_control }}" id="tipo_control">{{ $contemplingresado->tipo_control }}</label>
+                                                                <table>
+                                                                        @foreach ($control_subcontroles as $control_subcontrol)
+                                                                            @if ($control_subcontrol->id_tipo_control == $contemplingresado->id_tipo_control)
+                                                                                <tr>
+                                                                                    <td>
+                                                                                        <input class="form-control" name="id_tiposubcontrol[]" value="{{ $control_subcontrol->id_tipo_subcontrol }}" id="id_tiposubcontrol[]" type="hidden">
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <label class="form-check-label" name="tipo_subcontrol" value="{{ $control_subcontrol->tipo_subcontrol }}" id="tipo_subcontrol">{{ $control_subcontrol->tipo_subcontrol }}</label>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <input class="form-control" name="nota[]" id="nota[]" value="{{ $control_subcontrol->nota }}" type="text" autocomplete="off">
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                            @else
+
+                                                                            @endif
+
+                                                                        @endforeach
+                                                                </table>
                                                             </td>
 
                                                             <td>
                                                                 <input class="form-control" name="comentario[]" id="comentario[]" value="{{ $contemplingresado->valor }}" type="text" required autocomplete="off">
                                                             </td>
+
                                                             <td><button class="mdi mdi-sync text-success" onclick="guardarcontrol()" data-toggle="tooltip" data-placement="top" title="Reingresar"></button></td>
+
                                                         </tr>
                                                     @endforeach
                                                 @else

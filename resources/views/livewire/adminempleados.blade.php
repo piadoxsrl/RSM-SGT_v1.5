@@ -204,15 +204,6 @@
                             <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
                         @enderror
                     </div>
-                   <!-- <div class="form-group row">
-                        <label for="fecha_ingreso" class="col-6">Fecha Ingreso:</label>
-                        <div class="col-9">
-                            <input type="text"  class="form-control singledate" autocomplete="off" required wire:model.lazy="fecha_ingreso" name="fecha_ingreso" id="fecha_ingreso" />
-                        </div>
-                        @error('fecha_ingreso')
-                               <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                        @enderror
-                   </div>-->
                     <div class="form-group row">
                         <label for="" class="col-3"></label>
                         <div class="col-9">

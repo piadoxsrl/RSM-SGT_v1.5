@@ -461,52 +461,21 @@
                                                 {{ $cantidad }}
 
                                             </td>
-
-                                                @if ( $estadoempresa->hace_2  == 0)
-                                                    <td style="background-color: #F7F9F6;"></td>
-                                                @elseif ($estadoempresa->hace_2  == 1)
-                                                    <td style="background-color: #2CB803;"></td>
-
-                                                @elseif ($estadoempresa->hace_2  == 2)
-                                                    <td style="background-color: #FCCA03;"></td>
-
-                                                @elseif ($estadoempresa->hace_2  == 3)
-                                                    <td style="background-color: #FB1304;"></td>
-
-                                                @elseif ($estadoempresa->hace_2  == 4)
-                                                    <td style="background-color: #BE0D02;"></td>
-                                                @elseif ($estadoempresa->hace_2  == 5)
-                                                    <td style="background-color: #E5F504;"></td>
-                                                @endif
-
-                                                @if ( $estadoempresa->hace_1  == 0)
-                                                    <td style="background-color: #F7F9F6;"></td>
-                                                @elseif ($estadoempresa->hace_1  == 1)
-                                                    <td style="background-color: #2CB803;"></td>
-                                                @elseif ($estadoempresa->hace_1  == 2)
-                                                    <td style="background-color: #FCCA03;"></td>
-                                                @elseif ($estadoempresa->hace_1  == 3)
-                                                    <td style="background-color: #FB1304;"></td>
-                                                @elseif ($estadoempresa->hace_1  == 4)
-                                                    <td style="background-color: #BE0D02;"></td>
-                                                @elseif ($estadoempresa->hace_1  == 5)
-                                                    <td style="background-color: #E5F504;"></td>
-
-                                                @endif
-
-                                                @if ( $estadoempresa->estado  == 0)
-                                                    <td style="background-color: #F7F9F6;"></td>
-                                                @elseif ($estadoempresa->estado  == 1)
-                                                    <td style="background-color: #2CB803;"></td>
-                                                @elseif ($estadoempresa->estado  == 2)
-                                                    <td style="background-color: #FCCA03;"></td>
-                                                @elseif ($estadoempresa->estado  == 3)
-                                                    <td style="background-color: #FB1304;"></td>
-                                                @elseif ($estadoempresa->estado  == 4)
-                                                    <td style="background-color: #BE0D02;"></td>
-                                                @elseif ($estadoempresa->estado  == 5)
-                                                    <td style="background-color: #E5F504;"></td>
-                                                @endif
+                                                @foreach ($categorias as $categoria)
+                                                    @if ($estadoempresa->hace_2 == $categoria->valor)
+                                                    <td style="background-color: {{ $categoria->color }};"></td>
+                                                    @endif
+                                                @endforeach
+                                                @foreach ($categorias as $categoria)
+                                                    @if ($estadoempresa->hace_1 == $categoria->valor)
+                                                    <td style="background-color: {{ $categoria->color }};"></td>
+                                                    @endif
+                                                @endforeach
+                                                @foreach ($categorias as $categoria)
+                                                    @if ($estadoempresa->estado == $categoria->valor)
+                                                    <td style="background-color: {{ $categoria->color }};"></td>
+                                                    @endif
+                                                @endforeach
 
 
                                         </tr>
@@ -550,33 +519,17 @@
                     </br>
                     <div class="card-body">
                         <table id="tabla2" class="default" width="100%">
-                                <tr>
-                                    <td style="background-color: #BE0D02; width: 10%; higth: 15%;" ></td>
-                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas que no hayan entregado documentación en el período de análisis.</p>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="background-color: #FB1304; width: 10%; higth: 10%;" ></td>
-                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas con faltas graves y/o que hayan reiterado faltas de similar jerarquía en más de dos ocasiones.</p>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="background-color: #FCCA03; width: 10%; higth: 10%;"></td>
-                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas con faltas moderadas y/o que hayan reiterado faltas de similar jerarquía en más de dos ocasiones.</p>
-                                    </td>
-                                </tr>
-                                <tr>
+                            @foreach ($categorias as $categoria)
+                                @if ($categoria->valor == 0)
 
-                                    <td style="background-color: #E5F504; width: 10%; higth: 10%;" ></td>
-                                    <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas con faltas menores y/o que hayan reiterado faltas de similar jerarquía en más de dos ocasiones.</p>
-                                    </td>
-                                </tr>
+                                @else
                                     <tr>
-                                        <td style="background-color: #2CB803; width: 10%; higth: 10%;" ></td>
-                                        <td style="width: 90%; font-size:12px; text-align: left;"><p>Serán señaladas con este color aquellas empresas que hayan presentado toda la información exigida y que esta cumpla con los requisitos previstos.</p>
+                                        <td style="background-color: {{ $categoria->color }}; width: 10%; higth: 15%;" ></td>
+                                        <td style="width: 90%; font-size:12px; text-align: left;"><p>{{ $categoria->descrip }}</p>
                                         </td>
                                     </tr>
-
+                                @endif
+                            @endforeach
 
                         </table>
                     </div>
@@ -591,20 +544,11 @@
                                         <div class="page-break">
                                             <table id="tabla3" style="text-align:left; width:100%;">
                                                 <tr>
-
-                                                        @if ( $tercerizada->ESTADO  == 0)
-                                                            <td style="background-color: #F7F9F6; width: 10%; higth: 10%;" ></td>
-                                                        @elseif ($tercerizada->ESTADO  == 1)
-                                                            <td style="background-color: #2CB803; width: 10%; higth: 10%;" ></td>
-                                                        @elseif ($tercerizada->ESTADO  == 2)
-                                                            <td style="background-color: #FCCA03; width: 10%; higth: 10%;" ></td>
-                                                        @elseif ($tercerizada->ESTADO  == 3)
-                                                            <td style="background-color: #FB1304; width: 10%; higth: 10%;" ></td>
-                                                        @elseif ($tercerizada->ESTADO  == 4)
-                                                            <td style="background-color: #BE0D02; width: 10%; higth: 10%;" ></td>
-                                                        @elseif ($tercerizada->ESTADO  == 5)
-                                                            <td style="background-color: #E5F504; width: 10%; higth: 10%;" ></td>
+                                                    @foreach ($categorias as $categoria)
+                                                        @if ($tercerizada->ESTADO == $categoria->valor)
+                                                        <td style="background-color: {{ $categoria->color }}; width: 10%; higth: 10%;" ></td>
                                                         @endif
+                                                    @endforeach
 
                                                     <td class="b1" COLSPAN=8 style="text-align:left;">
                                                         &nbsp; {{ $tercerizada->RAZON }}

@@ -8,6 +8,12 @@ use App\Models\Security;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use App\Mail\MessageExceptionSystem;
+use Illuminate\Mail\SentMessage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+
 
 class Permisos extends Component
 {
@@ -69,11 +75,13 @@ class Permisos extends Component
             }
             else {
                 # code...
+                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
                 return view('error.403');
             }
         }
         else {
             # code...
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Permisos.');
             return view('/');
         }
 
@@ -88,26 +96,58 @@ class Permisos extends Component
         ];
         $this->validate($this->rules, $this->message, $data);
         //Registrar datos Permiso
-        Permission::create( [
-            'permiso' => mb_strtoupper($this->permiso),
-            'descrip' => mb_strtoupper($this->descrip),
-        ]);
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'REGISTRAR';
-        $modulo = 'PERMISOS';
-        $descrip = 'Se ha creado el Permiso: '. mb_strtoupper($this->permiso) .'';
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        session()->flash('message', 'Nuevo Permiso ha sido registrado correctamente !!!');
+        try{
+            DB::beginTransaction();
+            Permission::create( [
+                'permiso' => $this->permiso,
+                'descrip' => $this->descrip,
+            ]);
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'REGISTRAR';
+            $modulo = 'PERMISOS';
+            $descrip = 'Se ha creado el Permiso: '. mb_strtoupper($this->permiso) .'';
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            DB::commit();
+            session()->flash('message', 'Nuevo Permiso ha sido registrado correctamente !!!');
+            Log::info('Se ha creado el Permiso: '. mb_strtoupper($this->permiso) .'',
+            [
+                'módulo' => 'PERMISOS',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            /* Transaction successful. */
+        }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 1: (Permisos). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 1: (Permisos). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 1: (Permisos). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
         //Limpiar
         $this->cleanVars();
         //Para ocultar la modal
@@ -149,51 +189,79 @@ class Permisos extends Component
         $oper = 'UPDATE';
         $modulo = 'PERMISOS';
         $descrip = 'ACTUALIZADO Permiso: '. $permiso->permiso .' -> '.$this->permiso.' - Descripción: '. $permiso->descrip .' -> '.$this->descrip.'';
-
-        if ($permiso->permiso === $this->permiso) {
-            # code...
-            if ($permiso->descrip === $this->descrip) {
+        try{
+            DB::beginTransaction();
+            if ($permiso->permiso === $this->permiso) {
                 # code...
-                session()->flash('message', 'No se han cambiado datos del Permiso !!!');
-                goto f;
+                if ($permiso->descrip === $this->descrip) {
+                    # code...
+                    session()->flash('message', 'No se han cambiado datos del Permiso !!!');
+                    //goto f;
+                }
+                else {
+                    # code...
+                    $this->validate($this->rules, $this->message);
+                    $permiso->descrip = $this->descrip;
+                    session()->flash('message', 'Se ha actualizado correctamente la Descripción del Permiso!!!');
+                }
             }
             else {
                 # code...
+                if ($permiso->descrip === $this->descrip) {
+                    # code...
 
-                $this->validate($this->rules, $this->message);
-                $permiso->descrip = mb_strtoupper($this->descrip);
-                session()->flash('message', 'Se ha actualizado correctamente la Descripción del Permiso!!!');
+                    $this->validate($this->rules, $this->message);
+                    $permiso->permiso = $this->permiso;
+                    session()->flash('message', 'Se ha actualizado correctamente el Nombre del Permiso !!!');
+                }
+                else {
+                    # code...
+                    $permiso->descrip = $this->descrip;
+                    $permiso->permiso = $this->permiso;
+                    $this->validate($this->rules, $this->message);
+                    session()->flash('message', 'Se ha actualizado correctamente el Nombre y Descripción del Permiso !!!');
+                }
             }
+            //Adicionar datos de Permisos
+            $permiso->save();
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
+            ]);
+            DB::commit();
+            Log::info('ACTUALIZADO Permiso: '. $permiso->permiso .' -> '.$this->permiso.' - Descripción: '. $permiso->descrip .' -> '.$this->descrip.'',
+            [
+                'módulo' => 'PERMISOS',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            /* Transaction successful. */
         }
-        else {
-            # code...
-            if ($permiso->descrip === $this->descrip) {
-                # code...
-
-                $this->validate($this->rules, $this->message);
-                $permiso->permiso = mb_strtoupper($this->permiso);
-                session()->flash('message', 'Se ha actualizado correctamente el Nombre del Permiso !!!');
-            }
-            else {
-                # code...
-
-                $permiso->descrip = mb_strtoupper($this->descrip);
-                $permiso->permiso = mb_strtoupper($this->permiso);
-                $this->validate($this->rules, $this->message);
-                session()->flash('message', 'Se ha actualizado correctamente el Nombre y Descripción del Permiso !!!');
-            }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 2: (Permisos). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 2: (Permisos). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 2: (Permisos). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
         }
-        //Adicionar datos de Permisos
-        $permiso->save();
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        f:
         //Limpiar
         $this->resetInputs();
         //Para ocultar la modal
@@ -229,32 +297,64 @@ class Permisos extends Component
 
     public function delete()
     {
-        $permiso = Permission::where('id', $this->permiso_delete_id)->first();
-        $permisoact = Permiso::where('permiso', $permiso->permiso)->first();
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'DELETE';
-        $modulo = 'PERMISOS';
-        $descrip = 'Se ha borrado Permiso: '. $permiso->permiso .'';
-        if (isset($permisoact)) {
-            # code...
-            session()->flash('messaged', 'Existen Permisos activos, no puede borrarse. !!!');
-
-        }
-        else{
-            $permiso->delete();
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
+        try{
+            DB::beginTransaction();
+            $permiso = Permission::where('id', $this->permiso_delete_id)->first();
+            $permisoact = Permiso::where('permiso', $permiso->permiso)->first();
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'DELETE';
+            $modulo = 'PERMISOS';
+            $descrip = 'Se ha borrado Permiso: '. $permiso->permiso .'';
+            if (isset($permisoact)) {
+                # code...
+                session()->flash('messaged', 'Existen Permisos activos, no puede borrarse. !!!');
+            }
+            else{
+                $permiso->delete();
+                Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+                ]);
+                session()->flash('message', 'Permiso Borrado Correctamente.');
+            }
+            DB::commit();
+            Log::info('Se ha borrado Permiso: '. $permiso->permiso .'',
+            [
+                'módulo' => 'PERMISOS',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
             ]);
-            session()->flash('message', 'Permiso Borrado Correctamente.');
+            /* Transaction successful. */
         }
+        catch(\Illuminate\Database\QueryException $e)
+        {
+            DB::rollback();
+            Log::error('Error # 3: (Permisos). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 3: (Permisos). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 3: (Permisos). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            /* Transaction failed. */
+        }
+
         $this->dispatchBrowserEvent('close-modal_permiso');
         $this->permiso_delete_id = '';
         return redirect()->to('/permisos');

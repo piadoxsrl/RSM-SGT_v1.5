@@ -39,6 +39,8 @@
         <script src="{{ asset('assets/js/jquery-3.6.1.min.map') }}" ></script>
 
         <script src="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/js/all.js') }}" ></script>
+        <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+
         @livewireStyles
         <style type="text/css">
             .highcharts-figure,
@@ -170,6 +172,7 @@
 
         @stack('modals')
         @livewireScripts
+        @stack('js')
         <script src="{{asset('assets/dash/dist/extra-libs/multicheck/datatable-checkbox-init.js')}}"></script>
         <script src="{{asset('assets/dash/dist/extra-libs/multicheck/jquery.multicheck.js')}}"></script>
         <script src="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.js')}}" defer></script>
@@ -315,6 +318,29 @@
                             $('#viewTipo_ControlModal').modal('show');
                 });
 
+                //Tipo Sub Control
+                window.addEventListener('close-modal_tipo_subcontrol', event =>{
+                            $('#addTipo_SubControlModal').modal('hide');
+                            $('#editTipo_SubControlModal').modal('hide');
+                            $('#deleteTipo_SubControlModal').modal('hide');
+                            $('#restaurarTipo_SubControlModal').modal('hide');
+                });
+                window.addEventListener('show-crear-tipo_subcontrol-modal', event =>{
+                            $('#addTipo_SubControlModal').modal('show');
+                });
+                window.addEventListener('show-edit-tipo_subcontrol-modal', event =>{
+                            $('#editTipo_SubControlModal').modal('show');
+                });
+                window.addEventListener('show-deletetipo_subcontrol-confirmation-modal', event =>{
+                            $('#deleteTipo_SubControlModal').modal('show');
+                });
+                window.addEventListener('show-restaurartipo_subcontrol-confirmation-modal', event =>{
+                            $('#restaurarTipo_SubControlModal').modal('show');
+                    });
+                window.addEventListener('show-view-tipo_subcontrol-modal', event =>{
+                            $('#viewTipo_SubControlModal').modal('show');
+                });
+
                 //Tipo Documento
                 window.addEventListener('close-modal_tipo_documento', event =>{
                             $('#addTipo_DocumentoModal').modal('hide');
@@ -359,6 +385,75 @@
                     });
                 window.addEventListener('show-view-empleado-modal', event =>{
                             $('#viewEmpleadoModal').modal('show');
+                });
+
+                //Categoría
+                window.addEventListener('close-modal_categoria', event =>{
+                            $('#addCategoriaModal').modal('hide');
+                            $('#editCategoriaModal').modal('hide');
+                            $('#deleteCategoriaModal').modal('hide');
+                            $('#restaurarCategoriaModal').modal('hide');
+                });
+                window.addEventListener('show-crear-categoria-modal', event =>{
+                            $('#addCategoriaModal').modal('show');
+                });
+                window.addEventListener('show-edit-categoria-modal', event =>{
+                            $('#editCategoriaModal').modal('show');
+                });
+                window.addEventListener('show-deletecategoria-confirmation-modal', event =>{
+                            $('#deleteCategoriaModal').modal('show');
+                });
+                window.addEventListener('show-restaurarcategoria-confirmation-modal', event =>{
+                            $('#restaurarCategoriaModal').modal('show');
+                    });
+                window.addEventListener('show-view-categoria-modal', event =>{
+                            $('#viewCategoriaModal').modal('show');
+                });
+
+                //Grupo - Convenios
+                window.addEventListener('close-modal_grupo_convenios', event =>{
+                            $('#addGrupo_ConvenioModal').modal('hide');
+                            $('#editGrupo_ConvenioModal').modal('hide');
+                            $('#deleteGrupo_ConvenioModal').modal('hide');
+                            $('#restaurarGrupo_ConvenioModal').modal('hide');
+                });
+                window.addEventListener('show-crear-grupo_convenios-modal', event =>{
+                            $('#addGrupo_ConvenioModal').modal('show');
+                });
+                window.addEventListener('show-edit-grupo_convenios-modal', event =>{
+                            $('#editGrupo_ConvenioModal').modal('show');
+                });
+                window.addEventListener('show-deletegrupo_convenios-confirmation-modal', event =>{
+                            $('#deleteGrupo_ConvenioModal').modal('show');
+                });
+                window.addEventListener('show-restaurargrupo_convenios-confirmation-modal', event =>{
+                            $('#restaurarGrupo_ConvenioModal').modal('show');
+                    });
+                window.addEventListener('show-view-grupo_convenios-modal', event =>{
+                            $('#viewGrupo_ConvenioModal').modal('show');
+                });
+
+                //Convenios
+                window.addEventListener('close-modal_convenios', event =>{
+                            $('#addConvenioModal').modal('hide');
+                            $('#editConvenioModal').modal('hide');
+                            $('#deleteConvenioModal').modal('hide');
+                            $('#restaurarConvenioModal').modal('hide');
+                });
+                window.addEventListener('show-crear-convenios-modal', event =>{
+                            $('#addConvenioModal').modal('show');
+                });
+                window.addEventListener('show-edit-convenios-modal', event =>{
+                            $('#editConvenioModal').modal('show');
+                });
+                window.addEventListener('show-deleteconvenios-confirmation-modal', event =>{
+                            $('#deleteConvenioModal').modal('show');
+                });
+                window.addEventListener('show-restaurarconvenios-confirmation-modal', event =>{
+                            $('#restaurarConvenioModal').modal('show');
+                    });
+                window.addEventListener('show-view-convenios-modal', event =>{
+                            $('#viewConvenioModal').modal('show');
                 });
 
                 //Windows
@@ -655,6 +750,39 @@
         </script>
         <script>
             var picker = new Pikaday({
+            field: document.getElementById('periododoc'),
+            format: 'MM-yyyy',
+            selectMonths:true,
+            selectYears:true,
+            onSelect: function(date) {
+                field.value = this.getMoment().format('MM-yyyy');
+            }
+            });
+        </script>
+        <script>
+            var picker = new Pikaday({
+            field: document.getElementById('periodocon'),
+            format: 'MM-yyyy',
+            selectMonths:true,
+            selectYears:true,
+            onSelect: function(date) {
+                field.value = this.getMoment().format('MM-yyyy');
+            }
+            });
+        </script>
+        <script>
+            var picker = new Pikaday({
+            field: document.getElementById('periodocat'),
+            format: 'MM-yyyy',
+            selectMonths:true,
+            selectYears:true,
+            onSelect: function(date) {
+                field.value = this.getMoment().format('MM-yyyy');
+            }
+            });
+        </script>
+        <script>
+            var picker = new Pikaday({
             field: document.getElementById('periodo'),
             format: 'MM-yyyy',
             selectMonths:true,
@@ -804,6 +932,7 @@
             } );
 
         </script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
 
 </body>
 

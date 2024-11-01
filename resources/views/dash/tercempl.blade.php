@@ -61,43 +61,20 @@
                                                         <td>
                                                             @foreach($tercerempleados as $tercerempleado)
 
-                                                                @if ( $tercerempleado->estado  == 0)
-                                                                    <input type="color" value="#F7F9F6" disabled>
-                                                                @elseif ($tercerempleado->estado  == 1)
-                                                                    <input type="color" value="#2CB803" disabled>
-                                                                @elseif ($tercerempleado->estado  == 5)
-                                                                    <input type="color" value="#E5F504" disabled>
-                                                                @elseif ($tercerempleado->estado  == 2)
-                                                                    <input type="color" value="#FCCA03" disabled>
-                                                                @elseif ($tercerempleado->estado  == 3)
-                                                                    <input type="color" value="#FB1304" disabled>
-                                                                @elseif ($tercerempleado->estado  == 4)
-                                                                    <input type="color" value="#BE0D02" disabled>
-                                                                @endif
+                                                                <input type="color" value="{{ $tercerempleado->color }}" disabled>
                                                         </td>
                                                         <td>
 
                                                             <select name="estado" id="lbx_estado" class="form-control" style='float:left'  >
 
-                                                                    @if ( $tercerempleado->estado  == 0)
-                                                                        <option value= "{{ $tercerempleado->estado }}">Sin Estado</option>
-                                                                    @elseif ($tercerempleado->estado  == 1)
-                                                                        <option value= "{{ $tercerempleado->estado }}">Correcto</option>
-                                                                    @elseif ($tercerempleado->estado  == 5)
-                                                                        <option value= "{{ $tercerempleado->estado }}">Con faltas leves</option>
-                                                                    @elseif ($tercerempleado->estado  == 2)
-                                                                        <option value= "{{ $tercerempleado->estado }}">Con irregularidades</option>
-                                                                    @elseif ($tercerempleado->estado  == 3)
-                                                                    <option value= "{{ $tercerempleado->estado }}"><span class="label label-success">Con faltas</span></option>
-                                                                    @elseif ($tercerempleado->estado  == 4)
-                                                                        <option value= "{{ $tercerempleado->estado }}">Con faltas graves</option>
-                                                                    @endif
-                                                                <option value= "0">Sin Estado</option>
-                                                                <option value= "1">Correcto</option>
-                                                                <option value= "5">Con faltas leves</option>
-                                                                <option value= "2">Con irregularidades</option>
-                                                                <option value= "3">Con faltas</option>
-                                                                <option value= "4">Con faltas graves</option>
+
+                                                                    <option value= "{{ $tercerempleado->estado }}">{{ $tercerempleado->categ }}</option>
+
+                                                                    @foreach ($estados as $estado )
+                                                                    <option value="{{$estado->valor}}">
+                                                                        <p>{{$estado->estado}}</p>
+                                                                    </option>
+                                                                    @endforeach
                                                             </select>
                                                             @endforeach
                                                         </td>

@@ -386,7 +386,7 @@
                     <div class="form-group row">
                         <label for="" class="col-3"></label>
                         <div class="col-9">
-                            <button class="btn btn-dark" wire:click="close_edit_empresa" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
+                            <button class="btn btn-dark" wire:click="cancel()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
                             <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
                         </div>
                     </div>

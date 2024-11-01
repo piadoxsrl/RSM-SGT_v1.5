@@ -213,9 +213,6 @@
                             @enderror
                         </div>
                     </div>
-
-
-
                     <div class="form-group row">
                         <label for="tipo" id="tipo" class="col-3">Tipo:</label>
                         <div class="col-9">
