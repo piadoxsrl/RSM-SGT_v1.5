@@ -65,8 +65,8 @@
                                                 <td>{{$permiso->permiso}}</td>
                                                 <td>{{$permiso->descrip}}</td>
                                                 <td>
-                                                    <button class="mdi mdi-table-edit text-info" wire:click="editPermiso({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Editar Permiso"></button>
                                                     @if (Auth::user()->id == 476 )
+                                                        <button class="mdi mdi-table-edit text-info" wire:click="editPermiso({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Editar Permiso"></button>
                                                         <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Permiso"></button>
                                                     @endif
                                                 </td>
