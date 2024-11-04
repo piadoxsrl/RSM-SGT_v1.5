@@ -33,7 +33,6 @@ class CreateNewUser implements CreatesNewUsers
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users'],
             'password' => $this->passwordRules(),
             'rol'=> ['required'],
-            //'permiso'=> ['required'],
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();
         //LOG
@@ -64,9 +63,6 @@ class CreateNewUser implements CreatesNewUsers
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
             'role_id'=> $input['rol'],
-            //'role_id'=> $input['rol'],
         ]);
-
-
     }
 }

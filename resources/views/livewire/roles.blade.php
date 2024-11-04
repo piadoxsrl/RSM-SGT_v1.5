@@ -67,13 +67,14 @@
                                                 <td>{{$rol->slug}}</td>
 
                                                 <td>
+                                                    @if (Auth::user()->id == 476 )
+                                                        @if ($rol->deleted_at != null)
+                                                            <button class="mdi mdi-restore text-success" wire:click="restaurarConfirmation({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Rol"></button>
+                                                        @else
 
-                                                    @if ($rol->deleted_at != null)
-                                                        <button class="mdi mdi-restore text-success" wire:click="restaurarConfirmation({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Rol"></button>
-                                                    @else
-                                                        @if (Auth::user()->id == 476 )
-                                                            <button class="mdi mdi-table-edit text-info" wire:click="editRol({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Rol"></button>
-                                                            <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Rol"></button>
+                                                                <button class="mdi mdi-table-edit text-info" wire:click="editRol({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Rol"></button>
+                                                                <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $rol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Rol"></button>
+
                                                         @endif
                                                     @endif
                                                 </td>
