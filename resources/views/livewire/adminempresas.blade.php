@@ -367,7 +367,7 @@
                 </button>
             </div>
             <div class="pt-4 pb-4 modal-body">
-                <h6>Está seguro? Usted restaurará los datos del Empresa</h6>
+                <h6>Está seguro? Usted restaurará los datos de la Empresa</h6>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-dark" wire:click="canceli()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
