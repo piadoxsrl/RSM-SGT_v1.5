@@ -186,6 +186,9 @@
                                                                             @if ($control_subcontrol->id_tipo_control == $contemplingresado->id_tipo_control)
                                                                                 <tr>
                                                                                     <td>
+                                                                                        <input class="form-control" name="id_sub[]" value="{{ $control_subcontrol->id }}" id="id_sub[]" type="hidden">
+                                                                                    </td>
+                                                                                    <td>
                                                                                         <input class="form-control" name="id_tiposubcontrol[]" value="{{ $control_subcontrol->id_tipo_subcontrol }}" id="id_tiposubcontrol[]" type="hidden">
                                                                                     </td>
                                                                                     <td>

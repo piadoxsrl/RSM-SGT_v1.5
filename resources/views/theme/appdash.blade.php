@@ -92,6 +92,39 @@
 
         </style>
         <style>
+            /* Contenedor de la paginación */
+            .pagination-container {
+                text-align: center;
+                margin-top: 20px;
+            }
+
+            /* Estilo de los enlaces de paginación */
+            .pagination-link {
+                display: inline-block;
+                padding: 10px 15px;
+                margin: 0 5px;
+                font-size: 16px;
+                text-decoration: none;
+                color: #007bff; /* Color del enlace */
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                transition: background-color 0.3s ease;
+            }
+
+            /* Efecto hover para los enlaces */
+            .pagination-link:hover {
+                background-color: #007bff;
+                color: #fff;
+            }
+
+            /* Estilo para cuando el enlace está desactivado */
+            .pagination-link[disabled] {
+                color: #aaa;
+                cursor: not-allowed;
+                border-color: #ddd;
+            }
+        </style>
+        <style>
             p  {
                 margin: 10px auto;
                 padding: 5px;
@@ -454,6 +487,29 @@
                     });
                 window.addEventListener('show-view-convenios-modal', event =>{
                             $('#viewConvenioModal').modal('show');
+                });
+
+                //Logs
+                window.addEventListener('close-modal_Logs', event =>{
+                            $('#reporteLogsModal').modal('hide');
+                            $('#editLogModal').modal('hide');
+                            $('#deleteLogModal').modal('hide');
+                            $('#restaurarLogModal').modal('hide');
+                });
+                window.addEventListener('show-reporte-Logs-modal', event =>{
+                            $('#reporteLogsModal').modal('show');
+                });
+                window.addEventListener('show-edit-Logs-modal', event =>{
+                            $('#editLogModal').modal('show');
+                });
+                window.addEventListener('show-deleteLogs-confirmation-modal', event =>{
+                            $('#deleteLogModal').modal('show');
+                });
+                window.addEventListener('show-restaurarLogs-confirmation-modal', event =>{
+                            $('#restaurarLogModal').modal('show');
+                    });
+                window.addEventListener('show-view-Logs-modal', event =>{
+                            $('#viewLogModal').modal('show');
                 });
 
                 //Windows

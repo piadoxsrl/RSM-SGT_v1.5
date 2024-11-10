@@ -1,7 +1,7 @@
 <div>
     @section('titulo')
-    Administrar Convenios
-@endsection
+        Administrar Convenios
+    @endsection
 
 <!-- ============================================================== -->
 <!-- Start Page Content -->
@@ -13,9 +13,7 @@
                 <div class="card">
                     <div class="card-header">
                         <strong>Registrar, editar y eliminar Convenios del Sistema.</strong>
-                        @if ($perm != 'EDT')
                             <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="crearconvenio()" data-toggle="tooltip" data-placement="top" title="Registrar Convenio" > </button></br>
-                        @endif
                     </div>
                     <div class="card-body">
                         @if (session()->has('message'))
@@ -45,14 +43,9 @@
                                             <td>{{$convenio->fecha_act}}</td>
                                             <td>{{$convenio->por_aumento}}</td>
                                             <td>
-                                                @if ($perm != 'EDT')
-                                                    <button class="mdi mdi-book-open-page-variant text-info" wire:click="verConvenio({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Ver Convenio"></button>
-                                                    <button class="mdi mdi-table-edit text-info" wire:click="editConvenio({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Editar Convenio"></button>
-                                                    <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Eliminar Convenio"></button>
-                                                @else
-
-                                                @endif
-
+                                                <button class="mdi mdi-book-open-page-variant text-info" wire:click="verConvenio({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Ver Convenio"></button>
+                                                <button class="mdi mdi-table-edit text-info" wire:click="editConvenio({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Editar Convenio"></button>
+                                                <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Eliminar Convenio"></button>
                                             </td>
                                         </tr>
                                     @endforeach

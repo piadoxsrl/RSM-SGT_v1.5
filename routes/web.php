@@ -168,9 +168,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
             Route::get('/createpdf', [InfoController::class, 'createPDF'])->name('createpdf');
 
             Route::get('/bandppal', [BandejaController::class, 'bandppal'])->name('bandppal');
-            /* Route::get('/bandsecond', [BandejaController::class, 'bandsecond'])->name('bandsecond');
-            Route::get('/bandsecondppal/{empresa}/{empresat}/{periodo}', [BandejaController::class, 'bandsecondppal'])->name('bandsecondppal');
-             */Route::get('/confirmarbp/{empresa}/{empresat}/{periodo}/{id}', [BandejaController::class, 'confirmarbp'])->name('confirmarbp');
+            Route::get('/confirmarbp/{empresa}/{empresat}/{periodo}/{id}', [BandejaController::class, 'confirmarbp'])->name('confirmarbp');
             Route::get('/subcontrol', [CtrlController::class, 'subcontrol'])->name('subcontrol');
 
             //Convenios Colectivos

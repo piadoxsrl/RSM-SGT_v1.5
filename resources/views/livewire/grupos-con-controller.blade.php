@@ -13,9 +13,7 @@
                     <div class="card">
                         <div class="card-header">
                             <strong>Registrar, editar y eliminar Grupos de Convenios del Sistema.</strong>
-                            @if ($perm != 'EDT')
                                 <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creargrupo_convenio()" data-toggle="tooltip" data-placement="top" title="Registrar Grupo_Convenio" > </button></br>
-                            @endif
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -46,13 +44,8 @@
                                                 <td>{{$grupo->fecha_act}}</td>
                                                 <td>{{$grupo->por_aumento}}</td>
                                                 <td>
-                                                    @if ($perm != 'EDT')
-                                                        <button class="mdi mdi-table-edit text-info" wire:click="editGrupo_Convenio({{ $grupo->id }})" data-toggle="tooltip" data-placement="top" title="Editar Grupo - Convenio"></button>
-                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $grupo->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Grupo - Convenio"></button>
-                                                    @else
-
-                                                    @endif
-
+                                                    <button class="mdi mdi-table-edit text-info" wire:click="editGrupo_Convenio({{ $grupo->id }})" data-toggle="tooltip" data-placement="top" title="Editar Grupo - Convenio"></button>
+                                                    <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $grupo->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Grupo - Convenio"></button>
                                                 </td>
                                             </tr>
                                         @endforeach

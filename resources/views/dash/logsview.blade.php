@@ -34,15 +34,39 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <strong>Resumen de Logs del Sistema online.</strong>
+                            <strong><h5 class="card-title">Resumen de Logs del Sistema online.</h5></strong>
                             <a href="{{ route('downloadlog') }}"><button class="mdi mdi-content-save mdi-18px btn-success" style="float: right;" data-toggle="tooltip" data-placement="top" title="Download Log de Sistema" > </button></a></br>
                         </div>
                         <div class="card-body">
-                            @if(count($logs) > 0)
-                                <pre>{{ implode('', $logs) }}</pre>
-                            @else
-                                <p>No hay logs para mostrar.</p>
-                            @endif
+                            <div class="pagination-container">
+                                Mostrando página {{ $page }} de {{ $hasManyPages }}
+                                @if($page > 1)
+                                    <a class="pagination-link" href="{{ url()->current() . '?page=' . ($page - 1) }}">Anterior</a>
+                                @endif
+
+                                <!-- Botón para la página siguiente -->
+                                @if($hasMorePages)
+                                    <a class="pagination-link" href="{{ url()->current() . '?page=' . ($page + 1) }}">Siguiente</a>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="log-content">
+                                <pre>{{ $logContent }}</pre>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="pagination-container">
+                                Mostrando página {{ $page }} de {{ $hasManyPages }}
+                                @if($page > 1)
+                                    <a class="pagination-link" href="{{ url()->current() . '?page=' . ($page - 1) }}">Anterior</a>
+                                @endif
+
+                                <!-- Botón para la página siguiente -->
+                                @if($hasMorePages)
+                                    <a class="pagination-link" href="{{ url()->current() . '?page=' . ($page + 1) }}">Siguiente</a>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>

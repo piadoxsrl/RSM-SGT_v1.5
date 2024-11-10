@@ -784,12 +784,13 @@ class CtrlController extends Controller
         $input['id'] = $request->input('id');
         $input['nota'] = $request->input('nota');
         $input['id_tiposubcontrol'] = $request->input('id_tiposubcontrol');
-
+        $input['id_sub'] = $request->input('id_sub');
         //Insertar documento de Empresa
         $comentarios=$request->input('comentario');
         $id_tipos=$request->input('id');
         $nota=$request->input('nota');
         $id_tiposc=$request->input('id_tiposubcontrol');
+        $id_sub=$request->input('id_sub');
         $count = count($id_tipos);
         $count1 = count($id_tiposc);
         for ($i=0; $i < count($id_tipos); $i++) {
@@ -801,7 +802,21 @@ class CtrlController extends Controller
                 ->where('anio', $anio)
                 ->update(['valor' => $comentarios[$i]]);
             for ($j=0; $j < count($id_tiposc); $j++){
-                    Empleado_control_subcontrol::where('id_tipo_control', $id_tipos[$i])
+                /* if ($id_tipos[$i] == 214) {
+                    # code...
+                    dd($nota[$j], $id_tipos[$i], $id_empl, $id_tiposc[$j], $mes, $anio);
+                } else {
+                    # code...
+                } */
+                /* Empleado_control_subcontrol::where('id_tipo_control', $id_tipos[$i])
+                        ->where('id_empl', $id_empl)
+                        ->where('id_tipo_subcontrol', $id_tiposc[$j])
+                        ->where('mes', $mes)
+                        ->where('anio', $anio)
+                        ->update(['nota' => $nota[$j]]); */
+                $affected = DB::table('empleado_control_subcontrols')
+                        ->where('id', $id_sub[$j])
+                        ->where('id_tipo_control', $id_tipos[$i])
                         ->where('id_empl', $id_empl)
                         ->where('id_tipo_subcontrol', $id_tiposc[$j])
                         ->where('mes', $mes)

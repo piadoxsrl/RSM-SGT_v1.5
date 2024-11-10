@@ -56,6 +56,7 @@ class PermisosController extends Controller
             $permisos=$request->input('permiso');
             if(!is_null($permisos)) {
                 foreach($permisos as $permiso){
+                    //dd($permiso);
                     $ids=new Permiso();
                     $ids->id=$usuario;
                     $ids->id_usuario=$usuario;

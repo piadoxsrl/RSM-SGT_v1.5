@@ -9,35 +9,71 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Storage;
+use SplFileObject;
 
 class LogController extends Controller
 {
-    public function index()
+    public function __construct()
+    {
+        set_time_limit(0);
+        ini_set("memory_limit",-1);
+        ini_set('max_execution_time', 0);
+    }
+
+    public function index(Request $request)
     {
         if (auth()->check()) {
             # code...
             $date = Carbon::now();
             $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
             session(['hoy' => $hoy]);
-            // Ruta al archivo de logs
-            $logFile = storage_path('logs/laravel.log');
+            $linesPerPage = 1000; // Número de líneas por página
+            $page = $request->get('page', 1); // Obtén el número de página desde la solicitud
+            $logContent = $this->readLogFileFragment($linesPerPage, $page);
+            $hasMorePages = $this->hasMoreLogPages($linesPerPage, $page);
+            $hasManyPages = $this->hasManyLogPages($linesPerPage, $page);
+            return view('/dash.logsview', ['logContent' => $logContent, 'page' => $page, 'hasMorePages' => $hasMorePages, 'hasManyPages' => $hasManyPages]);
 
-            // Leer el contenido del archivo
-            if (file_exists($logFile)) {
-                $logs = file($logFile); // Obtener líneas del archivo como un array
-                // Invertir el array para mostrar los logs más recientes primero
-                $logs = array_reverse($logs);
-            } else {
-                $logs = [];
-            }
-            // Pasar los logs a la vista
-            return view('/dash.logsview', compact('logs'));
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: index()');
             return view('/');
         }
     }
+
+    private function readLogFileFragment($linesPerPage, $page)
+    {
+        $filePath = storage_path('logs/laravel.log');
+        if (!file_exists($filePath)) {
+            return "El archivo de log no existe.";
+        }
+        $logLines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        $totalLines = count($logLines);
+        // Calcular posición inicial y fragmento
+        $startLine = max(0, $totalLines - ($page * $linesPerPage));
+        return implode("\n", array_slice($logLines, $startLine, $linesPerPage, $totalLines));
+    }
+
+    private function hasMoreLogPages($linesPerPage, $page)
+    {
+        $filePath = storage_path('logs/laravel.log');
+        $logLines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        $totalLines = count($logLines);
+        // Calcula si quedan más páginas hacia atrás
+        return ($page * $linesPerPage) < $totalLines;
+    }
+
+    private function hasManyLogPages($linesPerPage, $page)
+    {
+        $filePath = storage_path('logs/laravel.log');
+        $logLines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        $totalLines = count($logLines);
+        $totalpage = $totalLines/$linesPerPage;
+        // Calcula si quedan más páginas hacia atrás
+        return round($totalpage);
+    }
+
     public function downloadLogg()
     {
         if (auth()->check()) {

@@ -46,7 +46,6 @@
                             @if (session()->has('messaged'))
                                 <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
                             @endif
-                            <!--<table id="zero_config" class="table table-striped table-bordered">-->
                             <div class="table-responsive m-t-40">
                                 <table id="zero_confige" class="table border display nowrap table-hover table-striped" cellspacing="0" width="100%">
                                     <thead>
