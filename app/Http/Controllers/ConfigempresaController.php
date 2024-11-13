@@ -624,18 +624,18 @@ class ConfigempresaController extends Controller
                                 'modulo' => $modulo,
                                 'descrip' =>  $descrip,
                             ]);
+                            session()->flash('messageper', 'Se ha configurado el Período '. $mes .'-'.$anio.' a las Empresas Tercerizadas de: '. $empresa->razon);
+                            Log::info('Se ha asignado el Período '. $mes .'-'.$anio.' a la Empresa Tercerizada:  '. $empresaterc->razon,
+                            [
+                                'módulo' => 'DOCUMENTOS',
+                                'user_id' => Auth::user()->id,
+                                'user_name' => Auth::user()->name
+                            ]);
                         }
                     }
-                    session()->flash('messageper', 'Se ha configurado el Período '. $mes .'-'.$anio.' a las Empresas Tercerizadas de: '. $empresa->razon);
                     //
                     DB::commit();
-                /* Transaction successful. */
-                    Log::info('Se ha asignado el Período '. $mes .'-'.$anio.' a la Empresa Tercerizada:  '. $empresaterc->razon,
-                    [
-                        'módulo' => 'DOCUMENTOS',
-                        'user_id' => Auth::user()->id,
-                        'user_name' => Auth::user()->name
-                    ]);
+                    /* Transaction successful. */
                 }
                 catch(\Illuminate\Database\QueryException $e)
                 {

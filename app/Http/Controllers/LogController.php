@@ -52,7 +52,12 @@ class LogController extends Controller
         $totalLines = count($logLines);
         // Calcular posición inicial y fragmento
         $startLine = max(0, $totalLines - ($page * $linesPerPage));
-        return implode("\n", array_slice($logLines, $startLine, $linesPerPage, $totalLines));
+        // Ajustar el número de líneas para obtenerlas en orden inverso
+        $endLine = $totalLines - (($page - 1) * $linesPerPage);
+        $fragment = array_slice($logLines, $startLine, $endLine - $startLine);
+
+        // Invertir el fragmento para que muestre desde la última línea hacia atrás
+        return implode("\n", array_reverse($fragment));
     }
 
     private function hasMoreLogPages($linesPerPage, $page)
