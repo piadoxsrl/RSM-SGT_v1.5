@@ -29,12 +29,12 @@ class Categorias extends Component
 
     protected $rules = [
         'valor' => 'required|numeric|unique:App\Models\Categoria_cliente,valor',
-        'estado' => 'required|min:3|max:20|unique:App\Models\Categoria_cliente,estado|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'estado' => 'required|min:3|max:100|unique:App\Models\Categoria_cliente,estado|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'descrip' => 'required|min:3|max:300|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u'
     ];
 
     protected $rulesedit = [
-        'estado' => 'required|min:3|max:20|unique:App\Models\Categoria_cliente,estado|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'estado' => 'required|min:3|max:100|unique:App\Models\Categoria_cliente,estado|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'descrip' => 'required|min:3|max:300|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u'
     ];
 
@@ -91,7 +91,7 @@ class Categorias extends Component
         ];
         $this->validateOnly($fields, [
             'valor' => 'required|numeric|unique:App\Models\Categoria_cliente,valor',
-            'estado' => 'required|min:3|max:20|unique:App\Models\Categoria_cliente,estado|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'estado' => 'required|min:3|max:100|unique:App\Models\Categoria_cliente,estado|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'descrip' => 'required|min:3|max:300|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u'
         ], $message);
     }

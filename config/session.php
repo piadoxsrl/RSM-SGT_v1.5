@@ -31,8 +31,9 @@ return [
     |
     */
 
-    'lifetime' => env('SESSION_LIFETIME', 10),
+    //'lifetime' => env('SESSION_LIFETIME', 10),
     //'lifetime' => 525600,
+    'lifetime' => 10,
 
     //'expire_on_close' => true,
     'expire_on_close' => false,

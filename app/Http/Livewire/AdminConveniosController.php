@@ -24,7 +24,7 @@ class AdminConveniosController extends Component
         ini_set('max_execution_time', 0);
     }
 
-    public $csrfToken, $mostrar, $id_grupo, $sector, $categoria, $cargo, $lau_min_men, $lau_min_h, $jornada_d, $jornada_h, $nombre_grupo, $convenios_delete_id;
+    public $csrfToken, $mostrar, $partida, $id_grupo, $sector, $categoria, $cargo, $lau_min_men, $lau_min_h, $jornada_d, $jornada_h, $nombre_grupo, $convenios_delete_id;
     public $convenioDatos = [];
 
     protected $listeners = [

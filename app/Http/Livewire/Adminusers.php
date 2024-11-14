@@ -20,11 +20,15 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Actions\Fortify\CreateNewUser;
+use Illuminate\Support\Facades\Validator;
+use PhpParser\Node\Stmt\TryCatch;
 
 class Adminusers extends Component
 {
     public $user_id, $name, $email, $password, $rol, $estado, $usuario_incluir_id, $edit_usuario_id, $edit_usuario_name, $usuario_delete_id, $usuario_restaurar_id;
     public $role_id = null, $id_empresa = null;
+    public $password_confirmation;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
@@ -58,16 +62,30 @@ class Adminusers extends Component
     ];
     protected $message = [
         'name.required' => 'Campo Nombre es requerido.',
-        'name.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
+        'name.regex' => 'Solamente pueden ser caracteres válidos.',
         'name.unique' => 'El Nombre de usuario ya existe.',
         'name.min' => 'Nombre debe tener mínimo 3 caracteres',
+        'name.max' => 'Nombre debe tener máximo 150 caracteres',
         'email.required' => 'Campo Email es requerido.',
         'email.unique' => 'El Email ya existe.',
         'email.email' => 'Campo Email no tiene un formato establecido.',
+        'email.max' => 'Email debe tener máximo 150 caracteres',
+        'password.required' => 'Contraseña es requerido.',
         'password.min' => 'Contraseña debe tener mínimo 8 caracteres',
+        'password.max' => 'Contraseña debe tener máximo 150 caracteres',
+        'password.regex' => 'Solamente pueden ser caracteres válidos.',
+        'password.confirmed' => 'Las Contraseñas no coinciden',
         'role_id.required' => 'Campo Rol es requerido.',
         'id_empresa.required' => 'Campo Empresa es requerido.',
     ];
+
+    protected $rulesregister = [
+        'name' => 'required|min:3|max:150|unique:App\Models\User,name|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'rol' => 'required',
+        'email' => 'required|email|min:3|max:150|unique:App\Models\User,email',
+        'password' => 'required|min:8|max:150|confirmed|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+    ];
+
     public function cleanVars()
     {
         $this->name = null;
@@ -84,10 +102,25 @@ class Adminusers extends Component
             'name.unique' => 'El Nombre de usuario ya existe.',
             'name.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
             'name.min' => 'Nombre debe tener mínimo 3 caracteres',
+            'name.max' => 'Nombre debe tener máximo 150 caracteres',
             'email.required' => 'Campo Email es requerido.',
             'email.unique' => 'El Email ya existe.',
             'email.email' => 'Campo Email no tiene un formato establecido.',
             'password.min' => 'Contraseña debe tener mínimo 8 caracteres',
+            'name.required' => 'Campo Nombre es requerido.',
+            'name.regex' => 'Solamente pueden ser caracteres válidos.',
+            'name.unique' => 'El Nombre de usuario ya existe.',
+            'name.min' => 'Nombre debe tener mínimo 3 caracteres',
+            'name.max' => 'Nombre debe tener máximo 150 caracteres',
+            'email.required' => 'Campo Email es requerido.',
+            'email.unique' => 'El Email ya existe.',
+            'email.email' => 'Campo Email no tiene un formato establecido.',
+            'email.max' => 'Email debe tener máximo 150 caracteres',
+            'password.required' => 'Contraseña es requerido.',
+            'password.min' => 'Contraseña debe tener mínimo 8 caracteres',
+            'password.max' => 'Contraseña debe tener máximo 150 caracteres',
+            'password.regex' => 'Solamente pueden ser caracteres válidos.',
+            'password.confirmed' => 'Las Contraseñas no coinciden',
             'role_id.required' => 'Campo Rol es requerido.',
             'id_empresa.required' => 'Campo Empresa es requerido.',
         ];
@@ -95,6 +128,8 @@ class Adminusers extends Component
             'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'password' => 'min:8|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'role_id' => 'required',
+            'rol' => 'required',
+            'password' => 'required|min:8|max:150|confirmed|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'email' => 'required|min:3|max:150|email|unique:App\Models\User,email',
             'id_empresa' => 'required',
         ], $message);
@@ -150,6 +185,69 @@ class Adminusers extends Component
 
     }
     //
+
+    //Registrar Usuario
+    public function storeUsuarioData()
+    {
+        $datos = [
+            'name' => $this->name,
+            'email' => $this->email,
+            'password' => $this->password,
+            'password_confirmation' => $this->password_confirmation,
+            'rol' => $this->rol,
+        ];
+        $this->validate($this->rulesregister, $this->message);
+        $creadorUsuario = new CreateNewUser();
+        try {
+            //code...
+            // Pasar los datos validados
+            $user = $creadorUsuario->create($datos);
+
+
+            // Autenticar al usuario recién creado
+            //auth()->login($user);
+
+            // Redirigir o emitir un evento de éxito
+            $this->resetInputs();
+            //Para ocultar la modal
+            $this->dispatchBrowserEvent('close-modal_usuario');
+            return redirect()->to('/adminusers');
+        } catch (\Exception $e) {
+            Log::error('Error # 1: (Adminusers). Ha ocurrido un error inesperado.',
+            [
+                'error' => $e->getMessage(),
+                'code' =>  $e->getCode(),
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            session()->flash('messaged', 'Error # 1: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            $dataexception = array(
+                'code'      =>  $e->getCode(),
+                'error'      =>  'Error # 1: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'message'   =>   $e->getMessage()
+            );
+            $emailexception = 'regis.cacerest@gmail.com';
+            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+            return redirect('/dashboard');
+            //session()->flash('error', 'Hubo un error al crear el usuario.');
+        }
+    }
+
+    public function crearusuario()
+    {
+
+        //$this->resetValidation();
+        //$this->cleanVars();
+        $this->dispatchBrowserEvent('show-crear-usuario-modal');
+    }
+
+    public function cancelcrear()
+    {
+        //$this->cleanVars();
+        $this->dispatchBrowserEvent('close-modal-usuario');
+        return redirect()->to('/adminusers');
+    }
+    //Fin Registrar Usuario
 
     //Editar Usuario
     public function editUsuario($id)
@@ -455,17 +553,17 @@ class Adminusers extends Component
         catch(\Illuminate\Database\QueryException $e)
         {
             DB::rollback();
-            Log::error('Error # 1: (Adminusers). Ha ocurrido un error inesperado.',
+            Log::error('Error # 2: (Adminusers). Ha ocurrido un error inesperado.',
             [
                 'error' => $e->getMessage(),
                 'code' =>  $e->getCode(),
                 'user_id' => Auth::user()->id,
                 'user_name' => Auth::user()->name
             ]);
-            session()->flash('messaged', 'Error # 1: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            session()->flash('messaged', 'Error # 2: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
             $dataexception = array(
                 'code'      =>  $e->getCode(),
-                'error'      =>  'Error # 1: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'error'      =>  'Error # 2: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
                 'message'   =>   $e->getMessage()
             );
             $emailexception = 'regis.cacerest@gmail.com';
@@ -670,17 +768,17 @@ class Adminusers extends Component
         catch(\Illuminate\Database\QueryException $e)
         {
             DB::rollback();
-            Log::error('Error # 2: (Adminusers). Ha ocurrido un error inesperado.',
+            Log::error('Error # 3: (Adminusers). Ha ocurrido un error inesperado.',
             [
                 'error' => $e->getMessage(),
                 'code' =>  $e->getCode(),
                 'user_id' => Auth::user()->id,
                 'user_name' => Auth::user()->name
             ]);
-            session()->flash('messaged', 'Error # 2: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+            session()->flash('messaged', 'Error # 3: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
             $dataexception = array(
                 'code'      =>  $e->getCode(),
-                'error'      =>  'Error # 2: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                'error'      =>  'Error # 3: (Adminusers). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
                 'message'   =>   $e->getMessage()
             );
             $emailexception = 'regis.cacerest@gmail.com';

@@ -25,7 +25,7 @@ class Adminsubcontrol extends Component
     ];
 
     protected $rules = [
-        'nombre' => 'required|min:3|max:20|unique:App\Models\Tipo_subcontrol,tipo_subcontrol|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nombre' => 'required|min:3|max:100|unique:App\Models\Tipo_subcontrol,tipo_subcontrol|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
     ];
 
     protected $message = [
@@ -56,7 +56,7 @@ class Adminsubcontrol extends Component
             'nombre.unique' => 'El Nombre de Tipo de Subcontrol ya existe.',
         ];
         $this->validateOnly($fields, [
-            'nombre' => 'required|min:3|max:20|unique:App\Models\Tipo_subcontrol,tipo_subcontrol|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'nombre' => 'required|min:3|max:100|unique:App\Models\Tipo_subcontrol,tipo_subcontrol|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         ], $message);
     }
 

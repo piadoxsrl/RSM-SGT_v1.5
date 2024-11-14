@@ -174,7 +174,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
             //Convenios Colectivos
             Route::get('/grupos', [ConvenioController::class, 'grupos'])->name('grupos');
             Route::get('/convenios', [ConvenioController::class, 'convenios'])->name('convenios');
-            Route::get('/partidas', [ConvenioController::class, 'partidas'])->name('partidas');
         });
 
     });

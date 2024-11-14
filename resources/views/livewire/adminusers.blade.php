@@ -35,7 +35,8 @@
                     <div class="card">
                         <div class="card-header">
                             <strong>Registrar, editar, eliminar y establecer permisos a la información del Usuario del Sistema.</strong>
-                            <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" onclick="location.href='/register'" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br>
+                            {{-- <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" onclick="location.href='/register'" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br> --}}
+                            <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" wire:click="crearusuario()" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br>
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -186,6 +187,83 @@
                 </div>
             </div>
         </div>
+<!-- Modal Registrar -->
+<div wire:ignore.self class="modal fade" id="addUsuarioModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Registrar Usuario</h5>
+                <button type="button" class="close btn-danger" data-dismiss="modal" aria-label="Close" wire:click="cancelcrear()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form wire:submit.prevent="storeUsuarioData">
+                    @csrf
+                    <div class="form-group row">
+                        <label for="nombre" class="col-3">Nombre:</label>
+                        <div class="col-9">
+                            <input type="text" id="name" name="name" autocomplete="off" class="form-control" wire:model.lazy="name">
+
+                           @error('name')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="rut" class="col-3">Email:</label>
+                        <div class="col-9">
+                            <input type="text" id="email" name="email" autocomplete="off" class="form-control" wire:model.lazy="email">
+                            @error('email')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="password" class="col-3">Contraseña:</label>
+                        <div class="col-9">
+                            <input type="password" id="password" name="password" autocomplete="off" class="form-control" wire:model.lazy="password">
+                            @error('password')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="password_confirmation" class="col-3">Re-Contraseña:</label>
+                        <div class="col-9">
+                            <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="off" class="form-control" wire:model.lazy="password_confirmation">
+                            @error('password_confirmation')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="rol" id="rol" class="col-3">Rol:</label>
+                        <div class="col-9">
+                            <select wire:model.lazy="rol" name="role" class="form-select" id="rol" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
+                                <option selected value="">Seleccione Rol</option>
+                                @foreach( $roles as $role )
+                                   <option value= "{{ $role->id }}" >{{$role->nombre}}</option>
+                                @endforeach
+                           </select>
+                            @error('rol')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="" class="col-3"></label>
+                        <div class="col-9">
+                            <button class="btn btn-dark" wire:click="cancel()" data-dismiss="modal" aria-label="Close"><i class="mdi mdi-close"></i>Cancelar</button>
+                            <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Modal Editar -->
 <div wire:ignore.self class="modal fade" id="editUsuarioModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
 

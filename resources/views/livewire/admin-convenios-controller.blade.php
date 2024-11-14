@@ -373,7 +373,7 @@
             @csrf
 
             <div class="form-group row">
-                <label for="nombre_grupo" class="col-3">:</label>
+                <label for="nombre_grupo" class="col-3">Grupo:</label>
                 <div class="col-9">
                     <input type="text" autocomplete="off" id="nombre_grupo" class="form-control" wire:model.lazy="nombre_grupo">
                     @error('nombre_grupo')

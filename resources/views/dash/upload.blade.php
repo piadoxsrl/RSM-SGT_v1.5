@@ -111,7 +111,7 @@
                                   <form class="form-horizontal" method="POST" action="">
                                       <div class="card-body">
                                         <div class="card-header">
-                                            Documentos Subidos
+                                            <strong><h6 class="card-title">Documentos Verificados</h6></strong>
                                         </div>
                                         @foreach ( $check_list as $check)
 
@@ -138,7 +138,7 @@
                                 <form class="form-horizontal" method="POST" action="">
                                     <div class="card-body">
                                       <div class="card-header">
-                                          Documentos sin verificar
+                                        <strong><h6 class="card-title">Documentos sin verificar</h6></strong>
                                       </div>
                                       @foreach ( $nocheckList as $nocheck)
 

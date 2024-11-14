@@ -111,11 +111,15 @@
         <script type="text/javascript">
                //Usuarios
                window.addEventListener('close-modal_usuario', event =>{
+                   $('#addUsuarioModal').modal('hide');
                    $('#editUsuarioModal').modal('hide');
                    $('#deleteUsuarioModal').modal('hide');
                    $('#restaurarUsuarioModal').modal('hide');
                    $('#permisosUsuarioModal').modal('hide');
                });
+               window.addEventListener('show-crear-usuario-modal', event =>{
+                            $('#addUsuarioModal').modal('show');
+                });
                window.addEventListener('show-edit-usuario-modal', event =>{
                    $('#editUsuarioModal').modal('show');
                });
