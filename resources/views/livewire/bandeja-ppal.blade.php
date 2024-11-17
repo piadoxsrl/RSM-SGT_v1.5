@@ -21,9 +21,8 @@
                 <label for="tercerizada" id="tercerizada" class="col-3">Empresa Tercerizada:</label>
                 <div class="col-9">
                     <select name="empresat" id="empresat" wire:model.lazy="empresat" class="form-select"  class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" >
-                        @if($empresast->count() == 0)
+
                             <option value="">Seleccionar Empresa Tercerizada</option>
-                        @endif
 
                         @foreach ($empresast as $empresat)
                             <option value="{{ $empresat->id }}">{{ $empresat->razon }}</option>

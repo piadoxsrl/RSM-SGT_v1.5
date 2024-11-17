@@ -62,108 +62,108 @@
                                       </div>
                                   @endif
                           @else
-                          <div class='form-group row'>
-                              <div class="col-1">
-                              </div>
-                              <div class="col-5 card" style="margin-top: 10px">
-                                <form action="/storeDoc" name="UpForm" method="POST" enctype="multipart/form-data" class="card-body">
-                                    @csrf
+                            <div class='form-group row'>
+                                <div class="col-1">
+                                </div>
+                                <div class="col-5 card" style="margin-top: 10px">
+                                    <form action="/storeDoc" name="UpForm" method="POST" enctype="multipart/form-data" class="card-body">
+                                        @csrf
 
-                                    <div class="mb-3">
-                                        <select name="tip_doc" id="tip_doc" class="form-select">
-                                            <option selected value="">
-                                                Seleccione tipo del documento
-                                            </option>
-                                            @foreach ($tipo_docs as $documento )
-                                            <option value="{{$documento->id}}">
-                                                <p>{{$documento->documento}}</p>
-                                            </option>
-                                            @endforeach
-                                        </select>
-                                        @error('tip_doc')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label" for="file">Documento:</label>
-                                        <input
-                                            type="file"
-                                            name="files[]"
-                                            placeholder="Escoja archivos"
-                                            class="form-control @error('files') is-invalid @enderror" multiple>
-                                        @if ($message = Session::get('error'))
-                                            <div class="alert alert-success alert-block">
-                                            <strong>{{ $message }}</strong>
-                                            </div>
-                                        @endif
-
-                                        @error('files')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                    <div class="mb-3">
-                                        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
-                                    </div>
-                                </form>
-                                <a href="/refresh"><button class="mdi mdi-sync"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Cambiar Período"></button></a>
-                              </div>
-                              <div class="col-6">
-                                  <form class="form-horizontal" method="POST" action="">
-                                      <div class="card-body">
-                                        <div class="card-header">
-                                            <strong><h6 class="card-title">Documentos Verificados</h6></strong>
+                                        <div class="mb-3">
+                                            <select name="tip_doc" id="tip_doc" class="form-select">
+                                                <option selected value="">
+                                                    Seleccione tipo del documento
+                                                </option>
+                                                @foreach ($tipo_docs as $documento )
+                                                <option value="{{$documento->id}}">
+                                                    <p>{{$documento->documento}}</p>
+                                                </option>
+                                                @endforeach
+                                            </select>
+                                            @error('tip_doc')
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
                                         </div>
-                                        @foreach ( $check_list as $check)
+                                        <div class="mb-3">
+                                            <label class="form-label" for="file">Documento:</label>
+                                            <input
+                                                type="file"
+                                                name="files[]"
+                                                placeholder="Escoja archivos"
+                                                class="form-control @error('files') is-invalid @enderror" multiple>
+                                            @if ($message = Session::get('error'))
+                                                <div class="alert alert-danger alert-block">
+                                                    <strong>{{ $message }}</strong>
+                                                </div>
+                                            @endif
 
-                                            @if ($check->tipo_id != null)
-                                                <div class="checkbox checkbox-primary">
-                                                    <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}"  checked>
+                                            @error('files')
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                        <div class="mb-3">
+                                            <button type="submit" class="btn btn-success"><i class="fa fa-check"></i>Aceptar</button>
+                                        </div>
+                                    </form>
+                                    <a href="/refresh"><button class="mdi mdi-sync"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Cambiar Período"></button></a>
+                                </div>
+                                <div class="col-6">
+                                    <form class="form-horizontal" method="POST" action="">
+                                        <div class="card-body">
+                                            <div class="card-header">
+                                                <strong><h6 class="card-title">Documentos Verificados</h6></strong>
+                                            </div>
+                                            @foreach ( $check_list as $check)
+
+                                                @if ($check->tipo_id != null)
+                                                    <div class="checkbox checkbox-primary">
+                                                        <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}"  checked>
+                                                        <label class="form-check-label" for="configCheckDom">
+                                                            {{ $check->tipo_documento }}
+                                                        </label>
+                                                    </div>
+                                                @else
+                                                    <div class="checkbox checkbox-primary">
+                                                        <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}">
+                                                        <label class="form-check-label" for="configCheckDom">
+                                                            {{ $check->tipo_documento }}
+                                                        </label>
+                                                    </div>
+                                                @endif
+                                            @endforeach
+
+                                        </div>
+                                    </form>
+                                    </br>
+                                    <form class="form-horizontal" method="POST" action="">
+                                        <div class="card-body">
+                                        <div class="card-header">
+                                            <strong><h6 class="card-title">Documentos sin verificar</h6></strong>
+                                        </div>
+                                        @foreach ( $nocheckList as $nocheck)
+
+                                            @if ($nocheck->tipo_id != null)
+                                                <div class="form-check">
+                                                    <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $nocheck->tipo_id }}" id="{{ $nocheck->tipo_id }}"  >
                                                     <label class="form-check-label" for="configCheckDom">
-                                                        {{ $check->tipo_documento }}
+                                                        {{ $nocheck->tipo_documento }}
                                                     </label>
                                                 </div>
                                             @else
-                                                <div class="checkbox checkbox-primary">
-                                                    <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $check->tipo_id }}" id="{{ $check->tipo_id }}">
+                                                <div class="form-check">
+                                                    <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $nocheck->tipo_id }}" id="{{ $nocheck->tipo_id }}">
                                                     <label class="form-check-label" for="configCheckDom">
-                                                        {{ $check->tipo_documento }}
+                                                        {{ $nocheck->tipo_documento }}
                                                     </label>
                                                 </div>
                                             @endif
                                         @endforeach
 
-                                      </div>
-                                  </form>
-                                </br>
-                                <form class="form-horizontal" method="POST" action="">
-                                    <div class="card-body">
-                                      <div class="card-header">
-                                        <strong><h6 class="card-title">Documentos sin verificar</h6></strong>
-                                      </div>
-                                      @foreach ( $nocheckList as $nocheck)
+                                        </div>
+                                    </form>
+                                </div>
 
-                                          @if ($nocheck->tipo_id != null)
-                                              <div class="form-check">
-                                                  <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $nocheck->tipo_id }}" id="{{ $nocheck->tipo_id }}"  >
-                                                  <label class="form-check-label" for="configCheckDom">
-                                                      {{ $nocheck->tipo_documento }}
-                                                  </label>
-                                              </div>
-                                          @else
-                                              <div class="form-check">
-                                                  <input disabled class="form-check-input" name="documentovie" type="checkbox" value="{{ $nocheck->tipo_id }}" id="{{ $nocheck->tipo_id }}">
-                                                  <label class="form-check-label" for="configCheckDom">
-                                                      {{ $nocheck->tipo_documento }}
-                                                  </label>
-                                              </div>
-                                          @endif
-                                      @endforeach
-
-                                    </div>
-                                </form>
-                              </div>
-
-                          </div>
+                            </div>
                           @endif
 
 

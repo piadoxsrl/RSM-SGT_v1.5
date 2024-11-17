@@ -415,36 +415,40 @@
                                     </thead>
                                     <tbody>
                                         @foreach($documentos as $documento)
-                                            @if ($documento->id_ter === $tercerizada->id_ter)
-                                                <tr>
+                                            @foreach ($documentosper as $documentoper)
+                                                @if ($documentoper->id_tipo_doc === $documento->id)
+                                                    @if ($documento->id_ter === $tercerizada->id_ter)
+                                                        <tr>
 
-                                                    <td>{{$documento->tipo_documento}}</td>
-                                                    <td align="center">
-                                                        @if ($documento->valor != "OK")
-                                                            {{$documento->valor}}
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                    <td align="center">
-                                                        @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
-                                                                @if ($documento->valor != "OK" OR $documento->valor == "")
-                                                                    @if ($documento->ARCHIVO == "")
-
-                                                                    @else
-                                                                        <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                                    @endif
+                                                            <td>{{$documento->tipo_documento}}</td>
+                                                            <td align="center">
+                                                                @if ($documento->valor != "OK")
+                                                                    {{$documento->valor}}
                                                                 @else
-                                                                    <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                                    <i class="far fa-check-circle text-success"></i>
                                                                 @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                @foreach ($permisos as $permiso)
+                                                                    @if ($permiso->permiso == 'DOC')
+                                                                        @if ($documento->valor != "OK" OR $documento->valor == "")
+                                                                            @if ($documento->ARCHIVO == "")
 
-                                                            @endif
-                                                        @endforeach
+                                                                            @else
+                                                                                <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                                            @endif
+                                                                        @else
+                                                                            <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                                        @endif
 
-                                                    </td>
-                                                </tr>
-                                            @endif
+                                                                    @endif
+                                                                @endforeach
+
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                @endif
+                                            @endforeach
                                         @endforeach
                                     </tbody>
                                 </table>

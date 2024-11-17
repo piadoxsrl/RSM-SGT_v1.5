@@ -580,20 +580,25 @@
                                                     </thead>
                                                     <tbody style="page-break-inside: auto;">
                                                         @foreach($documentos as $documento)
-                                                            @if ($documento->id_ter === $tercerizada->id_ter)
-                                                                <tr>
-                                                                    <td style="font-size:11px; text-align:center;">{{$documento->tipo_documento}}</td>
-                                                                    <td style="font-size:11px;">
-                                                                        @if ($documento->valor != "OK")
-                                                                            {{$documento->valor}}
-                                                                        @else
-                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                            style="height: 10px; width:10px;">
-                                                                        @endif
-                                                                    </td>
-                                                                </tr>
-                                                            @endif
+                                                            @foreach ($documentosper as $documentoper)
+                                                                @if ($documentoper->id_tipo_doc === $documento->id)
+                                                                    @if ($documento->id_ter === $tercerizada->id_ter)
+                                                                        <tr>
+                                                                            <td style="font-size:11px; text-align:center;">{{$documento->tipo_documento}}</td>
+                                                                            <td style="font-size:11px;">
+                                                                                @if ($documento->valor != "OK")
+                                                                                    {{$documento->valor}}
+                                                                                @else
+                                                                                    <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            </td>
+                                                                        </tr>
+                                                                    @endif
+                                                                @endif
+                                                            @endforeach
                                                         @endforeach
+
                                                     </tbody>
                                                 </table>
                                             </div>

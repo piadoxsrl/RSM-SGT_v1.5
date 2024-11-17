@@ -305,15 +305,25 @@ class InfoController extends Controller
             ORDER BY razon";
             $estadoempresas = DB::select($sqlestadoempresas);
             //DOCUMENTOS
-            $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
+            /* $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
                 GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado FROM empresa_tipo_documentos etd
                 LEFT JOIN tipo_documentos td ON etd.id_tipo_doc=td.id
                 LEFT JOIN documentos d ON etd.id=d.id_cli
                 LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
                 LEFT JOIN archivos a ON dar.id_archivo=a.id
                 WHERE etd.mes='$mes' AND etd.anio='$anio' AND etd.id='$id'
+                GROUP BY td.id, d.id_ter"; */
+            $sqldocumentos = "SELECT
+                td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
+                FROM tipo_documentos td
+                LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id'
+                LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
+                LEFT JOIN archivos a ON dar.id_archivo=a.id
+                WHERE d.mes='$mes' AND d.anio='$anio'
                 GROUP BY td.id, d.id_ter";
             $documentos = DB::select($sqldocumentos);
+            $sqldocumentosper = "SELECT id_tipo_doc FROM empresa_tipo_documentos etd WHERE etd.id='$id' AND etd.mes='$mes' AND etd.anio='$anio'";
+            $documentosper = DB::select($sqldocumentosper);
             //EMPLEADOS ACTIVOS
 
             $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
@@ -379,7 +389,7 @@ class InfoController extends Controller
             $sqlcategorias = "select * from categoria_clientes cc left join relacion_cliente_categorias rcc on
             rcc.id_estado=cc.valor where rcc.id_cliente='$id' and rcc.mes='$mes' and rcc.anio='$anio'";
             $categorias = DB::select($sqlcategorias);
-            return view('/dash.infoview', ['categorias'=>$categorias, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados]);
+            return view('/dash.infoview', ['categorias'=>$categorias, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados, 'documentosper'=>$documentosper]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: infoview()');
@@ -547,15 +557,25 @@ class InfoController extends Controller
             ORDER BY razon";
             $estadoempresas = DB::select($sqlestadoempresas);
             //DOCUMENTOS
-            $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
+            $sqldocumentos = "SELECT
+                td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
+                FROM tipo_documentos td
+                LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id'
+                LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
+                LEFT JOIN archivos a ON dar.id_archivo=a.id
+                WHERE d.mes='$mes' AND d.anio='$anio'
+                GROUP BY td.id, d.id_ter";
+            /* $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
             GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado FROM empresa_tipo_documentos etd
             LEFT JOIN tipo_documentos td ON etd.id_tipo_doc=td.id
             LEFT JOIN documentos d ON etd.id=d.id_cli
             LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
             LEFT JOIN archivos a ON dar.id_archivo=a.id
             WHERE etd.mes='$mes' AND etd.anio='$anio' AND etd.id='$id'
-            GROUP BY td.id, d.id_ter";
+            GROUP BY td.id, d.id_ter"; */
             $documentos = DB::select($sqldocumentos);
+            $sqldocumentosper = "SELECT id_tipo_doc FROM empresa_tipo_documentos etd WHERE etd.id='$id' AND etd.mes='$mes' AND etd.anio='$anio'";
+            $documentosper = DB::select($sqldocumentosper);
             //EMPLEADOS ACTIVOS
             $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
             ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
@@ -623,8 +643,8 @@ class InfoController extends Controller
             $faker = Factory::create();
             $informe = new Empresa_informe;
             $images = Storage::files('public/images');
-            view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias]);
-            $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'listacontrolees'=>$listacontrolees, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias]);
+            view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias, 'documentosper'=>$documentosper]);
+            $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'listacontrolees'=>$listacontrolees, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias, 'documentosper'=>$documentosper]);
 
             $pdf->setPaper('letter', 'portrait');
             $pdf->set_option('defaultFont', 'Courier');

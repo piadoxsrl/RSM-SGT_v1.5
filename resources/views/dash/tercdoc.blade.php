@@ -63,6 +63,7 @@
                                         <table id="zero_configsp" class="table table-striped table-bordered">
                                             <thead>
                                                 <tr>
+                                                    <th class="text-uppercase">ID </th>
 
                                                     <th class="text-uppercase">Tipo </th>
 
@@ -78,6 +79,7 @@
                                                             <input type="hidden" id="id_documento[]" name="id_documento[]" value="{{ $documento->id_documento }}">
                                                             <input type="hidden" id="id_tipo_doc[]" name="id_tipo_doc[]" value="{{ $documento->id_tipo_doc }}">
                                                             <input type="hidden" id="idtipo[]" name="idtipo[]" value="{{ $documento->idtipo }}">
+                                                            <td>{{ $documento->idtipo}}</td>
                                                             <td>{{$documento->tipo_documento}}</td>
                                                             @if ($documento->idtipo == 226)
                                                                 @if ($fecha_bps == null)
