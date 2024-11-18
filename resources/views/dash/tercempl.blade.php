@@ -128,31 +128,37 @@
                                 </thead>
                                 <tbody>
                                     @foreach($documentosmes as $documentomes)
-                                         <tr>
-                                                <td>{{$documentomes->tipo_documento}}</td>
-                                                <td align="center">
-                                                    @if ($documentomes->valor != "OK")
-                                                        {{$documentomes->valor}}
-                                                    @else
-                                                        <i class="far fa-check-circle text-success"></i>
-                                                    @endif
-                                                </td>
-                                                <td align="center">
-                                                    @foreach ($permisos as $permiso)
-                                                        @if ($permiso->permiso == 'DOC')
-                                                            @if ($documentomes->valor != "OK" OR $documentomes->valor == "")
-                                                                @if ($documentomes->ARCHIVO == "")
+                                        @foreach ($documentosper as $documentoper)
+                                            @if ($documentoper->id_tipo_doc === $documentomes->id)
+                                                <tr>
+                                                    <td>{{$documentomes->tipo_documento}}</td>
+                                                    <td align="center">
+                                                        @if ($documentomes->valor != "OK")
+                                                            {{$documentomes->valor}}
+                                                        @else
+                                                            <i class="far fa-check-circle text-success"></i>
+                                                        @endif
+                                                    </td>
+                                                    <td align="center">
+                                                        @foreach ($permisos as $permiso)
+                                                            @if ($permiso->permiso == 'DOC')
+                                                                @if ($documentomes->valor != "OK" OR $documentomes->valor == "")
+                                                                    @if ($documentomes->ARCHIVO == "")
 
+                                                                    @else
+                                                                        <a href="/infodocumento/{{$documentomes->id_ter}}/{{$documentomes->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                                    @endif
                                                                 @else
                                                                     <a href="/infodocumento/{{$documentomes->id_ter}}/{{$documentomes->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
                                                                 @endif
-                                                            @else
-                                                                <a href="/infodocumento/{{$documentomes->id_ter}}/{{$documentomes->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
                                                             @endif
-                                                        @endif
-                                                    @endforeach
-                                                </td>
-                                            </tr>
+                                                        @endforeach
+                                                    </td>
+                                                </tr>
+                                            @endif
+
+                                        @endforeach
+
                                     @endforeach
                                 </tbody>
                             </table>

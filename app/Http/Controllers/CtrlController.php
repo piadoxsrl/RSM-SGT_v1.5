@@ -260,19 +260,29 @@ class CtrlController extends Controller
                         AND (ee.subseccion='' OR ee.subseccion=NULL)
                         ORDER BY nombre, e.ci";
                     $empleadosegre = DB::select($sqlempledosegre);
-                    $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
+                    $sqldocumentos = "SELECT
+                        td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
+                        FROM tipo_documentos td
+                        LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id_cli' AND d.id_ter='$id_ter'
+                        LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
+                        LEFT JOIN archivos a ON dar.id_archivo=a.id
+                        WHERE d.mes='$mes' AND d.anio='$anio'
+                        GROUP BY td.id, d.id_ter";
+                    /* $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
                         GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado FROM empresa_tipo_documentos etd
                         LEFT JOIN tipo_documentos td ON etd.id_tipo_doc=td.id
                         LEFT JOIN documentos d ON etd.id=d.id_cli
                         LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
                         LEFT JOIN archivos a ON dar.id_archivo=a.id
                         WHERE etd.mes='$mes' AND etd.anio='$anio' AND d.id_cli='$id_cli' AND d.id_ter='$id_ter'
-                        GROUP BY td.id, d.id_ter";
+                        GROUP BY td.id, d.id_ter"; */
                     $documentosmes = DB::select($sqldocumentos);
                     //COMPROBR PERMISOS
                     $id_user = Auth::user()->id;
                     $sqlpermisos = "SELECT permiso FROM permisos WHERE id_usuario='$id_user'";
                     $permisos = DB::select($sqlpermisos);
+                    $sqldocumentosper = "SELECT id_tipo_doc FROM empresa_tipo_documentos etd WHERE etd.id='$id_cli' AND etd.mes='$mes' AND etd.anio='$anio'";
+                    $documentosper = DB::select($sqldocumentosper);
                     $estados = DB::table('relacion_cliente_categorias')
                                     ->leftJoin('categoria_clientes', 'categoria_clientes.valor', '=', 'relacion_cliente_categorias.id_estado')
                                     ->select('relacion_cliente_categorias.*', 'categoria_clientes.estado', 'categoria_clientes.valor')
@@ -282,7 +292,7 @@ class CtrlController extends Controller
                                     ->get();
                     DB::commit();
                     /* Transaction successful. */
-                    return view('/dash.tercempl', ['permisos'=>$permisos, 'documentosmes'=>$documentosmes, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre, 'estados'=>$estados]);
+                    return view('/dash.tercempl', ['permisos'=>$permisos, 'documentosmes'=>$documentosmes, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre, 'estados'=>$estados, 'documentosper'=>$documentosper]);
                 }
                 catch(\Illuminate\Database\QueryException $e)
                 {
