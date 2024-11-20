@@ -446,6 +446,19 @@
 $(document).ready(function(){
 $('[data-toggle="tooltip"]').tooltip();
 });
+document.addEventListener('livewire:load', () => {
+    initializeTooltips();
+});
+
+document.addEventListener('livewire:update', () => {
+    initializeTooltips();
+});
+
+function initializeTooltips() {
+    // Limpia y reinicia los tooltips en la vista
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+}
 </script>
 </div>
 
