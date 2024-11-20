@@ -19,7 +19,7 @@ use Illuminate\Mail\SentMessage;
 
 class Adminempresast extends Component
 {
-    public $nombre, $rut, $razon, $seccion, $empresat_restaurar_id, $nro_licit, $nro_pedido, $empresa_delete_id, $id_empresa, $usuario, $id_cli, $clave, $tipo, $nro_poliza, $estado, $edit_empresat_id, $edit_empresat_name, $empresat_delete_id, $empresat_restaura_id, $empresat_config_id;
+    public $nombre, $cancel, $rut, $razon, $seccion, $empresat_restaurar_id, $nro_licit, $nro_pedido, $empresa_delete_id, $id_empresa, $usuario, $id_cli, $clave, $tipo, $nro_poliza, $estado, $edit_empresat_id, $edit_empresat_name, $empresat_delete_id, $empresat_restaura_id, $empresat_config_id;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
@@ -277,6 +277,11 @@ class Adminempresast extends Component
         $this->id_empresa = '';
     }
 
+    //Mount
+    public function mount()
+    {
+        $this->cancel = 0;
+    }
     //Render inicio
     public function render()
     {
@@ -452,205 +457,209 @@ class Adminempresast extends Component
 
     public function editEmpresatData()
     {
-        try{
-            DB::beginTransaction();
-            $empresa = Empresat::where('id', $this->edit_empresat_id)->first();
-            if($this->estado){
-                $estado = '1';
-                $estadoa = 'ACTIVO';
-            }
-            else{
-                $estado = '0';
-                $estadoa = 'INACTIVO';
-            }
-            $empresacli = Empresa::withTrashed()->where('id', $empresa->id_cli)->first();
-            $empresaclia = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'UPDATE';
-            $modulo = 'EMPRESAS';
-            $nombre = 'ACTUALIZADO, Empresa: '. $empresa->nombre .' -> '. $this->nombre .' - ';
-            $rut = ' Rut: '. $empresa->rut .' -> '. $this->rut .' - ';
-            $razon = ' Razón: '. $empresa->razon .' -> '. $this->razon .' - ';
-            $cliente = ' Cliente: '. $empresacli->razon .' -> '. $empresaclia->razon .' - ';
-            $poliza = ' Nro. Póliza: '. $empresa->nro_poliza .' -> '. $this->nro_poliza .' - ';
-            $licit = ' Nro. Licitación: '. $empresa->nro_licit .' -> '. $this->nro_licit .' - ';
-            $pedido = ' Nro. Pedido: '. $empresa->nro_pedido .' -> '. $this->nro_pedido .' - ';
-            $descrip = $nombre.''.$rut.''.$razon.''.$cliente.''.$poliza.''.$licit.''.$pedido.' Estado: '.$estadoa;
-            if ($empresa->razon === $this->razon) {
-                # code...
-                if ($empresa->rut === $this->rut) {
-                    # code...
-                    if($empresa->nro_pedido === $this->nro_pedido)
-                    {
-                        if($empresa->nro_licit === $this->nro_licit)
-                        {
-                            $this->validate($this->rulesusuario, $this->message);
-                        }
-                        else
-                        {
-                            $this->validate($this->ruleslicit, $this->message);
-                        }
-                    }
-                    else
-                    {
-                        if($empresa->nro_licit === $this->nro_licit)
-                        {
-                            $this->validate($this->rulespedido, $this->message);
-                        }
-                        else
-                        {
-                            $this->validate($this->rulespedlic, $this->message);
-                        }
-                    }
+        if($this->cancel == 0)
+        {
+            try{
+                DB::beginTransaction();
+                $empresa = Empresat::where('id', $this->edit_empresat_id)->first();
+                if($this->estado){
+                    $estado = '1';
+                    $estadoa = 'ACTIVO';
                 }
-                else {
-                    # code...
-                    if($empresa->nro_pedido === $this->nro_pedido)
-                    {
-                        if($empresa->nro_licit === $this->nro_licit)
-                        {
-                            $this->validate($this->rulesrut, $this->message);
-                        }
-                        else
-                        {
-                            $this->validate($this->rulesrutlic, $this->message);
-                        }
-                    }
-                    else
-                    {
-                        if($empresa->nro_licit === $this->nro_licit)
-                        {
-                            $this->validate($this->rulesrutpedido, $this->message);
-                        }
-                        else
-                        {
-                            $this->validate($this->rulesrutpedlic, $this->message);
-                        }
-                    }
+                else{
+                    $estado = '0';
+                    $estadoa = 'INACTIVO';
                 }
-            }
-            else {
-                # code...
-                if ($empresa->rut === $this->rut) {
+                $empresacli = Empresa::withTrashed()->where('id', $empresa->id_cli)->first();
+                $empresaclia = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
+                $date = Carbon::now();
+                $id_user = Auth::user()->id;
+                $fecha = $date->format('Y-m-d');
+                $hora = $date->format('h:i:s');
+                $oper = 'UPDATE';
+                $modulo = 'EMPRESAS';
+                $nombre = 'ACTUALIZADO, Empresa: '. $empresa->nombre .' -> '. $this->nombre .' - ';
+                $rut = ' Rut: '. $empresa->rut .' -> '. $this->rut .' - ';
+                $razon = ' Razón: '. $empresa->razon .' -> '. $this->razon .' - ';
+                $cliente = ' Cliente: '. $empresacli->razon .' -> '. $empresaclia->razon .' - ';
+                $poliza = ' Nro. Póliza: '. $empresa->nro_poliza .' -> '. $this->nro_poliza .' - ';
+                $licit = ' Nro. Licitación: '. $empresa->nro_licit .' -> '. $this->nro_licit .' - ';
+                $pedido = ' Nro. Pedido: '. $empresa->nro_pedido .' -> '. $this->nro_pedido .' - ';
+                $descrip = $nombre.''.$rut.''.$razon.''.$cliente.''.$poliza.''.$licit.''.$pedido.' Estado: '.$estadoa;
+                if ($empresa->razon === $this->razon) {
                     # code...
-                    if ($empresa->nro_pedido === $this->nro_pedido){
-                        # code ...
-                        if($empresa->nro_licit === $this->nro_licit){
-                            # code ...
-                            $this->validate($this->rulesnombre, $this->message);
-                        }
-                        else{
-                            $this->validate($this->rulesnombrelic, $this->message);
-                        }
-                    }
-                    else{
-                        if ($empresa->nro_licit === $this->nro_licit) {
-                            # code...
-                            $this->validate($this->rulesnombreped, $this->message);
-                        }
-                        else{
-                            $this->validate($this->rulesnombrepedidolic, $this->message);
-                        }
-
-                    }
-                }
-                else {
-                    # code...
-                    if ($empresa->nro_pedido === $this->nro_pedido) {
+                    if ($empresa->rut === $this->rut) {
                         # code...
-                        if ($empresa->nro_licit === $this->nro_licit) {
-                            # code...
-                            $this->validate($this->rulesnombrerut, $this->message);
+                        if($empresa->nro_pedido === $this->nro_pedido)
+                        {
+                            if($empresa->nro_licit === $this->nro_licit)
+                            {
+                                $this->validate($this->rulesusuario, $this->message);
+                            }
+                            else
+                            {
+                                $this->validate($this->ruleslicit, $this->message);
+                            }
                         }
-                        else {
-                            # code...
-                            $this->validate($this->rulesnombrerutlic, $this->message);
+                        else
+                        {
+                            if($empresa->nro_licit === $this->nro_licit)
+                            {
+                                $this->validate($this->rulespedido, $this->message);
+                            }
+                            else
+                            {
+                                $this->validate($this->rulespedlic, $this->message);
+                            }
                         }
                     }
                     else {
                         # code...
-                        if ($empresa->nro_licit === $this->nro_licit) {
-                            # code...
-                            $this->validate($this->rulesnombrerutped, $this->message);
+                        if($empresa->nro_pedido === $this->nro_pedido)
+                        {
+                            if($empresa->nro_licit === $this->nro_licit)
+                            {
+                                $this->validate($this->rulesrut, $this->message);
+                            }
+                            else
+                            {
+                                $this->validate($this->rulesrutlic, $this->message);
+                            }
                         }
-                        else {
-                            # code...
-                            $this->validate($this->rules, $this->message);
+                        else
+                        {
+                            if($empresa->nro_licit === $this->nro_licit)
+                            {
+                                $this->validate($this->rulesrutpedido, $this->message);
+                            }
+                            else
+                            {
+                                $this->validate($this->rulesrutpedlic, $this->message);
+                            }
                         }
                     }
                 }
+                else {
+                    # code...
+                    if ($empresa->rut === $this->rut) {
+                        # code...
+                        if ($empresa->nro_pedido === $this->nro_pedido){
+                            # code ...
+                            if($empresa->nro_licit === $this->nro_licit){
+                                # code ...
+                                $this->validate($this->rulesnombre, $this->message);
+                            }
+                            else{
+                                $this->validate($this->rulesnombrelic, $this->message);
+                            }
+                        }
+                        else{
+                            if ($empresa->nro_licit === $this->nro_licit) {
+                                # code...
+                                $this->validate($this->rulesnombreped, $this->message);
+                            }
+                            else{
+                                $this->validate($this->rulesnombrepedidolic, $this->message);
+                            }
+
+                        }
+                    }
+                    else {
+                        # code...
+                        if ($empresa->nro_pedido === $this->nro_pedido) {
+                            # code...
+                            if ($empresa->nro_licit === $this->nro_licit) {
+                                # code...
+                                $this->validate($this->rulesnombrerut, $this->message);
+                            }
+                            else {
+                                # code...
+                                $this->validate($this->rulesnombrerutlic, $this->message);
+                            }
+                        }
+                        else {
+                            # code...
+                            if ($empresa->nro_licit === $this->nro_licit) {
+                                # code...
+                                $this->validate($this->rulesnombrerutped, $this->message);
+                            }
+                            else {
+                                # code...
+                                $this->validate($this->rules, $this->message);
+                            }
+                        }
+                    }
+                }
+                $empresa->id_cli = $this->id_empresa;
+                $empresa->nombre = $this->nombre;
+                $empresa->razon = $this->razon;
+                $empresa->rut = $this->rut;
+                $empresa->tipo = $this->tipo;
+                $empresa->nro_poliza = $this->nro_poliza;
+                $empresa->nro_pedido = $this->nro_pedido;
+                $empresa->nro_licit = $this->nro_licit;
+                $empresa->estado = $estado;
+
+                //Registrar datos de Empresa
+                $empresa->save();
+
+                //PARA Empresa
+                $empresac = Empresa::where('id', $this->edit_empresat_id)->first();
+                $empresac->nombre = $this->nombre;
+                $empresac->rut = $this->rut;
+                $empresac->razon = $this->razon;
+                $empresac->tipo = $this->tipo;
+                $empresac->nro_poliza = $this->nro_poliza;
+                $empresac->nro_pedido = $this->nro_pedido;
+                $empresac->nro_licit = $this->nro_licit;
+                $empresac->estado = $estado;
+                $empresac->save();
+                Security::create( [
+                    'id_user' =>  $id_user,
+                    'fecha' => $fecha,
+                    'hora' => $hora,
+                    'operacion' => $oper,
+                    'modulo' => $modulo,
+                    'descrip' =>  $descrip,
+                ]);
+                Log::info(''. $descrip .'',
+                [
+                    'módulo' => 'EMPRESAS',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                Empleado_empresa::where('id_ter', $this->edit_empresat_id)
+                    ->update(['id_cli' => $this->id_empresa]);
+                Empleado_standby::where('id_ter', $this->edit_empresat_id)
+                    ->update(['id_cli' => $this->id_empresa]);
+                session()->flash('message', 'Se ha actualizado correctamente Empresa Tercerizada !!!');
+
+                DB::commit();
+
             }
-            $empresa->id_cli = $this->id_empresa;
-            $empresa->nombre = $this->nombre;
-            $empresa->razon = $this->razon;
-            $empresa->rut = $this->rut;
-            $empresa->tipo = $this->tipo;
-            $empresa->nro_poliza = $this->nro_poliza;
-            $empresa->nro_pedido = $this->nro_pedido;
-            $empresa->nro_licit = $this->nro_licit;
-            $empresa->estado = $estado;
-
-            //Registrar datos de Empresa
-            $empresa->save();
-
-            //PARA Empresa
-            $empresac = Empresa::where('id', $this->edit_empresat_id)->first();
-            $empresac->nombre = $this->nombre;
-            $empresac->rut = $this->rut;
-            $empresac->razon = $this->razon;
-            $empresac->tipo = $this->tipo;
-            $empresac->nro_poliza = $this->nro_poliza;
-            $empresac->nro_pedido = $this->nro_pedido;
-            $empresac->nro_licit = $this->nro_licit;
-            $empresac->estado = $estado;
-            $empresac->save();
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-            Log::info(''. $descrip .'',
-            [
-                'módulo' => 'EMPRESAS',
-                'user_id' => Auth::user()->id,
-                'user_name' => Auth::user()->name
-            ]);
-            Empleado_empresa::where('id_ter', $this->edit_empresat_id)
-                ->update(['id_cli' => $this->id_empresa]);
-            Empleado_standby::where('id_ter', $this->edit_empresat_id)
-                ->update(['id_cli' => $this->id_empresa]);
-            session()->flash('message', 'Se ha actualizado correctamente Empresa Tercerizada !!!');
-
-            DB::commit();
-
+            catch(\Illuminate\Database\QueryException $e)
+            {
+                DB::rollback();
+                Log::error('Error # 2: (Adminempresast). Ha ocurrido un error inesperado.',
+                [
+                    'error' => $e->getMessage(),
+                    'code' =>  $e->getCode(),
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 2: (Adminempresast). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
+                $dataexception = array(
+                    'code'      =>  $e->getCode(),
+                    'error'      =>  'Error # 2: (Adminempresast). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
+                    'message'   =>   $e->getMessage()
+                );
+                $emailexception = 'regis.cacerest@gmail.com';
+                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
+                return redirect('/dashboard');
+                /* Transaction failed. */
+            }
         }
-        catch(\Illuminate\Database\QueryException $e)
-        {
-            DB::rollback();
-            Log::error('Error # 2: (Adminempresast). Ha ocurrido un error inesperado.',
-            [
-                'error' => $e->getMessage(),
-                'code' =>  $e->getCode(),
-                'user_id' => Auth::user()->id,
-                'user_name' => Auth::user()->name
-            ]);
-            session()->flash('messaged', 'Error # 2: (Adminempresast). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-            $dataexception = array(
-                'code'      =>  $e->getCode(),
-                'error'      =>  'Error # 2: (Adminempresast). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                'message'   =>   $e->getMessage()
-            );
-            $emailexception = 'regis.cacerest@gmail.com';
-            Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-            return redirect('/dashboard');
-            /* Transaction failed. */
-        }
+
 
         //Limpiar
         $this->resetInputs();
@@ -6741,6 +6750,7 @@ class Adminempresast extends Component
 
     public function cancel()
     {
+        $this->cancel = 1;
         $this->empresat_delete_id = '';
         $this->cleanVars();
         $this->dispatchBrowserEvent('close-modal_empresat');
