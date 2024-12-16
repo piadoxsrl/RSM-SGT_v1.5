@@ -461,21 +461,22 @@
                                                 {{ $cantidad }}
 
                                             </td>
-                                                @foreach ($categorias as $categoria)
-                                                    @if ($estadoempresa->hace_2 == $categoria->valor)
-                                                    <td style="background-color: {{ $categoria->color }};"></td>
-                                                    @endif
-                                                @endforeach
-                                                @foreach ($categorias as $categoria)
-                                                    @if ($estadoempresa->hace_1 == $categoria->valor)
-                                                    <td style="background-color: {{ $categoria->color }};"></td>
-                                                    @endif
-                                                @endforeach
-                                                @foreach ($categorias as $categoria)
-                                                    @if ($estadoempresa->estado == $categoria->valor)
-                                                    <td style="background-color: {{ $categoria->color }};"></td>
-                                                    @endif
-                                                @endforeach
+
+                                            @foreach ($categoriashace_2 as $categoriahace_2)
+                                                @if ($estadoempresa->hace_2 == $categoriahace_2->valor)
+                                                    <td style="background-color: {{ $categoriahace_2->color }};"></td>
+                                                @endif
+                                            @endforeach
+                                            @foreach ($categoriashace_1 as $categoriahace_1)
+                                                @if ($estadoempresa->hace_1 == $categoriahace_1->valor)
+                                                <td style="background-color: {{ $categoriahace_1->color }};"></td>
+                                                @endif
+                                            @endforeach
+                                            @foreach ($categorias as $categoria)
+                                                @if ($estadoempresa->estado == $categoria->valor)
+                                                <td style="background-color: {{ $categoria->color }};"></td>
+                                                @endif
+                                            @endforeach
 
 
                                         </tr>

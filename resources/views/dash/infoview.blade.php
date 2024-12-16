@@ -272,7 +272,7 @@
                                         <tr>
 
                                             <td>
-                                                <a href="#{{$estadoempresa->razon}}" style='color: black'>{{$estadoempresa->razon}}</a>
+                                                <a href="#{{$estadoempresa->razon}}" style='color: black'> {{$estadoempresa->razon}}</a>
                                             </td>
                                             <td>
                                                 {{$estadoempresa->rut}}
@@ -289,26 +289,27 @@
                                                 @endforeach
                                                 {{ $cantidad }}
                                             </td>
-                                                @foreach ($categorias as $categoria)
-                                                    @if ($estadoempresa->hace_2 == $categoria->valor)
-                                                    <td style="background-color: {{ $categoria->color }};"></td>
+                                                @foreach ($categoriashace_2 as $categoriahace_2)
+                                                    @if ($estadoempresa->hace_2 == $categoriahace_2->valor)
+                                                        <td style="background-color: {{ $categoriahace_2->color }};">{{ $categoriahace_2->estado }}</td>
                                                     @endif
                                                 @endforeach
-                                                @foreach ($categorias as $categoria)
-                                                    @if ($estadoempresa->hace_1 == $categoria->valor)
-                                                    <td style="background-color: {{ $categoria->color }};"></td>
+                                                @foreach ($categoriashace_1 as $categoriahace_1)
+                                                    @if ($estadoempresa->hace_1 == $categoriahace_1->valor)
+                                                    <td style="background-color: {{ $categoriahace_1->color }};">{{ $categoriahace_1->estado }}</td>
                                                     @endif
                                                 @endforeach
                                                 @foreach ($categorias as $categoria)
                                                     @if ($estadoempresa->estado == $categoria->valor)
-                                                    <td style="background-color: {{ $categoria->color }};"></td>
+                                                    <td style="background-color: {{ $categoria->color }};">{{ $categoria->estado }}</td>
                                                     @endif
                                                 @endforeach
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
-                            (*) En el caso de que las empresas no envíen listado de personal afectado al servicio, se indican en esta columna la cantidad de empleados según recibos de haberes enviados.
+                            (*) En el caso de que las empresas no envíen listado de personal afectado al servicio, se indican en esta columna la cantidad de empleados según recibos de haberes enviados.</br>
+                            <font style="color:red;">(*) En el caso que una empresa tenga un mes de cumplimiento sin color y sin el estado, debe configurarse correctamente el mes o actulizar su estado. Esto ocurre porque el estado no existe en la configuración.</font>
                         </div>
                     </div>
                 </div>
