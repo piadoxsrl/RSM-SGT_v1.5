@@ -746,13 +746,16 @@ class CtrlController extends Controller
             $ids->id_ter=$id_ter;
             $ids->subseccion='';
             $ids->save();
-            for ($j=0; $j < count($id_tiposc); $j++){
-                Empleado_control_subcontrol::where('id_tipo_control', $id_tipos[$i])
-                    ->where('id_empl', $id_empl)
-                    ->where('id_tipo_subcontrol', $id_tiposc[$j])
-                    ->where('mes', $mes)
-                    ->where('anio', $anio)
-                    ->update(['nota' => $nota[$j]]);
+            if (!is_null($id_tiposc)) {
+                # code...
+                for ($j=0; $j < count($id_tiposc); $j++){
+                    Empleado_control_subcontrol::where('id_tipo_control', $id_tipos[$i])
+                        ->where('id_empl', $id_empl)
+                        ->where('id_tipo_subcontrol', $id_tiposc[$j])
+                        ->where('mes', $mes)
+                        ->where('anio', $anio)
+                        ->update(['nota' => $nota[$j]]);
+                }
             }
         }
         $date = Carbon::now();
