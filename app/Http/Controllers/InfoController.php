@@ -305,14 +305,6 @@ class InfoController extends Controller
             ORDER BY razon";
             $estadoempresas = DB::select($sqlestadoempresas);
             //DOCUMENTOS
-            /* $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
-                GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado FROM empresa_tipo_documentos etd
-                LEFT JOIN tipo_documentos td ON etd.id_tipo_doc=td.id
-                LEFT JOIN documentos d ON etd.id=d.id_cli
-                LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
-                LEFT JOIN archivos a ON dar.id_archivo=a.id
-                WHERE etd.mes='$mes' AND etd.anio='$anio' AND etd.id='$id'
-                GROUP BY td.id, d.id_ter"; */
             $sqldocumentos = "SELECT
                 td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
                 FROM tipo_documentos td
@@ -325,7 +317,6 @@ class InfoController extends Controller
             $sqldocumentosper = "SELECT id_tipo_doc FROM empresa_tipo_documentos etd WHERE etd.id='$id' AND etd.mes='$mes' AND etd.anio='$anio'";
             $documentosper = DB::select($sqldocumentosper);
             //EMPLEADOS ACTIVOS
-
             $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
             ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
             $sqlempleadosactivos2 = "";
@@ -399,7 +390,37 @@ class InfoController extends Controller
             rcc.id_estado=cc.valor where rcc.id_cliente='$id' and rcc.mes='$num_mes_2' and rcc.anio='$num_anio_2'";
             $categoriashace_2 = DB::select($sqlcategoriashace_2);
 
-            return view('/dash.infoview', ['categorias'=>$categorias, 'categoriashace_1'=>$categoriashace_1, 'categoriashace_2'=>$categoriashace_2, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados, 'documentosper'=>$documentosper]);
+            $sqltercatempresas = "SELECT *, e.razon, cc.estado as descripestado
+                                    FROM tercerizas t left outer join empresats e on t.id_ter=e.id
+                                    left join categoria_clientes cc on t.estado=cc.valor
+                                    WHERE t.estado NOT IN (
+                                        SELECT rcc.id_estado
+                                        FROM relacion_cliente_categorias rcc where rcc.id_cliente='$id' and rcc.mes='$mes' and rcc.anio='$anio')
+                                        and t.id_cli='$id' and t.mes='$mes' and t.anio='$anio'";
+            $tercatempresas = DB::select($sqltercatempresas);
+
+            $sqltercatempresashace_1 = "SELECT *, e.razon, cc.estado as descripestado
+                                    FROM tercerizas t left outer join empresats e on t.id_ter=e.id
+                                    left join categoria_clientes cc on t.estado=cc.valor
+                                    WHERE t.estado NOT IN (
+                                        SELECT rcc.id_estado
+                                        FROM relacion_cliente_categorias rcc where rcc.id_cliente='$id' and rcc.mes='$num_mes_1' and rcc.anio='$num_anio_1')
+                                        and t.id_cli='$id' and t.mes='$num_mes_1' and t.anio='$num_anio_1'";
+            $tercatempresashace_1 = DB::select($sqltercatempresashace_1);
+
+            $sqltercatempresashace_2 = "SELECT *, e.razon, cc.estado as descripestado
+                                    FROM tercerizas t left outer join empresats e on t.id_ter=e.id
+                                    left join categoria_clientes cc on t.estado=cc.valor
+                                    WHERE t.estado NOT IN (
+                                        SELECT rcc.id_estado
+                                        FROM relacion_cliente_categorias rcc where rcc.id_cliente='$id' and rcc.mes='$num_mes_2' and rcc.anio='$num_anio_2')
+                                        and t.id_cli='$id' and t.mes='$num_mes_2' and t.anio='$num_anio_2'";
+            $tercatempresashace_2 = DB::select($sqltercatempresashace_2);
+            if (count($tercatempresas) != 0 || count($tercatempresashace_1) != 0 || count($tercatempresashace_2) != 0) {
+                return view('/dash.info', ['tercatempresas'=>$tercatempresas, 'tercatempresashace_1'=>$tercatempresashace_1, 'tercatempresashace_2'=>$tercatempresashace_2, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio,]);
+            } else {
+                return view('/dash.infoview', ['categorias'=>$categorias, 'categoriashace_1'=>$categoriashace_1, 'categoriashace_2'=>$categoriashace_2, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados, 'documentosper'=>$documentosper]);
+            }
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: infoview()');
@@ -649,54 +670,84 @@ class InfoController extends Controller
             rcc.id_estado=cc.valor where rcc.id_cliente='$id' and rcc.mes='$num_mes_2' and rcc.anio='$num_anio_2'";
             $categoriashace_2 = DB::select($sqlcategoriashace_2);
 
+
+            $sqltercatempresas = "SELECT *, e.razon, cc.estado as descripestado
+                                    FROM tercerizas t left outer join empresats e on t.id_ter=e.id
+                                    left join categoria_clientes cc on t.estado=cc.valor
+                                    WHERE t.estado NOT IN (
+                                        SELECT rcc.id_estado
+                                        FROM relacion_cliente_categorias rcc where rcc.id_cliente='$id' and rcc.mes='$mes' and rcc.anio='$anio')
+                                        and t.id_cli='$id' and t.mes='$mes' and t.anio='$anio'";
+            $tercatempresas = DB::select($sqltercatempresas);
+
+            $sqltercatempresashace_1 = "SELECT *, e.razon, cc.estado as descripestado
+                                    FROM tercerizas t left outer join empresats e on t.id_ter=e.id
+                                    left join categoria_clientes cc on t.estado=cc.valor
+                                    WHERE t.estado NOT IN (
+                                        SELECT rcc.id_estado
+                                        FROM relacion_cliente_categorias rcc where rcc.id_cliente='$id' and rcc.mes='$num_mes_1' and rcc.anio='$num_anio_1')
+                                        and t.id_cli='$id' and t.mes='$num_mes_1' and t.anio='$num_anio_1'";
+            $tercatempresashace_1 = DB::select($sqltercatempresashace_1);
+
+            $sqltercatempresashace_2 = "SELECT *, e.razon, cc.estado as descripestado
+                                    FROM tercerizas t left outer join empresats e on t.id_ter=e.id
+                                    left join categoria_clientes cc on t.estado=cc.valor
+                                    WHERE t.estado NOT IN (
+                                        SELECT rcc.id_estado
+                                        FROM relacion_cliente_categorias rcc where rcc.id_cliente='$id' and rcc.mes='$num_mes_2' and rcc.anio='$num_anio_2')
+                                        and t.id_cli='$id' and t.mes='$num_mes_2' and t.anio='$num_anio_2'";
+            $tercatempresashace_2 = DB::select($sqltercatempresashace_2);
             //FIN GENERAR DATOS
+            if (count($tercatempresas) != 0 || count($tercatempresashace_1) != 0 || count($tercatempresashace_2) != 0) {
+                return view('/dash.info', ['tercatempresas'=>$tercatempresas, 'tercatempresashace_1'=>$tercatempresashace_1, 'tercatempresashace_2'=>$tercatempresashace_2, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio,]);
+            } else {
+                $faker = Factory::create();
+                $informe = new Empresa_informe;
+                $images = Storage::files('public/images');
+                view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias, 'categoriashace_1'=>$categoriashace_1, 'categoriashace_2'=>$categoriashace_2,  'documentosper'=>$documentosper]);
+                $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'listacontrolees'=>$listacontrolees, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias, 'categoriashace_1'=>$categoriashace_1, 'categoriashace_2'=>$categoriashace_2, 'documentosper'=>$documentosper]);
 
-            $faker = Factory::create();
-            $informe = new Empresa_informe;
-            $images = Storage::files('public/images');
-            view()->share('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias, 'categoriashace_1'=>$categoriashace_1, 'categoriashace_2'=>$categoriashace_2,  'documentosper'=>$documentosper]);
-            $pdf = PDF::loadView('dash/infopdf', ['imagenes'=>$images, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'listacontrolees'=>$listacontrolees, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'countempleadosegresados'=>$countempleadosegresados, 'countempleadosactivos'=>$countempleadosactivos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'categorias'=>$categorias, 'categoriashace_1'=>$categoriashace_1, 'categoriashace_2'=>$categoriashace_2, 'documentosper'=>$documentosper]);
+                $pdf->setPaper('letter', 'portrait');
+                $pdf->set_option('defaultFont', 'Courier');
+                $pdf->setOption('dpi', 105);
 
-            $pdf->setPaper('letter', 'portrait');
-            $pdf->set_option('defaultFont', 'Courier');
-            $pdf->setOption('dpi', 105);
+                $pdf->setOption('isPhpEnabled', true);
+                $pdf->setOption('isHtml5ParserEnabled', true);
+                $pdf->setOption('isJavascriptEnabled', true);
+                $pdf->setOption('isHtml5ParserEnabled', true);
 
-            $pdf->setOption('isPhpEnabled', true);
-            $pdf->setOption('isHtml5ParserEnabled', true);
-            $pdf->setOption('isJavascriptEnabled', true);
-            $pdf->setOption('isHtml5ParserEnabled', true);
-
-            $content = $pdf->download()->getOriginalContent();
-            $nombre = $faker->regexify('[A-Za-z0-9]{20}');
-            $periodo = $anio."-".$mesc;
-            $fecha =  Carbon::parse($periodo.'-01');
-            $mayor = DB::table('empresa_informes')->max('id_informe');
-            $numero = '1';
-            $mayor_id = $mayor + $numero;
-            $informe->nombre_archivo = $nombre;
-            $informe->id_cli = $id;
-            $informe->creacion = Carbon::now();
-            $informe->fecha = $fecha;
-            $informe->id_informe = $mayor_id;
-            $informe->save();
-            Storage::disk('public')->put('pdf/'.$nombre.'.pdf', $content);
-            Storage::delete($images);
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'REGISTRAR';
-            $modulo = 'INFORMES';
-            $descrip = 'Se ha creado un Informe nuevo para '. $cliente->nombre.' en el período '.$periodo;
-            Security::create( [
-                    'id_user' =>  $id_user,
-                    'fecha' => $fecha,
-                    'hora' => $hora,
-                    'operacion' => $oper,
-                    'modulo' => $modulo,
-                    'descrip' =>  $descrip,
-            ]);
-            return redirect()->to('/adminfo');
+                $content = $pdf->download()->getOriginalContent();
+                $nombre = $faker->regexify('[A-Za-z0-9]{20}');
+                $periodo = $anio."-".$mesc;
+                $fecha =  Carbon::parse($periodo.'-01');
+                $mayor = DB::table('empresa_informes')->max('id_informe');
+                $numero = '1';
+                $mayor_id = $mayor + $numero;
+                $informe->nombre_archivo = $nombre;
+                $informe->id_cli = $id;
+                $informe->creacion = Carbon::now();
+                $informe->fecha = $fecha;
+                $informe->id_informe = $mayor_id;
+                $informe->save();
+                Storage::disk('public')->put('pdf/'.$nombre.'.pdf', $content);
+                Storage::delete($images);
+                $date = Carbon::now();
+                $id_user = Auth::user()->id;
+                $fecha = $date->format('Y-m-d');
+                $hora = $date->format('h:i:s');
+                $oper = 'REGISTRAR';
+                $modulo = 'INFORMES';
+                $descrip = 'Se ha creado un Informe nuevo para '. $cliente->nombre.' en el período '.$periodo;
+                Security::create( [
+                        'id_user' =>  $id_user,
+                        'fecha' => $fecha,
+                        'hora' => $hora,
+                        'operacion' => $oper,
+                        'modulo' => $modulo,
+                        'descrip' =>  $descrip,
+                ]);
+                return redirect()->to('/adminfo');
+            }
 	    }
         else {
             # code...

@@ -296,12 +296,12 @@
                                                 @endforeach
                                                 @foreach ($categoriashace_1 as $categoriahace_1)
                                                     @if ($estadoempresa->hace_1 == $categoriahace_1->valor)
-                                                    <td style="background-color: {{ $categoriahace_1->color }};">{{ $categoriahace_1->estado }}</td>
+                                                        <td style="background-color: {{ $categoriahace_1->color }};">{{ $categoriahace_1->estado }}</td>
                                                     @endif
                                                 @endforeach
                                                 @foreach ($categorias as $categoria)
                                                     @if ($estadoempresa->estado == $categoria->valor)
-                                                    <td style="background-color: {{ $categoria->color }};">{{ $categoria->estado }}</td>
+                                                        <td style="background-color: {{ $categoria->color }};">{{ $categoria->estado }}</td>
                                                     @endif
                                                 @endforeach
                                         </tr>
@@ -309,7 +309,7 @@
                                 </tbody>
                             </table>
                             (*) En el caso de que las empresas no envíen listado de personal afectado al servicio, se indican en esta columna la cantidad de empleados según recibos de haberes enviados.</br>
-                            <font style="color:red;">(*) En el caso que una empresa tenga un mes de cumplimiento sin color y sin el estado, debe configurarse correctamente el mes o actulizar su estado. Esto ocurre porque el estado no existe en la configuración.</font>
+
                         </div>
                     </div>
                 </div>

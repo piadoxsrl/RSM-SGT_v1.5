@@ -464,17 +464,17 @@
 
                                             @foreach ($categoriashace_2 as $categoriahace_2)
                                                 @if ($estadoempresa->hace_2 == $categoriahace_2->valor)
-                                                    <td style="background-color: {{ $categoriahace_2->color }};"></td>
+                                                    <td style="background-color: {{ $categoriahace_2->color }}; height: 3%;"></td>
                                                 @endif
                                             @endforeach
                                             @foreach ($categoriashace_1 as $categoriahace_1)
                                                 @if ($estadoempresa->hace_1 == $categoriahace_1->valor)
-                                                <td style="background-color: {{ $categoriahace_1->color }};"></td>
+                                                <td style="background-color: {{ $categoriahace_1->color }}; height: 3%;"></td>
                                                 @endif
                                             @endforeach
                                             @foreach ($categorias as $categoria)
                                                 @if ($estadoempresa->estado == $categoria->valor)
-                                                <td style="background-color: {{ $categoria->color }};"></td>
+                                                <td style="background-color: {{ $categoria->color }}; height: 3%;"></td>
                                                 @endif
                                             @endforeach
 
@@ -525,8 +525,8 @@
 
                                 @else
                                     <tr>
-                                        <td style="background-color: {{ $categoria->color }}; width: 10%; higth: 15%;" ></td>
-                                        <td style="width: 90%; font-size:12px; text-align: left;"><p>{{ $categoria->descrip }}</p>
+                                        <td style="background-color: {{ $categoria->color }}; width: 5%; height: 5%;" ></td>
+                                        <td style="font-size:12px; text-align: left; overflow-wrap: break-word;"><p>{{ $categoria->descrip }}</p>
                                         </td>
                                     </tr>
                                 @endif

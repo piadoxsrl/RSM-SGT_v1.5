@@ -89,12 +89,6 @@ class RolTercerController extends Controller
                                     LEFT JOIN archivos a ON da.id_archivo=a.id
                                     WHERE d.id_cli='$id' AND d.id_ter='$id_ter' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado='1'
                                     GROUP BY td.id ORDER BY id_tipo_doc ASC";
-                        /* $sqlcon="SELECT DISTINCT d.id_tipo_doc as tipo_id, t.tipo_documento, d.id_ter FROM tipo_documentos t
-                            LEFT JOIN documentos d ON t.id=d.id_tipo_doc
-                            AND d.id_cli='$id' AND d.id_ter='$id_ter' AND d.mes='$mes' AND anio='$anio'
-                            JOIN documento_archivos da ON da.id_documento=d.id_documento
-                            JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
-                            AND et.id ='$id' and et.mes='$mes' and et.anio='$anio' order by t.id ASC"; */
                         $checkList = DB::select($sqlcon);
                     }
                     $sqlconnocheck = "SELECT d.id_tipo_doc as tipo_id, td.tipo_documento, d.id_ter FROM tipo_documentos td
@@ -103,12 +97,6 @@ class RolTercerController extends Controller
                                     LEFT JOIN archivos a ON da.id_archivo=a.id
                                     WHERE d.id_cli='$id' AND d.id_ter='$id_ter' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado='0'
                                     GROUP BY td.id ORDER BY id_tipo_doc ASC";
-                    /* $sqlconnocheck="SELECT DISTINCT d.id_tipo_doc as tipo_id, t.tipo_documento, d.id_ter FROM tipo_documentos t
-                        LEFT JOIN documentos d ON t.id=d.id_tipo_doc
-                        AND d.id_cli='$id' AND d.id_ter='$id_ter' AND d.mes='$mes' AND anio='$anio'
-                        JOIN documento_archivos da ON da.id_documento!=d.id_documento
-                        JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
-                        AND et.id ='$id' and et.mes='$mes' and et.anio='$anio' and d.valor!='OK' order by t.id ASC"; */
                     $nocheckList = DB::select($sqlconnocheck);
                     $sqldoc ="SELECT t.id as id, t.tipo_documento as documento FROM tipo_documentos t
                     JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
