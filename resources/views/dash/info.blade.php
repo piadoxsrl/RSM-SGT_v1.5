@@ -181,9 +181,9 @@
                                 <tbody>
                                     @foreach($tercatempresas as $tercatempresa)
                                         <tr>
-                                            <td>{{$tercatempresa->razon}}</td>
+                                            <td><a href="/tercempl/{{ $tercatempresa->id_ter }}" style="color: black" target="_blank">{{$tercatempresa->razon}}</a></td>
                                             <td>{{$tercatempresa->rut}}</td>
-                                            <td>{{$tercatempresa->descripestado}}</td>
+                                            <td style="background-color: {{ $tercatempresa->color }};">{{$tercatempresa->descripestado}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -244,9 +244,9 @@
                                 <tbody>
                                     @foreach($tercatempresashace_1 as $tercatempresahace_1)
                                         <tr>
-                                            <td>{{$tercatempresahace_1->razon}}</td>
+                                            <td><a href="/tercempl/{{ $tercatempresahace_1->id_ter }}" style="color: black" target="_blank">{{$tercatempresahace_1->razon}}</a></td>
                                             <td>{{$tercatempresahace_1->rut}}</td>
-                                            <td>{{$tercatempresahace_1->descripestado}}</td>
+                                            <td style="background-color: {{ $tercatempresahace_1->color }};">{{$tercatempresahace_1->descripestado}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -307,9 +307,9 @@
                                 <tbody>
                                     @foreach($tercatempresashace_2 as $tercatempresahace_2)
                                         <tr>
-                                            <td>{{$tercatempresahace_2->razon}}</td>
+                                            <td><a href="/tercempl/{{ $tercatempresahace_2->id_ter }}" style="color: black" target="_blank">{{$tercatempresahace_2->razon}}</a></td>
                                             <td>{{$tercatempresahace_2->rut}}</td>
-                                            <td>{{$tercatempresahace_2->descripestado}}</td>
+                                            <td style="background-color: {{ $tercatempresahace_2->color }};">{{$tercatempresahace_2->descripestado}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
