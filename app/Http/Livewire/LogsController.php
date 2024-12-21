@@ -81,6 +81,7 @@ class LogsController extends Component
                 $data = DB::table('securities')
                             ->join('users', 'users.id', '=', 'securities.id_user')
                             ->select('users.*', 'securities.*')
+                            ->orderBy('securities.created_at', 'desc')
                             ->paginate(1000);
                 return view('livewire.logs-controller', ['logs'=>$data, 'usuarios'=>$usuarios, 'operaciones'=>$operaciones, 'modulos'=>$modulos]);
             } else {

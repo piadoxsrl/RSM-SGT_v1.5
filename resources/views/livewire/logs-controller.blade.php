@@ -18,7 +18,7 @@
                                     <strong><h5 class="card-title">Bitácora del Sistema de {{ $user->name }}</h5></strong>
                                 @endif
 
-                                <button class="mdi mdi-file-pdf-box mdi-18px btn-success" style="float: right;" wire:click="reporte()" data-toggle="tooltip" data-placement="top" title="Reporte" > </button></br>
+                                <button class="mdi mdi-account-search mdi-18px btn-success" style="float: right;" wire:click="reporte()" data-toggle="tooltip" data-placement="top" title="Reporte" > </button></br>
                             </div>
                             <div class="card-body">
                                 @if (session()->has('message'))
