@@ -341,6 +341,7 @@
                                     <tr HEIGHT="10px"></tr>
 
                             </table>
+                            (*) El detalle de los documentos faltantes y/o incumplimientos en los mismos correspondientes a cada categoría se encuentran detallados en el Anexo I del presente informe.
                         </div>
                     </div>
                 </div>

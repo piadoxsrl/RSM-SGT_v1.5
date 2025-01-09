@@ -533,6 +533,12 @@
                             @endforeach
 
                         </table>
+                        </br>
+                        <p aling="justify" class="texto">
+                            <small>
+                                (*) El detalle de los documentos faltantes y/o incumplimientos en los mismos correspondientes a cada categoría se encuentran detallados en el Anexo I del presente informe.
+                            </small>
+                        </p>
                     </div>
                 </div>
             </div>
