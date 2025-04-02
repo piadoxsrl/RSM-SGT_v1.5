@@ -14,8 +14,8 @@
         <meta name="robots" content="noindex,nofollow">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>@yield("titulo","Inicio") | RSM-UY SGT</title>
-        <!-- Favicon -->
-        <link rel="icon" href="{{ asset('assets/images/favicon.ico') }}" type="image/x-icon">
+        <!-- Favicon-->
+        <link rel="icon" href="{{ asset('assets/images/favicon.png') }}" type="image/x-icon">
 
         <!-- Custom CSS -->
         <link href="{{ asset('assets/dash/dist/css/style.min.css') }}" rel="stylesheet" />

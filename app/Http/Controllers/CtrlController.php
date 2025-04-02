@@ -24,11 +24,19 @@ use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Symfony\Component\HttpFoundation\Session\Session;
+//use Symfony\Component\HttpFoundation\Session\Session;
+use Illuminate\Support\Facades\Session;
 
 class CtrlController extends Controller
 {
     //
+    public function __construct()
+    {
+        set_time_limit(0);
+        ini_set("memory_limit",-1);
+        ini_set('max_execution_time', 0);
+    }
+
     public function index(Request $request)
     {
         # code...
@@ -718,6 +726,7 @@ class CtrlController extends Controller
         $input = $request->all();
         $id_empl = $request->id_empl;
         $empleado = Empleado::where('id', $id_empl)->first();
+        //$empleado = Empleado::where('id', $id_empl)->pluck('id')->first();
         $mes = $request->mes;
         $anio = $request->anio;
         $id_cli = $request->id_cli;
@@ -734,7 +743,7 @@ class CtrlController extends Controller
         $id_tiposc=$request->input('id_tiposubcontrol');
         $count = count($id_tipos);
         for ($i=0; $i < count($id_tipos); $i++) {
-            $ids=new Control_empleado();
+            /* $ids=new Control_empleado();
             $ids->id_empl=$id_empl;
             $ids->id_tipo_control=$id_tipos[$i];
             $ids->estado='0';
@@ -755,6 +764,38 @@ class CtrlController extends Controller
                         ->where('mes', $mes)
                         ->where('anio', $anio)
                         ->update(['nota' => $nota[$j]]);
+                }
+            } */
+            $controlEmpleado = Control_empleado::firstOrCreate(
+                [
+                    'id_empl' => $id_empl,
+                    'id_tipo_control' => $id_tipos[$i],
+                    'mes' => $mes,
+                    'anio' => $anio,
+                    'id_cli' => $id_cli,
+                    'id_ter' => $id_ter
+                ],
+                [
+                    'estado' => '0',
+                    'dir_img' => '',
+                    'valor' => $comentarios[$i],
+                    'subseccion' => ''
+                ]
+            );
+
+            // Actualizar los subcontroles si no es nulo
+            if (!is_null($id_tiposc)) {
+                for ($j = 0; $j < count($id_tiposc); $j++) {
+                    Empleado_control_subcontrol::updateOrCreate(
+                        [
+                            'id_tipo_control' => $id_tipos[$i],
+                            'id_empl' => $id_empl,
+                            'id_tipo_subcontrol' => $id_tiposc[$j],
+                            'mes' => $mes,
+                            'anio' => $anio
+                        ],
+                        ['nota' => $nota[$j]]
+                    );
                 }
             }
         }
@@ -998,7 +1039,7 @@ class CtrlController extends Controller
                     $control_subcontroles = DB::select($sqlcontrol_subcontroles);
                     DB::commit();
                     /* Transaction successful. */
-                    return view('/dash.contempleado', ['documentosmes'=>$documentosmes, 'nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados, 'control_subcontroles'=>$control_subcontroles]);
+                    return view('dash.contempleado', ['documentosmes'=>$documentosmes, 'nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados, 'control_subcontroles'=>$control_subcontroles]);
                 }
                 catch(\Illuminate\Database\QueryException $e)
                 {
