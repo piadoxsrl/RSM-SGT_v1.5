@@ -722,11 +722,91 @@ class CtrlController extends Controller
 
     public function storeformempcont(Request $request)
     {
+        $id_empl = $request->id_empl;
+        $mes = $request->mes;
+        $anio = $request->anio;
+        $id_cli = $request->id_cli;
+        $id_ter = $request->id_ter;
+
+        // Usamos colecciones para manejar los datos
+        $comentarios = collect($request->input('comentario', []));
+        $id_tipos = collect($request->input('id', []));
+        $nota = collect($request->input('nota', []));
+        $id_tiposc = collect($request->input('id_tiposubcontrol', []));
+
+        $user = Auth::user();
+        $fecha = Carbon::now();
+
+        DB::transaction(function () use (
+            $id_empl, $mes, $anio, $id_cli, $id_ter,
+            $comentarios, $id_tipos, $nota, $id_tiposc, $user, $fecha
+        ) {
+            // Utilizamos insert masivo para insertar todos los controles de empleado en una sola operación
+            $controlEmpleadoData = $id_tipos->map(function ($id_tipo_control) use ($id_empl, $mes, $anio, $id_cli, $id_ter, $comentarios) {
+                return [
+                    'id_empl' => $id_empl,
+                    'id_tipo_control' => $id_tipo_control,
+                    'mes' => $mes,
+                    'anio' => $anio,
+                    'id_cli' => $id_cli,
+                    'id_ter' => $id_ter,
+                    'estado' => '0',
+                    'dir_img' => '',
+                    'valor' => $comentarios->shift(),
+                    'subseccion' => ''
+                ];
+            })->toArray();
+
+            // Insertamos todos los registros en la tabla Control_empleado
+            Control_empleado::insert($controlEmpleadoData);
+
+            // Si hay subcontroles, los insertamos en bloque también
+            if ($id_tiposc->isNotEmpty()) {
+                $subcontrolData = [];
+                foreach ($id_tipos as $id_tipo_control) {
+                    foreach ($id_tiposc as $id_sub) {
+                        $subcontrolData[] = [
+                            'id_tipo_control' => $id_tipo_control,
+                            'id_empl' => $id_empl,
+                            'id_tipo_subcontrol' => $id_sub,
+                            'mes' => $mes,
+                            'anio' => $anio,
+                            'nota' => $nota->shift() ?? null
+                        ];
+                    }
+                }
+
+                // Insertamos todos los registros de subcontroles en la tabla Empleado_control_subcontrol
+                Empleado_control_subcontrol::insert($subcontrolData);
+            }
+
+            // Registrar la acción de seguridad
+            $empleado = Empleado::find($id_empl);
+            Security::create([
+                'id_user' => $user->id,
+                'fecha' => $fecha->format('Y-m-d'),
+                'hora' => $fecha->format('H:i:s'),
+                'operacion' => 'REGISTRAR',
+                'modulo' => 'CONTROLES',
+                'descrip' => 'Se ha introducido Controles de Empleado ' . $empleado->nombre . ' ' . $empleado->apellido,
+            ]);
+
+            Log::info('Se ha introducido Controles de Empleado ' . $empleado->nombre . ' ' . $empleado->apellido, [
+                'módulo' => 'CONTROLES',
+                'user_id' => $user->id,
+                'user_name' => $user->name
+            ]);
+        });
+        session()->flash('messagecont', 'Se ha introducido Controles del Empleado');
+        return redirect('/empleadocont/' . $id_empl);
+    }
+
+    public function storeformempcontold(Request $request)
+    {
         # code...
         $input = $request->all();
         $id_empl = $request->id_empl;
         $empleado = Empleado::where('id', $id_empl)->first();
-        //$empleado = Empleado::where('id', $id_empl)->pluck('id')->first();
         $mes = $request->mes;
         $anio = $request->anio;
         $id_cli = $request->id_cli;
@@ -743,29 +823,7 @@ class CtrlController extends Controller
         $id_tiposc=$request->input('id_tiposubcontrol');
         $count = count($id_tipos);
         for ($i=0; $i < count($id_tipos); $i++) {
-            /* $ids=new Control_empleado();
-            $ids->id_empl=$id_empl;
-            $ids->id_tipo_control=$id_tipos[$i];
-            $ids->estado='0';
-            $ids->dir_img='';
-            $ids->valor=$comentarios[$i];
-            $ids->mes=$mes;
-            $ids->anio=$anio;
-            $ids->id_cli=$id_cli;
-            $ids->id_ter=$id_ter;
-            $ids->subseccion='';
-            $ids->save();
-            if (!is_null($id_tiposc)) {
-                # code...
-                for ($j=0; $j < count($id_tiposc); $j++){
-                    Empleado_control_subcontrol::where('id_tipo_control', $id_tipos[$i])
-                        ->where('id_empl', $id_empl)
-                        ->where('id_tipo_subcontrol', $id_tiposc[$j])
-                        ->where('mes', $mes)
-                        ->where('anio', $anio)
-                        ->update(['nota' => $nota[$j]]);
-                }
-            } */
+
             $controlEmpleado = Control_empleado::firstOrCreate(
                 [
                     'id_empl' => $id_empl,
