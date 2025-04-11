@@ -720,7 +720,7 @@ class CtrlController extends Controller
         return redirect('/tercempl/'. $id_ter);
     }
 
-    public function storeformempcont(Request $request)
+    public function storeformempcont1(Request $request)
     {
         $id_empl = $request->id_empl;
         $mes = $request->mes;
@@ -801,7 +801,7 @@ class CtrlController extends Controller
         return redirect('/empleadocont/' . $id_empl);
     }
 
-    public function storeformempcontold(Request $request)
+    public function storeformempcont(Request $request)
     {
         # code...
         $input = $request->all();
