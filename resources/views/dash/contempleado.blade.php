@@ -49,7 +49,7 @@
                             @if (session()->has('messagedcont'))
                                 <div class="text-center alert alert-danger">{{ session('messagedcont') }}</div>
                             @endif
-                            <form class="form-horizontal"  method="POST" action="/storeformempcont">
+                            {{-- <form class="form-horizontal"  method="POST" action="/storeformempcont">
                                 <div class="card-body">
                                     <h4 class="card-title">Tipos de Controles de Empleado</h4>
                                     <p>Debe introducuir los datos para cada Control del Empleado, y accionar el botón Guardar</p>
@@ -96,11 +96,7 @@
                                                                                 <input class="form-control" name="nota[]" id="nota[]" value="{{ $control_subcontrol->nota }}" type="text" autocomplete="off">
                                                                             </td>
                                                                         </tr>
-
-                                                                    @else
-
                                                                     @endif
-
                                                                 @endforeach
                                                             </table>
                                                         </td>
@@ -122,6 +118,115 @@
                                                 <button type="submit"  class="text-white btn btn-success">GUARDAR</button>
                                             </div>
                                         @endif
+                                </div>
+                            </form> --}}
+                            <form class="form-horizontal" method="POST" action="/storeformempcont">
+                                {!! csrf_field() !!}
+
+                                {{-- Campos ocultos para el contexto (sin cambios) --}}
+                                <input type="hidden" id="id_empl" name="id_empl" value="{{ $id_empl }}">
+                                <input type="hidden" id="mes" name="mes" value="{{ $mes }}">
+                                <input type="hidden" id="anio" name="anio" value="{{ $anio }}">
+                                <input type="hidden" id="id_cli" name="id_cli" value="{{ $id_cli }}">
+                                <input type="hidden" id="id_ter" name="id_ter" value="{{ $id_ter }}">
+
+                                <div class="card-body">
+                                    <h4 class="card-title">Tipos de Controles de Empleado</h4>
+                                    <p>Debe introducir los datos para cada Control del Empleado, y accionar el botón Guardar</p>
+                                    <br>
+
+                                    {{-- Mostrar errores de validación --}}
+                                    @if ($errors->any())
+                                        <div class="alert alert-danger">
+                                            <ul>
+                                                @foreach ($errors->all() as $error)
+                                                    <li>{{ $error }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+
+
+                                    <table id="zero_configspc" class="table table-striped table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-uppercase">ID</th>
+                                                <th class="text-uppercase">TIPO CONTROL</th>
+                                                <th class="text-uppercase">SUB-CONTROLES (Notas)</th>
+                                                <th class="text-uppercase">COMENTARIO GENERAL</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if ($countempleados > 0)
+                                                @foreach($contempleados as $contempleado)
+                                                    @php $mainControlId = $contempleado->id; @endphp
+                                                    <tr>
+                                                        {{-- <<< Celda para mostrar el ID del Control Principal >>> --}}
+                                                        <td>
+                                                            <label class="form-check-label">{{ $mainControlId }}</label>
+                                                            {{-- Ya no necesitamos un input oculto para el ID aquí si lo usamos como clave --}}
+                                                            {{-- <input type="hidden" name="controles[{{ $mainControlId }}][id]" value="{{ $mainControlId }}"> --}}
+                                                        </td>
+
+                                                        {{-- Columna TIPO CONTROL (Nombre) --}}
+                                                        <td>
+                                                            <label class="form-check-label">{{ $contempleado->tipo_control }}</label>
+                                                        </td>
+
+                                                        {{-- Columna SUB-CONTROLES (Notas) --}}
+                                                        <td>
+                                                            <table class="table mb-0 table-sm table-borderless">
+                                                                <tbody>
+                                                                @foreach ($control_subcontroles as $control_subcontrol)
+                                                                    @if ($control_subcontrol->id_tipo_control == $mainControlId)
+                                                                        @php $subControlId = $control_subcontrol->id_tipo_subcontrol; @endphp
+                                                                        <tr>
+                                                                            <td style="width: 40%; vertical-align: middle;">
+                                                                                <label class="mb-0 form-check-label" for="nota_{{ $mainControlId }}_{{ $subControlId }}">
+                                                                                    {{ $control_subcontrol->tipo_subcontrol }}
+                                                                                </label>
+                                                                            </td>
+                                                                            <td style="width: 60%;">
+                                                                                <input class="form-control form-control-sm"
+                                                                                       name="controles[{{ $mainControlId }}][subcontroles][{{ $subControlId }}][nota]"
+                                                                                       id="nota_{{ $mainControlId }}_{{ $subControlId }}"
+                                                                                       value="{{ old('controles.'.$mainControlId.'.subcontroles.'.$subControlId.'.nota', $control_subcontrol->nota ?? '') }}"
+                                                                                       type="text"
+                                                                                       autocomplete="off">
+                                                                            </td>
+                                                                        </tr>
+                                                                    @endif
+                                                                @endforeach
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+
+                                                        {{-- Columna COMENTARIO GENERAL (del Tipo de Control principal) --}}
+                                                        <td>
+                                                            <input class="form-control"
+                                                                   name="controles[{{ $mainControlId }}][comentario]"
+                                                                   id="comentario_{{ $mainControlId }}"
+                                                                   type="text"
+                                                                   value="{{ old('controles.'.$mainControlId.'.comentario', $contempleado->valor ?? '') }}"
+                                                                   required
+                                                                   autocomplete="off">
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @else
+                                                <tr>
+                                                    {{-- <<< Ajustar colspan al nuevo número de columnas (4) >>> --}}
+                                                    <td colspan="4" style="text-align: center;"><small>Ya se han agregado este mes todos los controles para este empleado o no hay tipos de control disponibles.</small></td>
+                                                </tr>
+                                            @endif
+                                        </tbody>
+                                    </table>
+
+                                    @if ($countempleados > 0)
+                                        <div class="mt-3 mb-3">
+                                            <button type="submit" class="text-white btn btn-success">GUARDAR</button>
+                                        </div>
+                                    @endif
                                 </div>
                             </form>
 

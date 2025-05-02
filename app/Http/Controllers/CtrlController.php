@@ -80,11 +80,11 @@ class CtrlController extends Controller
                 return redirect('/dashboard');
                 /* Transaction failed. */
             }
-            return view('/dash.controles',['empresas'=>$data]);
+            return view('dash.controles',['empresas'=>$data]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: index()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -158,7 +158,7 @@ class CtrlController extends Controller
                     $cliente = Empresa::find($id);
                     $nom_cliente = $cliente->razon;
                     DB::commit();
-                    return view('/dash.controlempter',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+                    return view('dash.controlempter',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
                 }
                 catch(\Illuminate\Database\QueryException $e)
                 {
@@ -196,7 +196,7 @@ class CtrlController extends Controller
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: controlempter()');
-            return view('/');
+            return redirect()->route('inicio');
         }
 
     }
@@ -300,7 +300,7 @@ class CtrlController extends Controller
                                     ->get();
                     DB::commit();
                     /* Transaction successful. */
-                    return view('/dash.tercempl', ['permisos'=>$permisos, 'documentosmes'=>$documentosmes, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre, 'estados'=>$estados, 'documentosper'=>$documentosper]);
+                    return view('dash.tercempl', ['permisos'=>$permisos, 'documentosmes'=>$documentosmes, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre, 'estados'=>$estados, 'documentosper'=>$documentosper]);
                 }
                 catch(\Illuminate\Database\QueryException $e)
                 {
@@ -338,7 +338,7 @@ class CtrlController extends Controller
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: tercempl()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -801,7 +801,7 @@ class CtrlController extends Controller
         return redirect('/empleadocont/' . $id_empl);
     }
 
-    public function storeformempcont(Request $request)
+    public function storeformempcontNow(Request $request)
     {
         # code...
         $input = $request->all();
@@ -881,6 +881,145 @@ class CtrlController extends Controller
         session()->flash('messagecont', 'Se ha introducido Controles del Empleado');
         return redirect('/empleadocont/'. $id_empl);
     }
+
+    public function storeformempcont(Request $request)
+    {
+        // 1. Validación de datos (¡MUY IMPORTANTE!)
+        // Añade reglas de validación más específicas según tus necesidades
+        $validatedData = $request->validate([
+            'id_empl' => 'required|integer|exists:empleados,id', // Asegura que el empleado exista
+            'mes' => 'required|integer|between:1,12',
+            'anio' => 'required|integer|min:2000', // O el año mínimo relevante
+            'id_cli' => 'required|integer|exists:empresas,id', // Asume tabla clientes
+            'id_ter' => 'required|integer|exists:empresats,id', // Asume tabla terceros
+            'controles' => 'sometimes|array', // 'controles' puede o no estar presente, pero si está, debe ser un array
+            'controles.*.comentario' => 'required|string|max:255', // Comentario es requerido para cada control enviado
+            'controles.*.subcontroles' => 'sometimes|array', // Subcontroles son opcionales
+            'controles.*.subcontroles.*.nota' => 'nullable|string|max:255', // Nota es opcional y string
+        ]);
+
+        // 2. Obtener datos de contexto
+        $id_empl = $validatedData['id_empl'];
+        $mes = $validatedData['mes'];
+        $anio = $validatedData['anio'];
+        $id_cli = $validatedData['id_cli'];
+        $id_ter = $validatedData['id_ter'];
+        $empleado = Empleado::find($id_empl); // Más corto que ->where()->first() si buscas por ID
+
+        // Verifica si se encontró el empleado (aunque la validación 'exists' debería cubrirlo)
+        if (!$empleado) {
+             session()->flash('error', 'Empleado no encontrado.'); // O un mensaje de error adecuado
+             return redirect()->back(); // Redirige atrás si hay error
+        }
+
+        // 3. Procesar los datos de controles dentro de una transacción
+        try {
+            DB::transaction(function () use ($validatedData, $id_empl, $mes, $anio, $id_cli, $id_ter) {
+
+                // Obtiene el array 'controles', o un array vacío si no se envió nada
+                $controlesData = $validatedData['controles'] ?? [];
+
+                // 4. Iterar sobre los controles principales enviados
+                foreach ($controlesData as $mainControlId => $controlData) {
+
+                    // Asegúrate de que el comentario existe antes de usarlo
+                    $comentarioPrincipal = $controlData['comentario'] ?? null;
+
+                    // 5. Crear o actualizar el registro del control principal
+                    // Usamos updateOrCreate para manejar tanto creación como actualización del comentario si ya existe
+                    $controlEmpleado = Control_empleado::updateOrCreate(
+                        [
+                            // Columnas para buscar el registro existente
+                            'id_empl' => $id_empl,
+                            'id_tipo_control' => $mainControlId, // Clave del array es el ID del tipo de control
+                            'mes' => $mes,
+                            'anio' => $anio,
+                            'id_cli' => $id_cli,
+                            'id_ter' => $id_ter
+                        ],
+                        [
+                            // Valores para crear o actualizar
+                            'valor' => $comentarioPrincipal,
+                            'estado' => '0',       // O el estado que corresponda
+                            'dir_img' => '',       // O el valor por defecto
+                            'subseccion' => ''     // O el valor por defecto
+                        ]
+                    );
+
+                    // 6. Procesar los subcontroles si existen para este control principal
+                    if (isset($controlData['subcontroles']) && is_array($controlData['subcontroles'])) {
+                        foreach ($controlData['subcontroles'] as $subControlId => $subControlData) {
+
+                            // Asegúrate que la nota existe, usa null o '' si no.
+                            $notaSubcontrol = $subControlData['nota'] ?? null;
+
+                            // 7. Crear o actualizar el registro del subcontrol
+                            Empleado_control_subcontrol::updateOrCreate(
+                                [
+                                    // Columnas para buscar
+                                    'id_empl' => $id_empl,
+                                    'id_tipo_control' => $mainControlId,
+                                    'id_tipo_subcontrol' => $subControlId, // Clave del array anidado
+                                    'mes' => $mes,
+                                    'anio' => $anio
+                                    // No incluimos id_cli, id_ter aquí a menos que sean parte de la clave única de esta tabla
+                                ],
+                                [
+                                    // Valor a crear o actualizar
+                                    'nota' => $notaSubcontrol
+                                ]
+                            );
+                        }
+                    }
+                } // Fin del bucle foreach de controles principales
+
+            }); // Fin de la transacción DB::transaction
+
+        } catch (\Exception $e) {
+            // 8. Manejo de errores de la transacción
+            Log::error('Error al guardar controles de empleado: ' . $e->getMessage(), [
+                'user_id' => Auth::id(), // Obtener ID directamente
+                'request_data' => $request->except(['_token']) // Loguea datos sin el token
+            ]);
+            session()->flash('error', 'Ocurrió un error al guardar los datos. Por favor, inténtelo de nuevo.');
+            return redirect()->back()->withInput(); // Redirige atrás con los datos viejos
+        }
+
+        // 9. Registrar la operación (fuera de la transacción si es una tabla separada)
+        $user = Auth::user(); // Obtener usuario una vez
+        $now = Carbon::now();
+
+        try {
+             Security::create([
+                 'id_user' => $user->id,
+                 'fecha' => $now->toDateString(), // Formato YYYY-MM-DD
+                 'hora' => $now->toTimeString(),   // Formato HH:MM:SS
+                 'operacion' => 'REGISTRAR/ACTUALIZAR', // Es más preciso ahora
+                 'modulo' => 'CONTROLES',
+                 'descrip' => 'Se han introducido/actualizado Controles para el Empleado ' . $empleado->nombre . ' ' . $empleado->apellido . ' (ID: ' . $id_empl . ') para ' . $mes . '/' . $anio,
+             ]);
+
+             Log::info('Se han introducido/actualizado Controles de Empleado ' . $empleado->nombre . ' ' . $empleado->apellido, [
+                 'módulo' => 'CONTROLES',
+                 'user_id' => $user->id,
+                 'user_name' => $user->name,
+                 'empleado_id' => $id_empl,
+                 'periodo' => $mes . '/' . $anio
+             ]);
+        } catch (\Exception $e) {
+             // Loguea el error si falla el registro de seguridad/log, pero no detengas al usuario
+            Log::error('Error al registrar la operación de seguridad/log para controles de empleado: ' . $e->getMessage(), [
+                 'user_id' => $user->id,
+                 'empleado_id' => $id_empl
+             ]);
+        }
+
+
+        // 10. Mensaje de éxito y redirección
+        session()->flash('messagecont', 'Se han guardado los Controles del Empleado correctamente.');
+        return redirect('/empleadocont/' . $id_empl); // Redirige a la página deseada
+
+    } // Fin de la función storeformempcont
 
     public function storeformempconting(Request $request)
     {
@@ -1135,7 +1274,7 @@ class CtrlController extends Controller
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: empleadocont()');
-            return view('/');
+            return redirect()->route('inicio');
         }
 
     }
@@ -1145,11 +1284,11 @@ class CtrlController extends Controller
     {
         if (auth()->check()) {
             # code...
-            return view('/dash.subcontroles');
+            return view('dash.subcontroles');
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: subcontrol()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -1175,7 +1314,7 @@ class CtrlController extends Controller
                                 and e.anio='$anio' WHERE t.deleted_at IS NULL order by t.id ASC";
                 $subcontroles = DB::select($sqlsubcontroles);
                 DB::commit();
-                return view('/dash.configcontrol',['subcontroles'=>$subcontroles, 'control'=>$control, 'mes'=>$mes, 'anio'=>$anio]);
+                return view('dash.configcontrol',['subcontroles'=>$subcontroles, 'control'=>$control, 'mes'=>$mes, 'anio'=>$anio]);
             }
             catch(\Illuminate\Database\QueryException $e)
             {
@@ -1202,7 +1341,7 @@ class CtrlController extends Controller
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: configcontrol()');
-            return view('/');
+            return redirect()->route('inicio');
         }
 
     }
@@ -1334,11 +1473,11 @@ class CtrlController extends Controller
     {
         if (auth()->check()) {
             # code...
-            return view('/dash.categorias');
+            return view('dash.categorias');
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: categorias()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 }
