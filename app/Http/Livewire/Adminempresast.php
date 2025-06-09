@@ -190,6 +190,17 @@ class Adminempresast extends Component
         'id_empresa' => 'required'
     ];
 
+    protected $rulesnombrerutped = [
+        'nombre' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'rut' => 'required|regex:/^[0-9]+$/u',
+        'razon' => 'required|min:3|max:150|unique:App\Models\Empresa,razon|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'nro_poliza' => 'nullable|regex:/^[0-9\s]+$/u',
+        'nro_pedido' => 'nullable|unique:App\Models\Empresa,nro_pedido|regex:/^[0-9\s]+$/u',
+        'nro_licit' => 'nullable|regex:/^[0-9\s]+$/u',
+        'tipo' => 'required',
+        'id_empresa' => 'required'
+    ];
+
     protected $message = [
         'nombre.required' => 'Campo Nombre es requerido.',
         'nombre.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
