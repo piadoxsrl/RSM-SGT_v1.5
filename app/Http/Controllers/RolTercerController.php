@@ -13,6 +13,7 @@ use App\Models\Documento;
 use App\Models\Documento_archivo;
 use App\Models\Tipo_documento;
 use App\Models\Empresa_tipo_documento;
+use App\Models\Empresat;
 use App\Models\Mensaje;
 use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Date;
@@ -425,8 +426,10 @@ class RolTercerController extends Controller
                 $mes = substr($mes,1);
             }
             $id_ter = Auth::user()->id_empresa;
+            $id_cli = Empresat::find($id_ter)->id_cli;
 
-            $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND subseccion='' AND mes='$mes' AND anio='$anio'";
+            $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza, cc.valor, cc.estado as categ, cc.color FROM empresas e, tercerizas t LEFT JOIN relacion_cliente_categorias rcc ON rcc.id_estado=t.estado AND rcc.mes=t.mes AND rcc.anio=t.anio and rcc.id_cliente=t.id_cli
+                        LEFT JOIN categoria_clientes cc ON rcc.id_estado=cc.valor WHERE e.id='$id_ter' AND e.id=t.id_ter AND subseccion='' AND t.mes='$mes' AND t.anio='$anio'";
             $terempl = DB::select($sqlter);
             $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
             FROM empleado_empresas ee
@@ -466,7 +469,14 @@ class RolTercerController extends Controller
             AND (ee.subseccion='' OR ee.subseccion=NULL)
             ORDER BY nombre, e.ci";
             $empleadosegre = DB::select($sqlempledosegre);
-            return view('/dash.ctremperterceriza', ['nombre_empresater'=>$nombre_empresater, 'tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+            $estados = DB::table('relacion_cliente_categorias')
+                                    ->leftJoin('categoria_clientes', 'categoria_clientes.valor', '=', 'relacion_cliente_categorias.id_estado')
+                                    ->select('relacion_cliente_categorias.*', 'categoria_clientes.estado', 'categoria_clientes.valor')
+                                    ->where('relacion_cliente_categorias.mes', '=', $mes)
+                                    ->where('relacion_cliente_categorias.anio', '=', $anio)
+                                    ->where('relacion_cliente_categorias.id_cliente', '=', $id_cli)
+                                    ->get();
+            return view('dash.ctremperterceriza', ['nombre_empresater'=>$nombre_empresater, 'estados'=>$estados, 'tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolTercerController, function: tercempl()');
