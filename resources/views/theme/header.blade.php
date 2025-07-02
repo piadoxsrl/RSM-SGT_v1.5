@@ -9,23 +9,28 @@
                     <img src="{{ asset('assets/images/logos/logorsm.png') }}" width="200" height="100" alt="homepage" class="light-logo" />
                 </b>
                 <!--End Logo icon -->
+
         </div>
             <!-- ============================================================== -->
             <!-- End Logo -->
             <!-- ============================================================== -->
         <div class="navbar-collapse">
+
             <div class="col-12 d-flex no-block align-items-center">
                 <h4 class="page-title">BIENVENIDO {{ Auth::user()->name}}</br>
                                     {{ Auth::user()->email}}
                 </h4>
-                    <div class="ms-auto text-end">
-
-                    </div>
-                </div>
+            </div>
+            <div class="col-12 d-flex no-block align-items-center">
+                <h6 class="page-title">
+                    <small>{{ Auth::user()->mainRole?->name }}</small>
+                </h6>
+            </div>
             <div class="col-12 d-flex no-block align-items-center">
                 <h6 class="page-title"><small>{{ session('hoy') }}</small>
                 </h6>
             </div>
+
             <!-- ============================================================== -->
             <!-- toggle and nav items -->
             <!-- ============================================================== -->
@@ -48,47 +53,7 @@
                 <!-- ============================================================== -->
                 <!-- Messages -->
                 <!-- ============================================================== -->
-                {{-- @if ($emails > 0)
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle waves-effect waves-dark" href="" id="2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="icon-note"></i>
-                            <div class="notify"> <span class="heartbit"></span> <span class="point"></span> </div>
-                        </a>
 
-                        <div class="dropdown-menu mailbox dropdown-menu-end animated bounceInDown" aria-labelledby="2">
-                            <ul>
-                                <li>
-                                    @if ($emails > 1)
-                                        <div class="drop-title">Tienes {{ $emails }} mensajes</div>
-                                    @else
-                                        <div class="drop-title">Tienes {{ $emails }} mensaje </div>
-                                    @endif
-
-                                </li>
-
-                                <li>
-                                    <div class="message-center">
-                                        <!-- Message -->
-                                        @foreach($bandejas as $bandeja)
-                                            <a href="/leermensaje/{{ $bandeja->id }}">
-                                                <div class="mail-contnet">
-                                                    <h5>{{ $bandeja->nombre }}</h5> <span class="mail-desc">{{ $bandeja->subject }}</span> <span class="time">{{ $bandeja->fecha_env }}</span>
-                                                </div>
-                                            </a>
-                                        @endforeach
-                                    </div>
-                                </li>
-
-                                <li>
-                                    <a class="text-center nav-link link" href="/mailadm"> <strong>Ver todos los mensajes</strong> <i class="fa fa-angle-right"></i> </a>
-                                </li>
-                            </ul>
-                        </div>
-
-
-                    </li>
-                @else
-
-                @endif --}}
 
                 <!-- ============================================================== -->
                 <!-- End Messages -->
@@ -162,25 +127,24 @@
                     <div class="dropdown-menu dropdown-menu-end animated flipInY">
                         <!-- text-->
                         <x-jet-dropdown-link style='color: black' href="{{ route('profile.show') }}">
-                            <i class="ti-user"></i> {{ __('Perfil') }}
+                            <i class="ti-user"></i> {{ __('Profile') }}
                         </x-jet-dropdown-link>
                         <div class="dropdown-divider"></div>
-                        @if (Auth::user()->role_id == 0)
+                        @hasRoleId([1, 2])
                             <x-jet-dropdown-link style='color: black' href="/adminsegur">
-                                <i class="ti-server"></i> {{ __('Bitácora') }}
+                                <i class="ti-server"></i> {{ __('Binnacle') }}
                             </x-jet-dropdown-link>
-                        @endif
-                        @if (Auth::user()->id == 476 || Auth::user()->id == 633)
+                        @endhasRoleId
+                        @hasRoleId(1)
                             <div class="dropdown-divider"></div>
                             <x-jet-dropdown-link style='color: black' href="/logsview">
-                                <i class="ti-link"></i> {{ __('Logs Sistema') }}
+                                <i class="ti-link"></i> {{ __('System Logs') }}
                             </x-jet-dropdown-link>
-                        @endif
+                        @endhasRoleId
                         <div class="dropdown-divider"></div>
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-
                             <x-jet-dropdown-link style='color: black' href="{{ route('logout') }}" onclick="event.preventDefault();
                                                     this.closest('form').submit();">
                                 <i class="fas fa-power-off"></i> {{ __('Logout') }}

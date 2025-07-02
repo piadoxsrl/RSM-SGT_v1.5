@@ -35,10 +35,13 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
+                            <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                        </div>
+                        <div class="card-header">
                             <strong>Registrar, editar Tipos de Categorías del Sistema.</strong>
-                            @if ($perm != 'EDT')
+                            @hasPermission('categories.create')
                                 <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="crearcategorias()" data-toggle="tooltip" data-placement="top" title="Registrar Categoría" > </button></br>
-                            @endif
+                            @endhasPermission
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -51,7 +54,6 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-
                                         <th class="text-uppercase">Valor </th>
                                         <th class="text-uppercase">Categoría </th>
                                         <th class="text-uppercase">Descripción </th>
@@ -63,7 +65,6 @@
                                     @if ($categorias->count() > 0)
                                         @foreach($categorias as $categoria)
                                             <tr>
-
                                                 <td>{{$categoria->valor}}</td>
                                                 <td>{{$categoria->estado}}</td>
                                                 <td>{{$categoria->descrip}}</td>
@@ -71,13 +72,12 @@
                                                     <input type="color" value="{{$categoria->color}}" disabled>
                                                     </td>
                                                 <td>
-                                                    @if ($perm != 'EDT')
+                                                    @hasPermission('categories.edit')
                                                         <button class="mdi mdi-table-edit text-info" wire:click="editCategoria({{ $categoria->valor }})" data-toggle="tooltip" data-placement="top" title="Editar Categoría"></button>
+                                                    @endhasPermission
+                                                    @hasPermission('categories.delete')
                                                         <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $categoria->valor }})" data-toggle="tooltip" data-placement="top" title="Eliminar Categoría"></button>
-                                                    @else
-
-                                                    @endif
-
+                                                    @endhasPermission
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -258,5 +258,5 @@
     $(document).ready(function(){
         $('[data-toggle="tooltip"]').tooltip();
     });
-    </script>
+</script>
 </div>

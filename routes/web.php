@@ -22,11 +22,10 @@ use App\Http\Controllers\RolClienteController;
 use App\Http\Controllers\RolTercerController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\SecurityController;
-use App\Http\Controllers\SubControlController;
 use App\Http\Controllers\LogController;
-use App\Http\Livewire\AdminConveniosController;
-use App\Http\Livewire\BandejaPpal;
+use App\Http\Controllers\RolesController;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
 
 
@@ -44,40 +43,40 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('inicio');
 })->name('inicio');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+});
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
 
     //Rutas para controladores
     Route::get('/dashboard', [DashController::class, 'dashboard'])->name('dashboard');
     Route::post('contacto', [DashController::class, 'contacto'])->name('contacto');
-    Route::get('/mailadm', [DashController::class, 'mail'])->name('mail');
-    Route::get('/redactar', [DashController::class, 'redactar'])->name('redactar');
-    Route::get('/enviados', [DashController::class, 'enviados'])->name('enviados');
-    Route::get('/basura', [DashController::class, 'basura'])->name('basura');
-    Route::get('/destacado/{id_mens}/{destacado}', [DashController::class, 'destacado'])->name('destacado');
-    Route::get('/destacados', [DashController::class, 'destacados'])->name('destacados');
-    Route::get('/enviados', [DashController::class, 'enviados'])->name('enviados');
-    Route::get('/leermensaje/{id_mens}', [DashController::class, 'leermensaje'])->name('leermensaje');
-    Route::get('/basuramail/{id_mens}', [DashController::class, 'basuramail'])->name('basuramail');
-    Route::get('/restoremail/{id_mens}', [DashController::class, 'restoremail'])->name('restoremail');
-    Route::get('/destruir/{id_mens}', [DashController::class, 'destruir'])->name('destruir');
-    Route::post('/storemensaje', [DashController::class, 'storemensaje'])->name('storemensaje');
-    Route::get('/reenviar/{id_destinatario}/{subject}', [DashController::class, 'reenviar'])->name('reenviar');
-    Route::post('/storemensajer', [DashController::class, 'storemensajer'])->name('storemensajer');
-
 
     //Rutas para Admin utilizando componentes livewire
-    Route::group(['middleware' => ['admin']], function() {
+    Route::middleware(['auth', 'role:1|2|3|4|5'])->group(function () {
+        Route::post('/storecomentestad', [CtrlController::class, 'storeformcomentestad'])->name('storecomentestad');
         Route::group(['middleware' => ['XssSanitizer']], function () {
+            //Rutas - Controller - Component
             //Rutas Livewire
-            Route::get('/adminusers', Adminusers::class)->name('adminusers');
-            Route::get('/roles', Roles::class)->name('roles');
-            Route::get('/permisos', Permisos::class)->name('permisos');
+            Route::middleware(['auth', 'role:1|2|3'])->group(function () {
+                Route::get('/adminusers', Adminusers::class)->name('adminusers');
+            });
+            Route::middleware(['auth', 'role:1|2'])->group(function () {
+                Route::get('/roles', Roles::class)->name('roles');
+                Route::get('/rolesassignusers/{id}', [RolesController::class, 'rolesassignusers'])->name('rolesassignusers');
+                Route::get('/rolesassignpermissions/{id}', [RolesController::class, 'rolesassignpermissions'])->name('rolesassignpermissions');
+            });
+            Route::middleware(['auth', 'role:1'])->group(function () {
+                Route::get('/permisos', Permisos::class)->name('permisos');
+            });
             Route::get('/admempresas', Adminempresas::class)->name('admempresas');
             Route::get('/admempresast', Adminempresast::class)->name('admempresast');
             Route::get('/admdocum', Admindocum::class)->name('admdocum');
             Route::get('/admcontrol', Admincontrol::class)->name('admcontrol');
             Route::get('/admempleados', Adminempleados::class)->name('admempleados');
+
             //RUTAS PARA AJAX
             Route::get('/empleados-data', [Adminempleados::class, 'getData']);
             Route::get('/empleados-datos', [Adminempleados::class, 'getEmpleados']);
@@ -117,7 +116,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
             Route::get('/categorias', [CtrlController::class, 'categorias'])->name('categorias');
 
             Route::get('/configcontrol/{id}', [CtrlController::class, 'configcontrol'])->name('configcontrol');
-
             Route::get('/empleados', [EmpleadoController::class, 'index'])->name('empleados');
             Route::get('/empresateremp/{idempresa}', [EmpleadoController::class, 'empresateremp'])->name('empresateremp');
             Route::get('/empleadosadmcli/{idempresa}', [EmpleadoController::class, 'empleadosadmcli'])->name('empleadosadmcli');
@@ -145,7 +143,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
             Route::get('/informe', [InfoController::class, 'informeForm'])->name('informe');
             Route::get('/deleteimg/{name}', [InfoController::class, 'deleteImg'])->name('deleteimg');
             Route::get('/deletepdf/{name}', [InfoController::class, 'deletePdf'])->name('deletepdf');
-            //
 
             //Rutas de Formularios
             Route::post('/storeformdoc', [ConfigempresaController::class, 'storeformdoc'])->name('storeformdoc');
@@ -155,11 +152,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
             Route::post('/storeformper', [PermisosController::class, 'storeformper'])->name('storeformper');
             Route::post('/storeformempcont', [CtrlController::class, 'storeformempcont'])->name('storeformempcont');
             Route::post('/storeformempconting', [CtrlController::class, 'storeformempconting'])->name('storeformempconting');
-            Route::post('/storecomentestad', [CtrlController::class, 'storeformcomentestad'])->name('storecomentestad');
             Route::post('/storeformcontrol', [CtrlController::class, 'storeformcontrol'])->name('storeformcontrol');
             Route::post('/storeformuploadImage', [InfoController::class, 'storeformuploadImage'])->name('storeformuploadImage');
             Route::post('/storedsecurity', [SecurityController::class, 'storedsecurity'])->name('storedsecurity');
-
+            Route::post('/storeforminfopdf', [InfoController::class, 'storeforminfopdf'])->name('storeforminfopdf');
             //MARCO
             Route::post('/storeimage', [InfoController::class, 'subImagen'])->name('storeimage');
             Route::post('/generarinfo', [InfoController::class, 'generarInfo'])->name('generarinfo');
@@ -175,39 +171,13 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
             Route::get('/grupos', [ConvenioController::class, 'grupos'])->name('grupos');
             Route::get('/convenios', [ConvenioController::class, 'convenios'])->name('convenios');
         });
-
-    });
-
-    //Rutas para Usuario
-    Route::group(['middleware' => ['user']], function() {
-        Route::get('usersview', [RolUsuarioController::class, 'usuarios'])->name('usersview');
-        Route::get('rolesview', [RolUsuarioController::class, 'roles'])->name('rolesview');
-        Route::get('permisosview', [RolUsuarioController::class, 'permisos'])->name('permisosview');
-        Route::get('empresasview', [RolUsuarioController::class, 'empresa'])->name('empresasview');
-        Route::get('empresastview', [RolUsuarioController::class, 'empresat'])->name('empresastview');
-        Route::get('empleadosview', [RolUsuarioController::class, 'empleados'])->name('empleadosview');
-        Route::get('bandentview', [RolUsuarioController::class, 'bandent'])->name('bandentview');
-        Route::get('documentosview', [RolUsuarioController::class, 'documentos'])->name('documentosview');
-        Route::get('documentovi/{id}', [RolUsuarioController::class, 'documento'])->name('documentovi');
-        Route::get('documentoadvi/{id}', [RolUsuarioController::class, 'documentoad'])->name('documentoadvi');
-        Route::get('/controlview', [RolUsuarioController::class,'controlview'])->name('controlview');
-        Route::get('/controlesview', [RolUsuarioController::class,'controlesview'])->name('controlesview');
-        Route::get('/controlempterview/{id}', [RolUsuarioController::class, 'controlempterview'])->name('controlempterview');
-        Route::post('/periodoconv',[RolUsuarioController::class,'periodo'])->name('periodoconv');
-        Route::get('/tercemplview/{id}', [RolUsuarioController::class, 'tercemplview'])->name('tercemplview');
-        Route::get('/informeview', [RolUsuarioController::class,'informeview'])->name('informeview');
-        Route::get('/infoperview/{id}', [RolUsuarioController::class,'infoperview'])->name('infoperview');
-        Route::get('/infoviewusuario/{id}', [RolUsuarioController::class,'infoviewusuario'])->name('infoviewusuario');
-        Route::post('/periodoinfoview', [RolUsuarioController::class,'periodoinfoview'])->name('periodoinfoview');
-        Route::get('/infodocumentoview/{id}/{id_doc}', [RolUsuarioController::class,'infodocumento'])->name('infodocumentoview');
-        Route::get('/empleadoscliu/{idcli}', [RolUsuarioController::class,'empleadoscliu'])->name('empleadoscliu');
-        Route::get('/empleadosteru/{idter}', [RolUsuarioController::class,'empleadosteru'])->name('empleadosteru');
     });
 
     //Rutas para Cliente
-    Route::group(['middleware' => ['client']], function() {
+    Route::middleware(['auth', 'role:6'])->group(function (){
         Route::get('empresastcli', [RolClienteController::class, 'empresat'])->name('empresastcli');
         Route::get('empleadoscli', [RolClienteController::class, 'empleados'])->name('empleadoscli');
+        Route::get('/empleadoscont', [RolClienteController::class, 'empleadoscont'])->name('empleadoscont');
         Route::get('empresastdoc', [RolClienteController::class, 'empresastdoc'])->name('empresastdoc');
         Route::get('documentoscli', [RolClienteController::class, 'documentos'])->name('documentoscli');
         Route::get('bandejent/{id}', [RolClienteController::class, 'bandejent'])->name('bandejent');
@@ -221,8 +191,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/infodocumentocli/{id}/{id_doc}/{mes}/{anio}', [RolClienteController::class,'infodocumento'])->name('infodocumentocli');
     });
 
-    //Rutas para Terceriza RolTercerController
-    Route::group(['middleware' => ['tercer']], function() {
+    //Rutas para Terceriza
+    Route::middleware(['auth', 'role:7'])->group(function (){
         Route::group(['middleware' => ['XssSanitizer']], function () {
             Route::get('/subdocumentos',[RolTercerController::class,'subirDocumentos'])->name('subdocumentos');
             Route::post('/storeDoc',[RolTercerController::class,'store'])->name('storeDoc');
@@ -237,5 +207,28 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         });
     });
 
+    //Rutas para Usuarios
+    Route::middleware(['auth', 'role:8'])->group(function (){
+        Route::get('usersview', [RolUsuarioController::class, 'usuarios'])->name('usersview');
+        Route::get('rolesview', [RolUsuarioController::class, 'roles'])->name('rolesview');
+        Route::get('empresasview', [RolUsuarioController::class, 'empresa'])->name('empresasview');
+        Route::get('empresastview', [RolUsuarioController::class, 'empresat'])->name('empresastview');
+        Route::get('empleadosview', [RolUsuarioController::class, 'empleados'])->name('empleadosview');
+        Route::get('bandentview', [RolUsuarioController::class, 'bandent'])->name('bandentview');
+        Route::get('documentosview', [RolUsuarioController::class, 'documentos'])->name('documentosview');
+        Route::get('documentovi/{id}', [RolUsuarioController::class, 'documento'])->name('documentovi');
+        Route::get('documentoadvi/{id}', [RolUsuarioController::class, 'documentoad'])->name('documentoadvi');
+        Route::get('/controlesview', [RolUsuarioController::class,'controlesview'])->name('controlesview');
+        Route::get('/controlempterview/{id}', [RolUsuarioController::class, 'controlempterview'])->name('controlempterview');
+        Route::post('/periodoconv',[RolUsuarioController::class,'periodo'])->name('periodoconv');
+        Route::get('/tercemplview/{id}', [RolUsuarioController::class, 'tercemplview'])->name('tercemplview');
+        Route::get('/informeview', [RolUsuarioController::class,'informeview'])->name('informeview');
+        Route::get('/infoperview/{id}', [RolUsuarioController::class,'infoperview'])->name('infoperview');
+        Route::get('/infoviewusuario/{id}', [RolUsuarioController::class,'infoviewusuario'])->name('infoviewusuario');
+        Route::post('/periodoinfoview', [RolUsuarioController::class,'periodoinfoview'])->name('periodoinfoview');
+        Route::get('/infodocumentoview/{id}/{id_doc}', [RolUsuarioController::class,'infodocumento'])->name('infodocumentoview');
+        Route::get('/empleadoscliu/{idcli}', [RolUsuarioController::class,'empleadoscliu'])->name('empleadoscliu');
+        Route::get('/empleadosteru/{idter}', [RolUsuarioController::class,'empleadosteru'])->name('empleadosteru');
+    });
 
 });

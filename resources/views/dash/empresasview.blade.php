@@ -29,55 +29,59 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
+        @hasPermission('clients.view')
+            <div class="container mt-5">
 
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header"></div>
-                        <div class="card-body">
-                            <table id="zero_confige" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-
-                                        <th class="text-uppercase">Empresa </th>
-                                        <th class="text-uppercase">Rut </th>
-                                        <th class="text-uppercase">Razón </th>
-                                        <th class="text-uppercase">Nro Póliza </th>
-                                        <th class="text-uppercase">Tipo </th>
-                                        <th class="text-uppercase">Acciones </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($empresas->count() > 0)
-                                        @foreach($empresas as $empresa)
-                                            <tr>
-
-                                                <td>{{$empresa->nombre}}</td>
-                                                <td>{{$empresa->rut}}</td>
-                                                <td>{{$empresa->razon}}</td>
-                                                <td>{{$empresa->nro_poliza}}</td>
-                                                <td>@if ($empresa->tipo == 0) <span class="label label-success">CLIENTE</span>
-                                                    @elseif ($empresa->tipo == 1) <span class="label label-info">TERCERIZADA</span>
-                                                    @elseif ($empresa->tipo == 2) <span class="label label-inverse">AMBOS</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    <a href="/empleadoscliu/{{$empresa->id}}"><button class="mdi mdi-nature-people text-info" data-toggle="tooltip" data-placement="top" title="Ver Empleados Empresa Cliente"></button></a>
-                                                </td>
-
-                                            </tr>
-                                        @endforeach
-                                    @else
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header"></div>
+                            <div class="card-body">
+                                <table id="zero_confige" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Empresas</small></td>
+
+                                            <th class="text-uppercase">Empresa </th>
+                                            <th class="text-uppercase">Rut </th>
+                                            <th class="text-uppercase">Razón </th>
+                                            <th class="text-uppercase">Nro Póliza </th>
+                                            <th class="text-uppercase">Tipo </th>
+                                            <th class="text-uppercase">Acciones </th>
                                         </tr>
-                                    @endif
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @if ($empresas->count() > 0)
+                                            @foreach($empresas as $empresa)
+                                                <tr>
+
+                                                    <td>{{$empresa->nombre}}</td>
+                                                    <td>{{$empresa->rut}}</td>
+                                                    <td>{{$empresa->razon}}</td>
+                                                    <td>{{$empresa->nro_poliza}}</td>
+                                                    <td>@if ($empresa->tipo == 0) <span class="label label-success">CLIENTE</span>
+                                                        @elseif ($empresa->tipo == 1) <span class="label label-info">TERCERIZADA</span>
+                                                        @elseif ($empresa->tipo == 2) <span class="label label-inverse">AMBOS</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        @hasPermission('employees.view')
+                                                            <a href="/empleadoscliu/{{$empresa->id}}"><button class="mdi mdi-nature-people text-info" data-toggle="tooltip" data-placement="top" title="Ver Empleados Empresa Cliente"></button></a>
+                                                        @endhasPermission
+                                                    </td>
+
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Empresas</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        @endhasPermission
 @endsection

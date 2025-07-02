@@ -29,63 +29,70 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
+        @hasPermission('type_controls.view')
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                            </div>
+                            <div class="card-header">
+                                <strong>Registrar, editar y eliminar Tipos de Control del Sistema.</strong>
+                                @hasPermission('type_documents.create')
+                                    <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_control()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Control" > </button></br>
+                                @endhasPermission
+                            </div>
+                            <div class="card-body">
+                                @if (session()->has('message'))
+                                    <div class="text-center alert alert-success">{{ session('message') }}</div>
+                                @endif
+                                @if (session()->has('messaged'))
+                                    <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+                                @endif
 
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong>Registrar, editar y eliminar Tipos de Control del Sistema.</strong>
-                            @if ($perm != 'EDT')
-                                <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_control()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Control" > </button></br>
-                            @endif
-                        </div>
-                        <div class="card-body">
-                            @if (session()->has('message'))
-                                <div class="text-center alert alert-success">{{ session('message') }}</div>
-                            @endif
-                            @if (session()->has('messaged'))
-                                <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
-                            @endif
-
-                            <table id="zero_config" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-
-                                        <th class="text-uppercase">Tipo Control </th>
-                                        <th class="text-uppercase">Acciones </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($tcontroles->count() > 0)
-                                        @foreach($tcontroles as $tcontrol)
-                                            <tr>
-
-                                                <td>{{$tcontrol->tipo_control}}</td>
-                                                <td>
-                                                    @if ($perm != 'EDT')
-                                                        <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Control({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Control"></button>
-                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Control"></button>
-                                                        <a href="/configcontrol/{{ $tcontrol->id}}" style='color: black'><button class="mdi mdi-cloud-upload text-dark" data-toggle="tooltip" data-placement="top" title="Configurar Tipo de Subcontroles"></button></a>
-                                                    @else
-
-                                                    @endif
-
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @else
+                                <table id="zero_config" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Tipo Control</small></td>
+                                            <th class="text-uppercase">PRIORIDAD </th>
+                                            <th class="text-uppercase">ID </th>
+                                            <th class="text-uppercase">Tipo Control </th>
+                                            <th class="text-uppercase">Acciones </th>
                                         </tr>
-                                    @endif
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @if ($tcontroles->count() > 0)
+                                            @foreach($tcontroles as $tcontrol)
+                                                <tr>
+                                                    <td width="5%" >{{$tcontrol->orden}}</td>
+                                                    <td>{{$tcontrol->id}}</td>
+                                                    <td>{{$tcontrol->tipo_control}}</td>
+                                                    <td>
+                                                        @hasPermission('type_controls.edit')
+                                                            <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Control({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Control"></button>
+                                                        @endhasPermission
+                                                        @hasPermission('type_controls.delete')
+                                                            <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Control"></button>
+                                                        @endhasPermission
+                                                        @hasPermission('type_controls.config')
+                                                            <a href="/configcontrol/{{ $tcontrol->id}}" style='color: black'><button class="mdi mdi-cloud-upload text-dark" data-toggle="tooltip" data-placement="top" title="Configurar Tipo de Subcontroles"></button></a>
+                                                        @endhasPermission
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Tipo Control</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        @endhasPermission
 <!-- Modal Registrar -->
 <div wire:ignore.self class="modal fade" id="addTipo_ControlModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -103,27 +110,32 @@
                         <label for="tipo_control" class="col-3">Tipo de Control:</label>
                         <div class="col-9">
                             <input type="text" id="tipo_control" autocomplete="off" class="form-control" wire:model.lazy="tipo_control">
-
-                           @error('tipo_control')
+                            @error('tipo_control')
                                 <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
                             @enderror
                         </div>
                     </div>
-
+                    <div class="form-group row">
+                        <label for="orden" class="col-3">Prioridad:</label>
+                        <div class="col-9">
+                            <input type="text" id="orden" autocomplete="off" class="form-control" wire:model.lazy="orden">
+                            @error('orden')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
                     <div class="form-group row">
                         <label for="visual" id="visual" class="col-3">Visual:</label>
                         <div class="col-9">
                             <select name="visual" id="visual" class="form-select" wire:model.lazy="visual" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
                                 <option value="">Seleccionar Visual</option>
                                 <option value='empleados'>Empleados trabajando</option>
-                                <option value='especial'>Otros controles</option>
                                 <option value='egresados'>Empleados egresados</option>
                             </select>
                             @error('visual')
                                 <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
                             @enderror
                         </div>
-
                     </div>
                     <div class="form-group row">
                         <label for="" class="col-3"></label>
@@ -138,7 +150,7 @@
     </div>
 </div>
 <!-- Modal Editar -->
-<div wire:ignore.self class="modal fade" id="editTipo_ControlModal" tabindex="-1" data-backdrop="static" data-keyboard="false" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
+<div wire:ignore.self class="modal fade" id="editTipo_ControlModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -148,10 +160,8 @@
                 </button>
             </div>
             <div class="modal-body">
-
                 <form wire:submit.prevent="editTipo_ControlData">
                     @csrf
-
                     <div class="form-group row">
                         <label for="tipo_control" class="col-3">Tipo de Control:</label>
                         <div class="col-9">
@@ -163,7 +173,7 @@
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label for="orden" class="col-3">Orden:</label>
+                        <label for="orden" class="col-3">Prioridad:</label>
                         <div class="col-9">
                             <input type="text" autocomplete="off" id="orden" class="form-control" wire:model.lazy="orden">
                             @error('orden')
@@ -177,7 +187,6 @@
                             <select name="visual" id="visual" class="form-select"wire:model.lazy="visual" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
                                 <option value="">Seleccionar Visual</option>
                                 <option value='empleados'>Empleados trabajando</option>
-                                <option value='especial'>Otros controles</option>
                                 <option value='egresados'>Empleados egresados</option>
                             </select>
                             @error('visual')

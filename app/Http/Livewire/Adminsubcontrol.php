@@ -47,7 +47,6 @@ class Adminsubcontrol extends Component
         $this->tipo_subcontrol_delete_id = null;
     }
 
-    //ValidateOnly
     public function updated($fields)
     {
         $message = [
@@ -63,36 +62,16 @@ class Adminsubcontrol extends Component
     public function render()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
-                # code...
-                $id_user = Auth::user()->id;
-                $date = Carbon::now();
-                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-                session(['hoy' => $hoy]);
-                $permiso = Permiso::where('id_usuario', $id_user)
-                            ->where('permiso', 'EDT')
-                            ->first();
-                if (empty($permiso)) {
-                    # code...
-                    $perm = 'N';
-                }
-                else{
-                    $perm = $permiso->permiso;
-                }
-                $data = Tipo_subcontrol::all();
-                $data1 = Tipo_subcontrol::onlyTrashed()->get();
-                return view('livewire.adminsubcontrol', ['subcontroles'=>$data, 'esubcontroles'=>$data1, 'perm'=>$perm]);
-            } else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
-
+            $id_user = Auth::user()->id;
+            $date = Carbon::now();
+            $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+            $data = Tipo_subcontrol::all();
+            $data1 = Tipo_subcontrol::onlyTrashed()->get();
+            return view('livewire.adminsubcontrol', ['subcontroles'=>$data, 'esubcontroles'=>$data1]);
         } else {
-            # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Adminsubcontrol.');
-            return view('/');
+            return redirect()->to('/');
         }
     }
 
@@ -103,7 +82,6 @@ class Adminsubcontrol extends Component
             $this->nombre,
         ];
         $this->validate($this->rules, $this->message, $data);
-        //Registrar datos de tipo de control
         try {
             DB::beginTransaction();
             Tipo_subcontrol::create( [
@@ -155,9 +133,7 @@ class Adminsubcontrol extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Limpiar
         $this->cleanVars();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal-tipo_subcontrol');
         return redirect()->to('/subcontrol');
     }
@@ -187,11 +163,11 @@ class Adminsubcontrol extends Component
     public function editTipo_SubControlData()
     {
         if ($this->cancel == 1) {
-            # code...
+
             $this->dispatchBrowserEvent('close-modal_tipo_subcontrol');
             $this->cancel = 0;
         } else {
-            # code...
+
             try {
                 DB::beginTransaction();
                 $subcontrol = Tipo_subcontrol::where('id', $this->edit_tipo_subcontrol_id)->first();
@@ -203,17 +179,16 @@ class Adminsubcontrol extends Component
                 $modulo = 'CONTROLES';
                 $descrip = 'Se ha actualizado Tipo de Subcontrol: '. $subcontrol->tipo_subcontrol.' -> '.$this->nombre;
                 if ($subcontrol->tipo_subcontrol === $this->nombre) {
-                    # code...
+
                     session()->flash('message', 'No se han cambiado datos del Tipo de Subcontrol !!!');
 
                 } else {
-                    # code...
+
                     $this->validate($this->rules, $this->message);
                     $subcontrol->tipo_subcontrol = $this->nombre;
                     session()->flash('message', 'Se ha actualizado Tipo de Subcontrol ' . $subcontrol->tipo_subcontrol);
 
                 }
-                //Adicionar datos de Tipo de Control
                 $subcontrol->save();
                 Security::create( [
                     'id_user' =>  $id_user,
@@ -252,15 +227,12 @@ class Adminsubcontrol extends Component
                 return redirect('/dashboard');
                 /* Transaction failed. */
             }
-            //Limpiar
             $this->resetInputs();
-            //Para ocultar la modal
             $this->dispatchBrowserEvent('close-modal_tipo_subcontrol');
             return redirect()->to('/subcontrol');
         }
     }
 
-    //Cerrar Modal
     public function close_edit_tipo_subcontrol()
     {
         $this->resetValidation();
@@ -270,7 +242,6 @@ class Adminsubcontrol extends Component
         return redirect()->to('/subcontrol');
     }
 
-    //Reset inputs
     public function resetInputs()
     {
         $this->nombre = '';
@@ -281,7 +252,7 @@ class Adminsubcontrol extends Component
     //Delete Confirmation
     public function deleteConfirmation($id)
     {
-        $this->tipo_subcontrol_delete_id = $id; //tipo_subcontrol id
+        $this->tipo_subcontrol_delete_id = $id;
         $this->dispatchBrowserEvent('show-deletetipo_subcontrol-confirmation-modal');
     }
 
@@ -292,10 +263,10 @@ class Adminsubcontrol extends Component
             $subcontrol = Tipo_subcontrol::where('id', $this->tipo_subcontrol_delete_id)->first();
             $countsubcontrol = Relacion_control_subcontrol::where('id_tipo_subcontrol', $this->tipo_subcontrol_delete_id)->get()->count();
             if ($countsubcontrol > 1) {
-                # code...
+
                 session()->flash('messaged', 'No se puede eliminar este Tipo de Subcontrol, existen otros Controles configurados !!!');
             } else {
-                # code...
+
                 $tipo_subcontrol_del = Tipo_subcontrol::find($this->tipo_subcontrol_delete_id);
                 $tipo_subcontrol_del->delete();
                 $tipo_subcontrol_rel = DB::table('relacion_control_subcontrols')->where('id_tipo_subcontrol', '=', $this->tipo_subcontrol_delete_id)->delete();

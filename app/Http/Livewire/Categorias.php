@@ -13,11 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use App\Mail\MessageExceptionSystem;
-use App\Models\Convenio;
-use App\Models\Grupo;
 use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Mail;
-use PhpParser\Node\Stmt\TryCatch;
 
 class Categorias extends Component
 {
@@ -71,7 +68,6 @@ class Categorias extends Component
         $this->tipo_categoria_delete_id = null;
     }
 
-    //ValidateOnly
     public function updated($fields)
     {
         $message = [
@@ -99,35 +95,17 @@ class Categorias extends Component
     public function render()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
-                # code...
-                $id_user = Auth::user()->id;
-                $date = Carbon::now();
-                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-                session(['hoy' => $hoy]);
-                $permiso = Permiso::where('id_usuario', $id_user)
-                            ->where('permiso', 'EDT')
-                            ->first();
-                if (empty($permiso)) {
-                    # code...
-                    $perm = 'N';
-                }
-                else{
-                    $perm = $permiso->permiso;
-                }
-                $data = Categoria_cliente::all();
-                return view('livewire.categorias', ['categorias'=>$data, 'perm'=>$perm]);
-            } else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
+            $id_user = Auth::user()->id;
+            $date = Carbon::now();
+            $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+            $data = Categoria_cliente::all();
+            return view('livewire.categorias', ['categorias'=>$data]);
 
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Categorias.');
-            return view('/');
+            return redirect()->to('/');
         }
     }
 
@@ -141,7 +119,6 @@ class Categorias extends Component
             $this->color
         ];
         $this->validate($this->rules, $this->message, $data);
-        //Registrar datos de tipo de categoría
         try {
             DB::beginTransaction();
             Categoria_cliente::create( [
@@ -195,9 +172,7 @@ class Categorias extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Limpiar
         $this->cleanVars();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal-categoria');
         return redirect()->to('/categorias');
     }
@@ -241,28 +216,26 @@ class Categorias extends Component
         try {
             DB::beginTransaction();
             if ($categoria->estado === $this->estado) {
-                # code...
+
                 if ($categoria->color === $this->color) {
-                    # code...
+
                     if ($categoria->descrip === $this->descrip) {
-                        # code...
+
                         session()->flash('message', 'No se han realizado cambios en la Categoría !!!');
-                        //goto f;
                     } else {
-                        # code...
                         $this->validate($this->rulesedit2, $this->message);
                         $categoria->descrip = $this->descrip;
                         session()->flash('message', 'Se ha actualizado correctamente Descripción de la Categoría !!!');
                     }
                 } else {
-                    # code...
+
                     if ($categoria->descrip === $this->descrip) {
-                        # code...
+
                         $this->validate($this->rulesedit2, $this->message);
                         $categoria->color = $this->color;
                         session()->flash('message', 'Se ha actualizado correctamente Color de la Categoría !!!');
                     } else {
-                        # code...
+
                         $this->validate($this->rulesedit, $this->message);
                         $categoria->descrip = $this->descrip;
                         $categoria->color = $this->color;
@@ -270,31 +243,31 @@ class Categorias extends Component
                     }
                 }
             } else {
-                # code...
+
                 if ($categoria->color === $this->color) {
-                    # code...
+
                     if ($categoria->descrip === $this->descrip) {
-                        # code...
+
                         $this->validate($this->rulesedit, $this->message);
                         $categoria->estado = $this->estado;
                         session()->flash('message', 'Se ha actualizado correctamente Nombre de la Categoría !!!');
                     } else {
-                        # code...
+
                         $this->validate($this->rulesedit, $this->message);
                         $categoria->estado = $this->estado;
                         $categoria->descrip = $this->descrip;
                         session()->flash('message', 'Se ha actualizado correctamente Nombre y Descripción de la Categoría !!!');
                     }
                 } else {
-                    # code...
+
                     if ($categoria->descrip === $this->descrip) {
-                        # code...
+
                         $this->validate($this->rulesedit, $this->message);
                         $categoria->estado = $this->estado;
                         $categoria->color = $this->color;
                         session()->flash('message', 'Se ha actualizado correctamente Nombre y Color de la Categoría !!!');
                     } else {
-                        # code...
+
                         $this->validate($this->rulesedit, $this->message);
                         $categoria->estado = $this->estado;
                         $categoria->descrip = $this->descrip;
@@ -303,7 +276,6 @@ class Categorias extends Component
                     }
                 }
             }
-            //Adicionar datos de Tipo de Control
             $categoria->save();
             $descrips = 'Se ha actualizado Categoría: '. $categoria->estado.' -> '.$this->estado;
             Security::create( [
@@ -343,14 +315,11 @@ class Categorias extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Limpiar
         $this->resetInputs();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal_categoria');
         return redirect()->to('/categorias');
     }
 
-    //Cerrar Modal
     public function close_edit_categoria()
     {
         $this->resetValidation();
@@ -360,7 +329,6 @@ class Categorias extends Component
         return redirect()->to('/categorias');
     }
 
-    //Reset inputs
     public function resetInputs()
     {
         $this->valor = '';
@@ -383,17 +351,17 @@ class Categorias extends Component
         $categoriaact = Terceriza::where('estado', $this->tipo_categoria_delete_id)->first();
         $categoriarel = Relacion_cliente_categoria::where('id_estado', $this->tipo_categoria_delete_id)->get();
         try {
-            //code...
+
             DB::beginTransaction();
             if (isset($categoriaact) ) {
-                # code...
+
                 $this->borrar = 1;
                 session()->flash('messaged', 'Categoría activa, no puede borrarse. !!!');
             }
             else{
                 $categoria->delete();
                 if (isset($categoriarel)) {
-                    # code...
+
                     Relacion_cliente_categoria::where('id_estado', $this->tipo_categoria_delete_id)->forceDelete();
                 }
                 $date = Carbon::now();
@@ -415,7 +383,7 @@ class Categorias extends Component
             }
             DB::commit();
             if ($this->borrar == 0) {
-                # code...
+
                 Log::info('Se ha eliminado una Categoría.',
                 [
                     'módulo' => 'CONTROLES',

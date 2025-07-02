@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Mail;
 
 class PermisosController extends Controller
 {
-    //
     public function index($id)
     {
         if (auth()->check()) {
@@ -29,11 +28,11 @@ class PermisosController extends Controller
             $usuario = User::find($id);
             $sql ="SELECT t.id, t.permiso per, e.permiso selec, t.descrip FROM permissions t LEFT JOIN permisos e ON t.permiso=e.permiso AND e.id_usuario='$id' ORDER BY t.id";
             $permisos = DB::select($sql);
-            return view('/dash.permisos',['usuario'=>$usuario, 'permisos'=>$permisos]);
+            return view('dash.permisos',['usuario'=>$usuario, 'permisos'=>$permisos]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador PermisosController, function: index()');
-            return view('/');
+            return redirect()->route('inicio');
         }
 
     }
@@ -56,7 +55,6 @@ class PermisosController extends Controller
             $permisos=$request->input('permiso');
             if(!is_null($permisos)) {
                 foreach($permisos as $permiso){
-                    //dd($permiso);
                     $ids=new Permiso();
                     $ids->id=$usuario;
                     $ids->id_usuario=$usuario;

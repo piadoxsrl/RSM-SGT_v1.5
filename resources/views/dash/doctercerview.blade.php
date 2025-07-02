@@ -30,7 +30,6 @@
         <!-- Start Page Content -->
         <!-- ============================================================== -->
         <div class="container mt-5">
-
             <div class="row">
                 <div class="col-md-12">
                     <div class="card">
@@ -56,11 +55,12 @@
                                             <tr>
                                                 <td>{{$doctercerizada->id_archivo}}.{{$doctercerizada->extension}}</td>
                                                 <td>
-                                                    <a href="/storage/{{$doctercerizada->id_archivo}}.{{$doctercerizada->extension}}"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documento"></button></a>
+                                                    @hasPermission('documents.view')
+                                                        <a href="/storage/{{$doctercerizada->id_archivo}}.{{$doctercerizada->extension}}"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documento"></button></a>
+                                                    @endhasPermission
                                                 </td>
                                             </tr>
                                     @endforeach
-
                                 </tbody>
                             </table>
                         </div>

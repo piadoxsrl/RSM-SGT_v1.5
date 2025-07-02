@@ -24,8 +24,16 @@ class Permisos extends Component
     ];
 
     protected $rules = [
-        'permiso' => 'required|min:3|max:30|unique:App\Models\Permission,permiso|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'descrip' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'permiso' => 'required|min:3|max:30|unique:App\Models\Permission,name|regex:/^[a-zA-Z0-9-\/ÑñÁ._ÉÍÓÚáéíóú\s]+$/u',
+        'descrip' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁ._ÉÍÓÚáéíóú\s]+$/u',
+    ];
+
+    protected $rulesp = [
+        'permiso' => 'required|min:3|max:30|unique:App\Models\Permission,name|regex:/^[a-zA-Z0-9-\/ÑñÁ._ÉÍÓÚáéíóú\s]+$/u','descrip' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+    ];
+
+    protected $rulesd = [
+        'descrip' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁ._ÉÍÓÚáéíóú\s]+$/u',
     ];
 
 
@@ -44,7 +52,6 @@ class Permisos extends Component
         $this->descrip = null;
     }
 
-    //ValidateOnly
     public function updated($fields)
     {
         $message = [
@@ -56,33 +63,24 @@ class Permisos extends Component
             'descrip.unique' => 'La Descripción del permiso ya existe.',
         ];
         $this->validateOnly($fields, [
-            'permiso' => 'required|min:3|max:30|unique:App\Models\Permission,permiso|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'descrip' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'permiso' => 'required|min:3|max:30|unique:App\Models\Permission,name|regex:/^[a-zA-Z0-9-\/ÑñÁ._ÉÍÓÚáéíóú\s]+$/u',
+            'descrip' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁ._ÉÍÓÚáéíóú\s]+$/u',
         ], $message);
     }
-    //Render
+
     public function render()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
-                # code...
-                $date = Carbon::now();
-                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-                session(['hoy' => $hoy]);
-                $data = Permission::all();
-                return view('livewire.permisos', ['permisos'=>$data])->layout('livewire.layouts.base');
-            }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
+            $date = Carbon::now();
+            $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+            $data = Permission::orderBy('name')->get();
+            return view('livewire.permisos', ['permisos'=>$data])->layout('livewire.layouts.base');
+
         }
         else {
-            # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Permisos.');
-            return view('/');
+            return redirect()->to('/');
         }
 
     }
@@ -95,12 +93,11 @@ class Permisos extends Component
             $this->descrip
         ];
         $this->validate($this->rules, $this->message, $data);
-        //Registrar datos Permiso
         try{
             DB::beginTransaction();
             Permission::create( [
-                'permiso' => $this->permiso,
-                'descrip' => $this->descrip,
+                'name' => $this->permiso,
+                'label' => $this->descrip,
             ]);
             $date = Carbon::now();
             $id_user = Auth::user()->id;
@@ -148,9 +145,7 @@ class Permisos extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Limpiar
         $this->cleanVars();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal-permiso');
         return redirect()->to('/permisos');
     }
@@ -173,9 +168,9 @@ class Permisos extends Component
     {
         $permiso = Permission::where('id', $id)->first();
         $this->edit_permiso_id = $permiso->id;
-        $this->edit_permiso_nombre = $permiso->permiso;
-        $this->permiso =  $permiso->permiso;
-        $this->descrip =  $permiso->descrip;
+        $this->edit_permiso_nombre = $permiso->name;
+        $this->permiso =  $permiso->name;
+        $this->descrip =  $permiso->label;
         $this->dispatchBrowserEvent('show-edit-permiso-modal');
     }
 
@@ -188,41 +183,39 @@ class Permisos extends Component
         $hora = $date->format('h:i:s');
         $oper = 'UPDATE';
         $modulo = 'PERMISOS';
-        $descrip = 'ACTUALIZADO Permiso: '. $permiso->permiso .' -> '.$this->permiso.' - Descripción: '. $permiso->descrip .' -> '.$this->descrip.'';
+        $descrip = 'ACTUALIZADO Permiso: '. $permiso->name .' -> '.$this->permiso.' - Descripción: '. $permiso->label .' -> '.$this->descrip.'';
         try{
             DB::beginTransaction();
-            if ($permiso->permiso === $this->permiso) {
-                # code...
-                if ($permiso->descrip === $this->descrip) {
-                    # code...
+            if ($permiso->name === $this->permiso) {
+
+                if ($permiso->label === $this->descrip) {
+
                     session()->flash('message', 'No se han cambiado datos del Permiso !!!');
-                    //goto f;
                 }
                 else {
-                    # code...
-                    $this->validate($this->rules, $this->message);
-                    $permiso->descrip = $this->descrip;
+
+                    $this->validate($this->rulesd, $this->message);
+                    $permiso->label = $this->descrip;
                     session()->flash('message', 'Se ha actualizado correctamente la Descripción del Permiso!!!');
                 }
             }
             else {
-                # code...
-                if ($permiso->descrip === $this->descrip) {
-                    # code...
 
-                    $this->validate($this->rules, $this->message);
-                    $permiso->permiso = $this->permiso;
+                if ($permiso->label === $this->descrip) {
+
+
+                    $this->validate($this->rulesp, $this->message);
+                    $permiso->name = $this->permiso;
                     session()->flash('message', 'Se ha actualizado correctamente el Nombre del Permiso !!!');
                 }
                 else {
-                    # code...
-                    $permiso->descrip = $this->descrip;
-                    $permiso->permiso = $this->permiso;
+
+                    $permiso->label = $this->descrip;
+                    $permiso->name = $this->permiso;
                     $this->validate($this->rules, $this->message);
                     session()->flash('message', 'Se ha actualizado correctamente el Nombre y Descripción del Permiso !!!');
                 }
             }
-            //Adicionar datos de Permisos
             $permiso->save();
             Security::create( [
                 'id_user' =>  $id_user,
@@ -233,7 +226,7 @@ class Permisos extends Component
                 'descrip' =>  $descrip,
             ]);
             DB::commit();
-            Log::info('ACTUALIZADO Permiso: '. $permiso->permiso .' -> '.$this->permiso.' - Descripción: '. $permiso->descrip .' -> '.$this->descrip.'',
+            Log::info('ACTUALIZADO Permiso: '. $permiso->name .' -> '.$this->permiso.' - Descripción: '. $permiso->label .' -> '.$this->descrip.'',
             [
                 'módulo' => 'PERMISOS',
                 'user_id' => Auth::user()->id,
@@ -262,14 +255,11 @@ class Permisos extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Limpiar
         $this->resetInputs();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal_permiso');
         return redirect()->to('/permisos');
     }
 
-    //Cerrar Modal
     public function close_edit_permiso()
     {
         $this->resetValidation();
@@ -279,7 +269,6 @@ class Permisos extends Component
         return redirect()->to('/permisos');
     }
 
-    //Reset inputs
     public function resetInputs()
     {
         $this->permiso = '';
@@ -291,7 +280,7 @@ class Permisos extends Component
     //Delete Confirmation
     public function deleteConfirmation($id)
     {
-        $this->permiso_delete_id = $id; //permiso id
+        $this->permiso_delete_id = $id;
         $this->dispatchBrowserEvent('show-deletepermiso-confirmation-modal');
     }
 
@@ -300,16 +289,16 @@ class Permisos extends Component
         try{
             DB::beginTransaction();
             $permiso = Permission::where('id', $this->permiso_delete_id)->first();
-            $permisoact = Permiso::where('permiso', $permiso->permiso)->first();
+            $permisoact = Permiso::where('permiso', $permiso->name)->first();
             $date = Carbon::now();
             $id_user = Auth::user()->id;
             $fecha = $date->format('Y-m-d');
             $hora = $date->format('h:i:s');
             $oper = 'DELETE';
             $modulo = 'PERMISOS';
-            $descrip = 'Se ha borrado Permiso: '. $permiso->permiso .'';
+            $descrip = 'Se ha borrado Permiso: '. $permiso->name .'';
             if (isset($permisoact)) {
-                # code...
+
                 session()->flash('messaged', 'Existen Permisos activos, no puede borrarse. !!!');
             }
             else{
@@ -325,7 +314,7 @@ class Permisos extends Component
                 session()->flash('message', 'Permiso Borrado Correctamente.');
             }
             DB::commit();
-            Log::info('Se ha borrado Permiso: '. $permiso->permiso .'',
+            Log::info('Se ha borrado Permiso: '. $permiso->name .'',
             [
                 'módulo' => 'PERMISOS',
                 'user_id' => Auth::user()->id,

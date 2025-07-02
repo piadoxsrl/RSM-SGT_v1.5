@@ -15,7 +15,13 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
-                    <h6 class="font-bold text-info"> {{ $raz_empresa }}</h6>
+                    <h6 class="font-bold text-info">
+                        @if ($tipo == 1)
+                            {{ $raz_empresa }}
+                        @else
+                            {{ $nombre_empresac }} - {{ $raz_empresa }}
+                        @endif
+                    </h6>
                 </div>
                 <div class="col-md-7 align-self-center text-end">
                     <div class="d-flex justify-content-end align-items-center">
@@ -30,11 +36,14 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
+        @hasPermission('employees.view')
         <div class="container mt-5">
-
             <div class="row">
                 <div class="col-md-12">
                     <div class="card">
+                        <div class="card-header">
+                            <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                        </div>
                         <div class="card-header">
                             <strong>Registrar, editar, eliminar y restaurar Empleado del Sistema.</strong>
                             <button class="mdi mdi-account-multiple-plus mdi-18px btn-success" style="float: right;" wire:click="crearempleado()" data-toggle="tooltip" data-placement="top" title="Registrar Empleado" > </button></br>
@@ -50,11 +59,9 @@
                                 <table id="zero_confige" class="table border display nowrap table-hover table-striped" cellspacing="0" width="100%">
                                     <thead>
                                         <tr>
-
                                             <th class="text-uppercase">Nombre </th>
                                             <th class="text-uppercase">Apellidos </th>
                                             <th class="text-uppercase">CI </th>
-
                                             <th class="text-uppercase">EMPRESA </th>
                                             <th class="text-uppercase">INGRESO </th>
                                             <th class="text-uppercase">EGRESO </th>
@@ -67,33 +74,38 @@
                                                     <td>{{$empleado->NOMBRE}}</td>
                                                     <td>{{$empleado->APELLIDO}}</td>
                                                     <td>{{$empleado->CI}}</td>
-
                                                     <td>{{$empleado->RAZON_EMPRESA}}</td>
                                                     <td>{{$empleado->INGRESO}}</td>
-                                                    <td>{{$empleado->EGRESO}}</td>
+                                                    @if ($empleado->EGRESO != '0000-00-00')
+                                                        <td>{{$empleado->EGRESO}}</td>
+                                                    @else
+                                                        <td></td>
+                                                    @endif
                                                     <td>
                                                         @if ($empleado->deleted_at != null)
-                                                            <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Restaurar Empleado"></button>
+                                                            @hasPermission('employees.restore')
+                                                                <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Restaurar Empleado"></button>
+                                                            @endhasPermission
                                                         @else
-                                                            <button class="mdi mdi-account-key text-info" wire:click="editEmpleado({{ $empleado->ID_EMPLEADO }}, {{ $empleado->ID_EMPRESA }}, {{ $empleado->ID_CLI }})"  data-toggle="tooltip" data-placement="top" title="Editar Empleado"></button>
-                                                            <button class="mdi mdi-account-off text-danger" wire:click="deleteConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Eliminar Empleado"></button>
+                                                            @hasPermission('employees.edit')
+                                                                <button class="mdi mdi-account-key text-info" wire:click="editEmpleado({{ $empleado->ID_EMPLEADO }}, {{ $empleado->ID_EMPRESA }}, {{ $empleado->ID_CLI }})"  data-toggle="tooltip" data-placement="top" title="Editar Empleado"></button>
+                                                            @endhasPermission
+                                                            @hasPermission('employees.delete')
+                                                                <button class="mdi mdi-account-off text-danger" wire:click="deleteConfirmation({{ $empleado->ID_EMPLEADO }})" data-toggle="tooltip" data-placement="top" title="Eliminar Empleado"></button>
+                                                            @endhasPermission
                                                         @endif
-
                                                     </td>
                                                 </tr>
                                         @endforeach
-
                                     </tbody>
-
                                 </table>
                             </div>
-
-
                         </div>
                     </div>
                 </div>
             </div>
-         </div>
+        </div>
+        @endhasPermission
 
 
 <!-- Modal Registrar -->
@@ -203,6 +215,88 @@
                             <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
                         @enderror
                     </div>
+                    <div class='form-group row'>
+                        <label for="fecha_didentidad" class="col-3">Documento Identidad:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_didentidad" name="fecha_didentidad" id="singledate"/>
+
+                        </div>
+                        @error('fecha_didentidad')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_csalud" class="col-3">Carné Salud:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_csalud" name="fecha_csalud" id="singledate"/>
+
+                        </div>
+                        @error('fecha_csalud')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class='form-group row'>
+                        <label for="fecha_lconducir" class="col-3">Carné Conducir:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_lconducir" name="fecha_lconducir" id="singledate"/>
+
+                        </div>
+                        @error('fecha_lconducir')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_dparentesco" class="col-3">Declaración Parentesco:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_dparentesco" name="fecha_dparentesco" id="singledate"/>
+
+                        </div>
+                        @error('fecha_dparentesco')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_cmanipulacion" class="col-3">Carné Manipulación:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_cmanipulacion" name="fecha_cmanipulacion" id="singledate"/>
+
+                        </div>
+                        @error('fecha_cmanipulacion')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_fingreso" class="col-3">Formulario Ingreso:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_fingreso" name="fecha_fingreso" id="singledate"/>
+
+                        </div>
+                        @error('fecha_fingreso')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_altabps" class="col-3">Alta BPS:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_altabps" name="fecha_altabps" id="singledate"/>
+
+                        </div>
+                        @error('fecha_altabps')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_bajabps" class="col-3">Baja BPS:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_bajabps" name="fecha_bajabps" id="singledate"/>
+
+                        </div>
+                        @error('fecha_bajabps')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+
                     <div class="form-group row">
                         <label for="" class="col-3"></label>
                         <div class="col-9">
@@ -316,6 +410,88 @@
                             <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
                         @enderror
                     </div>
+                    <div class='form-group row'>
+                        <label for="fecha_didentidad" class="col-3">Documento Identidad:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_didentidad" name="fecha_didentidad" id="singledate"/>
+
+                        </div>
+                        @error('fecha_didentidad')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_csalud" class="col-3">Carné Salud:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_csalud" name="fecha_csalud" id="singledate"/>
+
+                        </div>
+                        @error('fecha_csalud')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class='form-group row'>
+                        <label for="fecha_lconducir" class="col-3">Carné Conducir:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_lconducir" name="fecha_lconducir" id="singledate"/>
+
+                        </div>
+                        @error('fecha_lconducir')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_dparentesco" class="col-3">Declaración Parentesco:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_dparentesco" name="fecha_dparentesco" id="singledate"/>
+
+                        </div>
+                        @error('fecha_dparentesco')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_cmanipulacion" class="col-3">Carné Manipulación:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_cmanipulacion" name="fecha_cmanipulacion" id="singledate"/>
+
+                        </div>
+                        @error('fecha_cmanipulacion')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_fingreso" class="col-3">Formulario Ingreso:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_fingreso" name="fecha_fingreso" id="singledate"/>
+
+                        </div>
+                        @error('fecha_fingreso')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_altabps" class="col-3">Alta BPS:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_altabps" name="fecha_altabps" id="singledate"/>
+
+                        </div>
+                        @error('fecha_altabps')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class='form-group row'>
+                        <label for="fecha_bajabps" class="col-3">Baja BPS:</label>
+                        <div class="col-9">
+                            <input type="date" class="form-control" wire:model.lazy="fecha_bajabps" name="fecha_bajabps" id="singledate"/>
+
+                        </div>
+                        @error('fecha_bajabps')
+                            <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
+
                     <div class='form-group row'>
                         <label for="fecha_egreso" class="col-3">Fecha Egreso:</label>
                         <div class="col-9">

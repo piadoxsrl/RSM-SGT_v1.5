@@ -7,18 +7,14 @@ use App\Models\User;
 use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\Empleado;
-use App\Models\Empleado_standby;
-use App\Models\Mensaje;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\MessageRecievedContact;
-use App\Mail\MessageRecievedNotification;
 use App\Mail\MessageExceptionSystem;
 use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Log;
-use PhpParser\Node\Stmt\TryCatch;
 
 class DashController extends Controller
 {
@@ -37,10 +33,9 @@ class DashController extends Controller
     public function dashboard()
     {
         if (auth()->check()) {
-            # code...
+
             try{
                 DB::beginTransaction();
-                //
                 $countuser = User::where('estado','=','1')->count();
                 $empclientes = Empresa::where('tipo','=','0')->count();
                 $emptercera = Empresat::all()->count();
@@ -376,30 +371,12 @@ class DashController extends Controller
                     ->select(DB::raw('count(*) as user_count'))
                     ->first();
                 session(['dic1a' => $dic1a->user_count]);
-                /*MENSAJES*/
-                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                            ->where('id_userR', Auth::user()->id)
-                            ->where('mensajes.estado', '=', '1')
-                            ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                            ->get();
-                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
                 if (auth()->check())
                 {
-                    if(Auth::user()->role_id == 0){
-                        # code...Admin
-                        $rolcode = 0;
-                        return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados, 'rolcode'=>$rolcode]);
+                    if (auth()->user()->hasRoleId([1, 2, 3, 4, 5])) {
+                        return view("dash.dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados]);
                     }
-                    elseif (Auth::user()->role_id == 1) {
-                        # code...User
-                        $rolcode = 1;
-                        return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados, 'rolcode'=>$rolcode]);
-                    }
-                    elseif (Auth::user()->role_id == 2) {
-                        # code...Cliente
-                        $rolcode = 2;
+                    elseif (auth()->user()->hasRoleId([6])){
                         $empresa = Auth::user()->id_empresa;
                         $clitercerizadas =Empresat::where('id_cli','=', $empresa)->count();
                         $empleadoter = Empleado::withTrashed()
@@ -418,11 +395,9 @@ class DashController extends Controller
                             ->where('empleado_empresas.id_cli', $empresa)
                             ->where('empleado_empresas.egreso', '!=', '0000-00-00')
                             ->count();
-                        return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'egresadoter'=>$egresadoter, 'empclientes'=>$empclientes, 'clitercerizadas'=>$clitercerizadas, 'empleadoter'=>$empleadoter, 'rolcode'=>$rolcode]);
+                        return view("dash.dashboard", ['egresadoter'=>$egresadoter, 'empclientes'=>$empclientes, 'clitercerizadas'=>$clitercerizadas, 'empleadoter'=>$empleadoter]);
                     }
-                    elseif (Auth::user()->role_id == 3) {
-                        # code...Tercerizado
-                        $rolcode = 3;
+                    elseif (auth()->user()->hasRoleId([7])){
                         $empresa = Auth::user()->id_empresa;
                         $empresater = Empresa::find($empresa);
                         $nombre_empresater = $empresater->razon;
@@ -433,15 +408,17 @@ class DashController extends Controller
                             ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                             ->where('empleado_empresas.id_ter', $empresa)
                             ->count();
-                        return view("dash/dashboard", ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'nombre_empresater'=>$nombre_empresater, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleadoter, 'rolcode'=>$rolcode]);
+                        return view("dash.dashboard", ['nombre_empresater'=>$nombre_empresater, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleadoter]);
+                    }
+                    elseif (auth()->user()->hasRoleId([8])){
+                        return view("dash.dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados]);
                     }
                 }
                 else {
-                    # code...
+
                     return view("policy");
                 }
-                //
-                    DB::commit();
+                DB::commit();
                 /* Transaction successful. */
             }
             catch(\Illuminate\Database\QueryException $e)
@@ -466,803 +443,16 @@ class DashController extends Controller
                 /* Transaction failed. */
             }
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: dashboard()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
-
-    /**
-     * MAIL BANDEJA DE CORREO
-     */
-    public function mail()
-    {
-        if (auth()->check()) {
-            # code...
-            try {
-                //code...
-                DB::beginTransaction();
-                $bandejaentrada = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                        ->where('id_userR', Auth::user()->id)
-                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                        ->get();
-                $banentcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                            ->where('id_userR', Auth::user()->id)
-                            ->where('mensajes.estado', '=', '1')
-                            ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                            ->get();
-                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                return view('/dash.mailadm', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'bentmensajes'=>$bandejaentrada, 'banentcount'=>$banentcount]);
-                DB::commit();
-                /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 2: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 2: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 2: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: mail()');
-            return view('/');
-        }
-    }
-
-    public function redactar()
-    {
-        if (auth()->check()) {
-            # code...
-            try {
-                //code...
-                DB::beginTransaction();
-                $banentcount = Mensaje::where('id_userR', Auth::user()->id)
-                        ->where('estado', '=', '1')
-                        ->count();
-                $destinatarios = User::all()
-                                    ->where('id', '!=', Auth::user()->id);
-                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                            ->where('id_userR', Auth::user()->id)
-                            ->where('mensajes.estado', '=', '1')
-                            ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                            ->get();
-                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                return view('/dash.redactar', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'destinatarios'=>$destinatarios, 'banentcount'=>$banentcount]);
-                DB::commit();
-                /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 3: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 3: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 3: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: redactar()');
-            return view('/');
-        }
-    }
-
-    public function reenviar($id_destinatario, $subject)
-    {
-        if (auth()->check()) {
-            # code...
-            try {
-                //code...
-                DB::beginTransaction();
-                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                        ->where('id_userR', Auth::user()->id)
-                        ->where('mensajes.estado', '=', '1')
-                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                        ->get();
-                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                $banentcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                $destinatario = User::where('id', $id_destinatario)->first();
-                return view('/dash.reenviar', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'destinatario'=>$destinatario, 'banentcount'=>$banentcount, 'subject'=>$subject]);
-                DB::commit();
-                /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 4: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 4: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 4: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-            catch (\Illuminate\Database\QueryException $e) {
-                DB::rollback();
-                Log::error('Error # 5: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 5: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 5: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: reenviar()');
-            return view('/');
-        }
-    }
-
-    public function basuramail($id_mensaje)
-    {
-        if (auth()->check()) {
-            # code...
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                        ->where('id_userR', Auth::user()->id)
-                        ->where('mensajes.estado', '=', '1')
-                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                        ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                        ->where('estado', '=', '1')
-                        ->count();
-            try{
-                DB::beginTransaction();
-                $mensaje = Mensaje::where('id', $id_mensaje)->first();
-                $mensaje->delete();
-                DB::commit();
-            /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 6: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 6: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 6: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-            if ($mensaje) {
-                # code...
-                session()->flash('message', 'Mensaje pasado a Basura Correctamente.');
-            }
-            else {
-                # code...
-                session()->flash('messaged', 'Mensaje no ha pasado a Basura Correctamente.');
-            }
-            return redirect()->to('/mailadm/');
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: basuramail()');
-            return view('/');
-        }
-    }
-
-    public function restoremail($id_mensaje)
-    {
-        if (auth()->check()) {
-            # code...
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                        ->where('id_userR', Auth::user()->id)
-                        ->where('mensajes.estado', '=', '1')
-                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                        ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                        ->where('estado', '=', '1')
-                        ->count();
-            try{
-                DB::beginTransaction();
-                $mensaje = Mensaje::withTrashed()->where('id', $id_mensaje)->first();
-                $mensaje->restore();
-                DB::commit();
-            /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 7: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 7: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 7: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-            if ($mensaje) {
-                # code...
-                session()->flash('message', 'Mensaje restaurado Correctamente.');
-            }
-            else {
-                # code...
-                session()->flash('messaged', 'Mensaje no ha sido restaurado Correctamente.');
-            }
-            return redirect()->to('/mailadm/');
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: restoremail()');
-            return view('/');
-        }
-    }
-
-    public function destruir($id_mensaje)
-    {
-        if (auth()->check()) {
-            # code...
-            $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                        ->where('id_userR', Auth::user()->id)
-                        ->where('mensajes.estado', '=', '1')
-                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                        ->get();
-            $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                        ->where('estado', '=', '1')
-                        ->count();
-            try{
-                DB::beginTransaction();
-                $mensaje = Mensaje::withTrashed()->where('id', $id_mensaje)->first();
-                $mensaje->forceDelete();
-                DB::commit();
-            /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 8: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 8: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 8: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-            if ($mensaje) {
-                # code...
-                session()->flash('message', 'Mensaje ha sido borrado Correctamente.');
-            }
-            else {
-                # code...
-                session()->flash('messaged', 'Mensaje no ha sido borrado Correctamente.');
-            }
-            return redirect()->to('/basura/');
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: destruir()');
-            return view('/');
-        }
-    }
-
-    protected $rulesmensajeenv = [
-        'destinatario' => 'required',
-        'subject' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
-        'body' => 'required|min:3|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
-    ];
-
-    protected $message = [
-        'destinatario.required' => 'Campo Para es requerido.',
-        'subject.required' => 'Campo Nombre es requerido.',
-        'subject.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'subject.min' => 'No puede tener menos de 3 caracteres.',
-        'subject.max' => 'No puede tener más de 100 caracteres.',
-        'body.required' => 'Campo Nombre es requerido.',
-        'body.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos.',
-        'body.min' => 'No puede tener menos de 3 caracteres.',
-        'body.max' => 'No puede tener más de 100 caracteres.',
-    ];
-
-    public function storemensaje(Request $request)
-    {
-        if (auth()->check()) {
-            # code...
-            $input = $request->all();
-            $id_userE = Auth::user()->id;
-            $input['destinatario'] = $request->input('destinatario');
-            $destinatario=$request->input('destinatario');
-            $count = count($destinatario);
-            $fecha_env = Carbon::now();
-            $fecha_rec = Carbon::now();
-            $subject = $request->subject;
-            $body = $request->body;
-            $estado = '1';
-            $request->validate([
-                'subject' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
-                'body' => 'required|min:3|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
-            ]);
-            try{
-                DB::beginTransaction();
-                //
-                for ($i=0; $i < count($destinatario); $i++) {
-                    # code...
-                    $enviado = Mensaje::create( [
-                        'id_userE' => $id_userE,
-                        'id_userR' => $destinatario[$i],
-                        'fecha_env' => $fecha_env,
-                        'fecha_rec' => $fecha_rec,
-                        'subject' => $subject,
-                        'body' => $body,
-                        'estado' => $estado,
-                        ]);
-                        if ($enviado) {
-                            # code...
-                            session()->flash('messages', 'Mensaje enviado correctamente.');
-                        }
-                        else {
-                            # code...
-                            session()->flash('messaged', 'Mensaje no se ha enviado correctamente.');
-                            $i = count($destinatario);
-                        }
-                        //Destinatario
-                        $userR = User::where('id', $destinatario[$i])->first();
-                        //Remitente
-                        $userE = User::where('id', $id_userE)->first();
-
-                        //Enviar mensaje
-                        $data = array(
-                            'name'      =>  $userE->name,
-                            'email'      =>  $userE->email,
-                            'message'   =>   'Ha recibido una notificacion de mensaje en el Sistema SGT-RSM Uruguay.'
-                        );
-                        $emailatx = $userR->email;
-                        Mail::to($emailatx)->send(new MessageRecievedNotification($data));
-                }
-                //
-                DB::commit();
-            /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 9: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 9: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 9: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-
-            return redirect('/redactar');
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: storemensaje()');
-            return view('/');
-        }
-    }
-
-    public function storemensajer(Request $request)
-    {
-        if (auth()->check()) {
-            # code...
-            $input = $request->all();
-            $id_userE = Auth::user()->id;
-            $id_userR = $request->id_destinatario;
-            $fecha_env = Carbon::now();
-            $fecha_rec = Carbon::now();
-            $subject = $request->subject;
-            $body = $request->body;
-            $estado = '1';
-            $request->validate([
-                'subject' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-_.:ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
-                'body' => 'required|min:3|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
-            ]);
-            try{
-                DB::beginTransaction();
-                $enviado = Mensaje::create( [
-                    'id_userE' => $id_userE,
-                    'id_userR' => $id_userR,
-                    'fecha_env' => $fecha_env,
-                    'fecha_rec' => $fecha_rec,
-                    'subject' => $subject,
-                    'body' => $body,
-                    'estado' => $estado,
-                ]);
-                DB::commit();
-            /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 10: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 10: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 10: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-            if ($enviado) {
-                # code...
-                session()->flash('messages', 'Mensaje re-enviado correctamente.');
-            }
-            else {
-                # code...
-                session()->flash('messaged', 'Mensaje no se ha re-enviado correctamente.');
-            }
-            return redirect('/enviados');
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: storemensajer()');
-            return view('/');
-        }
-    }
-
-    public function destacados()
-    {
-        if (auth()->check()) {
-            # code...
-            try {
-                //code...
-                DB::beginTransaction();
-                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                        ->where('id_userR', Auth::user()->id)
-                        ->where('mensajes.estado', '=', '1')
-                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                        ->get();
-                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                $bandejadestacados = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                            ->where('id_userR', Auth::user()->id)
-                            ->where('destacado', '=', '0')
-                            ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                            ->get();
-                $banentcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                return view('/dash.destacados', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'bentmensajes'=>$bandejadestacados, 'banentcount'=>$banentcount]);
-                DB::commit();
-                /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 11: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 11: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 11: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: destacados()');
-            return view('/');
-        }
-    }
-
-    public function destacado($id_men, $destacado)
-    {
-        if (auth()->check()) {
-            # code...
-            try{
-                DB::beginTransaction();
-                Mensaje::where('id', $id_men)
-                    ->update(['destacado' => $destacado]);
-                return redirect()->to('/mailadm/');
-                DB::commit();
-            /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 12: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 12: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 12: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: destacado()');
-            return view('/');
-        }
-    }
-
-    public function enviados()
-    {
-        if (auth()->check()) {
-            # code...
-            try{
-                DB::beginTransaction();
-                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                    ->where('id_userR', Auth::user()->id)
-                    ->where('mensajes.estado', '=', '1')
-                    ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                    ->get();
-                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                        ->where('estado', '=', '1')
-                        ->count();
-                $bandejadestacados = Mensaje::join("users", "mensajes.id_userR", "=", "users.id")
-                        ->where('id_userE', Auth::user()->id)
-                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                        ->get();
-                $banentcount = Mensaje::where('id_userR', Auth::user()->id)
-                        ->where('estado', '=', '1')
-                        ->count();
-                return view('/dash.enviados', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'bentmensajes'=>$bandejadestacados, 'banentcount'=>$banentcount]);
-                DB::commit();
-                /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 13: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 13: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 13: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: enviados()');
-            return view('/');
-        }
-    }
-
-    public function basura()
-    {
-        if (auth()->check()) {
-            # code...
-            try{
-                DB::beginTransaction();
-                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                        ->where('id_userR', Auth::user()->id)
-                        ->where('mensajes.estado', '=', '1')
-                        ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                        ->get();
-                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                $banentcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                $basuramensajes = Mensaje::onlyTrashed()
-                            ->join("users", "mensajes.id_userE", "=", "users.id")
-                            ->where('id_userR', Auth::user()->id)
-                            ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                            ->get();
-                return view('/dash.basura', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'basuramensajes'=>$basuramensajes, 'banentcount'=>$banentcount]);
-                DB::commit();
-                /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 14: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 14: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 14: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: basura()');
-            return view('/');
-        }
-    }
-
-    public function leermensaje($id_mensaje)
-    {
-        if (auth()->check()) {
-            # code...
-            try{
-                DB::beginTransaction();
-                $estado = 0;
-                $bandeja = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                            ->where('id_userR', Auth::user()->id)
-                            ->where('mensajes.estado', '=', '1')
-                            ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre")
-                            ->get();
-                $mailcount = Mensaje::where('id_userR', Auth::user()->id)
-                            ->where('estado', '=', '1')
-                            ->count();
-                Mensaje::where('id', $id_mensaje)
-                        ->update(['estado' => $estado]);
-                $banentcount = Mensaje::where('id_userR', Auth::user()->id)
-                        ->where('estado', '=', '1')
-                        ->count();
-                $leermensaje = Mensaje::join("users", "mensajes.id_userE", "=", "users.id")
-                            ->where('mensajes.id', $id_mensaje)
-                            ->where('id_userR', Auth::user()->id)
-                            ->select("mensajes.*", "users.id as id_usuario", "users.name as nombre", "users.email")
-                            ->first();
-                return view('/dash.leermensaje', ['bandejas'=>$bandeja, 'emails'=>$mailcount, 'mensaje'=>$leermensaje, 'banentcount'=>$banentcount]);
-                DB::commit();
-                /* Transaction successful. */
-            }
-            catch(\Illuminate\Database\QueryException $e)
-            {
-                DB::rollback();
-                Log::error('Error # 15: (DashControlller). Ha ocurrido un error inesperado.',
-                [
-                    'error' => $e->getMessage(),
-                    'code' =>  $e->getCode(),
-                    'user_id' => Auth::user()->id,
-                    'user_name' => Auth::user()->name
-                ]);
-                session()->flash('messaged', 'Error # 15: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.');
-                $dataexception = array(
-                    'code'      =>  $e->getCode(),
-                    'error'      =>  'Error # 15: (DashControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                    'message'   =>   $e->getMessage()
-                );
-                $emailexception = 'regis.cacerest@gmail.com';
-                Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
-                return redirect('/dashboard');
-                /* Transaction failed. */
-            }
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: leermensaje()');
-            return view('/');
-        }
-    }
-
-    /**
-     * Enviar Mail Contacto
-     *
-     *
-     */
     public function contacto(Request $request)
     {
         if (auth()->check()) {
-            # code...
+
             try{
                 DB::beginTransaction();
                 $request->validate([
@@ -1277,10 +467,8 @@ class DashController extends Controller
                 );
                 $emailatx = 'gabriel.techera@rsm.uy';
                 if (Mail::to($emailatx)->send(new MessageRecievedContact($data)) instanceof SentMessage) {
-                    // mail sent OK
                     return redirect()->to('/dashboard')->with('success', 'Mensaje enviado correctamente');
                 } else {
-                    // fail to send
                     return redirect()->to('/dashboard')->with('error', 'Mensaje no se ha enviado');
                 }
                 DB::commit();
@@ -1308,9 +496,8 @@ class DashController extends Controller
                 /* Transaction failed. */
             }
         } else {
-            # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador DashController, function: contacto()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
     /**

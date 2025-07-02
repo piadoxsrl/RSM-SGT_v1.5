@@ -28,40 +28,42 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
-
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header"></div>
-                        <div class="card-body">
-                            <table id="zero_config" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-
-                                        <th class="text-uppercase">Nombre </th>
-                                        <th class="text-uppercase">Slug </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($roles->count() > 0)
-                                        @foreach($roles as $rol)
-                                            <tr>
-
-                                                <td>{{$rol->nombre}}</td>
-                                                <td>{{$rol->slug}}</td>
-                                            </tr>
-                                        @endforeach
-                                    @else
+        @hasPermission('roles.view')
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                            </div>
+                            <div class="card-body">
+                                <table id="zero_config" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Roles</small></td>
+
+                                            <th class="text-uppercase">Nombre </th>
+                                            <th class="text-uppercase">Descripción </th>
                                         </tr>
-                                    @endif
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @if ($roles->count() > 0)
+                                            @foreach($roles as $rol)
+                                                <tr>
+                                                    <td>{{$rol->name}}</td>
+                                                    <td>{{$rol->label}}</td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Roles</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        @endhasPermission
 @endsection

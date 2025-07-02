@@ -13,6 +13,7 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -52,6 +53,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(function () {
             return view('auth.login');
         });
+        /*
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', $request->email)
                         ->where('estado', 1)
@@ -59,9 +61,44 @@ class FortifyServiceProvider extends ServiceProvider
             if ($user &&
                 Hash::check($request->password, $user->password)) {
                 session(['id_transaccion' => MD5(NOW())]);
+                // Carga los roles explícitamente
+                $user->load('roles');
+
+                // Establecer el valor en la sesión
+                $mainRole = $user->roles()->first();
+                if ($mainRole) {
+                    session([
+                        'user_main_role_id' => $mainRole->id,
+                    ]);
+                }
                 return $user;
             }
         });
+ */
+
+
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where('email', $request->email)
+                        ->where('estado', 1)
+                        ->first();
+
+            if ($user && Hash::check($request->password, $user->password)) {
+                session(['id_transaccion' => md5(now())]);
+                $user->load('roles');
+                $mainRole = $user->roles()->first();
+                if ($mainRole) {
+                    session(['user_main_role_id' => $mainRole->id]);
+                }
+                return $user;
+            }
+
+            if (!$user || !Hash::check($request->password, $user->password)) {
+                throw ValidationException::withMessages([
+                    'email' => ['Estas credenciales no coinciden con nuestros registros.'],
+                ]);
+            }
+        });
+
         Fortify::registerView(function () {
             return view('auth.register');
         });

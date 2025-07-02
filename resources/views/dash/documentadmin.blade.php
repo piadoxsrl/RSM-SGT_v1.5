@@ -28,54 +28,55 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
+        @hasPermission('documents.admin.view')
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <strong>Total de Documentos de las Empresas Tercerizadas subidos al Sistema.</strong>
+                            </div>
+                            <div class="card-body">
+                                @if (session()->has('message'))
+                                    <div class="text-center alert alert-success">{{ session('message') }}</div>
+                                @endif
+                                @if (session()->has('messaged'))
+                                    <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+                                @endif
 
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong>Total de Documentos de las Empresas Tercerizadas subidos al Sistema.</strong>
-                        </div>
-                        <div class="card-body">
-                            @if (session()->has('message'))
-                                <div class="text-center alert alert-success">{{ session('message') }}</div>
-                            @endif
-                            @if (session()->has('messaged'))
-                                <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
-                            @endif
-
-                            <table id="zero_config" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th class="text-uppercase">FECHA</th>
-                                        <th class="text-uppercase">USUARIO </th>
-                                        <th class="text-uppercase">EMPRESA </th>
-                                        <th class="text-uppercase">ACCIONES </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if (count($documentos) > 0)
-                                        @foreach($documentos as $documento)
-                                            <tr>
-                                                <td>{{$documento->fecha}}</td>
-                                                <td>{{$documento->name}}</td>
-                                                <td>{{$documento->razon_empresa}}</td>
-                                                <td>
-                                                    <a href="/documentoad/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @else
+                                <table id="zero_config" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
+                                            <th class="text-uppercase">FECHA</th>
+                                            <th class="text-uppercase">USUARIO </th>
+                                            <th class="text-uppercase">EMPRESA </th>
+                                            <th class="text-uppercase">ACCIONES </th>
                                         </tr>
-                                    @endif
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @if (count($documentos) > 0)
+                                            @foreach($documentos as $documento)
+                                                <tr>
+                                                    <td>{{$documento->fecha}}</td>
+                                                    <td>{{$documento->name}}</td>
+                                                    <td>{{$documento->razon_empresa}}</td>
+                                                    <td>
+                                                        <a href="/documentoad/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                    </div>
 
+                    </div>
                 </div>
             </div>
-        </div>
+        @endhasPermission
 @endsection

@@ -20,7 +20,11 @@ class Empleado_empresa extends Model
         'fecha_csalud',
         'fecha_didentidad',
         'fecha_altabps',
+        'fecha_bajabps',
         'fecha_lconducir',
         'fecha_cbconducta',
+        'fecha_dparentesco',
+        'fecha_cmanipulacion',
+        'fecha_fingreso',
     ];
 }

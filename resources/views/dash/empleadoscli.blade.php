@@ -31,57 +31,58 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
+        @hasPermission('employees.view')
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                            </div>
+                            <div class="card-body">
 
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                        </div>
-                        <div class="card-body">
-
-                            <table id="zero_config" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-
-                                        <th class="text-uppercase">Nombre </th>
-                                        <th class="text-uppercase">Apellidos </th>
-                                        <th class="text-uppercase">CI </th>
-
-                                        <th class="text-uppercase">EMPRESA </th>
-                                        <th class="text-uppercase">INGRESO </th>
-                                        <th class="text-uppercase">EGRESO </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($empleados->count() > 0)
-                                        @foreach($empleados as $empleado)
-                                            <tr>
-
-                                                <td>{{$empleado->NOMBRE}}</td>
-                                                <td>{{$empleado->APELLIDO}}</td>
-                                                <td>{{$empleado->CI}}</td>
-
-                                                <td>{{$empleado->RAZON_EMPRESA}}</td>
-                                                <td>{{$empleado->INGRESO}}</td>
-                                                @if ($empleado->EGRESO == '0000-00-00')
-                                                    <td></td>
-                                                @else
-                                                    <td>{{$empleado->EGRESO}}</td>
-                                                @endif
-
-                                            </tr>
-                                        @endforeach
-                                    @else
+                                <table id="zero_config" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Empleados</small></td>
+
+                                            <th class="text-uppercase">Nombre </th>
+                                            <th class="text-uppercase">Apellidos </th>
+                                            <th class="text-uppercase">CI </th>
+
+                                            <th class="text-uppercase">EMPRESA </th>
+                                            <th class="text-uppercase">INGRESO </th>
+                                            <th class="text-uppercase">EGRESO </th>
                                         </tr>
-                                    @endif
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @if ($empleados->count() > 0)
+                                            @foreach($empleados as $empleado)
+                                                <tr>
+
+                                                    <td>{{$empleado->NOMBRE}}</td>
+                                                    <td>{{$empleado->APELLIDO}}</td>
+                                                    <td>{{$empleado->CI}}</td>
+
+                                                    <td>{{$empleado->RAZON_EMPRESA}}</td>
+                                                    <td>{{$empleado->INGRESO}}</td>
+                                                    @if ($empleado->EGRESO == '0000-00-00')
+                                                        <td></td>
+                                                    @else
+                                                        <td>{{$empleado->EGRESO}}</td>
+                                                    @endif
+
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Empleados</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        @endhasPermission
 @endsection

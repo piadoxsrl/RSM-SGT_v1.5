@@ -61,7 +61,9 @@
                                                 <td>{{$documento->name}}</td>
                                                 <td>{{$documento->razon_empresa}}</td>
                                                 <td>
-                                                    <a href="/documentoter/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
+                                                    @hasPermission('documents.view')
+                                                        <a href="/documentoter/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
+                                                    @endhasPermission
                                                 </td>
                                             </tr>
                                         @endforeach

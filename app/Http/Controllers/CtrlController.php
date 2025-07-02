@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Mail\MessageExceptionSystem;
 use App\Models\Empleado_standby;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Models\Empresa;
@@ -15,21 +14,16 @@ use App\Models\Security;
 use App\Models\Control_empleado;
 use App\Models\Empleado;
 use App\Models\Empleado_control_subcontrol;
-use App\Models\EstadoDocument;
-use App\Models\Mensaje;
-use App\Models\Relacion_cliente_categoria;
+use App\Models\Empleado_empresa;
 use App\Models\Relacion_control_subcontrol;
 use App\Models\Tipo_control;
 use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-//use Symfony\Component\HttpFoundation\Session\Session;
-use Illuminate\Support\Facades\Session;
 
 class CtrlController extends Controller
 {
-    //
     public function __construct()
     {
         set_time_limit(0);
@@ -39,11 +33,9 @@ class CtrlController extends Controller
 
     public function index(Request $request)
     {
-        # code...
+
         if (auth()->check()) {
-            # code...
             if ($request->session()->has('fecha')) {
-                # code...
                 $request->session()->forget('fecha');
                 $request->session()->forget('id_cli_control');
                 $request->session()->forget('id_ter_control');
@@ -82,7 +74,7 @@ class CtrlController extends Controller
             }
             return view('dash.controles',['empresas'=>$data]);
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: index()');
             return redirect()->route('inicio');
         }
@@ -113,7 +105,7 @@ class CtrlController extends Controller
     public function controlempter($id)
     {
         if (auth()->check()) {
-            # code...
+
             session(['id_cli_control' => $id]);
             $fecha =  session()->get('fecha');
             $anio = substr($fecha,3);
@@ -151,9 +143,9 @@ class CtrlController extends Controller
                 /* Transaction failed. */
             }
             if (session()->has('id_cli_control')) {
-                # code...
+
                 try {
-                    //code...
+
                     DB::beginTransaction();
                     $cliente = Empresa::find($id);
                     $nom_cliente = $cliente->razon;
@@ -183,7 +175,7 @@ class CtrlController extends Controller
                 }
             }
             else {
-                # code...
+
                 Log::error('Error # 4: (CtrlController). Ha ocurrido un error inesperado.',
                 [
                     'error' => 'Variable session->id_cli_control no existe, session de usuario ha caducado.',
@@ -194,7 +186,7 @@ class CtrlController extends Controller
                 return redirect('/dashboard/');
             }
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: controlempter()');
             return redirect()->route('inicio');
         }
@@ -204,9 +196,10 @@ class CtrlController extends Controller
     public function tercempl($id_ter)
     {
         if (auth()->check()) {
-            # code...
+
             session(['id_ter_control' => $id_ter]);
             $fecha = session()->get('fecha');
+            session(['fechadocum' => $fecha]);
             $anio = substr($fecha,3);
             $mes = substr($fecha,0,2);
             if(substr($mes,0,1)==0)
@@ -214,10 +207,10 @@ class CtrlController extends Controller
                 $mes = substr($mes,1);
             }
             if (session()->has('id_cli_control')) {
-                # code...
                 try{
                     DB::beginTransaction();
                     $id_cli = session()->get('id_cli_control');
+                    session(['id_cli_docum' => $id_cli]);
                     $cliente = Empresa::find($id_cli);
                     $nom_cliente = $cliente->razon;
                     $tercerizada = Empresat::where('id', $id_ter)->first();
@@ -230,7 +223,7 @@ class CtrlController extends Controller
                         WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli'
                         AND subseccion='' AND t.mes='$mes' AND t.anio='$anio'";
                     $terempl = DB::select($sqlter);
-                    $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
+                    $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.fecha_didentidad, ee.fecha_csalud, cargo, fecha, accion
                         FROM empleado_empresas ee
                         LEFT OUTER JOIN empleado_standbies s
                         ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
@@ -249,7 +242,7 @@ class CtrlController extends Controller
                         AND (ee.subseccion='' OR ee.subseccion=NULL)
                         ORDER BY nombre, e.ci";
                     $empleados = DB::select($sqlempledos);
-                    $sqlempledosegre = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.egreso, cargo, fecha, accion
+                    $sqlempledosegre = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, ee.egreso, ee.fecha_didentidad, ee.fecha_csalud, cargo, fecha, accion
                         FROM empleado_empresas ee
                         LEFT OUTER JOIN empleado_standbies s
                         ON ee.id_cli=s.id_cli AND ee.id_ter=s.id_ter
@@ -269,28 +262,21 @@ class CtrlController extends Controller
                         ORDER BY nombre, e.ci";
                     $empleadosegre = DB::select($sqlempledosegre);
                     $sqldocumentos = "SELECT
-                        td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
+                        td.id, td.tipo_documento, td.prioridad, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado, d.estado
                         FROM tipo_documentos td
                         LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id_cli' AND d.id_ter='$id_ter'
                         LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
                         LEFT JOIN archivos a ON dar.id_archivo=a.id
                         WHERE d.mes='$mes' AND d.anio='$anio'
-                        GROUP BY td.id, d.id_ter";
-                    /* $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
-                        GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado FROM empresa_tipo_documentos etd
-                        LEFT JOIN tipo_documentos td ON etd.id_tipo_doc=td.id
-                        LEFT JOIN documentos d ON etd.id=d.id_cli
-                        LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
-                        LEFT JOIN archivos a ON dar.id_archivo=a.id
-                        WHERE etd.mes='$mes' AND etd.anio='$anio' AND d.id_cli='$id_cli' AND d.id_ter='$id_ter'
-                        GROUP BY td.id, d.id_ter"; */
+                        GROUP BY td.id, d.id_ter ORDER BY td.prioridad";
                     $documentosmes = DB::select($sqldocumentos);
                     //COMPROBR PERMISOS
                     $id_user = Auth::user()->id;
-                    $sqlpermisos = "SELECT permiso FROM permisos WHERE id_usuario='$id_user'";
-                    $permisos = DB::select($sqlpermisos);
                     $sqldocumentosper = "SELECT id_tipo_doc FROM empresa_tipo_documentos etd WHERE etd.id='$id_cli' AND etd.mes='$mes' AND etd.anio='$anio'";
                     $documentosper = DB::select($sqldocumentosper);
+                    $accion = 1;
+                    $fechaanalisis = $anio.'-'.$mes.'-01';
+                    $fechadocum = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
                     $estados = DB::table('relacion_cliente_categorias')
                                     ->leftJoin('categoria_clientes', 'categoria_clientes.valor', '=', 'relacion_cliente_categorias.id_estado')
                                     ->select('relacion_cliente_categorias.*', 'categoria_clientes.estado', 'categoria_clientes.valor')
@@ -298,9 +284,353 @@ class CtrlController extends Controller
                                     ->where('relacion_cliente_categorias.anio', '=', $anio)
                                     ->where('relacion_cliente_categorias.id_cliente', '=', $id_cli)
                                     ->get();
+                    //CALCULO de TOTALES
+                    $datafalta229 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_altabps', null)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavigente229 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_altabps', '>', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavencido229 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_altabps', '<', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datafalta230 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                                    ->where('empleado_empresas.id_cli',$id_cli)
+                                    ->where('empleado_empresas.id_ter',$id_ter)
+                                    ->where('fecha_bajabps', null)
+                                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                                    ->where('empleado_standbies.accion', $accion)
+                                    ->orderby('empleados.id')
+                                    ->get()
+                                    ->count();
+                    $datavigente230 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                                    ->where('empleado_empresas.id_cli',$id_cli)
+                                    ->where('empleado_empresas.id_ter',$id_ter)
+                                    ->where('fecha_bajabps', '>', $fechadocum)
+                                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                                    ->where('empleado_standbies.accion', $accion)
+                                    ->orderby('empleados.id')
+                                    ->get()
+                                    ->count();
+                    $datavencido230 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                                    ->where('empleado_empresas.id_cli',$id_cli)
+                                    ->where('empleado_empresas.id_ter',$id_ter)
+                                    ->where('fecha_bajabps', '<', $fechadocum)
+                                    ->where('empleado_standbies.fecha', $fechaanalisis)
+                                    ->where('empleado_standbies.accion', $accion)
+                                    ->orderby('empleados.id')
+                                    ->get()
+                                    ->count();
+
+                    $datafalta232 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_csalud', null)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavigente232 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_csalud', '>', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavencido232 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_csalud', '<', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+
+                    $datafalta233 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_didentidad', null)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavigente233 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_didentidad', '>', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavencido233 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_didentidad', '<', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+
+                    $datafalta236 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_cbconducta', null)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavigente236 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_cbconducta', '>', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavencido236 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_cbconducta', '<', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+
+                    $datafalta245 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_lconducir', null)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavigente245 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_lconducir', '>', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavencido245 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_lconducir', '<', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+
+                    $datafalta246 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_dparentesco', null)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavigente246 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_dparentesco', '>', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavencido246 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_dparentesco', '<', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+
+                    $datafalta247 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_fingreso', null)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavigente247 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_fingreso', '>', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavencido247 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_fingreso', '<', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+
+                    $datafalta248 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_cmanipulacion', null)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavigente248 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_cmanipulacion', '>', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+                    $datavencido248 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
+                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->where('empleado_empresas.id_cli',$id_cli)
+                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->where('fecha_cmanipulacion', '<', $fechadocum)
+                            ->where('empleado_standbies.fecha', $fechaanalisis)
+                            ->where('empleado_standbies.accion', $accion)
+                            ->orderby('empleados.id')
+                            ->get()
+                            ->count();
+
+                    //
                     DB::commit();
                     /* Transaction successful. */
-                    return view('dash.tercempl', ['permisos'=>$permisos, 'documentosmes'=>$documentosmes, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre, 'estados'=>$estados, 'documentosper'=>$documentosper]);
+                    return view('dash.tercempl', [
+                        'id_ter'=>$id_ter,
+                        'documentosmes'=>$documentosmes,
+                        'tercerempleados'=>$terempl,
+                        'nom_cliente'=>$nom_cliente,
+                        'nom_ter'=>$nom_ter,
+                        'empleados'=>$empleados,
+                        'empleadosegre'=>$empleadosegre,
+                        'estados'=>$estados,
+                        'documentosper'=>$documentosper,
+                        'datafalta229'=>$datafalta229,
+                        'datavigente229'=>$datavigente229,
+                        'datavencido229'=>$datavencido229,
+                        'datafalta230'=>$datafalta230,
+                        'datavigente230'=>$datavigente230,
+                        'datavencido230'=>$datavencido230,
+                        'datafalta232'=>$datafalta232,
+                        'datavigente232'=>$datavigente232,
+                        'datavencido232'=>$datavencido232,
+                        'datafalta233'=>$datafalta233,
+                        'datavigente233'=>$datavigente233,
+                        'datavencido233'=>$datavencido233,
+                        'datafalta236'=>$datafalta236,
+                        'datavigente236'=>$datavigente236,
+                        'datavencido236'=>$datavencido236,
+                        'datafalta245'=>$datafalta245,
+                        'datavigente245'=>$datavigente245,
+                        'datavencido245'=>$datavencido245,
+                        'datafalta246'=>$datafalta246,
+                        'datavigente246'=>$datavigente246,
+                        'datavencido246'=>$datavencido246,
+                        'datafalta247'=>$datafalta247,
+                        'datavigente247'=>$datavigente247,
+                        'datavencido247'=>$datavencido247,
+                        'datafalta248'=>$datafalta248,
+                        'datavigente248'=>$datavigente248,
+                        'datavencido248'=>$datavencido248
+                    ]);
                 }
                 catch(\Illuminate\Database\QueryException $e)
                 {
@@ -325,7 +655,7 @@ class CtrlController extends Controller
                 }
             }
             else {
-                # code...
+
                 Log::error('Error # 5: (CrtlControlller). Ha ocurrido un error inesperado.',
                 [
                     'error' => 'Variable session->id_cli_control no existe, session de usuario ha caducado.',
@@ -336,7 +666,7 @@ class CtrlController extends Controller
                 return redirect('/dashboard/');
             }
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: tercempl()');
             return redirect()->route('inicio');
         }
@@ -361,7 +691,7 @@ class CtrlController extends Controller
         $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
 
         if ($hab == 0) {
-            # code...
+
             $hab = -1;
         }
         $id_cli = session()->get('id_cli_control');
@@ -386,9 +716,9 @@ class CtrlController extends Controller
                 ]);
         }
         else {
-            # code...
+
             if ($empleado_stb['fecha'] == $fechacontrol) {
-                # code...
+
                 Empleado_standby::where('id_cli', $id_cli)
                     ->where('id_ter', $id_ter)
                     ->where('id_empl', $id)
@@ -399,7 +729,7 @@ class CtrlController extends Controller
                     ]);
             }
             else {
-                # code...
+
                 Empleado_standby::create( [
                     'id_cli' => $id_cli,
                     'id_ter' => $id_ter,
@@ -427,7 +757,7 @@ class CtrlController extends Controller
         $id_cli = session()->get('id_cli_control');
         $id_ter = session()->get('id_ter_control');
         $hab = 1;
-        # code...
+
         $sqlempleados_st = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
             INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
             AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl AND s.ingreso=ee.ingreso
@@ -440,7 +770,7 @@ class CtrlController extends Controller
             AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
         $empleados_st = DB::select($sqlempleados_st);
         foreach ($empleados_st as $empleado_st) {
-            # code...
+
             $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
                                 ->where('id_ter',$id_ter)
                                 ->where('id_empl',$empleado_st->id_empl)
@@ -459,9 +789,9 @@ class CtrlController extends Controller
                 ]);
             }
             else {
-                # code...
+
                 if ($empleado_stb['fecha'] == $fechacontrol) {
-                    # code...
+
                     Empleado_standby::where('id_cli', $id_cli)
                                     ->where('id_ter', $id_ter)
                                     ->where('id_empl', $empleado_st->id_empl)
@@ -472,7 +802,7 @@ class CtrlController extends Controller
                                     ]);
                 }
                 else {
-                    # code...
+
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -503,7 +833,7 @@ class CtrlController extends Controller
 
         $id_cli = session()->get('id_cli_control');
         $id_ter = session()->get('id_ter_control');
-        # code...
+
         $hab = -1;
         //Empleados que trabajan
         $sqlempleados_st = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
@@ -518,7 +848,7 @@ class CtrlController extends Controller
             AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
         $empleados_st = DB::select($sqlempleados_st);
         foreach ($empleados_st as $empleado_st) {
-            # code...
+
             $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
                                 ->where('id_ter',$id_ter)
                                 ->where('id_empl',$empleado_st->id_empl)
@@ -537,7 +867,7 @@ class CtrlController extends Controller
                     ]);
             }
             else {
-                # code...
+
                 if ($empleado_stb['fecha'] == $fechacontrol) {
                     Empleado_standby::where('id_cli', $id_cli)
                                     ->where('id_ter', $id_ter)
@@ -549,7 +879,7 @@ class CtrlController extends Controller
                                     ]);
                 }
                 else {
-                    # code...
+
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -577,7 +907,7 @@ class CtrlController extends Controller
             AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
         $empleados_ste = DB::select($sqlempleados_ste);
         foreach ($empleados_ste as $empleado_ste) {
-            # code...
+
             $empleado_stbe = Empleado_standby::where('id_cli', $id_cli)
                                 ->where('id_ter',$id_ter)
                                 ->where('id_empl',$empleado_ste->id_empl)
@@ -596,9 +926,9 @@ class CtrlController extends Controller
                 ]);
             }
             else {
-                # code...
+
                 if ($empleado_stbe['fecha'] == $fechacontrol) {
-                    # code...
+
                     Empleado_standby::where('id_cli', $id_cli)
                             ->where('id_ter', $id_ter)
                             ->where('id_empl', $empleado_ste->id_empl)
@@ -609,7 +939,7 @@ class CtrlController extends Controller
                         ]);
                 }
                 else {
-                    # code...
+
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -635,7 +965,7 @@ class CtrlController extends Controller
         $fecha = $request->fecha;
         $hab = $request->accion;
         if ($hab == 0) {
-            # code...
+
             $hab = -1;
         }
         $id_cli = session()->get('id_cli_control');
@@ -668,7 +998,7 @@ class CtrlController extends Controller
         }
         $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
         if ($hab == 0) {
-            # code...
+
             $hab = -1;
         }
         $id_cli = session()->get('id_cli_control');
@@ -692,9 +1022,9 @@ class CtrlController extends Controller
                 ]);
             }
             else {
-                # code...
+
                 if ($empleado_ste['fecha'] == $fechacontrol) {
-                    # code...
+
                     Empleado_standby::where('id_cli', $id_cli)
                             ->where('id_ter', $id_ter)
                             ->where('id_empl', $id)
@@ -705,7 +1035,7 @@ class CtrlController extends Controller
                         ]);
                 }
                 else {
-                    # code...
+
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -720,172 +1050,8 @@ class CtrlController extends Controller
         return redirect('/tercempl/'. $id_ter);
     }
 
-    public function storeformempcont1(Request $request)
-    {
-        $id_empl = $request->id_empl;
-        $mes = $request->mes;
-        $anio = $request->anio;
-        $id_cli = $request->id_cli;
-        $id_ter = $request->id_ter;
-
-        // Usamos colecciones para manejar los datos
-        $comentarios = collect($request->input('comentario', []));
-        $id_tipos = collect($request->input('id', []));
-        $nota = collect($request->input('nota', []));
-        $id_tiposc = collect($request->input('id_tiposubcontrol', []));
-
-        $user = Auth::user();
-        $fecha = Carbon::now();
-
-        DB::transaction(function () use (
-            $id_empl, $mes, $anio, $id_cli, $id_ter,
-            $comentarios, $id_tipos, $nota, $id_tiposc, $user, $fecha
-        ) {
-            // Utilizamos insert masivo para insertar todos los controles de empleado en una sola operación
-            $controlEmpleadoData = $id_tipos->map(function ($id_tipo_control) use ($id_empl, $mes, $anio, $id_cli, $id_ter, $comentarios) {
-                return [
-                    'id_empl' => $id_empl,
-                    'id_tipo_control' => $id_tipo_control,
-                    'mes' => $mes,
-                    'anio' => $anio,
-                    'id_cli' => $id_cli,
-                    'id_ter' => $id_ter,
-                    'estado' => '0',
-                    'dir_img' => '',
-                    'valor' => $comentarios->shift(),
-                    'subseccion' => ''
-                ];
-            })->toArray();
-
-            // Insertamos todos los registros en la tabla Control_empleado
-            Control_empleado::insert($controlEmpleadoData);
-
-            // Si hay subcontroles, los insertamos en bloque también
-            if ($id_tiposc->isNotEmpty()) {
-                $subcontrolData = [];
-                foreach ($id_tipos as $id_tipo_control) {
-                    foreach ($id_tiposc as $id_sub) {
-                        $subcontrolData[] = [
-                            'id_tipo_control' => $id_tipo_control,
-                            'id_empl' => $id_empl,
-                            'id_tipo_subcontrol' => $id_sub,
-                            'mes' => $mes,
-                            'anio' => $anio,
-                            'nota' => $nota->shift() ?? null
-                        ];
-                    }
-                }
-
-                // Insertamos todos los registros de subcontroles en la tabla Empleado_control_subcontrol
-                Empleado_control_subcontrol::insert($subcontrolData);
-            }
-
-            // Registrar la acción de seguridad
-            $empleado = Empleado::find($id_empl);
-            Security::create([
-                'id_user' => $user->id,
-                'fecha' => $fecha->format('Y-m-d'),
-                'hora' => $fecha->format('H:i:s'),
-                'operacion' => 'REGISTRAR',
-                'modulo' => 'CONTROLES',
-                'descrip' => 'Se ha introducido Controles de Empleado ' . $empleado->nombre . ' ' . $empleado->apellido,
-            ]);
-
-            Log::info('Se ha introducido Controles de Empleado ' . $empleado->nombre . ' ' . $empleado->apellido, [
-                'módulo' => 'CONTROLES',
-                'user_id' => $user->id,
-                'user_name' => $user->name
-            ]);
-        });
-        session()->flash('messagecont', 'Se ha introducido Controles del Empleado');
-        return redirect('/empleadocont/' . $id_empl);
-    }
-
-    public function storeformempcontNow(Request $request)
-    {
-        # code...
-        $input = $request->all();
-        $id_empl = $request->id_empl;
-        $empleado = Empleado::where('id', $id_empl)->first();
-        $mes = $request->mes;
-        $anio = $request->anio;
-        $id_cli = $request->id_cli;
-        $id_ter = $request->id_ter;
-        $input['nota'] = $request->input('nota');
-        $input['id_tiposubcontrol'] = $request->input('id_tiposubcontrol');
-        $input['comentario'] = $request->input('comentario');
-        $input['id'] = $request->input('id');
-
-        //Insertar documento de Empresa
-        $comentarios=$request->input('comentario');
-        $id_tipos=$request->input('id');
-        $nota=$request->input('nota');
-        $id_tiposc=$request->input('id_tiposubcontrol');
-        $count = count($id_tipos);
-        for ($i=0; $i < count($id_tipos); $i++) {
-
-            $controlEmpleado = Control_empleado::firstOrCreate(
-                [
-                    'id_empl' => $id_empl,
-                    'id_tipo_control' => $id_tipos[$i],
-                    'mes' => $mes,
-                    'anio' => $anio,
-                    'id_cli' => $id_cli,
-                    'id_ter' => $id_ter
-                ],
-                [
-                    'estado' => '0',
-                    'dir_img' => '',
-                    'valor' => $comentarios[$i],
-                    'subseccion' => ''
-                ]
-            );
-
-            // Actualizar los subcontroles si no es nulo
-            if (!is_null($id_tiposc)) {
-                for ($j = 0; $j < count($id_tiposc); $j++) {
-                    Empleado_control_subcontrol::updateOrCreate(
-                        [
-                            'id_tipo_control' => $id_tipos[$i],
-                            'id_empl' => $id_empl,
-                            'id_tipo_subcontrol' => $id_tiposc[$j],
-                            'mes' => $mes,
-                            'anio' => $anio
-                        ],
-                        ['nota' => $nota[$j]]
-                    );
-                }
-            }
-        }
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'REGISTRAR';
-        $modulo = 'CONTROLES';
-        $descrip = 'Se ha introducido Controles de Empleado '.$empleado->nombre.' '.$empleado->apellido;
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        Log::info('Se ha introducido Controles de Empleado '.$empleado->nombre.' '.$empleado->apellido,
-        [
-            'módulo' => 'CONTROLES',
-            'user_id' => Auth::user()->id,
-            'user_name' => Auth::user()->name
-        ]);
-        session()->flash('messagecont', 'Se ha introducido Controles del Empleado');
-        return redirect('/empleadocont/'. $id_empl);
-    }
-
     public function storeformempcont(Request $request)
     {
-        // 1. Validación de datos (¡MUY IMPORTANTE!)
-        // Añade reglas de validación más específicas según tus necesidades
         $validatedData = $request->validate([
             'id_empl' => 'required|integer|exists:empleados,id', // Asegura que el empleado exista
             'mes' => 'required|integer|between:1,12',
@@ -1023,7 +1189,7 @@ class CtrlController extends Controller
 
     public function storeformempconting(Request $request)
     {
-        # code...
+
         $input = $request->all();
         $id_empl = $request->id_empl;
         $empleado = Empleado::where('id', $id_empl)->first();
@@ -1053,7 +1219,7 @@ class CtrlController extends Controller
                 ->where('anio', $anio)
                 ->update(['valor' => $comentarios[$i]]);
             if (!is_null($id_tiposc)) {
-                # code...
+
                 $count1 = count($id_tiposc);
                 for ($j=0; $j < count($id_tiposc); $j++){
                     $affected = DB::table('empleado_control_subcontrols')
@@ -1097,6 +1263,7 @@ class CtrlController extends Controller
         $input = $request->all();
         $estado = $request->estado;
         $comentarios_estado = $request->comentarios_estado;
+        //dd($comentarios_estado);
         $id_cli = session()->get('id_cli_control');
         $id_ter = session()->get('id_ter_control');
         $fecha =  session()->get('fecha');
@@ -1142,7 +1309,7 @@ class CtrlController extends Controller
     public function empleadocont($id_empl)
     {
         if (auth()->check()) {
-            # code...
+
             $id_cli = session()->get('id_cli_control');
             $id_ter = session()->get('id_ter_control');
             $fecha =  session()->get('fecha');
@@ -1153,9 +1320,9 @@ class CtrlController extends Controller
                 $mes = substr($mes,1);
             }
             if (session()->has('id_cli_control')) {
-                # code...
+
                 try {
-                    //code...
+
                     DB::beginTransaction();
                     $sqldocumentosmes = "SELECT a.id, a.extension, d.id_documento, a.nombre_original, a.tamano,
                         e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio,
@@ -1166,7 +1333,7 @@ class CtrlController extends Controller
                         LEFT JOIN empresas e ON d.id_cli=e.id
                         WHERE d.id_ter='$id_ter' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado='1'";
                     $documentosmes = DB::select($sqldocumentosmes);
-                    $sqlcontempl = "SELECT id, tipo_control
+                    $sqlcontempl = "SELECT id, tipo_control, orden
                         FROM tipo_controls
                         WHERE id
                         NOT IN (SELECT id_tipo_control FROM control_empleados
@@ -1180,7 +1347,7 @@ class CtrlController extends Controller
                             FROM empresa_tipo_controls
                             WHERE id = '$id_cli' and mes='$mes' and anio='$anio')
                         ORDER BY id";
-                    $sqlcontempling = "SELECT c.id_tipo_control, tipo_control, dir_img, valor FROM empresa_tipo_controls etc, tipo_controls t, control_empleados c, empleado_empresas ee
+                    $sqlcontempling = "SELECT c.id_tipo_control, t.orden, tipo_control, dir_img, valor FROM empresa_tipo_controls etc, tipo_controls t, control_empleados c, empleado_empresas ee
                         WHERE etc.id_tipo_control=t.id AND c.mes=etc.mes AND c.anio=etc.anio
                         AND c.id_cli=ee.id_cli
                         AND c.id_ter=ee.id_ter
@@ -1210,7 +1377,7 @@ class CtrlController extends Controller
                                     ->where('anio', '=', $anio)
                                     ->get();
                     for ($i=0; $i < count($relaciones); $i++) {
-                        # code...
+
                         $empleadorel = Empleado_control_subcontrol::where('id_empl', $id_empl)
                                             ->where('id_tipo_control', $relaciones[$i]->id_tipo_control,)
                                             ->where('id_tipo_subcontrol', $relaciones[$i]->id_tipo_subcontrol,)
@@ -1218,7 +1385,7 @@ class CtrlController extends Controller
                                             ->where('anio', $relaciones[$i]->anio)
                                             ->first();
                         if (is_null($empleadorel)) {
-                            # code...
+
                             Empleado_control_subcontrol::create([
                                 'id_empl' => $id_empl,
                                 'id_tipo_control' => $relaciones[$i]->id_tipo_control,
@@ -1234,9 +1401,17 @@ class CtrlController extends Controller
                                 and rcs.mes=ecs.mes and rcs.anio=ecs.anio where id_empl='$id_empl' and ecs.mes='$mes' and
                                 ecs.anio='$anio'";
                     $control_subcontroles = DB::select($sqlcontrol_subcontroles);
+                    $fechacont = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-28';
+
+                    $fecempresa = Empleado_empresa::where('id_empl', $id_empl)
+                                    ->where('id_cli', $id_cli,)
+                                    ->where('id_ter', $id_ter,)
+                                    ->first();
+                    $fecha_didentidad = $fecempresa->fecha_didentidad;
+                    $fecha_csalud = $fecempresa->fecha_csalud;
                     DB::commit();
                     /* Transaction successful. */
-                    return view('dash.contempleado', ['documentosmes'=>$documentosmes, 'nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados, 'control_subcontroles'=>$control_subcontroles]);
+                    return view('dash.contempleado', ['fechacont'=>$fechacont, 'fecha_didentidad'=>$fecha_didentidad, 'fecha_csalud'=>$fecha_csalud, 'documentosmes'=>$documentosmes, 'nombre_empleado'=>$nombre_empleado, 'apellido_empleado'=>$apellido_empleado, 'contempleados'=>$contempleados, 'nom_cliente'=>$nom_cliente, 'nom_ter'=>$nom_ter, 'id_ter'=>$id_ter, 'id_cli'=>$id_cli, 'mes'=>$mes, 'anio'=>$anio, 'id_empl'=>$id_empl, 'contemplingresados'=>$contemplingresados, 'countempleados'=>$countempleados, 'countemplingresados'=>$countemplingresados, 'control_subcontroles'=>$control_subcontroles]);
                 }
                 catch(\Illuminate\Database\QueryException $e)
                 {
@@ -1261,7 +1436,7 @@ class CtrlController extends Controller
                 }
             }
             else {
-                # code...
+
                 Log::error('Error # 7: (CtrlController). Ha ocurrido un error inesperado.',
                 [
                     'error' => 'Variable session->id_cli_control no existe, session de usuario ha caducado.',
@@ -1272,7 +1447,7 @@ class CtrlController extends Controller
                 return redirect('/dashboard/');
             }
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: empleadocont()');
             return redirect()->route('inicio');
         }
@@ -1283,10 +1458,10 @@ class CtrlController extends Controller
     public function subcontrol()
     {
         if (auth()->check()) {
-            # code...
+
             return view('dash.subcontroles');
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: subcontrol()');
             return redirect()->route('inicio');
         }
@@ -1296,9 +1471,9 @@ class CtrlController extends Controller
     public function configcontrol($id_control)
     {
         if (auth()->check()) {
-            # code...
+
             try {
-                //code...
+
                 DB::beginTransaction();
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
@@ -1339,7 +1514,7 @@ class CtrlController extends Controller
             }
 
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: configcontrol()');
             return redirect()->route('inicio');
         }
@@ -1387,10 +1562,10 @@ class CtrlController extends Controller
         $subcontroles=$request->input('subcontrol');
 
         if (empty($subcontroles)) {
-            # code...
+
         }
         else {
-            # code...
+
             try{
                 DB::beginTransaction();
                 foreach($subcontroles as $subcontrol){
@@ -1472,10 +1647,10 @@ class CtrlController extends Controller
     public function categorias()
     {
         if (auth()->check()) {
-            # code...
+
             return view('dash.categorias');
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador CtrlController, function: categorias()');
             return redirect()->route('inicio');
         }

@@ -26,4 +26,9 @@ class Empresa extends Model
         'fecha_dgi',
         'estado',
     ];
+
+    public function usuarios()
+    {
+        return $this->hasMany(User::class, 'id_empresa');
+    }
 }

@@ -36,6 +36,9 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
+                            <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                        </div>
+                        <div class="card-header">
                             ESTADO Y COMENTARIOS PARA EL INFORME DEL MES CORRIENTE
                         </div>
                         <div class="card-body">
@@ -54,57 +57,33 @@
                                         <div class='form-group row'>
                                             <table style="text-align:center; width:100%;">
                                                     <tr>
-                                                        <td>Estado de la documentación:</td>
-                                                        <td>
-                                                            @foreach($tercerempleados as $tercerempleado)
-                                                                @if ( $tercerempleado->estado  == 0)
-                                                                    <input type="color" value="#F7F9F6" disabled>
-                                                                @elseif ($tercerempleado->estado  == 1)
-                                                                    <input type="color" value="#2CB803" disabled>
-                                                                @elseif ($tercerempleado->estado  == 5)
-                                                                    <input type="color" value="#E5F504" disabled>
-                                                                @elseif ($tercerempleado->estado  == 2)
-                                                                    <input type="color" value="#FCCA03" disabled>
-                                                                @elseif ($tercerempleado->estado  == 3)
-                                                                    <input type="color" value="#FB1304" disabled>
-                                                                @elseif ($tercerempleado->estado  == 4)
-                                                                    <input type="color" value="#BE0D02" disabled>
-                                                                @endif
-
-                                                        </td>
-                                                        <td>
-
-                                                            <select name="estado" id="lbx_estado" class="form-control" style='float:left' disabled >
-
-                                                                @if ( $tercerempleado->estado  == 0)
-                                                                <option value= "{{ $tercerempleado->estado }}">Sin Estado</option>
-                                                                    @elseif ($tercerempleado->estado  == 1)
-                                                                        <option value= "{{ $tercerempleado->estado }}">Correcto</option>
-                                                                    @elseif ($tercerempleado->estado  == 5)
-                                                                        <option value= "{{ $tercerempleado->estado }}">Con faltas leves</option>
-                                                                    @elseif ($tercerempleado->estado  == 2)
-                                                                        <option value= "{{ $tercerempleado->estado }}">Con irregularidades</option>
-                                                                    @elseif ($tercerempleado->estado  == 3)
-                                                                    <option value= "{{ $tercerempleado->estado }}"><span class="label label-success">Con faltas</span></option>
-                                                                    @elseif ($tercerempleado->estado  == 4)
-                                                                        <option value= "{{ $tercerempleado->estado }}">Con faltas graves</option>
-                                                                    @endif
-                                                                <option value= "0">Sin Estado</option>
-                                                                <option value= "1">Correcto</option>
-                                                                <option value= "5">Con faltas leves</option>
-                                                                <option value= "2">Con irregularidades</option>
-                                                                <option value= "3">Con faltas</option>
-                                                                <option value= "4">Con faltas graves</option>
-                                                            </select>
-                                                            @endforeach
-                                                        </td>
-                                                        <td>Comentarios:</td>
-                                                        @foreach($tercerempleados as $tercerempleado)
-                                                        <td>
-                                                            <textarea class="form-control" disabled rows="4" cols="30" name="comentarios_estado" id="comentarios_estado" >{{ $tercerempleado->coment_emp }}</textarea>
-                                                        </td>
-                                                        @endforeach
-                                                    </tr>
+                                                            <td>Estado de la documentación:</td>
+                                                            <td>
+                                                                @foreach($tercerempleados as $tercerempleado)
+                                                                    <input type="color" value="{{ $tercerempleado->color }}" disabled>
+                                                            </td>
+                                                            <td>
+                                                                @hasPermission('controls.view')
+                                                                    <select name="estado" id="lbx_estado" class="form-control" style='float:left'  >
+                                                                        <option value= "{{ $tercerempleado->estado }}">{{ $tercerempleado->categ }}</option>
+                                                                            @foreach ($estados as $estado )
+                                                                            <option value="{{$estado->valor}}">
+                                                                                <p>{{$estado->estado}}</p>
+                                                                            </option>
+                                                                            @endforeach
+                                                                    </select>
+                                                                @endhasPermission
+                                                                @endforeach
+                                                            </td>
+                                                            <td>Comentarios:</td>
+                                                            @hasPermission('controls.view')
+                                                                @foreach($tercerempleados as $tercerempleado)
+                                                                    <td>
+                                                                        <textarea class="form-control" rows="10" cols="100" name="comentarios_estado" id="editor" >{{ $tercerempleado->coment_emp }}</textarea>
+                                                                    </td>
+                                                                @endforeach
+                                                            @endhasPermission
+                                                        </tr>
                                             </table>
                                         </div>
 
@@ -242,6 +221,7 @@
             </div>
         </div>
 @endsection
+@section('scripts')
 <script>
     function checkhab() {
 
@@ -261,3 +241,20 @@
 
     }
 </script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        tinymce.init({
+            selector: '#editor',
+            menubar: false,
+            plugins: 'lists textcolor',
+            toolbar: 'bold italic underline | forecolor backcolor | bullist numlist',
+            statusbar: false,
+            forced_root_block: 'p', // usa <p> (estándar)
+            content_style: `
+                body { font-family:Arial; font-size:14px; }
+                p { margin-top: 0; margin-bottom: 12px; line-height: 1.6; }
+            `
+        });
+    });
+</script>
+@endsection

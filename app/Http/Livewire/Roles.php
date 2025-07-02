@@ -5,11 +5,8 @@ namespace App\Http\Livewire;
 use App\Mail\MessageExceptionSystem;
 use Livewire\Component;
 use App\Models\Role;
-use App\Models\User;
 use Illuminate\Support\Carbon;
-use App\Models\Mensaje;
 use App\Models\Security;
-use Illuminate\Http\Request;
 use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -18,97 +15,102 @@ use Illuminate\Support\Facades\Mail;
 
 class Roles extends Component
 {
-    public $user_id, $name, $rol, $edit_rol_id, $rol_restaurar_id, $rol_delete_id, $nombre, $slug, $edit_rol_nombre;
+    public $user_id, $rol, $edit_rol_id, $rol_restaurar_id, $rol_delete_id, $name, $label, $edit_rol_name;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
     ];
     protected $rules = [
-        'nombre' => 'required|min:3|max:30|unique:App\Models\Role,nombre|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'slug' => 'required|min:3|max:30|unique:App\Models\Role,slug|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'name' => 'required|min:3|max:30|unique:App\Models\Role,name|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'label' => 'required|min:3|max:30|unique:App\Models\Role,label|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
     ];
     protected $rulesnom = [
-        'nombre' => 'required|min:3|max:30|unique:App\Models\Role,nombre|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'slug' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'name' => 'required|min:3|max:30|unique:App\Models\Role,name|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'label' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
     ];
-    protected $ruleslug = [
-        'nombre' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
-        'slug' => 'required|min:3|max:30|unique:App\Models\Role,slug|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+    protected $rulelabel = [
+        'name' => 'required|min:3|max:30|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'label' => 'required|min:3|max:30|unique:App\Models\Role,label|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
     ];
 
     protected $message = [
-        'nombre.required' => 'Campo Nombre es requerido.',
-        'nombre.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
-        'nombre.unique' => 'El Nombre de rol ya existe.',
-        'slug.required' => 'Campo Slug es requerido.',
-        'slug.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
-        'slug.unique' => 'El Slug de rol ya existe.',
+        'name.required' => 'Campo Nombre es requerido.',
+        'name.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
+        'name.unique' => 'El Nombre de rol ya existe.',
+        'label.required' => 'Campo Descripción es requerido.',
+        'label.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
+        'label.unique' => 'El Descripción de rol ya existe.',
     ];
 
     public function cleanVars()
     {
-        $this->nombre = null;
-        $this->slug = null;
+        $this->name = null;
+        $this->label = null;
     }
 
-    //ValidateOnly
     public function updated($fields)
     {
         $message = [
-            'nombre.required' => 'Campo Nombre es requerido.',
-            'nombre.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
-            'nombre.unique' => 'El Nombre de rol ya existe.',
-            'slug.required' => 'Campo Slug es requerido.',
-            'slug.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
-            'slug.unique' => 'El Slug de rol ya existe.',
+            'name.required' => 'Campo Nombre es requerido.',
+            'name.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
+            'name.unique' => 'El Nombre de rol ya existe.',
+            'label.required' => 'Campo Descripción es requerido.',
+            'label.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
+            'label.unique' => 'El Descripción de rol ya existe.',
         ];
         $this->validateOnly($fields, [
-            'nombre' => 'required|min:3|max:30|unique:App\Models\Role,nombre|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
-            'slug' => 'required|min:3|max:30|unique:App\Models\Role,slug|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'name' => 'required|min:3|max:30|unique:App\Models\Role,name|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'label' => 'required|min:3|max:30|unique:App\Models\Role,label|regex:/^[a-zA-Z0-9ÑñÁÉÍÓÚáéíóú\s]+$/u',
         ], $message);
     }
 
     public function render()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
-                # code...
+
+            if (session('user_main_role_id') <= 5) {
+
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
-                $data = Role::withTrashed()->get();
-                return view('livewire.roles', ['roles'=>$data])->layout('livewire.layouts.base');
+                if (session('user_main_role_id') == 1) {
+
+                    $data = Role::withTrashed()->get();
+                    return view('livewire.roles', ['roles'=>$data])->layout('livewire.layouts.base');
+                } else {
+
+                    $data = Role::withTrashed()
+                                ->where('id', '!=', 1)
+                                ->get();
+                    return view('livewire.roles', ['roles'=>$data])->layout('livewire.layouts.base');
+                }
             }
             else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
+
+                Log::warning('Error 403. '. Auth::user()->name.' No es Administrador.');
+                return view('errors.403');
             }
         }
         else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Roles.');
-            return view('/');
-        }
 
+            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Roles.');
+            return redirect()->to('/');
+        }
     }
 
     //Registrar Rol
     public function storeRolData()
     {
         $data = [
-            $this->nombre,
-            $this->slug
+            $this->name,
+            $this->label
         ];
         $this->validate($this->rules, $this->message, $data);
-        //Registrar datos Rol
         try{
             DB::beginTransaction();
             Role::create( [
-                'nombre' =>  $this->nombre,
-                'slug' =>  $this->slug,
-                'user_id' => auth()->user()->id,
+                'name' =>  $this->name,
+                'label' =>  $this->label,
             ]);
             $date = Carbon::now();
             $id_user = Auth::user()->id;
@@ -116,7 +118,7 @@ class Roles extends Component
             $hora = $date->format('h:i:s');
             $oper = 'REGISTRAR';
             $modulo = 'ROLES';
-            $descrip = 'Se ha creado el Rol: '. mb_strtoupper($this->nombre) .'';
+            $descrip = 'Se ha creado el Rol: '. mb_strtoupper($this->name) .'';
             Security::create( [
                 'id_user' =>  $id_user,
                 'fecha' => $fecha,
@@ -126,13 +128,13 @@ class Roles extends Component
                 'descrip' =>  $descrip,
             ]);
             DB::commit();
-            Log::info('Se ha creado el Rol: '. mb_strtoupper($this->nombre) .'',
+            Log::info('Se ha creado el Rol: '. mb_strtoupper($this->name) .'',
             [
-                'módulo' => 'PERMISOS',
+                'módulo' => 'ROLES',
                 'user_id' => Auth::user()->id,
                 'user_name' => Auth::user()->name
             ]);
-            session()->flash('message', 'Nuevo Rol ha sido registrado correctamente !!!');
+            session()->flash('message', 'Nuevo Rol '. mb_strtoupper($this->name) .' ha sido registrado correctamente !!!');
             /* Transaction successful. */
         }
         catch(\Illuminate\Database\QueryException $e)
@@ -156,9 +158,7 @@ class Roles extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Limpiar
         $this->cleanVars();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal-rol');
         return redirect()->to('/roles');
     }
@@ -181,9 +181,9 @@ class Roles extends Component
     {
         $rol = Role::where('id', $id)->first();
         $this->edit_rol_id = $rol->id;
-        $this->edit_rol_nombre = $rol->nombre;
-        $this->nombre = $rol->nombre;
-        $this->slug = $rol->slug;
+        $this->edit_rol_name = $rol->name;
+        $this->name = $rol->name;
+        $this->label = $rol->label;
         $this->dispatchBrowserEvent('show-edit-rol-modal');
     }
 
@@ -198,34 +198,34 @@ class Roles extends Component
             $hora = $date->format('h:i:s');
             $oper = 'UPDATE';
             $modulo = 'ROLES';
-            $descrip = 'ACTUALIZADO Rol: '. $rol->nombre .' -> '.$this->nombre.' - Slug: '. $rol->slug .' -> '.$this->slug.'';
-            if ($rol->nombre === $this->nombre) {
-                # code...
-                if ($rol->slug === $this->slug) {
-                    # code...
-                    session()->flash('message', 'No se han cambiado datos en Rol !!!');
+            $descrip = 'ACTUALIZADO Rol: '. $rol->name .' -> '.$this->name.' - Descripción: '. $rol->label .' -> '.$this->label.'';
+            if ($rol->name === $this->name) {
+
+                if ($rol->label === $this->label) {
+
+                    session()->flash('message', 'No se han cambiado datos en Rol '. mb_strtoupper($this->name) .' !!!');
                 }
                 else {
-                    # code...
-                    $this->validate($this->ruleslug, $this->message);
-                    $rol->slug = $this->slug;
-                    session()->flash('message', 'Se ha actualizado correctamente el Slug del Rol !!!');
+
+                    $this->validate($this->rulelabel, $this->message);
+                    $rol->label = $this->label;
+                    session()->flash('message', 'Se ha actualizado correctamente el label del Rol '. mb_strtoupper($this->name) .' !!!');
                 }
             }
             else {
-                # code...
-                if ($rol->slug === $this->slug) {
-                    # code...
+
+                if ($rol->label === $this->label) {
+
                     $this->validate($this->rulesnom, $this->message);
-                    $rol->nombre = $this->nombre;
-                    session()->flash('message', 'Se ha actualizado correctamente el Nombre del Rol !!!');
+                    $rol->name = $this->name;
+                    session()->flash('message', 'Se ha actualizado correctamente el nombre del Rol '. mb_strtoupper($this->name) .'!!!');
                 }
                 else {
-                    # code...
+
                     $this->validate($this->rules, $this->message);
-                    $rol->nombre = $this->nombre;
-                    $rol->slug = $this->slug;
-                    session()->flash('message', 'Se ha actualizado correctamente el Nombre, Slug del Rol !!!');
+                    $rol->name = $this->name;
+                    $rol->label = $this->label;
+                    session()->flash('message', 'Se ha actualizado correctamente el nombre, Descripción del Rol '. mb_strtoupper($this->name) .'!!!');
                 }
             }
             Security::create( [
@@ -238,7 +238,7 @@ class Roles extends Component
             ]);
             $rol->save();
             DB::commit();
-            Log::info('ACTUALIZADO Rol: '. $rol->nombre .' -> '.$this->nombre.' - Slug: '. $rol->slug .' -> '.$this->slug.'',
+            Log::info('ACTUALIZADO Rol: '. $rol->name .' -> '.$this->name.' - Descripción: '. $rol->label .' -> '.$this->label.'',
             [
                 'módulo' => 'ROLES',
                 'user_id' => Auth::user()->id,
@@ -267,14 +267,11 @@ class Roles extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Limpiar
         $this->resetInputs();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal_rol');
         return redirect()->to('/roles');
     }
 
-    //Cerrar Modal
     public function close_edit_rol()
     {
         $this->resetValidation();
@@ -284,11 +281,10 @@ class Roles extends Component
         return redirect()->to('/roles');
     }
 
-    //Reset inputs
     public function resetInputs()
     {
-        $this->nombre = '';
-        $this->slug = '';
+        $this->name = '';
+        $this->label = '';
     }
     //Fin Editar
 
@@ -296,7 +292,7 @@ class Roles extends Component
     //Delete Confirmation
     public function deleteConfirmation($id)
     {
-        $this->rol_delete_id = $id; //rol id
+        $this->rol_delete_id = $id;
         $this->dispatchBrowserEvent('show-deleterol-confirmation-modal');
     }
 
@@ -311,12 +307,11 @@ class Roles extends Component
             $hora = $date->format('h:i:s');
             $oper = 'DELETE';
             $modulo = 'ROLES';
-            $descrip = 'Se ha borrado Rol: '. $rol->nombre .'';
+            $descrip = 'Se ha borrado Rol: '. mb_strtoupper($rol->name) .'';
 
-            $rolact = User::where('role_id', $rol->id)->first();
-            if (isset($rolact)) {
-                # code...
-                session()->flash('messaged', 'Existen usuarios con este Rol activos, no puede borrarse. !!!');
+            $existe = DB::table('role_user')->where('role_id', $this->rol_delete_id)->exists();
+            if ($existe) {
+                session()->flash('messaged', 'Existen usuarios con este Rol '. mb_strtoupper($this->name) .', no puede borrarse. !!!');
             }
             else{
                 $rol->delete();
@@ -328,15 +323,16 @@ class Roles extends Component
                     'modulo' => $modulo,
                     'descrip' =>  $descrip,
                 ]);
+                session()->flash('message', 'Rol '. mb_strtoupper($rol->name) .' Borrado Correctamente.');
             }
             DB::commit();
-            Log::info('Se ha borrado Rol: '. $rol->nombre .'',
+            Log::info('Se ha borrado Rol: '. $rol->name .'',
                 [
                     'módulo' => 'ROLES',
                     'user_id' => Auth::user()->id,
                     'user_name' => Auth::user()->name
                 ]);
-            session()->flash('message', 'Rol Borrado Correctamente.');
+
             /* Transaction successful. */
         }
         catch(\Illuminate\Database\QueryException $e)
@@ -373,7 +369,6 @@ class Roles extends Component
         $this->dispatchBrowserEvent('close-modal_rol');
         return redirect()->to('/roles');
     }
-    //
 
     //Restaurar Rol
     public function restaurarConfirmation($id)
@@ -394,7 +389,7 @@ class Roles extends Component
             $hora = $date->format('h:i:s');
             $oper = 'RESTAURAR';
             $modulo = 'ROLES';
-            $descrip = 'Se ha restaurado Rol: '. $rol->nombre .'';
+            $descrip = 'Se ha restaurado Rol: '. $rol->name .'';
             $rol->restore();
             Security::create( [
                 'id_user' =>  $id_user,
@@ -405,13 +400,13 @@ class Roles extends Component
                 'descrip' =>  $descrip,
             ]);
             DB::commit();
-            Log::info('Se ha restaurado Rol: '. $rol->nombre .'',
+            Log::info('Se ha restaurado Rol: '. $rol->name .'',
             [
                 'módulo' => 'ROLES',
                 'user_id' => Auth::user()->id,
                 'user_name' => Auth::user()->name
             ]);
-            session()->flash('message', 'Rol Restaurado Correctamente.');
+            session()->flash('message', 'Rol '. mb_strtoupper($rol->name) .' Restaurado Correctamente.');
             /* Transaction successful. */
         }
         catch(\Illuminate\Database\QueryException $e)
@@ -449,4 +444,15 @@ class Roles extends Component
         return redirect()->to('/roles');
     }
 
+    //Fin Restaurar Rol
+
+    public function asignarRolesUsers($id)
+    {
+        return redirect()->route('rolesassignusers', ['id' => $id]);
+    }
+
+    public function asignarRolesPermissions($id)
+    {
+        return redirect()->route('rolesassignpermissions', ['id' => $id]);
+    }
 }

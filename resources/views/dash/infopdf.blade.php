@@ -129,9 +129,6 @@
                 border-collapse: collapse;
                 table-layout: fixed;
 			}
-
-
-
 			td {
                 border: 1px solid #DDDDDD;
                 text-align: center;
@@ -198,6 +195,55 @@
             }
 
         </style>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                font-size: 14px;
+                line-height: 1.6;
+                color: #000;
+            }
+
+            p {
+                margin: 0 0 12px;
+            }
+
+            ul, ol {
+                margin: 0 0 12px;
+                padding-left: 20px;
+            }
+
+            li {
+                margin-bottom: 6px;
+            }
+
+            strong {
+                font-weight: bold;
+            }
+
+            em {
+                font-style: italic;
+            }
+
+            u {
+                text-decoration: underline;
+            }
+
+            span[style*="background-color"] {
+                display: inline-block;
+                padding: 2px 4px;
+                border-radius: 3px;
+                line-height: 1.2;
+            }
+
+            span[style*="color"] {
+                /* Fallback for colored text */
+            }
+        </style>
+        <style>
+            .ocultar-prioridad {
+                display: none !important;
+            }
+        </style>
 
     </head>
     <body>
@@ -216,15 +262,12 @@
                     ');
                 }
             </script>
-
         </footer>
         <!--LOGO -->
-
         </br>
         <main>
-
             <!-- ============================================================== -->
-            <!-- IMAGENES-->
+            <!-- IMÁGENES-->
             <!-- ============================================================== -->
             <div class="page-break">
                 <div class="" id="margendiv">
@@ -245,9 +288,8 @@
                      @endforeach
                 </div>
             </div>
-
-            <!-- FIN IMAGENES-->
-            <!--RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS ok-->
+            <!-- FIN IMÁGENES-->
+            <!--RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS -->
             <div class="page-break">
                 <div class="col-md-12">
                     <div class="card">
@@ -449,15 +491,28 @@
                                                 {{$estadoempresa->rut}}
                                             </td>
                                             <td align="center" style="height:25px; font-size:10px;">
-                                                <?php $cantidad = 0;?>
+                                                <?php
+                                                    $cantidad = 0;
+                                                    $cantidademp = 0;
+                                                    $cantidadegre = 0;
+                                                ?>
                                                 @foreach ($cantidadempleados as $cantidadempleado)
                                                     @if ($cantidadempleado->id_ter === $estadoempresa->id)
                                                         <?php
-                                                            $cantidad = $cantidad + 1;
+                                                            $cantidademp = $cantidademp + 1;
                                                         ?>
-
                                                     @endif
                                                 @endforeach
+                                                @foreach ($cantidadempleadosegre as $cantidadempleadoegre)
+                                                    @if ($cantidadempleadoegre->id_ter === $estadoempresa->id)
+                                                        <?php
+                                                            $cantidadegre = $cantidadegre + 1;
+                                                        ?>
+                                                    @endif
+                                                @endforeach
+                                                <?php
+                                                    $cantidad = $cantidademp + $cantidadegre;
+                                                ?>
                                                 {{ $cantidad }}
 
                                             </td>
@@ -485,12 +540,23 @@
                                         <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">TOTAL EMPLEADOS</th>
                                         <th style="border: medium transparent;"></th>
                                         <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">
-                                            <?php $total = 0; ?>
+                                            <?php $total = 0;
+                                                $totalemp = 0;
+                                                $totalegre = 0;
+                                            ?>
                                             @foreach ($cantidadempleados as $cantidadempleado)
                                                 <?php
-                                                        $total = $total + 1;
+                                                        $totalemp = $totalemp + 1;
                                                     ?>
                                             @endforeach
+                                            @foreach ($cantidadempleadosegre as $cantidadempleadoegre)
+                                                <?php
+                                                        $totalegre = $totalegre + 1;
+                                                ?>
+                                            @endforeach
+                                            <?php
+                                                $total = $totalemp + $totalegre;
+                                            ?>
                                             {{ $total }}
                                         </th>
                                         <th style="border: medium transparent;"></th>
@@ -510,7 +576,7 @@
                 </div>
             </div>
             <p style="page-break-before: always;"></p>
-            <!--FIN RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS ok-->
+            <!--FIN RESULTADOS DE LOS PROCEDIMIENTOS ACORDADOS Y SUS HALLAZGOS -->
             <!--REFERENCIAS -->
             <div class="page-break">
                 <div class="card">
@@ -547,246 +613,409 @@
             <!--RESUMEN TERCERIZADAS -->
             <div class="page-break">
                 @foreach ($tercerizadas as $tercerizada)
-                                    <div class="card">
-                                        <div class="page-break">
-                                            <table id="tabla3" style="text-align:left; width:100%;">
-                                                <tr>
-                                                    @foreach ($categorias as $categoria)
-                                                        @if ($tercerizada->ESTADO == $categoria->valor)
-                                                        <td style="background-color: {{ $categoria->color }}; width: 10%; higth: 10%;" ></td>
-                                                        @endif
-                                                    @endforeach
+                    <div class="card">
+                        <div class="page-break">
+                            <table id="tabla3" style="text-align:left; width:100%;">
+                                <tr>
+                                    @foreach ($categorias as $categoria)
+                                        @if ($tercerizada->ESTADO == $categoria->valor)
+                                        <td style="background-color: {{ $categoria->color }}; width: 10%; higth: 10%;" ></td>
+                                        @endif
+                                    @endforeach
 
-                                                    <td class="b1" COLSPAN=8 style="text-align:left;">
-                                                        &nbsp; {{ $tercerizada->RAZON }}
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </br>
-                                            <div class="b">
-                                                &nbsp; OBSERVACIONES
-                                            </div>
-                                                <p id="preline">
-                                                    {{ $tercerizada->OBSERVACIONES }}
-                                                </p>
-                                            </br>
+                                    <td class="b1" COLSPAN=8 style="text-align:left;">
+                                        &nbsp; {{ $tercerizada->RAZON }}
+                                    </td>
+                                </tr>
+                            </table>
+                        </br>
+                            <div class="b">
+                                &nbsp; OBSERVACIONES
+                            </div>
+                                <p id="preline">
+                                    {!! $tercerizada->OBSERVACIONES !!}
+                                </p>
+                            </br>
+                            <div class="card">
+                                <div class="b">
+                                    &nbsp; CONTROL DE DOCUMENTOS
+                                </div>
+                            </div>
+                            </br>
+                            <div class="card-body">
+                                <table id="tabla4" style="width:100%; table-layout: fixed;" class="default" width="100%" border="0">
+                                    <thead>
+                                        <tr class="a">
+                                            <th class="ocultar-prioridad">PRIORIDAD </th>
+                                            <th style="width: 45%; font-size:10px;">TIPO DE DOCUMENTOS </th>
+                                            <th style="width: 10%; font-size:10px;">ESTADO </th>
+                                            <th style="width: 40%; font-size:10px;">OBSERVACIONES </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="page-break-inside: auto;">
+                                        @foreach($documentos as $documento)
+                                            @foreach ($documentosper as $documentoper)
+                                                @if ($documentoper->id_tipo_doc === $documento->id)
+                                                    @if ($documento->id_ter === $tercerizada->id_ter)
+                                                        <tr>
+                                                            <td class="ocultar-prioridad">{{$documento->prioridad}}</td>
+                                                            <td style="width: 45%; font-size:11px; text-align:left;">{{$documento->tipo_documento}}</td>
+                                                            <td style="width: 10%; font-size:10px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                                                @if (strtoupper($documento->estado) === 'OK')
+                                                                    <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
+                                                                @elseif (strtoupper($documento->estado) === 'FALTANTE')
+                                                                    <img src="{{ ("assets/images/off_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
+                                                                @else
+                                                                    <span style="display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis;">{{ $documento->estado }}</span>
+                                                                @endif
+                                                            </td>
+                                                            <td style="width: 40%; font-size:11px;">
+                                                                {{$documento->valor}}
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                @endif
+                                            @endforeach
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </br>
+                        <p style="page-break-before: auto;"></p>
+                            <div class="page-break">
+                                <?php $cantidad = 0;?>
+                                    @foreach ($cantidadempleados as $cantidadempleado)
+                                        @if ($cantidadempleado->id_ter === $tercerizada->id_ter)
+                                            <?php
+                                                $cantidad = $cantidad + 1;
+                                            ?>
+                                        @endif
+                                    @endforeach
+                                <?php
+                                    if ($cantidad == 0) {
+                                        # code...
+                                        ?>
+
+                                        <?php
+                                    }else {
+                                        # code...
+                                        ?>
                                             <div class="card">
                                                 <div class="b">
-                                                    &nbsp; CONTROL DE DOCUMENTOS
+                                                    &nbsp; CONTROL DE PERSONAL AFECTADO AL SERVICIO
                                                 </div>
                                             </div>
                                             </br>
-                                            <div class="card-body">
-                                                <table id="tabla4" class="default"  width="100%" border="0">
-                                                    <thead>
-                                                        <tr class="a">
+                                        <?php
+                                    }
+                                ?>
+                                <div class="card-body">
+                                    <table id="tabla5" class="default"  width="100%" border="0">
+                                        <thead>
+                                            <?php $cantidad = 0;?>
+                                                @foreach ($cantidadempleados as $cantidadempleado)
+                                                    @if ($cantidadempleado->id_ter === $tercerizada->id_ter)
+                                                        <?php
+                                                            $cantidad = $cantidad + 1;
+                                                        ?>
 
-                                                            <th style="font-size:10px;">TIPO DE DOCUMENTOS </th>
-                                                            <th style="font-size:10px;">OBSERVACIONES </th>
+                                                    @endif
+                                                @endforeach
+                                            <?php
+                                                if ($cantidad == 0) {
+                                                    # code...
+                                                    ?>
+
+                                                    <?php
+                                                }else {
+                                                    # code...
+                                                    ?>
+                                                        <tr>
+                                                            <th style="font-size:9px;">Funcionario</th>
+                                                            <th style="font-size:9px;">Nro. CI</th>
+                                                            <th style="font-size:9px;">Fecha Ingreso</th>
+                                                            @foreach($listacontroles as $listacontrol)
+                                                                <th>{{ $listacontrol->tipo_control }}</th>
+                                                            @endforeach
                                                         </tr>
-                                                    </thead>
-                                                    <tbody style="page-break-inside: auto;">
-                                                        @foreach($documentos as $documento)
-                                                            @foreach ($documentosper as $documentoper)
-                                                                @if ($documentoper->id_tipo_doc === $documento->id)
-                                                                    @if ($documento->id_ter === $tercerizada->id_ter)
-                                                                        <tr>
-                                                                            <td style="font-size:11px; text-align:center;">{{$documento->tipo_documento}}</td>
-                                                                            <td style="font-size:11px;">
-                                                                                @if ($documento->valor != "OK")
-                                                                                    {{$documento->valor}}
+                                                    <?php
+                                                }
+                                            ?>
+
+                                        </thead>
+                                        <tbody style="page-break-inside: auto;">
+                                            <?php $cantidadempser = 0;?>
+                                            @foreach($empleadosactivos as $empleadoactivo)
+                                                    @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
+                                                        <?php $cantidadempser = $cantidadempser + 1;?>
+                                                            <tr>
+                                                                <td style="width:20px; height:12px; font-size:8px;">{{$empleadoactivo->nombre}}</td>
+                                                                <td style="width:8px; height:12px; font-size:8px;">{{$empleadoactivo->ci}}</td>
+                                                                <td style="width:7px; height:12px; font-size:8px;">{{$empleadoactivo->ingreso}}</td>
+                                                                @foreach($listacontroles as $listacontrol)
+                                                                    <?php $idtipo = $listacontrol->id_tipo_control; ?>
+                                                                    <td align="center" style="width:7px; height:12px; font-size:8px;">
+                                                                        @if ($empleadoactivo->$idtipo  != "OK")
+                                                                            @if ($empleadoactivo->$idtipo  != "Falta")
+                                                                                @if($empleadoactivo->$idtipo  != "FALTA")
+                                                                                    {{$empleadoactivo->$idtipo}}
                                                                                 @else
-                                                                                    <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                    <img src="{{ ("assets/images/off_check.png") }}"
                                                                                     style="height: 10px; width:10px;">
                                                                                 @endif
-                                                                            </td>
-                                                                        </tr>
-                                                                    @endif
-                                                                @endif
-                                                            @endforeach
-                                                        @endforeach
-
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </br>
-                                        <p style="page-break-before: auto;"></p>
-                                            <div class="page-break">
-                                                <div class="card">
-                                                    <div class="b">
-                                                        &nbsp; CONTROL DE PERSONAL AFECTADO AL SERVICIO
-                                                    </div>
-                                                </div>
-                                                </br>
-
-                                                <div class="card-body">
-                                                    <table id="tabla5" class="default"  width="100%" border="0">
-                                                        <thead>
-                                                            <?php $cantidad = 0;?>
-                                                            @foreach ($cantidadempleados as $cantidadempleado)
-                                                                @if ($cantidadempleado->id_ter === $tercerizada->id_ter)
-                                                                    <?php
-                                                                        $cantidad = $cantidad + 1;
-                                                                    ?>
-
-                                                                @endif
-                                                            @endforeach
-                                                            <?php
-                                                                if ($cantidad == 0) {
-                                                                    # code...
-                                                                    ?>
-                                                                        <tr>
-                                                                            <td style="font-size:12px; background-color: rgb(105, 105, 105);">
-                                                                                <font color="white"> NO HAY PERSONAL AFECTADO ESTE MES</font>
-                                                                            </td>
-                                                                        </tr>
-                                                                    <?php
-                                                                }else {
-                                                                    # code...
-                                                                    ?>
-                                                                        <tr>
-                                                                            <th style="font-size:9px;">Funcionario</th>
-                                                                            <th style="font-size:9px;">Nro. CI</th>
-                                                                            <th style="font-size:9px;">Fecha Ingreso</th>
-                                                                            @foreach($listacontroles as $listacontrol)
-                                                                                <th>{{ $listacontrol->tipo_control }}</th>
-                                                                            @endforeach
-
-                                                                        </tr>
-                                                                    <?php
-                                                                }
-                                                            ?>
-
-                                                        </thead>
-                                                        <tbody style="page-break-inside: auto;">
-                                                            @foreach($empleadosactivos as $empleadoactivo)
-                                                                    @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
-                                                                            <tr>
-                                                                                <td style="width:20px;height:12px; font-size:8px;">{{$empleadoactivo->nombre}}</td>
-                                                                                <td style="width:8px;height:12px; font-size:8px;">{{$empleadoactivo->ci}}</td>
-                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadoactivo->ingreso}}</td>
-                                                                                @foreach($listacontroles as $listacontrol)
-                                                                                    <?php $idtipo = $listacontrol->id_tipo_control; ?>
-                                                                                    <td align="center" style="width:7px;height:12px; font-size:8px;">
-                                                                                        @if ($empleadoactivo->$idtipo  != "OK")
-                                                                                            @if ($empleadoactivo->$idtipo  != "Falta")
-                                                                                                @if($empleadoactivo->$idtipo  != "FALTA")
-                                                                                                    {{$empleadoactivo->$idtipo}}
-                                                                                                @else
-                                                                                                    <img src="{{ ("assets/images/off_check.png") }}"
-                                                                                                    style="height: 10px; width:10px;">
-                                                                                                @endif
-                                                                                            @else
-                                                                                                <img src="{{ ("assets/images/off_check.png") }}"
-                                                                                                style="height: 10px; width:10px;">
-                                                                                            @endif
-                                                                                        @else
-                                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                                style="height: 10px; width:10px;">
-                                                                                        @endif
-                                                                                    </td>
-                                                                                @endforeach
-                                                                            </tr>
-                                                                    @endif
-                                                            @endforeach
-
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                            <p style="page-break-before: auto;"></p>
-                                            </br>
-                                            <div class="page-break">
-                                                        <div class="card">
-                                                            <div class="b">
-                                                                &nbsp; CONTROL SOBRE BAJAS DEL PERSONAL
-                                                            </div>
-                                                        </div>
-                                                        </br>
-                                                        <div class="card-body">
-                                                            <table id="tabla6" class="default"  width="100%" border="0">
-                                                                <thead>
-                                                                    <?php $cantidad = 0;?>
-                                                            @foreach ($cantidadempleadosegre as $cantidadempleadoegre)
-                                                                @if ($cantidadempleadoegre->id_ter === $tercerizada->id_ter)
-                                                                    <?php
-                                                                        $cantidad = $cantidad + 1;
-                                                                    ?>
-
-                                                                @endif
-                                                            @endforeach
-                                                            <?php
-                                                                if ($cantidad == 0) {
-                                                                    # code...
-                                                                    ?>
-                                                                        <tr>
-                                                                            <td style="font-size:12px; background-color: rgb(105, 105, 105);">
-                                                                                <font color="white"> NO HAY EGRESOS ESTE MES</font>
-                                                                            </td>
-                                                                        </tr>
-                                                                    <?php
-                                                                }else {
-                                                                    # code...
-                                                                    ?>
-                                                                        <tr class="a">
-                                                                            <th style="font-size:9px;">Nombre</th>
-                                                                            <th style="font-size:9px;">CI</th>
-                                                                            <th style="font-size:9px;">Ingreso</th>
-                                                                            <th style="font-size:9px;">Egreso</th>
-                                                                            <th style="font-size:9px;">Baja bps</th>
-                                                                        </tr>
-                                                                    <?php
-                                                                }
-                                                            ?>
-
-
-                                                                </thead>
-                                                                <tbody style="page-break-inside: auto;">
-                                                                    @foreach($empleadosegresados as $empleadosegresado)
-                                                                        @if ($empleadosegresado->id_ter === $tercerizada->id_ter)
-                                                                            <tr>
-                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->nombre}}</td>
-                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->ci}}</td>
-                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->ingreso}}</td>
-                                                                                <td style="width:7px;height:12px; font-size:8px;">{{$empleadosegresado->egreso}}</td>
-                                                                                <td style="width:7px;height:12px; font-size:8px;">
-                                                                                    @if ($empleadosegresado->BAJA  != "OK")
-                                                                                        @if ($empleadosegresado->BAJA  != "Falta")
-                                                                                            @if ($empleadosegresado->BAJA  != "Faltante")
-                                                                                                {{$empleadosegresado->BAJA}}
-                                                                                            @else
-                                                                                                <img src="{{ ("assets/images/off_check.png") }}"
-                                                                                                style="height: 10px; width:10px;">
-                                                                                            @endif
-                                                                                        @else
-                                                                                            <img src="{{ ("assets/images/off_check.png") }}"
-                                                                                            style="height: 10px; width:10px;">
-                                                                                        @endif
-                                                                                    @else
-                                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
-                                                                                                style="height: 10px; width:10px;">
-                                                                                    @endif
-                                                                                </td>
-                                                                            </tr>
+                                                                            @else
+                                                                                <img src="{{ ("assets/images/off_check.png") }}"
+                                                                                style="height: 10px; width:10px;">
+                                                                            @endif
+                                                                        @else
+                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                style="height: 10px; width:10px;">
                                                                         @endif
-                                                                    @endforeach
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    @if ($tercerizada === end($tercerizadas) )
+                                                                    </td>
+                                                                @endforeach
+                                                            </tr>
+                                                    @endif
+                                            @endforeach
+                                            <?php
+                                                if ($cantidad == 0) {
+                                                    # code...
+                                                    ?>
 
-                                    @else
-                                        <p style="page-break-before: always;"></p>
+                                                    <?php
+                                                }else {
+                                                    # code...
+                                                    ?>
+                                                         <tr>
+                                                            <th colspan="2" class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">TOTAL EMPLEADOS</th>
+
+                                                            <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">
+                                                                {{ $cantidad }}
+                                                            </th>
+
+                                                        </tr>
+                                                    <?php
+                                                }
+                                            ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <p style="page-break-before: auto;"></p>
+                            </br>
+                            <div class="page-break">
+                                <?php $cantidad = 0;?>
+                                @foreach ($cantidadempleadosegre as $cantidadempleadoegre)
+                                    @if ($cantidadempleadoegre->id_ter === $tercerizada->id_ter)
+                                        <?php
+                                            $cantidad = $cantidad + 1;
+                                        ?>
+
                                     @endif
+                                @endforeach
+                                <?php
+                                    if ($cantidad == 0) {
+                                        # code...
+                                        ?>
+                                        <?php
+                                    }else {
+                                        # code...
+                                        ?>
+                                            <div class="card">
+                                                <div class="b">
+                                                    &nbsp; CONTROL SOBRE BAJAS DEL PERSONAL
+                                                </div>
+                                            </div>
+                                            </br>
+                                <?php
+                                    }
+                                ?>
+                                <div class="card-body">
+                                    <table id="tabla6" class="default"  width="100%" border="0">
+                                        <thead>
+                                            <?php $cantidad = 0;?>
+                                                @foreach ($cantidadempleadosegre as $cantidadempleadoegre)
+                                                    @if ($cantidadempleadoegre->id_ter === $tercerizada->id_ter)
+                                                        <?php
+                                                            $cantidad = $cantidad + 1;
+                                                        ?>
 
+                                                    @endif
+                                                @endforeach
+                                            <?php
+                                                if ($cantidad == 0) {
+                                                    # code...
+                                                    ?>
+
+                                                    <?php
+                                                }else {
+                                                    # code...
+                                                    ?>
+                                                        <tr>
+                                                            <th style="font-size:9px;">Funcionario</th>
+                                                            <th style="font-size:9px;">Nro. CI</th>
+                                                            <th style="font-size:9px;">Fecha Ingreso</th>
+                                                            @foreach($listacontrolees as $listacontrole)
+                                                                <th>{{ $listacontrole->tipo_control }}</th>
+                                                            @endforeach
+                                                            <th style="font-size:9px;">Fecha Egreso</th>
+                                                        </tr>
+                                                    <?php
+                                                }
+                                            ?>
+
+                                        </thead>
+                                        <tbody style="page-break-inside: auto;">
+                                            <?php $cantidadempser = 0;?>
+                                            @foreach($empleadosegresados as $empleadosegresado)
+                                                    @if ($empleadosegresado->id_ter === $tercerizada->id_ter)
+                                                        <?php $cantidadempser = $cantidadempser + 1;?>
+                                                            <tr>
+                                                                <td style="width:20px; height:12px; font-size:8px;">{{$empleadosegresado->nombre}}</td>
+                                                                <td style="width:8px; height:12px; font-size:8px;">{{$empleadosegresado->ci}}</td>
+                                                                <td style="width:7px; height:12px; font-size:8px;">{{$empleadosegresado->ingreso}}</td>
+                                                                @foreach($listacontrolees as $listacontrole)
+                                                                    <?php $idtipo = $listacontrole->id_tipo_control; ?>
+                                                                    <td align="center" style="width:7px; height:12px; font-size:8px;">
+                                                                        @if ($empleadosegresado->$idtipo  != "OK")
+                                                                            @if ($empleadosegresado->$idtipo  != "Falta")
+                                                                                @if($empleadosegresado->$idtipo  != "FALTA")
+                                                                                    {{$empleadosegresado->$idtipo}}
+                                                                                @else
+                                                                                    <img src="{{ ("assets/images/off_check.png") }}"
+                                                                                    style="height: 10px; width:10px;">
+                                                                                @endif
+                                                                            @else
+                                                                                <img src="{{ ("assets/images/off_check.png") }}"
+                                                                                style="height: 10px; width:10px;">
+                                                                            @endif
+                                                                        @else
+                                                                            <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                                style="height: 10px; width:10px;">
+                                                                        @endif
+                                                                    </td>
+                                                                @endforeach
+                                                                <td style="width:7px; height:12px; font-size:8px;">{{$empleadosegresado->egreso}}</td>
+                                                            </tr>
+                                                    @endif
+                                            @endforeach
+                                            <?php
+                                                if ($cantidad == 0) {
+                                                    # code...
+                                                    ?>
+
+                                                    <?php
+                                                }else {
+                                                    # code...
+                                                    ?>
+                                                         <tr>
+                                                            <th colspan="2" class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">TOTAL EMPLEADOS</th>
+
+                                                            <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">
+                                                                {{ $cantidad }}
+                                                            </th>
+
+                                                        </tr>
+                                                    <?php
+                                                }
+                                            ?>
+                                        </tbody>
+                                    </table>
+                                    {{-- <table id="tabla6" class="default"  width="100%" border="0">
+                                        <thead>
+                                            <?php $cantidad = 0;?>
+                                            @foreach ($cantidadempleadosegre as $cantidadempleadoegre)
+                                                @if ($cantidadempleadoegre->id_ter === $tercerizada->id_ter)
+                                                    <?php
+                                                        $cantidad = $cantidad + 1;
+                                                    ?>
+
+                                                @endif
+                                            @endforeach
+                                            <?php
+                                                if ($cantidad == 0) {
+                                                    # code...
+                                                    ?>
+
+                                                    <?php
+                                                }else {
+                                                    # code...
+                                                    ?>
+                                                        <tr class="a">
+                                                            <th style="font-size:9px;">Nombre</th>
+                                                            <th style="font-size:9px;">CI</th>
+                                                            <th style="font-size:9px;">Ingreso</th>
+                                                            <th style="font-size:9px;">Egreso</th>
+                                                            <th style="font-size:9px;">Baja bps</th>
+                                                        </tr>
+                                                    <?php
+                                                }
+                                            ?>
+                                        </thead>
+                                        <tbody style="page-break-inside: auto;">
+                                            @foreach($empleadosegresados as $empleadosegresado)
+                                                @if ($empleadosegresado->id_ter === $tercerizada->id_ter)
+                                                    <tr>
+                                                        <td style="width:7px; height:12px; font-size:8px;">{{$empleadosegresado->nombre}}</td>
+                                                        <td style="width:7px; height:12px; font-size:8px;">{{$empleadosegresado->ci}}</td>
+                                                        <td style="width:7px; height:12px; font-size:8px;">{{$empleadosegresado->ingreso}}</td>
+                                                        <td style="width:7px; height:12px; font-size:8px;">{{$empleadosegresado->egreso}}</td>
+                                                        <td style="width:7px; height:12px; font-size:8px;">
+                                                            @if ($empleadosegresado->BAJA  != "OK")
+                                                                @if ($empleadosegresado->BAJA  != "Falta")
+                                                                    @if ($empleadosegresado->BAJA  != "Faltante")
+                                                                        {{$empleadosegresado->BAJA}}
+                                                                    @else
+                                                                        <img src="{{ ("assets/images/off_check.png") }}"
+                                                                        style="height: 10px; width:10px;">
+                                                                    @endif
+                                                                @else
+                                                                    <img src="{{ ("assets/images/off_check.png") }}"
+                                                                    style="height: 10px; width:10px;">
+                                                                @endif
+                                                            @else
+                                                                    <img src="{{ ("assets/images/ok_check.png") }}"
+                                                                        style="height: 10px; width:10px;">
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endif
+                                            @endforeach
+                                            <?php
+                                                if ($cantidad == 0) {
+                                                    # code...
+                                                    ?>
+
+                                                    <?php
+                                                }else {
+                                                    # code...
+                                                    ?>
+                                                         <tr>
+                                                            <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">TOTAL EMPLEADOS</th>
+
+                                                            <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">
+                                                                {{ $cantidad }}
+                                                            </th>
+
+                                                        </tr>
+                                                    <?php
+                                                }
+                                            ?>
+                                        </tbody>
+                                    </table> --}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @if ($tercerizada === end($tercerizadas) )
+
+                    @else
+                        <p style="page-break-before: always;"></p>
+                    @endif
                 @endforeach
-
             </div>
         </main>
-
     </body>
 </html>

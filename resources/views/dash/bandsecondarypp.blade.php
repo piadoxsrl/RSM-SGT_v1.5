@@ -119,8 +119,6 @@
     @push('js')
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script>
-
-            //confirmar
             function confirmarbp(empresa, empresat, periodo, fileId){
 
                 Swal.fire({
@@ -130,14 +128,12 @@
                     icon: "info",
 
                     }).then((result) => {
-                    /* Read more about isConfirmed, isDenied below $empresa, $empresat, $periodo, $id*/
                     if (result.isConfirmed) {
                         Swal.fire("Se ha verificado el Documento!"+empresa+" "+empresat+" "+periodo+" "+fileId, "", "success");
 
                     }
                 });
             }
-            //fichero no existe
             Livewire.on('noexistFile', (fileName) => {
                 Swal.fire({
                     icon: "error",
@@ -150,18 +146,12 @@
         </script>
         <Script>
             $(document).ready(function() {
-
-            // ...
-
-            // Enable Bootstrap tooltips on page load
-            $('[data-toggle="tooltip"]').tooltip();
-
-            // Ensure Livewire updates re-instantiate tooltips
-            if (typeof window.Livewire !== 'undefined') {
-            window.Livewire.hook('message.processed', (message, component) => {
-                $('[data-toggle="tooltip"]').tooltip('dispose').tooltip();
-            });
-            }
+                $('[data-toggle="tooltip"]').tooltip();
+                if (typeof window.Livewire !== 'undefined') {
+                    window.Livewire.hook('message.processed', (message, component) => {
+                        $('[data-toggle="tooltip"]').tooltip('dispose').tooltip();
+                    });
+                }
 
             });
         </Script>

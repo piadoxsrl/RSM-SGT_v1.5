@@ -12,6 +12,9 @@
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-header">
+                                <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                            </div>
+                            <div class="card-header">
                                 @if ($sec == 1)
                                     <strong><h5 class="card-title">Bitácora del Sistema.</h5></strong>
                                 @else

@@ -69,25 +69,19 @@
                                                 </td>
                                                 <td>
                                                     @if ($documento->revisado == 0)
-                                                        @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
+                                                        @hasPermission('documents.view')
                                                                 <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                            @endif
-                                                        @endforeach
+                                                        @endhasPermission
                                                     @endif
                                                     @if ($documento->revisado == 1)
-                                                        @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
+                                                        @hasPermission('documents.view')
                                                                 <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                            @endif
-                                                        @endforeach
+                                                        @endhasPermission
                                                     @endif
                                                     @if ($documento->revisado == 2)
-                                                    @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
+                                                        @hasPermission('documents.view')
                                                                 <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                            @endif
-                                                        @endforeach
+                                                        @endhasPermission
                                                     @endif
                                                     @if ($documento->revisado == 3)
 

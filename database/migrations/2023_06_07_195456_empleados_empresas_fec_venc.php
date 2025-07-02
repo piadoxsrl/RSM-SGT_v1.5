@@ -15,11 +15,11 @@ return new class extends Migration
     {
         //
         Schema::table('empleado_empresas', function(Blueprint $table){
-            $table->dateTime('fecha_csalud')->nullable()->default(null);
-            $table->dateTime('fecha_didentidad')->nullable()->default(null);
-            $table->dateTime('fecha_altabps')->nullable()->default(null);
-            $table->dateTime('fecha_lconducir')->nullable()->default(null);
-            $table->dateTime('fecha_cbconducta')->nullable()->default(null);
+            $table->date('fecha_csalud')->nullable()->default(null);
+            $table->date('fecha_didentidad')->nullable()->default(null);
+            $table->date('fecha_altabps')->nullable()->default(null);
+            $table->date('fecha_lconducir')->nullable()->default(null);
+            $table->date('fecha_cbconducta')->nullable()->default(null);
         });
     }
 

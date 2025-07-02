@@ -37,7 +37,7 @@
                     <div class="card">
                         <div class="card-header">
                             CONTROLES
-                             <a href='/tercempl/{{ $id_ter }}'><button class="mdi mdi-sync mdi-18px" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                             <a href='/tercempl/{{ $id_ter }}'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
                         </div>
                         <div class="card-header">
                             Debe introducuir los datos para cada Control del Empleado, y accionar el botón Guardar.
@@ -49,77 +49,6 @@
                             @if (session()->has('messagedcont'))
                                 <div class="text-center alert alert-danger">{{ session('messagedcont') }}</div>
                             @endif
-                            {{-- <form class="form-horizontal"  method="POST" action="/storeformempcont">
-                                <div class="card-body">
-                                    <h4 class="card-title">Tipos de Controles de Empleado</h4>
-                                    <p>Debe introducuir los datos para cada Control del Empleado, y accionar el botón Guardar</p>
-			                        <br>
-                                        @foreach ($errors->all() as $error)
-                                            <p class="alert alert-danger">{{ $error }}</p><br>
-                                        @endforeach
-                                    {!! csrf_field() !!}
-
-                                        <input type="hidden" id="id_empl" name="id_empl" value="{{ $id_empl }}">
-                                        <input type="hidden" id="mes" name="mes" value="{{ $mes }}">
-                                        <input type="hidden" id="anio" name="anio" value="{{ $anio }}">
-                                        <input type="hidden" id="id_cli" name="id_cli" value="{{ $id_cli }}">
-                                        <input type="hidden" id="id_ter" name="id_ter" value="{{ $id_ter }}">
-                                        <table id="zero_configspc" >
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-uppercase">ID </th>
-                                                    <th class="text-uppercase">TIPO CONTROL </th>
-                                                    <th class="text-uppercase">COMENTARIO </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @if ( $countempleados > 0)
-                                                    @foreach($contempleados as $contempleado)
-                                                    <tr>
-                                                        <td>
-                                                            <label class="form-check-label" name="id" value="{{ $contempleado->id }}" id="id">{{ $contempleado->id }}</label>
-                                                            <input class="form-control" name="id[]" value="{{ $contempleado->id }}" id="id[]" type="hidden">
-                                                        </td>
-                                                        <td>
-                                                            <label class="form-check-label" name="tipo_control" value="{{ $contempleado->tipo_control }}" id="tipo_control">{{ $contempleado->tipo_control }}</label>
-                                                            <table>
-                                                                @foreach ($control_subcontroles as $control_subcontrol)
-                                                                    @if ($control_subcontrol->id_tipo_control == $contempleado->id)
-                                                                        <tr>
-                                                                            <td>
-                                                                                <input class="form-control" name="id_tiposubcontrol[]" value="{{ $control_subcontrol->id_tipo_subcontrol }}" id="id_tiposubcontrol[]" type="hidden">
-                                                                            </td>
-                                                                            <td>
-                                                                                <label class="form-check-label" name="tipo_subcontrol" value="{{ $control_subcontrol->tipo_subcontrol }}" id="tipo_subcontrol">{{ $control_subcontrol->tipo_subcontrol }}</label>
-                                                                            </td>
-                                                                            <td>
-                                                                                <input class="form-control" name="nota[]" id="nota[]" value="{{ $control_subcontrol->nota }}" type="text" autocomplete="off">
-                                                                            </td>
-                                                                        </tr>
-                                                                    @endif
-                                                                @endforeach
-                                                            </table>
-                                                        </td>
-                                                        <td>
-                                                            <input class="form-control" name="comentario[]" id="comentario[]" type="text" required autocomplete="off">
-                                                        </td>
-                                                    </tr>
-
-                                                    @endforeach
-                                                @else
-                                                    <tr>
-                                                        <td colspan="7" style="text-align: center;"><small>Ya se han agregado este mes todos los controles para este empleado</small></td>
-                                                    </tr>
-                                                @endif
-                                            </tbody>
-                                        </table>
-                                        @if ( $countempleados > 0)
-                                            <div class="mb-3">
-                                                <button type="submit"  class="text-white btn btn-success">GUARDAR</button>
-                                            </div>
-                                        @endif
-                                </div>
-                            </form> --}}
                             <form class="form-horizontal" method="POST" action="/storeformempcont">
                                 {!! csrf_field() !!}
 
@@ -145,11 +74,10 @@
                                             </ul>
                                         </div>
                                     @endif
-
-
                                     <table id="zero_configspc" class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
+                                                <th class="ocultar-prioridad">PRIORIDAD</th>
                                                 <th class="text-uppercase">ID</th>
                                                 <th class="text-uppercase">TIPO CONTROL</th>
                                                 <th class="text-uppercase">SUB-CONTROLES (Notas)</th>
@@ -161,19 +89,17 @@
                                                 @foreach($contempleados as $contempleado)
                                                     @php $mainControlId = $contempleado->id; @endphp
                                                     <tr>
-                                                        {{-- <<< Celda para mostrar el ID del Control Principal >>> --}}
-                                                        <td>
-                                                            <label class="form-check-label">{{ $mainControlId }}</label>
-                                                            {{-- Ya no necesitamos un input oculto para el ID aquí si lo usamos como clave --}}
-                                                            {{-- <input type="hidden" name="controles[{{ $mainControlId }}][id]" value="{{ $mainControlId }}"> --}}
+                                                        <td class="ocultar-prioridad">
+                                                            <label class="form-check-label">{{ $contempleado->orden }}</label>
                                                         </td>
 
-                                                        {{-- Columna TIPO CONTROL (Nombre) --}}
+                                                        <td>
+                                                            <label class="form-check-label">{{ $mainControlId }}</label>
+                                                        </td>
                                                         <td>
                                                             <label class="form-check-label">{{ $contempleado->tipo_control }}</label>
                                                         </td>
 
-                                                        {{-- Columna SUB-CONTROLES (Notas) --}}
                                                         <td>
                                                             <table class="table mb-0 table-sm table-borderless">
                                                                 <tbody>
@@ -201,21 +127,86 @@
                                                             </table>
                                                         </td>
 
-                                                        {{-- Columna COMENTARIO GENERAL (del Tipo de Control principal) --}}
-                                                        <td>
-                                                            <input class="form-control"
-                                                                   name="controles[{{ $mainControlId }}][comentario]"
-                                                                   id="comentario_{{ $mainControlId }}"
-                                                                   type="text"
-                                                                   value="{{ old('controles.'.$mainControlId.'.comentario', $contempleado->valor ?? '') }}"
-                                                                   required
-                                                                   autocomplete="off">
-                                                        </td>
+                                                        @if ($contempleado->id == '224')
+                                                            @if ($fecha_didentidad == null || $fecha_didentidad == '' || $fecha_didentidad == '0000-00-00')
+                                                                <td>
+                                                                    <input class="form-control"
+                                                                        name="controles[{{ $mainControlId }}][comentario]"
+                                                                        id="comentario_{{ $mainControlId }}"
+                                                                        type="text"
+                                                                        value="{{ old('controles.'.$mainControlId.'.comentario', 'FALTA' ?? '') }}"
+                                                                        readonly
+                                                                        autocomplete="off">
+                                                                </td>
+                                                            @elseif ($fecha_didentidad > $fechacont)
+                                                                <td>
+                                                                    <input class="form-control"
+                                                                        name="controles[{{ $mainControlId }}][comentario]"
+                                                                        id="comentario_{{ $mainControlId }}"
+                                                                        type="text"
+                                                                        value="{{ old('controles.'.$mainControlId.'.comentario', 'OK' ?? '') }}"
+                                                                        readonly
+                                                                        autocomplete="off">
+                                                                </td>
+                                                            @elseif ($fecha_didentidad < $fechacont)
+                                                                <td>
+                                                                    <input class="form-control"
+                                                                        name="controles[{{ $mainControlId }}][comentario]"
+                                                                        id="comentario_{{ $mainControlId }}"
+                                                                        type="text"
+                                                                        value="{{ old('controles.'.$mainControlId.'.comentario', 'VENCIDO' ?? '') }}"
+                                                                        readonly
+                                                                        autocomplete="off">
+                                                                </td>
+                                                            @endif
+                                                        @elseif ($contempleado->id == '225')
+                                                            @if ($fecha_csalud == null || $fecha_csalud == '' || $fecha_csalud == '0000-00-00')
+                                                                <td>
+                                                                    <input class="form-control"
+                                                                        name="controles[{{ $mainControlId }}][comentario]"
+                                                                        id="comentario_{{ $mainControlId }}"
+                                                                        type="text"
+                                                                        value="{{ old('controles.'.$mainControlId.'.comentario', 'FALTA' ?? '') }}"
+                                                                        readonly
+                                                                        autocomplete="off">
+                                                                </td>
+                                                            @elseif ($fecha_csalud > $fechacont)
+                                                                <td>
+                                                                    <input class="form-control"
+                                                                        name="controles[{{ $mainControlId }}][comentario]"
+                                                                        id="comentario_{{ $mainControlId }}"
+                                                                        type="text"
+                                                                        value="{{ old('controles.'.$mainControlId.'.comentario', 'OK' ?? '') }}"
+                                                                        readonly
+                                                                        autocomplete="off">
+                                                                </td>
+                                                            @elseif ($fecha_csalud < $fechacont)
+                                                                <td>
+                                                                    <input class="form-control"
+                                                                        name="controles[{{ $mainControlId }}][comentario]"
+                                                                        id="comentario_{{ $mainControlId }}"
+                                                                        type="text"
+                                                                        value="{{ old('controles.'.$mainControlId.'.comentario', 'VENCIDO' ?? '') }}"
+                                                                        readonly
+                                                                        autocomplete="off">
+                                                                </td>
+                                                            @endif
+                                                        @else
+                                                            <td>
+                                                                <input class="form-control"
+                                                                    name="controles[{{ $mainControlId }}][comentario]"
+                                                                    id="comentario_{{ $mainControlId }}"
+                                                                    type="text"
+                                                                    value="{{ old('controles.'.$mainControlId.'.comentario', $contempleado->valor ?? '') }}"
+                                                                    required
+                                                                    autocomplete="off">
+                                                            </td>
+                                                        @endif
+
                                                     </tr>
                                                 @endforeach
                                             @else
                                                 <tr>
-                                                    {{-- <<< Ajustar colspan al nuevo número de columnas (4) >>> --}}
                                                     <td colspan="4" style="text-align: center;"><small>Ya se han agregado este mes todos los controles para este empleado o no hay tipos de control disponibles.</small></td>
                                                 </tr>
                                             @endif
@@ -229,7 +220,6 @@
                                     @endif
                                 </div>
                             </form>
-
                         </div>
                     </div>
                 </div>
@@ -266,10 +256,10 @@
                                         <input type="hidden" id="anio" name="anio" value="{{ $anio }}">
                                         <input type="hidden" id="id_cli" name="id_cli" value="{{ $id_cli }}">
                                         <input type="hidden" id="id_ter" name="id_ter" value="{{ $id_ter }}">
-                                        <table id="zero_configspc2">
+                                        <table id="zero_configspc2" class="table table-striped table-bordered">
                                             <thead>
                                                 <tr>
-                                                    {{-- <th class="text-uppercase"> </th> --}}
+                                                    <th class="ocultar-prioridad">PRIORIDAD </th>
                                                     <th class="text-uppercase">ID </th>
                                                     <th class="text-uppercase">TIPO </th>
                                                     <th class="text-uppercase">NOTAS </th>
@@ -280,6 +270,9 @@
                                                 @if ( $countemplingresados  > 0)
                                                     @foreach($contemplingresados as $contemplingresado)
                                                         <tr>
+                                                            <td class="ocultar-prioridad">
+                                                                {{ $contemplingresado->orden }}
+                                                            </td>
                                                             <td>
                                                                 <label class="form-check-label" name="id" value="{{ $contemplingresado->id_tipo_control }}" id="id">{{ $contemplingresado->id_tipo_control }}</label>
                                                                 <input class="form-control" name="id[]" value="{{ $contemplingresado->id_tipo_control }}" id="id[]" type="hidden">
@@ -311,10 +304,39 @@
                                                                         @endforeach
                                                                 </table>
                                                             </td>
-
-                                                            <td>
-                                                                <input class="form-control" name="comentario[]" id="comentario[]" value="{{ $contemplingresado->valor }}" type="text" required autocomplete="off">
-                                                            </td>
+                                                            @if ($contemplingresado->id_tipo_control == '224')
+                                                                @if ($fecha_didentidad == null || $fecha_didentidad == '' || $fecha_didentidad == '0000-00-00')
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" value="FALTA" type="text" readonly autocomplete="off">
+                                                                    </td>
+                                                                @elseif ($fecha_didentidad > $fechacont)
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" value="OK" type="text" readonly autocomplete="off">
+                                                                    </td>
+                                                                @elseif ($fecha_didentidad < $fechacont)
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" value="VENCIDO" type="text" readonly autocomplete="off">
+                                                                    </td>
+                                                                @endif
+                                                            @elseif ($contemplingresado->id_tipo_control == '225')
+                                                                @if ($fecha_csalud == null || $fecha_csalud == '' || $fecha_csalud == '0000-00-00')
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" value="FALTA" type="text" readonly autocomplete="off">
+                                                                    </td>
+                                                                @elseif ($fecha_csalud > $fechacont)
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" value="OK" type="text" readonly autocomplete="off">
+                                                                    </td>
+                                                                @elseif ($fecha_csalud < $fechacont)
+                                                                    <td>
+                                                                        <input class="form-control" name="comentario[]" id="comentario[]" value="VENCIDO" type="text" readonly autocomplete="off">
+                                                                    </td>
+                                                                @endif
+                                                            @else
+                                                                <td>
+                                                                    <input class="form-control" name="comentario[]" id="comentario[]" value="{{ $contemplingresado->valor }}" type="text" required autocomplete="off">
+                                                                </td>
+                                                            @endif
 
                                                             <td><button class="mdi mdi-sync text-success" onclick="guardarcontrol()" data-toggle="tooltip" data-placement="top" title="Reingresar"></button></td>
 
@@ -339,8 +361,6 @@
 @endsection
 <script>
     function guardarcontrol() {
-
-        //obtengo mi formulario por ID
         form = document.getElementById('empconting');
         form.submit();
     }

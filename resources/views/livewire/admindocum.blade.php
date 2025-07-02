@@ -29,61 +29,67 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
+        @hasPermission('type_documents.view')
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                            </div>
+                            <div class="card-header">
+                                <strong>Registrar, editar y eliminar Tipos de Documentos del Sistema.</strong>
+                                @hasPermission('type_documents.create')
+                                    <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_documento()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Documento" > </button></br>
+                                @endhasPermission
+                            </div>
+                            <div class="card-body">
+                                @if (session()->has('message'))
+                                    <div class="text-center alert alert-success">{{ session('message') }}</div>
+                                @endif
+                                @if (session()->has('messaged'))
+                                    <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+                                @endif
 
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong>Registrar, editar y eliminar Tipos de Documentos del Sistema.</strong>
-                            @if ($perm != 'EDT')
-                                <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="creartipo_documento()" data-toggle="tooltip" data-placement="top" title="Registrar Tipo de Documento" > </button></br>
-                            @endif
-                        </div>
-                        <div class="card-body">
-                            @if (session()->has('message'))
-                                <div class="text-center alert alert-success">{{ session('message') }}</div>
-                            @endif
-                            @if (session()->has('messaged'))
-                                <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
-                            @endif
-
-                            <table id="zero_config" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-
-                                        <th class="text-uppercase">Tipo Documento </th>
-                                        <th class="text-uppercase">Acciones </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($tdocumentos->count() > 0)
-                                        @foreach($tdocumentos as $tdocumento)
-                                            <tr>
-
-                                                <td>{{$tdocumento->tipo_documento}}</td>
-                                                <td>
-                                                    @if ($perm != 'EDT')
-                                                        <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Documento({{ $tdocumento->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Documento"></button>
-                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tdocumento->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Documento"></button>
-                                                    @else
-
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @else
+                                <table id="zero_config" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
+                                            <th class="text-uppercase">Prioridad </th>
+                                            <th class="text-uppercase">ID </th>
+                                            <th class="text-uppercase">Tipo Documento </th>
+                                            <th class="text-uppercase">Acciones </th>
                                         </tr>
-                                    @endif
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @if ($tdocumentos->count() > 0)
+                                            @foreach($tdocumentos as $tdocumento)
+                                                <tr>
+                                                    <td width="5%" >{{$tdocumento->prioridad}}</td>
+                                                    <td width="5%">{{$tdocumento->id}}</td>
+                                                    <td>{{$tdocumento->tipo_documento}}</td>
+                                                    <td>
+                                                        @hasPermission('type_documents.edit')
+                                                            <button class="mdi mdi-table-edit text-info" wire:click="editTipo_Documento({{ $tdocumento->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Documento"></button>
+                                                        @endhasPermission
+                                                        @hasPermission('type_documents.delete')
+                                                            <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $tdocumento->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Documento"></button>
+                                                        @endhasPermission
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-         </div>
+        @endhasPermission
 <!-- Modal Registrar -->
 <div wire:ignore.self class="modal fade" id="addTipo_DocumentoModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -101,8 +107,16 @@
                         <label for="tipo_documento" class="col-3">Tipo de Documento:</label>
                         <div class="col-9">
                             <input type="text" id="tipo_documento" autocomplete="off" class="form-control" wire:model.lazy="tipo_documento">
-
-                           @error('tipo_documento')
+                            @error('tipo_documento')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="prioridad" class="col-3">Prioridad:</label>
+                        <div class="col-9">
+                            <input type="text" id="prioridad" autocomplete="off" class="form-control" wire:model.lazy="prioridad">
+                            @error('prioridad')
                                 <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
                             @enderror
                         </div>
@@ -133,13 +147,22 @@
 
                 <form wire:submit.prevent="editTipo_DocumentoData">
                     @csrf
-
                     <div class="form-group row">
                         <label for="tipo_documento" class="col-3">Tipo de Documento:</label>
                         <div class="col-9">
                             <input type="text" autocomplete="off" id="tipo_documento" class="form-control" wire:model.lazy="tipo_documento">
 
                             @error('tipo_documento')
+                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="prioridad" class="col-3">Prioridad:</label>
+                        <div class="col-9">
+                            <input type="text" autocomplete="off" id="prioridad" class="form-control" wire:model.lazy="prioridad">
+
+                            @error('prioridad')
                                 <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
                             @enderror
                         </div>

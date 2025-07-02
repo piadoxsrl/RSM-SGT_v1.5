@@ -30,7 +30,6 @@
         <!-- Start Page Content -->
         <!-- ============================================================== -->
         <div class="container mt-5">
-
             <div class="row">
                 <div class="col-md-12">
                     <div class="card">
@@ -62,12 +61,9 @@
                                                 <td>{{$documento->name}}</td>
                                                 <td>{{$documento->nombre_empresa}}</td>
                                                 <td>
-                                                    @foreach ($permisos as $permiso)
-                                                    @if ($permiso->permiso == 'DOC')
-                                                    <a href="/documentoadter/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
-                                                    @endif
-                                                @endforeach
-
+                                                    @hasPermission('documents.view')
+                                                        <a href="/documentoadter/{{$documento->id_transaccion}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver Documentos"></button></a>
+                                                    @endhasPermission
                                                 </td>
                                             </tr>
                                         @endforeach

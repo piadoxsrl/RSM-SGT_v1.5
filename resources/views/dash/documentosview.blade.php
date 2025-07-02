@@ -28,53 +28,55 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
-
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-
-                        </div>
-                        <div class="card-body">
-
-                            <table id="zero_config" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th class="text-uppercase">FECHA</th>
-                                        <th class="text-uppercase">EMPRESA | SUBSECCION </th>
-                                        <th class="text-uppercase">NOMBRE </th>
-                                        <th class="text-uppercase">ID </th>
-                                        <th class="text-uppercase">TIPO DOCUMENTO </th>
-                                        <th class="text-uppercase">ESTADO </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if (count($documentos) > 0)
-                                        @foreach($documentos as $documento)
-                                            <tr>
-                                                <td>{{$documento->mes}}/{{$documento->anio}}</td>
-                                                <td>{{$documento->nombre_empresa}}</td>
-                                                <td>{{$documento->nombre_original}}</td>
-                                                <td>{{$documento->id}}</td>
-                                                <td>{{$documento->tipo_documento}}</td>
-                                                <td>@if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
-                                                    @else <span class="label label-info">REVISAR</span>
-                                                    @endif</td>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @else
+        @hasPermission('documents.view')
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                            </div>
+                            <div class="card-body">
+                                <table id="zero_config" class="table table-striped table-bordered">
+                                    <thead>
                                         <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
+                                            <th class="text-uppercase">FECHA</th>
+                                            <th class="text-uppercase">EMPRESA | SUBSECCION </th>
+                                            <th class="text-uppercase">NOMBRE </th>
+                                            <th class="text-uppercase">ID </th>
+                                            <th class="text-uppercase">TIPO DOCUMENTO </th>
+                                            <th class="text-uppercase">ESTADO </th>
                                         </tr>
-                                    @endif
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @if (count($documentos) > 0)
+                                            @foreach($documentos as $documento)
+                                                <tr>
+                                                    <td>{{$documento->mes}}/{{$documento->anio}}</td>
+                                                    <td>{{$documento->nombre_empresa}}</td>
+                                                    <td>{{$documento->nombre_original}}</td>
+                                                    <td>{{$documento->id}}</td>
+                                                    <td>{{$documento->tipo_documento}}</td>
+                                                    <td>
+                                                        @hasPermission('documents.view')
+                                                            @if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
+                                                            @else <span class="label label-info">REVISAR</span>
+                                                            @endif
+                                                        @endhasPermission
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                    </div>
 
+                    </div>
                 </div>
             </div>
-        </div>
+        @endhasPermission
 @endsection

@@ -90,7 +90,6 @@ class GruposConController extends Component
         $this->aumento_grupo = null;
     }
 
-    //ValidateOnly
     public function updated($fields)
     {
         $message = [
@@ -123,38 +122,20 @@ class GruposConController extends Component
     public function render()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
-                $id_user = Auth::user()->id;
+            $id_user = Auth::user()->id;
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
-                $permiso = Permiso::where('id_usuario', $id_user)
-                            ->where('permiso', 'EDT')
-                            ->first();
-                if (empty($permiso)) {
-                    # code...
-                    $perm = 'N';
-                }
-                else{
-                    $perm = $permiso->permiso;
-                }
-                //$data = Grupo::all();
+
                 $data = DB::table('grupos')
                             ->orderBy('id', 'desc')
                             ->get();
-                return view('livewire.grupos-con-controller', ['grupos'=>$data, 'perm'=>$perm]);
-            }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
+                return view('livewire.grupos-con-controller', ['grupos'=>$data]);
         }
         else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador GruposConController.');
-            return view('/');
+            return redirect()->to('/');
         }
     }
 
@@ -170,7 +151,6 @@ class GruposConController extends Component
         $this->validate($this->rulesregister, $this->message, $data);
         try{
             DB::beginTransaction();
-            //Registrar datos de Grupo
             Grupo::create( [
                 'nombre' => $this->nombre_grupo,
                 'descrip' => $this->descrip_grupo,
@@ -221,9 +201,7 @@ class GruposConController extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Limpiar
         $this->cleanVars();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal_grupo_convenios');
         return redirect()->to('/grupos');
     }
@@ -265,15 +243,15 @@ class GruposConController extends Component
         $modulo = 'CONVENIOS';
         $descrip = 'Se ha actualizado Grupo - Convenios: '. $grupo_convenio->nombre.' -> '.$this->nombre_grupo;
         if ($grupo_convenio->nombre === $this->nombre_grupo) {
-            # code...
+
             if ($grupo_convenio->descrip === $this->descrip_grupo) {
-                # code...
+
                 $this->validate($this->rules1, $this->message);
                 $grupo_convenio->periodo = $this->periodo_grupo;
                 $grupo_convenio->fecha_act = $this->fecha_grupo;
                 $grupo_convenio->por_aumento = $this->aumento_grupo;
             } else {
-                # code...
+
                 $this->validate($this->rules2, $this->message);
                 $grupo_convenio->descrip = $this->descrip_grupo;
                 $grupo_convenio->periodo = $this->periodo_grupo;
@@ -281,16 +259,16 @@ class GruposConController extends Component
                 $grupo_convenio->por_aumento = $this->aumento_grupo;
             }
         } else {
-            # code...
+
             if ($grupo_convenio->descrip === $this->descrip_grupo) {
-                # code...
+
                 $this->validate($this->rules3, $this->message);
                 $grupo_convenio->nombre = $this->nombre_grupo;
                 $grupo_convenio->periodo = $this->periodo_grupo;
                 $grupo_convenio->fecha_act = $this->fecha_grupo;
                 $grupo_convenio->por_aumento = $this->aumento_grupo;
             } else {
-                # code...
+
                 $this->validate($this->rules, $this->message);
                 $grupo_convenio->nombre = $this->nombre_grupo;
                 $grupo_convenio->descrip = $this->descrip_grupo;
@@ -301,7 +279,6 @@ class GruposConController extends Component
         }
         try{
             DB::beginTransaction();
-            //Adicionar datos de Tipo de Control
             $grupo_convenio->save();
             Security::create( [
                 'id_user' =>  $id_user,
@@ -343,14 +320,11 @@ class GruposConController extends Component
         }
         f:
         session()->flash('message', 'Se ha actualizado Grupo - Convenios ' . $grupo_convenio->nombre);
-        //Limpiar
         $this->resetInputs();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal_grupo_convenios');
         return redirect()->to('/grupos');
     }
 
-    //Cerrar Modal
     public function close_edit_grupo_convenios()
     {
         $this->resetValidation();
@@ -360,7 +334,6 @@ class GruposConController extends Component
         return redirect()->to('/grupos');
     }
 
-    //Reset inputs
     public function resetInputs()
     {
         $this->nombre_grupo = '';
@@ -372,7 +345,7 @@ class GruposConController extends Component
     //Delete Confirmation
     public function deleteConfirmation($id)
     {
-        $this->grupos_convenios_delete_id = $id; //grupo id
+        $this->grupos_convenios_delete_id = $id;
         $this->dispatchBrowserEvent('show-deletegrupo_convenios-confirmation-modal');
     }
 
@@ -391,10 +364,10 @@ class GruposConController extends Component
             $grupo_convenio = Grupo::where('id', $this->grupos_convenios_delete_id)->first();
             $convenios = Convenio::where('id_grupo', $this->grupos_convenios_delete_id)->get()->count();
             if ($convenios > 1) {
-                # code...
+
                 session()->flash('messaged', 'No se puede eliminar este Grupo, existen otros Convenios configurados !!!');
             } else {
-                # code...
+
                 $grupo_convenio = Grupo::find($this->grupos_convenios_delete_id);
                 $grupo_convenio->delete();
                 Security::create( [

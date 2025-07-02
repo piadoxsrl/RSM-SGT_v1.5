@@ -7,9 +7,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Request;
 use Livewire\Component;
-use Yajra\DataTables\Facades\DataTables;
 use Livewire\WithPagination;
 
 
@@ -39,7 +37,6 @@ class LogsController extends Component
             'fechaout.after_or_equal' => 'La fecha de fin debe ser posterior o igual a la fecha de inicio.',
     ];
 
-    //ValidateOnly
     public function updated($fields)
     {
         $message = [
@@ -64,12 +61,11 @@ class LogsController extends Component
     public function render()
     {
         if (auth()->check()) {
-            # code...
+
             $date = Carbon::now();
             $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
             session(['hoy' => $hoy]);
             if ($this->sec == 1) {
-                # code...
 
                 $usuarios = DB::table('users')
                             ->select('*')
@@ -85,7 +81,7 @@ class LogsController extends Component
                             ->paginate(1000);
                 return view('livewire.logs-controller', ['logs'=>$data, 'usuarios'=>$usuarios, 'operaciones'=>$operaciones, 'modulos'=>$modulos]);
             } else {
-                # code...
+
                 $data = [
                     $this->id_user,
                     $this->operation,
@@ -120,7 +116,7 @@ class LogsController extends Component
                 return view('livewire.logs-controller', ['logs'=>$data, 'usuarios'=>$usuarios, 'user'=>$user, 'operaciones'=>$operaciones, 'modulos'=>$modulos]);
             }
         } else {
-            # code...
+
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador securityController, function: index()');
             return view('/');
         }
@@ -128,22 +124,17 @@ class LogsController extends Component
 
     public function reporte()
     {
-        /* $this->resetValidation();
-        $this->cleanVars(); */
         $this->dispatchBrowserEvent('show-reporte-Logs-modal');
     }
 
     public function cancel()
     {
-        //$this->cleanVars();
         $this->dispatchBrowserEvent('close-modal_Logs');
         return redirect()->to('/adminsegur');
     }
 
     public function close_logs_modal()
     {
-        /* $this->resetValidation();
-        $this->cleanVars(); */
         $this->dispatchBrowserEvent('close-modal_Logs');
         $this->emit('reviewSectionRefresh');
         return redirect()->to('/adminsegur');
@@ -151,66 +142,8 @@ class LogsController extends Component
 
     public function buscarLogsData()
     {
-        /* $data = [
-            $this->id_user,
-            $this->operation,
-            $this->module,
-            $this->fechain,
-            $this->fechaout
-        ];
-        $this->validate($this->rules, $this->message, $data);
-        $date = Carbon::now();
-        $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-        session(['hoy' => $hoy]); */
-        /* $usuario= $request->input('usuario');
-        $operacion= $request->input('operacion');
-        $modulo= $request->input('modulo');
-        $fechain = Carbon::parse($request->fechain);
-        $fechaout = Carbon::parse($request->fechaout); */
-        /* $fecharepin = $this->fechain->format('Y-m-d');
-        $fecharepout = $this->fechaout->format('Y-m-d');
-        $anioin = substr($this->fechain,3);
-        $mesin = substr($this->fechain,0,2);
-        if(substr($mesin,0,1)==0)
-        {
-            $mesin = substr($mesin,1);
-        }
-        $anioout = substr($this->fechaout,3);
-        $mesout = substr($this->fechaout,0,2);
-        if(substr($mesout,0,1)==0)
-        {
-            $mesout = substr($mesout,1);
-        } */
-        /* $operacion = $this->operation;
-        $modulo = $this->module;
-        $data = DB::table('securities')
-                    ->join('users', 'users.id', '=', 'securities.id_user')
-                    ->select('users.*', 'securities.*')
-                    ->where('id_user', $this->id_user)
-                    ->whereBetween('fecha', [$this->fechain, $this->fechaout])
-                    ->when(!empty($operacion), function ($query) use ($operacion) {
-                        return $query->where('operacion', $operacion);
-                    })
-                    ->when(!empty($modulo), function ($query) use ($modulo) {
-                        return $query->where('modulo', $modulo);
-                    })->get();
-
-        $usuarios = DB::table('users')
-            ->select('*')
-            ->where('role_id', 0)
-            ->get();
-        $operaciones = DB::table('securities')
-            ->select('operacion')
-            ->distinct()
-            ->get();
-        $modulos = DB::table('securities')
-            ->select('modulo')
-            ->distinct()
-            ->get(); */
-
         $this->sec = '2';
         $this->dispatchBrowserEvent('close-modal_Logs');
         $this->emit('reviewSectionRefresh');
-        //return view('/dash.security',['bitacoras'=>$data, 'usuarios'=>$usuarios, 'operaciones'=>$operaciones, 'modulos'=>$modulos, 'sec'=>$sec]);
     }
 }

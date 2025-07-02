@@ -2,20 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Empleado_standby;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
-use App\Models\Empresa;
-use App\Models\Empresat;
-use App\Models\Terceriza;
-use App\Models\Users;
-use App\Models\Control_empleado;
-use App\Models\Mensaje;
-use App\Models\Security;
-use Illuminate\Support\Facades\Auth;
-use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Log;
 
 class SecurityController extends Controller
@@ -31,11 +17,11 @@ class SecurityController extends Controller
     {
         if (auth()->check()) {
             # code...
-            return view('/dash.security');
+            return view('dash.security');
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador securityController, function: index()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 }

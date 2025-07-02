@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-
-
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -33,14 +31,26 @@
         <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
         <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
         <![endif]-->
-
-
-        <script src="{{ asset('assets/js/jquery-3.6.1.min.js') }}" ></script>
-        <script src="{{ asset('assets/js/jquery-3.6.1.min.map') }}" ></script>
-
         <script src="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/js/all.js') }}" ></script>
         <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
-
+        <script src="{{ asset('assets/dash/dist/extra-libs/tinymce/js/tinymce/tinymce.min.js') }}"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                tinymce.init({
+                    selector: '#editor',
+                    menubar: false,
+                    plugins: 'lists textcolor',
+                    toolbar: 'bold italic underline | forecolor backcolor | bullist numlist',
+                    statusbar: false,
+                    forced_root_block: 'p', // usa <p> (estándar)
+                    content_style: `
+                        body { font-family:Arial; font-size:14px; }
+                        p { margin-top: 0; margin-bottom: 12px; line-height: 1.6; }
+                    `
+                });
+            });
+        </script>
+        <script src="{{ asset('assets/js/jquery-3.6.1.min.js') }}" ></script>
         @livewireStyles
         <style type="text/css">
             .highcharts-figure,
@@ -147,6 +157,18 @@
                 white-space: pre-line;
             }
         </style>
+        <style>
+            .ocultar-prioridad {
+                display: none !important;
+            }
+        </style>
+        <style>
+            .platform-version {
+                font-size: 0.9em;
+                color: #666;
+                font-weight: bold;
+            }
+        </style>
 
     </head>
 <body class="horizontal-nav skin-megna fixed-layout">
@@ -206,6 +228,7 @@
         @stack('modals')
         @livewireScripts
         @stack('js')
+        {{-- <script src="{{ asset('assets/js/jquery-3.6.1.min.js') }}" ></script> --}}
         <script src="{{asset('assets/dash/dist/extra-libs/multicheck/datatable-checkbox-init.js')}}"></script>
         <script src="{{asset('assets/dash/dist/extra-libs/multicheck/jquery.multicheck.js')}}"></script>
         <script src="{{asset('assets/dash/dist/extra-libs/DataTables/datatables.min.js')}}" defer></script>
@@ -885,15 +908,85 @@
              *       Basic Table                   *
              ****************************************/
             $(document).ready(function() {
-                $('#zero_configsp').DataTable({
+                $('#zero_configterdoc').DataTable({
                         "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
-                        "paging": false,
+                        "paging": true,
                         "searching": true,
                         "ordering": true,
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
                         stateSave: true,
+                        "order": [[0, 'asc']],
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configterempl').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        "order": [[0, 'asc']],
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configterdocar').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        "order": [[0, 'asc']],
+                        language: {
+                                    url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                        }
+
+                });
+            } );
+
+        </script>
+        <script>
+            /****************************************
+             *       Basic Table                   *
+             ****************************************/
+            $(document).ready(function() {
+                $('#zero_configsp').DataTable({
+                        "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                        "paging": true,
+                        "searching": true,
+                        "ordering": true,
+                        "info": true,
+                        "autoWidth": false,
+                        "responsive": true,
+                        stateSave: true,
+                        "order": [[0, 'asc']],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -931,17 +1024,17 @@
             $(document).ready(function() {
                 $('#zero_configspc2').DataTable({
                         "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
-                        "paging": false,
+                        "paging": true,
                         "searching": true,
                         "ordering": true,
                         "info": true,
                         "autoWidth": false,
                         "responsive": true,
                         stateSave: true,
+                        "order": [[0, 'asc']],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
-
                 });
             } );
 
@@ -993,7 +1086,7 @@
 
         </script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
-
+    </div>
 </body>
 
 </html>

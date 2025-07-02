@@ -48,6 +48,13 @@
                 color: black !important;
             }
     </style>
+    <style>
+        .platform-version {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: bold;
+        }
+    </style>
     @livewireStyles
 
 </head>
@@ -56,12 +63,7 @@
     <!-- ============================================================== -->
     <!-- Preloader - style you can find in spinners.css -->
     <!-- ==============================================================
-    <div class="preloader">
-        <div class="loader">
-            <div class="loader__figure"></div>
-            <p class="loader__label">RSM-UY SGT SYSTEM</p>
-        </div>
-    </div>
+
     -->
 
     <!-- ============================================================== -->
@@ -142,6 +144,7 @@
                         $('#editRolModal').modal('hide');
                         $('#deleteRolModal').modal('hide');
                         $('#restaurarRolModal').modal('hide');
+                        $('#asignarpermisosRolModal').modal('hide');
                     });
                 window.addEventListener('show-crear-rol-modal', event =>{
                             $('#addRolModal').modal('show');
@@ -157,6 +160,9 @@
                     });
                 window.addEventListener('show-view-rol-modal', event =>{
                             $('#viewRolModal').modal('show');
+                    });
+                window.addEventListener('show-asignar-permisos-modal', event =>{
+                            $('#asignarpermisosRolModal').modal('show');
                     });
 
                 //Permisos
@@ -318,7 +324,7 @@
                         "autoWidth": false,
                         "responsive": true,
                         stateSave: true,
-
+                        "order": [],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }
@@ -341,6 +347,7 @@
                         "autoWidth": false,
                         "responsive": true,
                         stateSave: true,
+                        "order": [],
                         language: {
                                     url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                         }

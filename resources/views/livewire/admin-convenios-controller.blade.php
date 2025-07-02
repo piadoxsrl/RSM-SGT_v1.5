@@ -12,9 +12,14 @@
             <div class="col-md-12">
                 <div class="card">
                     <div class="card-header">
-                        <strong>Registrar, editar y eliminar Convenios del Sistema.</strong>
-                            <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="crearconvenio()" data-toggle="tooltip" data-placement="top" title="Registrar Convenio" > </button></br>
+                        <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
                     </div>
+                    <div class="card-header">
+                        <strong>Registrar, editar y eliminar Convenios del Sistema.</strong>
+                            @hasPermission('agreements.create')
+                                <button class="mdi mdi-file-multiple mdi-18px btn-success" style="float: right;" wire:click="crearconvenio()" data-toggle="tooltip" data-placement="top" title="Registrar Convenio" > </button></br>
+                            @endhasPermission
+                        </div>
                     <div class="card-body">
                         @if (session()->has('message'))
                             <div class="text-center alert alert-success">{{ session('message') }}</div>
@@ -26,7 +31,6 @@
                         <table id="zero_config" class="table table-striped table-bordered">
                             <thead>
                                 <tr>
-
                                     <th class="text-uppercase">Nombre </th>
                                     <th class="text-uppercase">Descripción </th>
                                     <th class="text-uppercase">Facha Actualización </th>
@@ -43,9 +47,15 @@
                                             <td>{{$convenio->fecha_act}}</td>
                                             <td>{{$convenio->por_aumento}}</td>
                                             <td>
-                                                <button class="mdi mdi-book-open-page-variant text-info" wire:click="verConvenio({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Ver Convenio"></button>
-                                                <button class="mdi mdi-table-edit text-info" wire:click="editConvenio({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Editar Convenio"></button>
-                                                <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Eliminar Convenio"></button>
+                                                @hasPermission('agreements.view')
+                                                    <button class="mdi mdi-book-open-page-variant text-info" wire:click="verConvenio({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Ver Convenio"></button>
+                                                @endhasPermission
+                                                @hasPermission('agreements.edit')
+                                                    <button class="mdi mdi-table-edit text-info" wire:click="editConvenio({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Editar Convenio"></button>
+                                                @endhasPermission
+                                                @hasPermission('agreements.delete')
+                                                    <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $convenio->id_grupo }})" data-toggle="tooltip" data-placement="top" title="Eliminar Convenio"></button>
+                                                @endhasPermission
                                             </td>
                                         </tr>
                                     @endforeach

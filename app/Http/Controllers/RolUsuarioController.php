@@ -9,54 +9,53 @@ use App\Models\Empresa;
 use App\Models\Empresat;
 use App\Models\User;
 use App\Models\Empleado;
-use App\Models\Permission;
-use App\Models\Tipo_control;
 use App\Models\Terceriza;
-use App\Models\Mensaje;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 
 class RolUsuarioController extends Controller
 {
+    public function __construct()
+    {
+        set_time_limit(0);
+        ini_set("memory_limit",-1);
+        ini_set('max_execution_time', 0);
+    }
+
     //Usuarios
     public function usuarios()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 1) {
-                # code...
-                $roles = Role::all();
-                $empresasc = null;
-                $empresas = Empresa::all();
-                $empresats = Empresa::all()->where('tipo', 1);
-                $empresacs = Empresa::all()->where('tipo', 0);
-                $date = Carbon::now();
-                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-                session(['hoy' => $hoy]);
-                $data = User::join("roles", "roles.id", "=", "users.role_id")
-                    ->join('empresas', 'empresas.id', '=', 'users.id_empresa')
-                    ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
-                    ->orderby('users.id')
-                    ->get();
-                $data1 = User::onlyTrashed()
-                    ->join("roles", "roles.id", "=", "users.role_id")
-                    ->join('empresas', 'empresas.id', '=', 'users.id_empresa')
-                    ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
-                    ->orderby('users.id')
-                    ->get();
-                return view('/dash.usersview',['usuarios'=>$data, 'usuariosr'=>$data1]);
-            }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
+            $roles = Role::all();
+            $empresasc = null;
+            $empresas = Empresa::all();
+            $empresats = Empresa::all()->where('tipo', 1);
+            $empresacs = Empresa::all()->where('tipo', 0);
+            $date = Carbon::now();
+            $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+            $data = User::leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->where('users.id', '!=', '476')
+                        ->orderby('users.id')
+                        ->get();
+            $data1 = User::onlyTrashed()
+                        ->leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->where('users.id', '!=', '476')
+                        ->orderby('users.id')
+                        ->get();
+            return view('dash.usersview',['usuarios'=>$data, 'usuariosr'=>$data1]);
         }
         else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: usuarios()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -65,49 +64,13 @@ class RolUsuarioController extends Controller
     {
         if (auth()->check()) {
             # code...
-            if (Auth::user()->role_id == 1) {
-                # code...
-
-
-               $data = Role::withTrashed()->get();
-                return view('dash.rolesview', ['roles'=>$data]);
-            }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
+            $data = Role::withTrashed()->get();
+            return view('dash.rolesview', ['roles'=>$data]);
         }
         else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: roles()');
-            return view('/');
-        }
-
-    }
-
-    //Permisos
-    public function permisos()
-    {
-        if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 1) {
-                # code...
-                $data = Permission::all();
-
-
-                return view('dash.permisosview', ['permisos'=>$data]);
-            }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
-        }
-        else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: permisos()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -116,22 +79,14 @@ class RolUsuarioController extends Controller
     {
         if (auth()->check()) {
             # code...
-            if (Auth::user()->role_id == 1) {
-                # code...
-                $data = Empresa::where('tipo', 0)
+            $data = Empresa::where('tipo', 0)
                 ->get();
             return view('dash.empresasview', ['empresas'=>$data]);
-            }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
         }
         else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: empresa()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -140,29 +95,21 @@ class RolUsuarioController extends Controller
     {
         if (auth()->check()) {
             # code...
-            if (Auth::user()->role_id == 1) {
-                # code...
-                $empresas = DB::table('empresas')
+            $empresas = DB::table('empresas')
                     ->where('tipo', 0)
                     ->whereNull('deleted_at')
                     ->get();
-                $data = Empresat::whereNull('empresats.deleted_at')
+            $data = Empresat::whereNull('empresats.deleted_at')
                     ->join("empresas", "empresas.id", "=", "empresats.id_cli")
                     ->select("empresats.*", "empresas.id as idclie", "empresas.nombre as nombreclie")
                     ->orderby('empresats.id')
                     ->get();
-                return view('dash.empresastview', ['empresast'=>$data, 'empresas'=>$empresas]);
-            }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
+            return view('dash.empresastview', ['empresast'=>$data, 'empresas'=>$empresas]);
         }
         else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: empresat()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -171,15 +118,13 @@ class RolUsuarioController extends Controller
     {
         if (auth()->check()) {
             # code...
-            if (Auth::user()->role_id == 1) {
-                # code...
-                $tipo =  session()->get('tipo');
-                $idempresa =  session()->get('idempresa');
-                if ($tipo == 1)
-                {
-                    $empres = Empresa::find($idempresa);
-                    $nom_empresa = $empres->razon;
-                    $data = Empleado::withTrashed()
+            $tipo =  session()->get('tipo');
+            $idempresa =  session()->get('idempresa');
+            if ($tipo == 1)
+            {
+                $empres = Empresa::find($idempresa);
+                $nom_empresa = $empres->razon;
+                $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
@@ -189,12 +134,12 @@ class RolUsuarioController extends Controller
                     ->where('empresats.id_cli', $idempresa)
                     ->orderby('empleado_empresas.id')
                     ->get();
-                }
-                elseif($tipo == 2)
-                {
-                    $empres = Empresa::find($idempresa);
-                    $nom_empresa = $empres->razon;
-                    $data = Empleado::withTrashed()
+            }
+            elseif($tipo == 2)
+            {
+                $empres = Empresa::find($idempresa);
+                $nom_empresa = $empres->razon;
+                $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
@@ -204,10 +149,10 @@ class RolUsuarioController extends Controller
                     ->where('empresats.id', $idempresa)
                     ->orderby('empleado_empresas.id')
                     ->get();
-                }
-                else
-                {
-                    $data = Empleado::withTrashed()
+            }
+            else
+            {
+                $data = Empleado::withTrashed()
                     ->join("empleado_empresas", "empleados.id", "=", "empleado_empresas.id_empl")
                     ->join('empresats', 'empleado_empresas.id_ter', '=', 'empresats.id')
                     ->join('empresas', 'empresas.id', '=', 'empresats.id_cli')
@@ -216,26 +161,20 @@ class RolUsuarioController extends Controller
                     ->whereNull('empresats.deleted_at')
                     ->orderby('empleado_empresas.id')
                     ->get();
-                    $nom_empresa='TOTALES';
-                }
-                $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
-                if ($request->session()->has('tipo')) {
+                $nom_empresa='TOTALES';
+            }
+            $empresas = DB::table('empresas')->where('tipo', '>', 1)->whereNull('deleted_at')->get();
+            if ($request->session()->has('tipo')) {
                     # code...
-                    $request->session()->forget('tipo');
-                    $request->session()->forget('idempresa');
-                }
-                return view('dash.empleadosview', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa]);
+                $request->session()->forget('tipo');
+                $request->session()->forget('idempresa');
             }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
+            return view('dash.empleadosview', ['empleados'=>$data, 'empresas'=>$empresas, 'nom_empresa'=>$nom_empresa]);
         }
         else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: roles()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -260,16 +199,16 @@ class RolUsuarioController extends Controller
     {
         if (auth()->check()) {
             # code...
-            $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
+            $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name,  DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion AND a.revisado=0 GROUP BY t.id_transaccion ORDER BY fecha ASC";
             $documentos = DB::select($sqldoc);
             $id_user = Auth::user()->id;
             $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
             $permisos = DB::select($sqlpermisos);
-            return view('/dash.bandejaentview',['documentos'=>$documentos, 'permisos'=>$permisos]);
+            return view('dash.bandejaentview',['documentos'=>$documentos, 'permisos'=>$permisos]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: bandent()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -283,11 +222,11 @@ class RolUsuarioController extends Controller
             $id_user = Auth::user()->id;
             $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
             $permisos = DB::select($sqlpermisos);
-            return view('/dash.documentosview',['documentos'=>$documentos, 'permisos'=>$permisos]);
+            return view('dash.documentosview',['documentos'=>$documentos, 'permisos'=>$permisos]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: documento()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -295,16 +234,16 @@ class RolUsuarioController extends Controller
     {
         if (auth()->check()) {
             # code...
-            $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name, u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01' GROUP BY t.id_transaccion ORDER BY fecha ASC";
+            $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name,  DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion WHERE ISNULL(e.deleted_at) AND e.id!='0' AND t.fecha > '2022/01/01' GROUP BY t.id_transaccion ORDER BY fecha ASC";
             $documentos = DB::select($sqldoc);
             $id_user = Auth::user()->id;
             $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
             $permisos = DB::select($sqlpermisos);
-            return view('/dash.documentview',['documentos'=>$documentos, 'permisos'=>$permisos]);
+            return view('dash.documentview',['documentos'=>$documentos, 'permisos'=>$permisos]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: documentos()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -317,24 +256,11 @@ class RolUsuarioController extends Controller
             $id_user = Auth::user()->id;
             $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
             $permisos = DB::select($sqlpermisos);
-            return view('/dash.documentosadview',['documentos'=>$documentos, 'permisos'=>$permisos]);
+            return view('dash.documentosadview',['documentos'=>$documentos, 'permisos'=>$permisos]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: documentoad()');
-            return view('/');
-        }
-    }
-
-    public function controlview()
-    {
-        if (auth()->check()) {
-            # code...
-            $data = Tipo_control::all();
-            return view('/dash.controlview',['controles'=>$data]);
-        } else {
-            # code...
-            Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: controlview()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -345,11 +271,11 @@ class RolUsuarioController extends Controller
             $data = Empresa::where('tipo', 0)
                     ->wherenot('id', 0)
                     ->get();
-            return view('/dash.controlesview',['empresas'=>$data]);
+            return view('dash.controlesview',['empresas'=>$data]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: controlesview()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -391,11 +317,11 @@ class RolUsuarioController extends Controller
             $empresas = DB::select($sqlempter);
             $cliente = Empresa::find($id);
             $nom_cliente = $cliente->razon;
-            return view('/dash.controlempterview',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
+            return view('dash.controlempterview',['empresas'=>$empresas, 'nom_cliente'=>$nom_cliente, 'mes'=>$mes, 'anio'=>$anio]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: controlempterview()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -416,7 +342,13 @@ class RolUsuarioController extends Controller
                 $id_cli = session()->get('id_cli_control');
                 $cliente = Empresa::find($id_cli);
                 $nom_cliente = $cliente->razon;
-                $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza FROM empresas e, tercerizas t WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli' AND subseccion='' AND mes='$mes' AND anio='$anio'";
+                $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion,
+                        coment_emp, nro_poliza, cc.valor, cc.estado as categ, cc.color
+                        FROM empresas e, tercerizas t
+                        LEFT JOIN relacion_cliente_categorias rcc ON rcc.id_estado=t.estado AND rcc.mes=t.mes AND rcc.anio=t.anio and rcc.id_cliente=t.id_cli
+                        LEFT JOIN categoria_clientes cc ON rcc.id_estado=cc.valor
+                        WHERE e.id='$id_ter' AND e.id=t.id_ter AND t.id_cli='$id_cli'
+                        AND subseccion='' AND t.mes='$mes' AND t.anio='$anio'";
                 $terempl = DB::select($sqlter);
                 $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
                 FROM empleado_empresas ee
@@ -456,7 +388,14 @@ class RolUsuarioController extends Controller
                 AND (ee.subseccion='' OR ee.subseccion=NULL)
                 ORDER BY nombre, e.ci";
                 $empleadosegre = DB::select($sqlempledosegre);
-                return view('/dash.tercemplview', ['tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+                $estados = DB::table('relacion_cliente_categorias')
+                                    ->leftJoin('categoria_clientes', 'categoria_clientes.valor', '=', 'relacion_cliente_categorias.id_estado')
+                                    ->select('relacion_cliente_categorias.*', 'categoria_clientes.estado', 'categoria_clientes.valor')
+                                    ->where('relacion_cliente_categorias.mes', '=', $mes)
+                                    ->where('relacion_cliente_categorias.anio', '=', $anio)
+                                    ->where('relacion_cliente_categorias.id_cliente', '=', $id_cli)
+                                    ->get();
+                return view('dash.tercemplview', ['estados'=>$estados, 'tercerempleados'=>$terempl, 'nom_cliente'=>$nom_cliente, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
             }
             else {
                 # code...
@@ -466,7 +405,7 @@ class RolUsuarioController extends Controller
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: tercemplview()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -505,11 +444,11 @@ class RolUsuarioController extends Controller
             $id_user = Auth::user()->id;
             $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
             $permisos = DB::select($sqlpermisos);
-            return view('/dash.admininfoview',['empresas'=>$data, 'informespdf'=>$informespdf, 'informespdfa'=>$informespdfa, 'afecha'=>$anio, 'aafecha'=>$anio_ant, 'permisos'=>$permisos]);
+            return view('dash.admininfoview',['empresas'=>$data, 'informespdf'=>$informespdf, 'informespdfa'=>$informespdfa, 'afecha'=>$anio, 'aafecha'=>$anio_ant, 'permisos'=>$permisos]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: informeview()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -522,17 +461,17 @@ class RolUsuarioController extends Controller
             $anio = substr($fecha,3);
             $mes = substr($fecha,0,2);
             $id_user = Auth::user()->id;
-            $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
-            $permisos = DB::select($sqlpermisos);
+            $empresa = Empresa::find($id);
+            $nom_cliente = $empresa->razon;
             if(substr($mes,0,1)==0)
             {
                 $mes = substr($mes,1);
             }
-            return view('/dash.infoviewusuario');
+            return view('dash.infoviewusuario', ['nom_cliente'=>$nom_cliente]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: infoperview()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -560,7 +499,7 @@ class RolUsuarioController extends Controller
                     return redirect()->to('/infoviewusuario/'. $id_cli);
                 }
                 session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-                return view('/dash.infoviewusuario');
+                return view('dash.infoviewusuario');
             }
             else {
                 # code...
@@ -570,7 +509,7 @@ class RolUsuarioController extends Controller
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: periodoinfoview()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -603,12 +542,8 @@ class RolUsuarioController extends Controller
             $num_anio_1 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_1 : null;
             $num_anio_2 = ($mesesanteriores) ? $mesesanteriores[0]->anio_hace_2 : null;
 
-            //COMPROBR PERMISOS
-            $id_user = Auth::user()->id;
-            $sqlpermisos = "SELECT GROUP_CONCAT(permiso) as permisos FROM permisos WHERE id_usuario='$id_user' GROUP BY id_usuario";
-            $permisos = DB::select($sqlpermisos);
             //VER PDF
-            $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe
+            $sqlinformespdf = "SELECT DATE_FORMAT(creacion, '%d/%m/%Y %h:%i') as creacion, nombre_archivo, id_informe, nombre
             FROM empresa_informes WHERE id_cli='$id' AND fecha='$anio-$mes-01'";
             $informespdf = DB::select($sqlinformespdf);
             //CANTIDAD DE EMPLEADOS AL SERVICIOS
@@ -620,16 +555,38 @@ class RolUsuarioController extends Controller
             AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
-            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
+            LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
+            LEFT OUTER JOIN tercerizas t ON t.id_cli=em.id_cli AND t.id_ter=em.id
+            WHERE ee.id_cli='$id' AND t.mes='$mes' AND t.anio='$anio' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
             AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
             $cantidadempleados = DB::select($sqlcantidadempleados);
-
+            //CANTIDAD DE EMPLEADOS EGRESADOS
+            $sqlcantidadempleadosegre = "SELECT *
+            FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
+            AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
+            AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
+            FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+            AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+            AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
+            LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
+            LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
+            LEFT OUTER JOIN tercerizas t ON t.id_cli=em.id_cli AND t.id_ter=em.id
+            WHERE ee.id_cli='$id' AND t.mes='$mes' AND t.anio='$anio' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
+            AND ee.subseccion='' AND  (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
+            $cantidadempleadosegre = DB::select($sqlcantidadempleadosegre);
             //LISTA DE CONTROLES
             $sqlliscontrol = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
             FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
             WHERE etc.id='$id' AND tc.visual!='egresados' and etc.mes='$mes' and etc.anio='$anio' ORDER BY tc.orden";
             $listacontroles = DB::select($sqlliscontrol);
+            //LISTA DE CONTROELS EGRESADOS
+            $sqlliscontrole = "SELECT etc.id_tipo_control, tc.tipo_control, tc.orden, tc.visual
+            FROM empresa_tipo_controls etc JOIN tipo_controls tc on tc.id=etc.id_tipo_control
+            WHERE etc.id='$id' and etc.mes='$mes' and etc.anio='$anio' ORDER BY tc.orden";
+            $listacontrolees = DB::select($sqlliscontrole);
+
             //ESTADO DE LAS EMPRESAS
             $sqlestadoempresas = "SELECT e.id, rut, razon, t.estado, coment_emp as observacion, id_tercerizacion,
             (SELECT MAX(estado) FROM tercerizas tr1 WHERE e.id=t.id_ter AND tr1.id_cli='$id'
@@ -648,17 +605,18 @@ class RolUsuarioController extends Controller
             ORDER BY razon";
             $estadoempresas = DB::select($sqlestadoempresas);
             //DOCUMENTOS
-            $sqldocumentos = "SELECT td.id, td.tipo_documento, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio,
-                GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado FROM empresa_tipo_documentos etd
-                LEFT JOIN tipo_documentos td ON etd.id_tipo_doc=td.id
-                LEFT JOIN documentos d ON etd.id=d.id_cli
+            $sqldocumentos = "SELECT
+                td.id, td.tipo_documento, td.prioridad, d.estado, d.id as id_doc, d.valor, d.id_cli, d.id_ter, d.mes, d.anio, GROUP_CONCAT(dar.id_archivo) AS ARCHIVO, a.revisado
+                FROM tipo_documentos td
+                LEFT OUTER JOIN documentos d ON td.id=d.id_tipo_doc AND d.id_cli='$id'
                 LEFT JOIN documento_archivos dar ON d.id_documento=dar.id_documento
                 LEFT JOIN archivos a ON dar.id_archivo=a.id
-                WHERE etd.mes='$mes' AND etd.anio='$anio' AND etd.id='$id'
-                GROUP BY td.id, d.id_ter";
+                WHERE d.mes='$mes' AND d.anio='$anio'
+                GROUP BY td.id, d.id_ter ORDER BY td.prioridad";
             $documentos = DB::select($sqldocumentos);
+            $sqldocumentosper = "SELECT id_tipo_doc FROM empresa_tipo_documentos etd WHERE etd.id='$id' AND etd.mes='$mes' AND etd.anio='$anio'";
+            $documentosper = DB::select($sqldocumentosper);
             //EMPLEADOS ACTIVOS
-
             $sqlempleadosactivos1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
             ee.ingreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
             $sqlempleadosactivos2 = "";
@@ -691,44 +649,85 @@ class RolUsuarioController extends Controller
             $sqlempleadosactivos = $sqlempleadosactivos1.''.$sqlempleadosactivos2.''.$sqlempleadosactivos3;
             $empleadosactivos = DB::select($sqlempleadosactivos);
             //EMPLEADOS EGRESADOS
-            $sqlempleadosegresados = "SELECT CONCAT (e.apellido,', ',e.nombre) as nombre, e.id, e.ci, ee.ingreso, ee.id_ter,
-            (SELECT valor FROM control_empleados ce WHERE ce.id_empl=e.id
-                AND ce.id_tipo_control='220'
-                AND ce.mes='$mes'
-                AND ce.anio='$anio'
-                AND ce.id_cli='$id'
-                AND ce.subseccion='') AS BAJA,
-            cargo, egreso, fecha, accion
-                    FROM empleado_empresas ee
-                    LEFT OUTER JOIN empleado_standbies s
-                    ON ee.id_cli=s.id_cli
-                        AND ee.id_ter=s.id_ter
-                        AND ee.subseccion=s.subseccion
-                        AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
-                        AND s.id_cli=s1.id_cli
-                        AND s.id_ter=s1.id_ter
-                        AND s.subseccion=s1.subseccion
-                        AND fecha <= '$anio-$mes-01')
-                    LEFT OUTER JOIN empleados e
-                        ON  e.id=ee.id_empl
-                    WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
-                        AND ee.subseccion = ''
-                        AND (ee.egreso != '0000-00-00' AND  ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
-                        AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
-                        AND accion='1'
-                    ORDER BY nombre";
+            $sqlempleadosegresados1 = "SELECT e.id, CONCAT (e.apellido,', ',e.nombre) as nombre, e.ci,
+            ee.ingreso, ee.egreso, cargo, DATE_FORMAT('%d/%m/%Y', fecha) AS fecha";
+            $sqlempleadosegresados2 = "";
+            foreach ($listacontrolees as $listacontrole) {
+                # code...
+                $sqlempleadosegresados2.=", (SELECT MAX(valor) FROM control_empleados ce
+                    WHERE ce.id_cli=ee.id_cli
+                    AND ce.id_ter=ee.id_ter
+                    AND ce.subseccion=ee.subseccion
+                    AND ce.id_empl=ee.id_empl
+                    AND id_tipo_control='".$listacontrole->id_tipo_control."'
+                    AND mes='$mes'
+                    AND anio='$anio'
+                    AND ee.id_cli='$id'
+                    AND ee.subseccion='' ) AS '".$listacontrole->id_tipo_control."'";
+            }
+            $sqlempleadosegresados3 = ",
+            ee.id_ter, accion
+            FROM empleado_empresas ee LEFT OUTER JOIN empleado_standbies s ON ee.id_cli=s.id_cli
+            AND ee.id_ter=s.id_ter AND ee.subseccion=s.subseccion
+            AND s.id_empl=ee.id_empl  AND s.fecha=(SELECT MAX(fecha)
+            FROM empleado_standbies s1 WHERE s.id_empl=s1.id_empl
+            AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter
+            AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
+            LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
+            WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
+            AND ee.subseccion='' AND  (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
+            $sqlempleadosegresados = $sqlempleadosegresados1.''.$sqlempleadosegresados2.''.$sqlempleadosegresados3;
             $empleadosegresados = DB::select($sqlempleadosegresados);
             $id_user = Auth::user()->id;
             $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
             $permisos = DB::select($sqlpermisos);
+
             $sqlcategorias = "select * from categoria_clientes cc left join relacion_cliente_categorias rcc on
             rcc.id_estado=cc.valor where rcc.id_cliente='$id' and rcc.mes='$mes' and rcc.anio='$anio'";
             $categorias = DB::select($sqlcategorias);
-            return view('/dash.infoviewusuario', ['categorias'=>$categorias, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados]);
+
+            $sqlcategoriashace_1 = "select * from categoria_clientes cc left join relacion_cliente_categorias rcc on
+            rcc.id_estado=cc.valor where rcc.id_cliente='$id' and rcc.mes='$num_mes_1' and rcc.anio='$num_anio_1'";
+            $categoriashace_1 = DB::select($sqlcategoriashace_1);
+
+            $sqlcategoriashace_2 = "select * from categoria_clientes cc left join relacion_cliente_categorias rcc on
+            rcc.id_estado=cc.valor where rcc.id_cliente='$id' and rcc.mes='$num_mes_2' and rcc.anio='$num_anio_2'";
+            $categoriashace_2 = DB::select($sqlcategoriashace_2);
+
+            $sqltercatempresas = "SELECT *, e.razon, cc.estado as descripestado
+                                    FROM tercerizas t left outer join empresats e on t.id_ter=e.id
+                                    left join categoria_clientes cc on t.estado=cc.valor
+                                    WHERE t.estado NOT IN (
+                                        SELECT rcc.id_estado
+                                        FROM relacion_cliente_categorias rcc where rcc.id_cliente='$id' and rcc.mes='$mes' and rcc.anio='$anio')
+                                        and t.id_cli='$id' and t.mes='$mes' and t.anio='$anio'";
+            $tercatempresas = DB::select($sqltercatempresas);
+
+            $sqltercatempresashace_1 = "SELECT *, e.razon, cc.estado as descripestado
+                                    FROM tercerizas t left outer join empresats e on t.id_ter=e.id
+                                    left join categoria_clientes cc on t.estado=cc.valor
+                                    WHERE t.estado NOT IN (
+                                        SELECT rcc.id_estado
+                                        FROM relacion_cliente_categorias rcc where rcc.id_cliente='$id' and rcc.mes='$num_mes_1' and rcc.anio='$num_anio_1')
+                                        and t.id_cli='$id' and t.mes='$num_mes_1' and t.anio='$num_anio_1'";
+            $tercatempresashace_1 = DB::select($sqltercatempresashace_1);
+
+            $sqltercatempresashace_2 = "SELECT *, e.razon, cc.estado as descripestado
+                                    FROM tercerizas t left outer join empresats e on t.id_ter=e.id
+                                    left join categoria_clientes cc on t.estado=cc.valor
+                                    WHERE t.estado NOT IN (
+                                        SELECT rcc.id_estado
+                                        FROM relacion_cliente_categorias rcc where rcc.id_cliente='$id' and rcc.mes='$num_mes_2' and rcc.anio='$num_anio_2')
+                                        and t.id_cli='$id' and t.mes='$num_mes_2' and t.anio='$num_anio_2'";
+            $tercatempresashace_2 = DB::select($sqltercatempresashace_2);
+
+            //return view('dash.infoviewusuario', ['categorias'=>$categorias, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados]);
+            return view('dash.infoviewusuario', ['categorias'=>$categorias, 'categoriashace_1'=>$categoriashace_1, 'categoriashace_2'=>$categoriashace_2, 'informespdf'=>$informespdf, 'tercerizadas'=>$tercerizadas, 'documentos'=>$documentos, 'nom_cliente'=>$nom_cliente, 'num_mes_1'=>$num_mes_1, 'num_mes_2'=>$num_mes_2, 'mes'=>$mes, 'anio'=>$anio, 'listacontroles'=>$listacontroles, 'listacontrolees'=>$listacontrolees, 'estadoempresas'=>$estadoempresas, 'empleadosactivos'=>$empleadosactivos, 'empleadosegresados'=>$empleadosegresados, 'permisos'=>$permisos, 'cantidadempleados'=>$cantidadempleados, 'cantidadempleadosegre'=>$cantidadempleadosegre, 'documentosper'=>$documentosper]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: infoviewusuario()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -751,7 +750,7 @@ class RolUsuarioController extends Controller
                 LEFT JOIN archivos a ON da.id_archivo=a.id
                 WHERE d.id_cli='$id_cli' AND d.id_ter='$id_ter' AND t.id='$id_documento' AND d.mes='$mes' AND d.anio='$anio' AND a.revisado = '1'";
                 $doctercerizadas = DB::select($sqldocter);
-                return view('/dash.doctercerview', ['doctercerizadas'=>$doctercerizadas]);
+                return view('dash.doctercerview', ['doctercerizadas'=>$doctercerizadas]);
             }
             else {
                 # code...
@@ -761,7 +760,7 @@ class RolUsuarioController extends Controller
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolUsuarioController, function: infodocumento()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 }

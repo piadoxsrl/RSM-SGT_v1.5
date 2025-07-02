@@ -30,15 +30,17 @@
         <!-- Start Page Content -->
         <!-- ============================================================== -->
         <div class="container mt-5">
-
             <div class="row">
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
+                            <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                        </div>
+                        <div class="card-header">
                             <strong>Registrar, editar y eliminar Permisos del Sistema.</strong>
-                            @if (Auth::user()->id == 476 )
+                            @hasPermission('permissions.create')
                                 <button class="mdi mdi-account-settings mdi-18px btn-success" style="float: right;" wire:click="crearpermiso()" data-toggle="tooltip" data-placement="top" title="Registrar Permiso" > </button></br>
-                            @endif
+                            @endhasPermission
                             </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -51,7 +53,7 @@
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
-
+                                        <th class="text-uppercase">ID </th>
                                         <th class="text-uppercase">Permiso </th>
                                         <th class="text-uppercase">Descripción </th>
                                         <th class="text-uppercase">Acciones </th>
@@ -61,14 +63,12 @@
                                     @if ($permisos->count() > 0)
                                         @foreach($permisos as $permiso)
                                             <tr>
-
-                                                <td>{{$permiso->permiso}}</td>
-                                                <td>{{$permiso->descrip}}</td>
+                                                <td>{{$permiso->id}}</td>
+                                                <td>{{$permiso->name}}</td>
+                                                <td>{{$permiso->label}}</td>
                                                 <td>
-                                                    @if (Auth::user()->id == 476 )
-                                                        <button class="mdi mdi-table-edit text-info" wire:click="editPermiso({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Editar Permiso"></button>
-                                                        <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Permiso"></button>
-                                                    @endif
+                                                    <button class="mdi mdi-table-edit text-info" wire:click="editPermiso({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Editar Permiso"></button>
+                                                    <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $permiso->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Permiso"></button>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -83,7 +83,7 @@
                     </div>
                 </div>
             </div>
-         </div>
+        </div>
 <!-- Modal Registrar -->
 <div wire:ignore.self class="modal fade" id="addPermisoModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">

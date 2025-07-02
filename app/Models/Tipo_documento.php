@@ -10,5 +10,6 @@ class Tipo_documento extends Model
     use HasFactory;
     protected $fillable = [
         'tipo_documento',
+        'prioridad',
     ];
 }

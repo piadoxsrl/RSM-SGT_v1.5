@@ -41,10 +41,10 @@
                  (ex Plaza Cagancha) 1145, Piso 6
               (11100), Montevideo, Uruguay
             </p>
-            <p><i class="fa fa-phone-alt me-3"></i>+598 2903 0313</p>
-            <p><i class="fa fa-envelope me-3"></i>agustina.silva@rsm.uy</p>
-            <p><i class="fa fa-envelope me-3"></i>gabriel.techera@rsm.uy</p>
-            <p><i class="fa fa-envelope me-3"></i>tercerizacion@rsm.uy</p>
+            <p class="d-flex align-items-center"><i class="fa fa-phone-alt me-2"></i>+598 2903 0313</p>
+            <p class="d-flex align-items-center"><i class="fa fa-envelope me-2"></i>agustina.silva@rsmuruguay.com</p>
+            <p class="d-flex align-items-center"><i class="fa fa-envelope me-2"></i>gabriel.techera@rsmuruguay.com</p>
+            <p class="d-flex align-items-center"><i class="fa fa-envelope me-2"></i>tercerizacion@rsmuruguay.com</p>
           </div>
           <div class="col-lg-3 col-md-6">
             <h5 class="mb-4 text-light">{{ __('Quick Links') }}</h5>

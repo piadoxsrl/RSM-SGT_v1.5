@@ -9,8 +9,13 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
+                            <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                        </div>
+                        <div class="card-header">
                             <strong>Registrar, editar, eliminar Subcontroles.</strong>
-                            <button class="mdi mdi-cloud-check mdi-18px btn-success" style="float: right;" wire:click="creartipo_subcontrol()" data-toggle="tooltip" data-placement="top" title="Registrar Subcontrol" > </button></br>
+                            @hasPermission('type_subcontrols.create')
+                                <button class="mdi mdi-cloud-check mdi-18px btn-success" style="float: right;" wire:click="creartipo_subcontrol()" data-toggle="tooltip" data-placement="top" title="Registrar Subcontrol" > </button></br>
+                            @endhasPermission
                         </div>
                         <div class="card-body">
                             @if (session()->has('message'))
@@ -36,13 +41,12 @@
                                                 <td>{{$subcontrol->id}}</td>
                                                 <td>{{$subcontrol->tipo_subcontrol}}</td>
                                                 <td>
-                                                    @if ($perm != 'EDT')
+                                                    @hasPermission('type_subcontrols.edit')
                                                         <button class="mdi mdi-table-edit text-info" wire:click="editTipo_SubControl({{ $subcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Editar Tipo Subcontrol"></button>
+                                                    @endhasPermission
+                                                    @hasPermission('type_subcontrols.delete')
                                                         <button class="mdi mdi-delete text-danger" wire:click="deleteConfirmation({{ $subcontrol->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Tipo Subcontrol"></button>
-                                                    @else
-
-                                                    @endif
-
+                                                    @endhasPermission
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -88,7 +92,9 @@
                                                     {{$esubcontrole->tipo_subcontrol}}
                                                 </td>
                                                 <td>
-                                                    <button class="mdi mdi-restore text-success" wire:click="restaurarConfirmation({{ $esubcontrole->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Tipo Subcontrol"></button>
+                                                    @hasPermission('type_subcontrols.restore')
+                                                        <button class="mdi mdi-restore text-success" wire:click="restaurarConfirmation({{ $esubcontrole->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Tipo Subcontrol"></button>
+                                                    @endhasPermission
                                                 </td>
 
                                             </tr>

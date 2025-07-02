@@ -141,11 +141,19 @@ return [
         Features::emailVerification(),
         Features::updateProfileInformation(),
         Features::updatePasswords(),
-        /* Features::twoFactorAuthentication([
+        Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
             // 'window' => 0,
-        ]), */
+        ]),
+    ],
+
+    'paths' => [
+        'login' => [
+            'path' => 'login',
+            'middleware' => ['web', 'guest'],
+        ],
+        // Puedes agregar también register, logout, etc si quieres
     ],
 
 ];

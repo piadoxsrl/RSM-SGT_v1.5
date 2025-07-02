@@ -28,18 +28,20 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
-            <!--EMPRESAS CLIENTES-->
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <livewire:categorias />
+        @hasPermission('categories.view')
+            <div class="container mt-5">
+                <!--EMPRESAS CLIENTES-->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <livewire:categorias />
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        @endhasPermission
         <script>
             $(document).ready(function(){
                 $('[data-toggle="tooltip"]').tooltip();

@@ -69,6 +69,13 @@
     <script src="{{ asset('assets/js/jquery-3.6.1.min.map') }}"></script>
 
     <script src="{{ asset('assets/dash/assets/icons/font-awesome/6.2.1/js/all.js') }}"></script>
+    <style>
+        .platform-version {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: bold;
+        }
+    </style>
 
 </head>
 

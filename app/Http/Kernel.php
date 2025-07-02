@@ -21,6 +21,9 @@ class Kernel extends HttpKernel
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
+        \App\Http\Middleware\SecureHeaders::class,
+        \App\Http\Middleware\ContentSecurityPolicy::class,
+
     ];
 
     /**
@@ -69,6 +72,8 @@ class Kernel extends HttpKernel
         'client' => \App\Http\Middleware\ClienteMiddleware::class,
         'tercer' => \App\Http\Middleware\TercerizaMiddleware::class,
         'XssSanitizer' => \App\Http\Middleware\XssSanitization::class,
+        'role' => \App\Http\Middleware\RoleMiddleware::class,
+        'permission' => \App\Http\Middleware\PermissionMiddleware::class,
         //
     ];
 }

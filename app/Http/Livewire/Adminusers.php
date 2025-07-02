@@ -6,9 +6,6 @@ use App\Models\Role;
 use App\Models\User;
 use Livewire\Component;
 use App\Models\Empresa;
-use App\Models\Empresat;
-use App\Models\Permiso;
-use App\Models\Mensaje;
 use App\Models\Security;
 use App\Models\Transaccione;
 use App\Mail\MessageExceptionSystem;
@@ -94,7 +91,6 @@ class Adminusers extends Component
         $this->id_empresa = null;
     }
 
-    //ValidateOnly
     public function updated($fields)
     {
         $message = [
@@ -125,7 +121,7 @@ class Adminusers extends Component
             'id_empresa.required' => 'Campo Empresa es requerido.',
         ];
         $this->validateOnly($fields, [
-            'name' => 'required|min:3|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'name' => 'required|min:3|max:150|unique:App\Models\User,name|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'password' => 'min:8|max:150|regex:/^[a-zA-Z0-9-_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'role_id' => 'required',
             'rol' => 'required',
@@ -135,56 +131,94 @@ class Adminusers extends Component
         ], $message);
     }
 
-    //Render function
     public function render()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
-                # code...
+            if (Auth::user()->mainRole?->id <= 5) {
+                $date = Carbon::now();
+                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+                session(['hoy' => $hoy]);
+                $date = $date->format('Y-m-d');
                 $id_user = Auth::user()->id;
-                $roles = Role::all();
+
                 $empresasc = null;
                 $empresas = Empresa::all();
                 $empresats = Empresa::all()->where('tipo', 1);
                 $empresacs = Empresa::all()->where('tipo', 0);
-                $permiso = Permiso::where('id_usuario', $id_user)
-                            ->where('permiso', 'EDT')
-                            ->first();
-                if (empty($permiso)) {
-                    # code...
-                    $perm = 'N';
+                if (Auth::user()->mainRole?->id == 1) {
+                    $roles = Role::all();
+                    $data = User::leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->orderby('users.id')
+                        ->get();
+                    $data1 = User::onlyTrashed()
+                        ->leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->orderby('users.id')
+                        ->get();
+                    return view('livewire.adminusers', ['usuarios'=>$data, 'usuariosr'=>$data1, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');
+                }
+                elseif (Auth::user()->mainRole?->id == 2) {
+                    dd($id_user, session('user_main_role_id'));
+                    $roles = Role::where('id', '!=', 1)->get();
+                    $data = User::leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->where('users.id', '!=', '476')
+                        ->where('roles.id', '!=', '1')
+                        ->orderby('users.id')
+                        ->get();
+                    $data1 = User::onlyTrashed()
+                        ->leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->where('users.id', '!=', '476')
+                        ->where('roles.id', '!=', '1')
+                        ->orderby('users.id')
+                        ->get();
+                    return view('livewire.adminusers', ['usuarios'=>$data, 'usuariosr'=>$data1, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');
                 }
                 else{
-                    $perm = $permiso->permiso;
+                    $roles = Role::where('id', '>', 2)->get();
+                    $data = User::leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->where('users.id', '!=', '476')
+                        ->where('roles.id', '>', '2')
+                        ->orderby('users.id')
+                        ->get();
+                    $data1 = User::onlyTrashed()
+                        ->leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->where('users.id', '!=', '476')
+                        ->where('roles.id', '>', '2')
+                        ->orderby('users.id')
+                        ->get();
+                    return view('livewire.adminusers', ['usuarios'=>$data, 'usuariosr'=>$data1, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');
                 }
-                $data = User::join("roles", "roles.id", "=", "users.role_id")
-                    ->join('empresas', 'empresas.id', '=', 'users.id_empresa')
-                    ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
-                    ->orderby('users.id')
-                    ->get();
-                $data1 = User::onlyTrashed()
-                    ->join("roles", "roles.id", "=", "users.role_id")
-                    ->join('empresas', 'empresas.id', '=', 'users.id_empresa')
-                    ->select("users.*", "roles.id as idrol", "roles.nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
-                    ->orderby('users.id')
-                    ->get();
-                return view('livewire.adminusers', ['usuarios'=>$data, 'usuariosr'=>$data1, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats, 'perm'=>$perm])->layout('livewire.layouts.base');
+
+                //return view('livewire.adminusers', ['usuarios'=>$data, 'usuariosr'=>$data1, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');
             }
             else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
+                Log::warning('Error 403. '. Auth::user()->name.' No es Administrador.');
+                return view('errors.403');
             }
         }
         else {
-            # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Adminusers.');
-            return view('/');
+            return redirect()->to('/');
         }
 
     }
-    //
 
     //Registrar Usuario
     public function storeUsuarioData()
@@ -199,20 +233,17 @@ class Adminusers extends Component
         $this->validate($this->rulesregister, $this->message);
         $creadorUsuario = new CreateNewUser();
         try {
-            //code...
-            // Pasar los datos validados
             $user = $creadorUsuario->create($datos);
-
-
-            // Autenticar al usuario recién creado
-            //auth()->login($user);
-
-            // Redirigir o emitir un evento de éxito
+            if (isset($user)) {
+                session()->flash("message", "El Usuario : " . $user->name . " ha sido creado correctamente.");
+            } else {
+                session()->flash('messaged', 'No se ha registrado el Usuario, debe notificar al Administrador del Sistema.');
+            }
             $this->resetInputs();
-            //Para ocultar la modal
             $this->dispatchBrowserEvent('close-modal_usuario');
             return redirect()->to('/adminusers');
-        } catch (\Exception $e) {
+        }
+        catch (\Exception $e) {
             Log::error('Error # 1: (Adminusers). Ha ocurrido un error inesperado.',
             [
                 'error' => $e->getMessage(),
@@ -229,21 +260,18 @@ class Adminusers extends Component
             $emailexception = 'regis.cacerest@gmail.com';
             Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;
             return redirect('/dashboard');
-            //session()->flash('error', 'Hubo un error al crear el usuario.');
         }
     }
 
     public function crearusuario()
     {
-
-        //$this->resetValidation();
-        //$this->cleanVars();
+        $this->resetValidation();
+        $this->cleanVars();
         $this->dispatchBrowserEvent('show-crear-usuario-modal');
     }
 
     public function cancelcrear()
     {
-        //$this->cleanVars();
         $this->dispatchBrowserEvent('close-modal-usuario');
         return redirect()->to('/adminusers');
     }
@@ -253,13 +281,11 @@ class Adminusers extends Component
     public function editUsuario($id)
     {
         $usuario = User::where('id', $id)->first();
-        $permiso = Permiso::Where('id', $id)->get();
         $this->edit_usuario_id = $usuario->id;
         $this->edit_usuario_name = $usuario->name;
         $this->name =  mb_strtoupper($usuario->name);
         $this->email =  $usuario->email;
-        $this->role_id =  $usuario->role_id;
-
+        $this->role_id =  $usuario->roles->first()?->id;
         $this->id_empresa =  $usuario->id_empresa;
         if($usuario->estado == 1)
         {
@@ -277,10 +303,7 @@ class Adminusers extends Component
             DB::beginTransaction();
             $usuario = User::where('id', $this->edit_usuario_id)->first();
             $transacc = Transaccione::where('id_usuario', $this->edit_usuario_id)->first();
-            //
             if ($usuario->id_empresa === $this->id_empresa) {
-                # code...
-                # code...
                 if($this->estado){
                     $estado = '1';
                     $estadoa = 'ACTIVO';
@@ -297,30 +320,28 @@ class Adminusers extends Component
                 }
 
                 if ($usuario->email === $this->email) {
-                    # code...
+
                     if ($usuario->name === $this->name) {
-                        # code...
+
                         $this->validate($this->ruleseditmail, $this->message);
                     }
                     else {
-                        # code...
+
                         $this->validate($this->rulesname, $this->message);
                     }
                 }
                 else {
-                    # code...
+
                     if ($usuario->name === $this->name) {
-                        # code...
+
                         $this->validate($this->rulesedit, $this->message);
                     }
                     else {
-                        # code...
+
                         $this->validate($this->rulesadd, $this->message);
                     }
                 }
                 if (is_null($this->password)) {
-                    # code...
-                    //LOG SISTEMA
                     $date = Carbon::now();
                     $id_user = Auth::user()->id;
                     $fecha = $date->format('Y-m-d');
@@ -332,18 +353,23 @@ class Adminusers extends Component
                     $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
                     $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
                     $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
-                    $roleA = Role::where('id', $usuario->role_id)->first();
+                    $roleA = Role::where('id', $usuario->roles->first()?->id)->first();
+                    if (!$roleA) {
+
+                        $roleAname = 'Sin Rol';
+                    }
+                    else{
+                        $roleAname = $roleA->name;
+                    }
                     $roleD = Role::where('id', $this->role_id)->first();
-                    $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
-                    //
+                    $role = ' Rol: '. $roleAname .' -> '. $roleD->name .' - ';
                     $usuario->name = mb_strtoupper($this->name);
                     $usuario->email = $this->email;
-                    $usuario->role_id = $this->role_id;
                     $usuario->id_empresa = $this->id_empresa;
                     $usuario->estado = $estado;
-                    session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
-                    //Adicionar datos de usuario
+                    session()->flash("message", "Usuario " . $usuario->name . " ha sido actualizado correctamente !!!");
                     $usuario->save();
+                    $usuario->roles()->sync([$this->role_id]);
                     $descrip = $email.''.$name.''.$empresa.''.$role.' Estado: '.$estadoa;
                     Security::create( [
                         'id_user' =>  $id_user,
@@ -361,12 +387,10 @@ class Adminusers extends Component
                         ]);
                 }
                 else {
-                    # code...
 
                     $this->validate($this->rulespass, $this->message);
                     $date = Carbon::now();
                     $fecha = Carbon::parse($date);
-                    //LOG SISTEMA
                     $id_user = Auth::user()->id;
                     $fechalog = $date->format('Y-m-d');
                     $hora = $date->format('h:i:s');
@@ -377,21 +401,25 @@ class Adminusers extends Component
                     $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
                     $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
                     $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
-                    $roleA = Role::where('id', $usuario->role_id)->first();
-                    $roleD = Role::where('id', $this->role_id)->first();
-                    $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
-                    //
+                    $roleA = Role::where('id', $usuario->roles->first()?->id)->first();
+                    if (!$roleA) {
 
+                        $roleAname = 'Sin Rol';
+                    }
+                    else{
+                        $roleAname = $roleA->name;
+                    }
+                    $roleD = Role::where('id', $this->role_id)->first();
+                    $role = ' Rol: '. $roleAname .' -> '. $roleD->name .' - ';
                     $usuario->name = mb_strtoupper($this->name);
                     $usuario->email = $this->email;
-                    $usuario->role_id = $this->role_id;
                     $usuario->id_empresa = $this->id_empresa;
                     $usuario->estado = $estado;
                     $usuario->email_verified_at = $fecha;
                     $usuario->password =  Hash::make($this->password);
-                    session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
-                    //Adicionar datos de usuario
+                    session()->flash("message", "Usuario " . $usuario->name . " ha sido actualizado correctamente !!!");
                     $usuario->save();
+                    $usuario->roles()->sync([$this->role_id]);
                     $descrip = $email.''.$name.' Password modificado, '.$empresa.''.$role.' Estado: '.$estadoa;
                     Security::create( [
                         'id_user' =>  $id_user,
@@ -410,14 +438,13 @@ class Adminusers extends Component
                 }
             }
             else {
-                # code...
+
                 if ($transacc) {
-                    # code...
                     session()->flash('messaged', 'Usuario ha realizado transacciones con otra Empresa, no  puede cambiar de Empresa.');
                 }
                 else
                 {
-                    # code...
+
                     if($this->estado){
                         $estado = '1';
                         $estadoa = 'ACTIVO';
@@ -434,30 +461,28 @@ class Adminusers extends Component
                     }
 
                     if ($usuario->email === $this->email) {
-                        # code...
+
                         if ($usuario->name === $this->name) {
-                            # code...
+
                             $this->validate($this->ruleseditmail, $this->message);
                         }
                         else {
-                            # code...
+
                             $this->validate($this->rulesname, $this->message);
                         }
                     }
                     else {
-                        # code...
+
                         if ($usuario->name === $this->name) {
-                            # code...
+
                             $this->validate($this->rulesedit, $this->message);
                         }
                         else {
-                            # code...
+
                             $this->validate($this->rulesadd, $this->message);
                         }
                     }
                     if (is_null($this->password)) {
-                        # code...
-                        //LOG SISTEMA
                         $date = Carbon::now();
                         $id_user = Auth::user()->id;
                         $fecha = $date->format('Y-m-d');
@@ -469,18 +494,23 @@ class Adminusers extends Component
                         $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
                         $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
                         $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
-                        $roleA = Role::where('id', $usuario->role_id)->first();
+                        $roleA = Role::where('id', $usuario->roles->first()?->id)->first();
+                        if (!$roleA) {
+
+                            $roleAname = 'Sin Rol';
+                        }
+                        else{
+                            $roleAname = $roleA->name;
+                        }
                         $roleD = Role::where('id', $this->role_id)->first();
-                        $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
-                        //
+                        $role = ' Rol: '. $roleAname .' -> '. $roleD->name .' - ';
                         $usuario->name = mb_strtoupper($this->name);
                         $usuario->email = $this->email;
-                        $usuario->role_id = $this->role_id;
                         $usuario->id_empresa = $this->id_empresa;
                         $usuario->estado = $estado;
-                        session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
-                        //Adicionar datos de usuario
+                        session()->flash("message", "Usuario " . $usuario->name . " ha sido actualizado correctamente !!!");
                         $usuario->save();
+                        $usuario->roles()->sync([$this->role_id]);
                         $descrip = $email.''.$name.''.$empresa.''.$role.' Estado: '.$estadoa;
                         Security::create( [
                             'id_user' =>  $id_user,
@@ -498,11 +528,10 @@ class Adminusers extends Component
                         ]);
                     }
                     else {
-                        # code...
+
                         $this->validate($this->rulespass, $this->message);
                         $date = Carbon::now();
                         $fecha = Carbon::parse($date);
-                        //LOG SISTEMA
                         $id_user = Auth::user()->id;
                         $fechalog = $date->format('Y-m-d');
                         $hora = $date->format('h:i:s');
@@ -513,21 +542,25 @@ class Adminusers extends Component
                         $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
                         $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
                         $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
-                        $roleA = Role::where('id', $usuario->role_id)->first();
-                        $roleD = Role::where('id', $this->role_id)->first();
-                        $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
-                        //
+                        $roleA = Role::where('id', $usuario->roles->first()?->id)->first();
+                        if (!$roleA) {
 
+                            $roleAname = 'Sin Rol';
+                        }
+                        else{
+                            $roleAname = $roleA->name;
+                        }
+                        $roleD = Role::where('id', $this->role_id)->first();
+                        $role = ' Rol: '. $roleAname .' -> '. $roleD->name .' - ';
                         $usuario->name = mb_strtoupper($this->name);
                         $usuario->email = $this->email;
-                        $usuario->role_id = $this->role_id;
                         $usuario->id_empresa = $this->id_empresa;
                         $usuario->estado = $estado;
                         $usuario->email_verified_at = $fecha;
                         $usuario->password =  Hash::make($this->password);
-                        session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
-                        //Adicionar datos de usuario
+                        session()->flash("message", "Usuario " . $usuario->name . " ha sido actualizado correctamente !!!");
                         $usuario->save();
+                        $usuario->roles()->sync([$this->role_id]);
                         $descrip = $email.''.$name.' Password modificado, '.$empresa.''.$role.' Estado: '.$estadoa;
                         Security::create( [
                             'id_user' =>  $id_user,
@@ -546,7 +579,6 @@ class Adminusers extends Component
                     }
                 }
             }
-            //
             DB::commit();
             /* Transaction successful. */
         }
@@ -571,140 +603,11 @@ class Adminusers extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Limpiar
         $this->resetInputs();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal_usuario');
         return redirect()->to('/adminusers');
     }
 
-    public function editUsuarioDataold()
-    {
-        $usuario = User::where('id', $this->edit_usuario_id)->first();
-        if($this->estado){
-            $estado = '1';
-            $estadoa = 'ACTIVO';
-        }
-        else{
-            $estado = '0';
-            $estadoa = 'INACTIVO';
-        }
-        if($usuario->estado == 1){
-            $estadoaa = 'ACTIVO';
-        }
-        else{
-            $estadoaa = 'INACTIVO';
-        }
-
-        if ($usuario->email === $this->email) {
-            # code...
-            if ($usuario->name === $this->name) {
-                # code...
-                $this->validate($this->ruleseditmail, $this->message);
-            }
-            else {
-                # code...
-                $this->validate($this->rulesname, $this->message);
-            }
-        }
-        else {
-            # code...
-            if ($usuario->name === $this->name) {
-                # code...
-                $this->validate($this->rulesedit, $this->message);
-            }
-            else {
-                # code...
-                $this->validate($this->rulesadd, $this->message);
-            }
-        }
-        if (is_null($this->password)) {
-            # code...
-            //LOG SISTEMA
-            $date = Carbon::now();
-            $id_user = Auth::user()->id;
-            $fecha = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'UPDATE';
-            $modulo = 'USUARIOS';
-            $email = 'ACTUALIZADO, Email: '. $usuario->email .' -> '. $this->email .' - ';
-            $name = ' Nombre: '. $usuario->name .' -> '. $this->name .' - ';
-            $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
-            $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
-            $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
-            $roleA = Role::where('id', $usuario->role_id)->first();
-            $roleD = Role::where('id', $this->role_id)->first();
-            $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
-            //
-            $usuario->name = mb_strtoupper($this->name);
-            $usuario->email = $this->email;
-            $usuario->role_id = $this->role_id;
-            $usuario->id_empresa = $this->id_empresa;
-            $usuario->estado = $estado;
-            session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
-            //Adicionar datos de usuario
-            $usuario->save();
-            $descrip = $email.''.$name.''.$empresa.''.$role.' Estado: '.$estadoa;
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fecha,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-        }
-        else {
-            # code...
-
-            $this->validate($this->rulespass, $this->message);
-            $date = Carbon::now();
-            $fecha = Carbon::parse($date);
-            //LOG SISTEMA
-            $id_user = Auth::user()->id;
-            $fechalog = $date->format('Y-m-d');
-            $hora = $date->format('h:i:s');
-            $oper = 'UPDATE';
-            $modulo = 'USUARIOS';
-            $email = 'ACTUALIZADO, Email: '. $usuario->email .' -> '. $this->email .' - ';
-            $name = ' Nombre: '. $usuario->name .' -> '. $this->name .' - ';
-            $empresaA = Empresa::withTrashed()->where('id', $usuario->id_empresa)->first();
-            $empresaD = Empresa::withTrashed()->where('id', $this->id_empresa)->first();
-            $empresa = ' Empresa: '. $empresaA->nombre .' -> '. $empresaD->nombre .' - ';
-            $roleA = Role::where('id', $usuario->role_id)->first();
-            $roleD = Role::where('id', $this->role_id)->first();
-            $role = ' Rol: '. $roleA->nombre .' -> '. $roleD->nombre .' - ';
-            //
-
-            $usuario->name = mb_strtoupper($this->name);
-            $usuario->email = $this->email;
-            $usuario->role_id = $this->role_id;
-            $usuario->id_empresa = $this->id_empresa;
-            $usuario->estado = $estado;
-            $usuario->email_verified_at = $fecha;
-            $usuario->password =  Hash::make($this->password);
-            session()->flash('message', 'Usuario ha sido actualizado correctamente !!!');
-            //Adicionar datos de usuario
-            $usuario->save();
-            $descrip = $email.''.$name.' Password modificado, '.$empresa.''.$role.' Estado: '.$estadoa;
-            Security::create( [
-                'id_user' =>  $id_user,
-                'fecha' => $fechalog,
-                'hora' => $hora,
-                'operacion' => $oper,
-                'modulo' => $modulo,
-                'descrip' =>  $descrip,
-            ]);
-        }
-
-        //Limpiar
-        $this->resetInputs();
-        //Para ocultar la modal
-        $this->dispatchBrowserEvent('close-modal_usuario');
-        return redirect()->to('/adminusers');
-    }
-
-    //Cerrar Modal
     public function close_edit_usuario()
     {
         $this->resetValidation();
@@ -714,7 +617,6 @@ class Adminusers extends Component
         return redirect()->to('/adminusers');
     }
 
-    //Reset inputs
     public function resetInputs()
     {
         $this->name = '';
@@ -728,7 +630,7 @@ class Adminusers extends Component
     //Delete Confirmation
     public function deleteConfirmation($id)
     {
-        $this->usuario_delete_id = $id; // id
+        $this->usuario_delete_id = $id;
         $this->dispatchBrowserEvent('show-deleteusuario-confirmation-modal');
     }
 
@@ -802,7 +704,7 @@ class Adminusers extends Component
     //Restaurar Usuario
     public function restaurarConfirmation($id)
     {
-        $this->usuario_restaurar_id = $id; //usuario id
+        $this->usuario_restaurar_id = $id;
         $this->dispatchBrowserEvent('show-restaurarusuario-confirmation-modal');
     }
 
@@ -812,7 +714,7 @@ class Adminusers extends Component
             ->where('id', $this->usuario_restaurar_id)->first();
         $comempresa = Empresa::find($usuario->id_empresa);
         if (is_null($comempresa)) {
-            # code...
+
             session()->flash('messaged', 'Debe restaurar la Empresa a la que pertenece.');
             $this->dispatchBrowserEvent('close-modal_usuario');
             $this->usuario_incluir_id = '';

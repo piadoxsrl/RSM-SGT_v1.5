@@ -28,94 +28,100 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
+        @hasPermission('inbox.view')
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="col-md-5 align-self-center">
+                                    <h4 class="font-bold text-info">{{ $empresa }} - {{ $nom_cliente }}</h4>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                @if (session()->has('message'))
+                                    <div class="text-center alert alert-success">{{ session('message') }}</div>
+                                @endif
+                                @if (session()->has('messaged'))
+                                    <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+                                @endif
 
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <div class="col-md-5 align-self-center">
-                                <h4 class="font-bold text-info">{{ $empresa }} - {{ $nom_cliente }}</h4>
+                                <table id="zero_config" class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-uppercase">FECHA</th>
+                                            <th class="text-uppercase">EMPRESA | SUBSECCION </th>
+                                            <th class="text-uppercase">NOMBRE </th>
+                                            <th class="text-uppercase">TIPO DOCUMENTO </th>
+                                            <th class="text-uppercase">ESTADO </th>
+                                            <th class="text-uppercase">ACCIONES </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (count($documentos) > 0)
+                                            @foreach($documentos as $documento)
+                                                <tr>
+                                                    <td>{{$documento->mes}}/{{$documento->anio}}</td>
+                                                    <td>{{$documento->nombre_empresa}}</td>
+                                                    <td>{{$documento->nombre_original}}</td>
+                                                    <td>{{$documento->tipo_documento}}</td>
+                                                    <td>
+                                                        @if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
+                                                        @elseif ($documento->revisado == 2) <span class="label label-warning">NO VERIFICADO</span>
+                                                        @elseif ($documento->revisado == 3) <span class="label label-danger">ELIMINADO</span>
+                                                        @else <span class="label label-info">REVISAR</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        @if ($documento->revisado == 0)
+                                                            <!-- VER INFO -->
+                                                            @hasPermission('inbox.view')
+                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endhasPermission
+                                                            <!-- CONFIRMACIONES -->
+                                                            @hasPermission('inbox.verify')
+                                                                <a href="/confirmar/{{$documento->id}}"><button class="mdi mdi-bookmark-check text-success" data-toggle="tooltip" data-placement="top" title="Verificar"></button></a>
+                                                                <a href="/noconfirmar/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-warning" data-toggle="tooltip" data-placement="top" title="No Verificar"></button></a>
+                                                            @endhasPermission
+                                                        @endif
+                                                        @if ($documento->revisado == 1)
+                                                            @hasPermission('inbox.view')
+                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endhasPermission
+                                                            @hasPermission('inbox.verify')
+                                                                <a href="/noconfirmar/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-warning" data-toggle="tooltip" data-placement="top" title="No Verificar"></button></a>
+                                                            @endhasPermission
+                                                        @endif
+                                                        @if ($documento->revisado == 2)
+                                                            @hasPermission('inbox.verify')
+                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                            @endhasPermission
+                                                            @hasPermission('inbox.verify')
+                                                                <a href="/confirmar/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-success" data-toggle="tooltip" data-placement="top" title="Verificar"></button></a>
+                                                            @endhasPermission
+                                                            @hasPermission('inbox.delete')
+                                                                <a href="/eliminarbe/{{$documento->id}}" onclick="
+                                                                return confirm('¿Está seguro de eliminar el fichero?  Si lo elimina no podrá recuperarlo.')"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar"></button></a>
+                                                            @endhasPermission
+                                                        @endif
+                                                        @if ($documento->revisado == 3)
+
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
-                        <div class="card-body">
-                            @if (session()->has('message'))
-                                <div class="text-center alert alert-success">{{ session('message') }}</div>
-                            @endif
-                            @if (session()->has('messaged'))
-                                <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
-                            @endif
 
-                            <table id="zero_config" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th class="text-uppercase">FECHA</th>
-                                        <th class="text-uppercase">EMPRESA | SUBSECCION </th>
-                                        <th class="text-uppercase">NOMBRE </th>
-                                        <th class="text-uppercase">TIPO DOCUMENTO </th>
-                                        <th class="text-uppercase">ESTADO </th>
-                                        <th class="text-uppercase">ACCIONES </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if (count($documentos) > 0)
-                                        @foreach($documentos as $documento)
-                                            <tr>
-                                                <td>{{$documento->mes}}/{{$documento->anio}}</td>
-                                                <td>{{$documento->nombre_empresa}}</td>
-                                                <td>{{$documento->nombre_original}}</td>
-                                                <td>{{$documento->tipo_documento}}</td>
-                                                <td>@if ($documento->revisado == 1) <span class="label label-success">VERIFICADO</span>
-                                                    @elseif ($documento->revisado == 2) <span class="label label-warning">NO VERIFICADO</span>
-                                                    @elseif ($documento->revisado == 3) <span class="label label-danger">ELIMINADO</span>
-                                                    @else <span class="label label-info">REVISAR</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if ($documento->revisado == 0)
-                                                        @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
-                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                            @endif
-                                                        @endforeach
-                                                        <a href="/confirmar/{{$documento->id}}"><button class="mdi mdi-bookmark-check text-success" data-toggle="tooltip" data-placement="top" title="Verificar"></button></a>
-                                                        <a href="/noconfirmar/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-warning" data-toggle="tooltip" data-placement="top" title="No Verificar"></button></a>
-                                                        @endif
-                                                    @if ($documento->revisado == 1)
-                                                        @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
-                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                            @endif
-                                                        @endforeach
-                                                        <a href="/noconfirmar/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-warning" data-toggle="tooltip" data-placement="top" title="No Verificar"></button></a>
-                                                        @endif
-                                                    @if ($documento->revisado == 2)
-                                                        @foreach ($permisos as $permiso)
-                                                            @if ($permiso->permiso == 'DOC')
-                                                                <a href="/storage/{{$documento->id}}.{{$documento->extension}}" target="_blank"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                            @endif
-                                                        @endforeach
-                                                        <a href="/confirmar/{{$documento->id}}"><button class="mdi mdi-bookmark-remove text-success" data-toggle="tooltip" data-placement="top" title="Verificar"></button></a>
-                                                        <a href="/eliminarbe/{{$documento->id}}" onclick="
-                                                            return confirm('¿Está seguro de eliminar el fichero?  Si lo elimina no podrá recuperarlo.')"><button class="mdi mdi-delete text-danger" data-toggle="tooltip" data-placement="top" title="Eliminar"></button></a>
-                                                        @endif
-                                                    @if ($documento->revisado == 3)
-
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @else
-                                        <tr>
-                                            <td colspan="7" style="text-align: center;"><small>No hay datos de Documentos</small></td>
-                                        </tr>
-                                    @endif
-                                </tbody>
-                            </table>
-                        </div>
                     </div>
-
                 </div>
             </div>
-        </div>
+        @endhasPermission
 @endsection

@@ -1,11 +1,14 @@
 <!-- ============================================================== -->
         <!-- footer -->
         <!-- ============================================================== -->
-        <footer class="footer">
-
+        {{-- <footer class="footer">
             © {{ session('anio') }} Todos los derechos reservados. Diseñado y desarrollado por
             <a href="https://www.rsm.global/uruguay/es" target="_blank" style='color: rgb(40, 33, 244)'>RSM UY</a>.
-      </footer>
+        </footer> --}}
+        <footer class="footer">
+            © {{ session('anio') }} Todos los derechos reservados. <span class="platform-version">Versión 1.3.0</span>. Diseñado y desarrollado por
+            <a href="https://www.rsm.global/uruguay/es" target="_blank" style='color: rgb(40, 33, 244)'>RSM UY</a>.
+        </footer>
       <!-- ============================================================== -->
       <!-- End footer -->
       <!-- ============================================================== -->

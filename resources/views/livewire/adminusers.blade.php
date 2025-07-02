@@ -29,164 +29,138 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-        <div class="container mt-5">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong>Registrar, editar, eliminar y establecer permisos a la información del Usuario del Sistema.</strong>
-                            {{-- <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" onclick="location.href='/register'" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br> --}}
-                            <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" wire:click="crearusuario()" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br>
-                        </div>
-                        <div class="card-body">
-                            @if (session()->has('message'))
-                                <div class="text-center alert alert-success">{{ session('message') }}</div>
-                            @endif
-                            @if (session()->has('messaged'))
-                                <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
-                            @endif
-                            <div class="table-responsive m-t-40">
-                                <table id="zero_config" class="table table-striped table-bordered">
-                                    <thead>
-                                        <tr>
-
-                                            <th class="text-uppercase">Nombre </th>
-                                            <th class="text-uppercase">Email </th>
-                                            <th class="text-uppercase">Role </th>
-                                            <th class="text-uppercase">Empresa </th>
-                                            <th class="text-uppercase">Estado </th>
-                                            <th class="text-uppercase">Acciones </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @if ($usuarios->count() > 0)
-                                            @foreach($usuarios as $user)
-                                                <tr>
-
-                                                    <td>{{$user->name}}</td>
-                                                    <td>{{$user->email}}</td>
-                                                    <td>@if ($user->idrol == 0) <span class="label label-success">{{$user->nombre}}</span>
-                                                        @elseif ($user->idrol == 1) <span class="label label-info">{{$user->nombre}}</span>
-                                                        @elseif ($user->idrol == 2) <span class="label label-inverse">{{$user->nombre}}</span>
-                                                        @elseif ($user->idrol == 3) <span class="label label-danger">{{$user->nombre}}</span>
-                                                        @endif
-                                                    </td>
-                                                    <td>{{$user->razonemp}}</td>
-
-                                                    <td>@if ($user->estado == 1) ACTIVO
-                                                        @else INACTIVO
-                                                        @endif
-                                                    </td>
-                                                    <td>
-                                                        @if ($user->deleted_at != null)
-                                                            <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Usuario"></button>
-                                                        @else
-                                                            @if ($user->id == 476)
-                                                                @if (Auth::user()->id == 476)
-                                                                    <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
-                                                                    <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
-                                                                    @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
-                                                                        @if ($perm != 'EDT')
-                                                                            <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
-                                                                        @endif
-                                                                    @endif
-                                                                @else
-
-                                                                @endif
-                                                            @else
-                                                                <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
-                                                                <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
-                                                                @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
-                                                                    @if ($perm != 'EDT')
-                                                                        <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
-                                                                    @endif
-                                                                @endif
+        @hasPermission('users.view')
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                            </div>
+                            <div class="card-header">
+                                <strong>Registrar, editar, eliminar y establecer permisos a la información del Usuario del Sistema.</strong>
+                                @hasPermission('users.create')
+                                    <button class="mdi mdi-account-plus mdi-18px btn-success" style="float: right;" wire:click="crearusuario()" data-toggle="tooltip" data-placement="top" title="Registrar Usuario" > </button></br>
+                                @endhasPermission
+                            </div>
+                            <div class="card-body">
+                                @if (session()->has('message'))
+                                    <div class="text-center alert alert-success">{{ session('message') }}</div>
+                                @endif
+                                @if (session()->has('messaged'))
+                                    <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+                                @endif
+                                <div wire:ignore class="table-responsive m-t-40">
+                                    <table id="zero_config" class="table table-striped table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-uppercase">Nombre </th>
+                                                <th class="text-uppercase">Email </th>
+                                                <th class="text-uppercase">Role </th>
+                                                <th class="text-uppercase">Empresa </th>
+                                                <th class="text-uppercase">Acciones </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if ($usuarios->count() > 0)
+                                                @foreach($usuarios as $user)
+                                                    <tr>
+                                                        <td>{{$user->name}}</td>
+                                                        <td>{{$user->email}}</td>
+                                                        <td>
+                                                            @if ($user->idrol == 1) <span class="badge bg-dark rounded-pill">{{$user->nombre}}</span>
+                                                            @elseif ($user->idrol == 2) <span class="badge bg-dark rounded-pill">{{$user->nombre}}</span>
+                                                            @elseif ($user->idrol == 3) <span class="badge bg-success rounded-pill">{{$user->nombre}}</span>
+                                                            @elseif ($user->idrol == 4) <span class="badge bg-danger rounded-pill">{{$user->nombre}}</span>
+                                                            @elseif ($user->idrol == 5) <span class="badge bg-secondary rounded-pill" style="color: black;">{{$user->nombre}}</span>
+                                                            @elseif ($user->idrol == 6) <span class="badge bg-primary rounded-pill">{{$user->nombre}}</span>
+                                                            @elseif ($user->idrol == 7) <span class="badge bg-info rounded-pill">{{$user->nombre}}</span>
+                                                            @elseif ($user->idrol == 8) <span class="badge bg-warning rounded-pill" style="color: black;">{{$user->nombre}}</span>
                                                             @endif
-
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Usuarios</small></td>
-                                            </tr>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="container mt-5">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong>Restaurar Usuario del Sistema.</strong>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive m-t-40">
-                                <table id="zero_confige" class="table table-striped table-bordered">
-                                    <thead>
-                                        <tr>
-
-                                            <th class="text-uppercase">Nombre </th>
-                                            <th class="text-uppercase">Email </th>
-                                            <th class="text-uppercase">Role </th>
-                                            <th class="text-uppercase">Empresa </th>
-                                            <th class="text-uppercase">Estado </th>
-                                            <th class="text-uppercase">Acciones </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @if ($usuariosr->count() > 0)
-                                            @foreach($usuariosr as $user)
+                                                        </td>
+                                                        <td>{{$user->razonemp}}</td>
+                                                        <td>
+                                                            @hasPermission('users.edit')
+                                                                <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
+                                                            @endhasPermission
+                                                            @hasPermission('users.delete')
+                                                                <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
+                                                            @endhasPermission
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @else
                                                 <tr>
-
-                                                    <td>{{$user->name}}</td>
-                                                    <td>{{$user->email}}</td>
-                                                    <td>@if ($user->idrol == 0) <span class="label label-success">{{$user->nombre}}</span>
-                                                        @elseif ($user->idrol == 1) <span class="label label-info">{{$user->nombre}}</span>
-                                                        @elseif ($user->idrol == 2) <span class="label label-inverse">{{$user->nombre}}</span>
-                                                        @elseif ($user->idrol == 3) <span class="label label-danger">{{$user->nombre}}</span>
-                                                        @endif
-                                                    </td>
-                                                    <td>{{$user->razonemp}}</td>
-
-                                                    <td>@if ($user->estado == 1) ACTIVO
-                                                        @else INACTIVO
-                                                        @endif
-                                                    </td>
-                                                    <td>
-                                                        @if ($user->deleted_at != null)
-                                                            <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Usuario"></button>
-                                                        @else
-                                                            {{-- <button class="mdi mdi-account-edit text-info" wire:click="editUsuario({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Editar Usuario"></button>
-                                                            <button class="mdi mdi-account-remove text-danger" wire:click="deleteConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Eliminar Usuario"></button>
-                                                            @if ($user->idrol == 0 || $user->idrol == 1 || $user->idrol == 2 || $user->idrol == 3)
-                                                                <a href="/permiso/{{ $user->id}}" style='color: black'><button class="mdi mdi-account-key text-dark" data-toggle="tooltip" data-placement="top" title="Permisos Usuario"></button></a>
-                                                            @endif --}}
-                                                        @endif
-                                                    </td>
+                                                    <td colspan="7" style="text-align: center;"><small>No hay datos de Usuarios</small></td>
                                                 </tr>
-                                            @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="7" style="text-align: center;"><small>No hay datos de Usuarios</small></td>
-                                            </tr>
-                                        @endif
-                                    </tbody>
-                                </table>
+                                            @endif
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <strong>Restaurar Usuario del Sistema.</strong>
+                            </div>
+                            <div class="card-body">
+                                <div wire:ignore class="table-responsive m-t-40">
+                                    <table id="zero_confige" class="table table-striped table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-uppercase">Nombre </th>
+                                                <th class="text-uppercase">Email </th>
+                                                <th class="text-uppercase">Role </th>
+                                                <th class="text-uppercase">Empresa </th>
+                                                <th class="text-uppercase">Acciones </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if ($usuariosr->count() > 0)
+                                                @foreach($usuariosr as $user)
+                                                    <tr>
+                                                        <td>{{$user->name}}</td>
+                                                        <td>{{$user->email}}</td>
+                                                        <td>
+                                                            @if ($user->idrol == 1) <span class="badge bg-dark rounded-pill">{{$user->nombre}}</span>
+                                                                @elseif ($user->idrol == 2) <span class="badge bg-info rounded-pill">{{$user->nombre}}</span>
+                                                                @elseif ($user->idrol == 3) <span class="badge bg-success rounded-pill">{{$user->nombre}}</span>
+                                                                @elseif ($user->idrol == 4) <span class="badge bg-danger rounded-pill">{{$user->nombre}}</span>
+                                                                @elseif ($user->idrol == 5) <span class="badge bg-secondary rounded-pill" style="color: black;">{{$user->nombre}}</span>
+                                                                @elseif ($user->idrol == 6) <span class="badge bg-primary rounded-pill">{{$user->nombre}}</span>
+                                                                @elseif ($user->idrol == 7) <span class="badge bg-light rounded-pill" style="color: black;">{{$user->nombre}}</span>
+                                                            @endif
+                                                        </td>
+                                                        <td>{{$user->razonemp}}</td>
+                                                        <td>
+                                                            @hasPermission('users.restore')
+                                                                @if ($user->deleted_at != null)
+                                                                    <button class="mdi mdi-account-check text-success" wire:click="restaurarConfirmation({{ $user->id }})" data-toggle="tooltip" data-placement="top" title="Restaurar Usuario"></button>
+                                                                @endif
+                                                            @endhasPermission
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @else
+                                                <tr>
+                                                    <td colspan="7" style="text-align: center;"><small>No hay datos de Usuarios</small></td>
+                                                </tr>
+                                            @endif
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endhasPermission
 <!-- Modal Registrar -->
 <div wire:ignore.self class="modal fade" id="addUsuarioModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modelTitleId" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -243,7 +217,7 @@
                             <select wire:model.lazy="rol" name="role" class="form-select" id="rol" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
                                 <option selected value="">Seleccione Rol</option>
                                 @foreach( $roles as $role )
-                                   <option value= "{{ $role->id }}" >{{$role->nombre}}</option>
+                                   <option value= "{{ $role->id }}" >{{$role->name}}</option>
                                 @endforeach
                            </select>
                             @error('rol')
@@ -313,7 +287,7 @@
                             <select wire:model.lazy="role_id" name="role_id" class="form-select" id="role_id" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
                                 <option selected value="">Seleccione Rol</option>
                                 @foreach( $roles as $role )
-                                   <option value= "{{ $role->id }}" >{{$role->nombre}}</option>
+                                   <option value= "{{ $role->id }}" >{{$role->name}}</option>
                                 @endforeach
                            </select>
                                @error('role_id')
@@ -411,7 +385,6 @@
     <script>
         $("#btn").on("click" ,function()
         {
-
             var e = document.getElementById("role_id");
             var idrole = e.options[e.selectedIndex].value;
 
@@ -419,8 +392,7 @@
             var idemp = emp.options[emp.selectedIndex].value;
             var tipo = emp.options[emp.selectedIndex].dataset.tipo;
             var id = emp.options[emp.selectedIndex].dataset.id;
-
-            if (idrole == 0) {
+            if (idrole <= 5 || idrole == 8) {
                 if (tipo == 3) {
                     $("#submit").click();
                 }
@@ -428,15 +400,7 @@
                     alert("Rol Administrador solamente puede asignarse Empresa RSM");
                 }
             }
-            if (idrole == 1) {
-                if (tipo == 3) {
-                    $("#submit").click();
-                }
-                else{
-                    alert("Rol Usuario solamente puede asignarse Empresa RSM");
-                }
-            }
-            if (idrole == 2) {
+            if (idrole == 6) {
                 if (tipo == 0) {
                     $("#submit").click();
                 }
@@ -444,12 +408,12 @@
                     alert("Rol Cliente solamente puede asignarse Empresas Clientes");
                 }
             }
-            if (idrole == 3) {
-                if (tipo != 0) {
+            if (idrole == 7) {
+                if (tipo == 1) {
                     $("#submit").click();
                 }
                 else{
-                    alert("Rol Tercerizada solamente puede asignarse Empresas Tercerizadas");
+                    alert("Rol Tercerizado solamente puede asignarse Empresas Tercerizadas");
                 }
             }
         });

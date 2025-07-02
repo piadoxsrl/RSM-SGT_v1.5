@@ -78,7 +78,6 @@
                                         <table id="zero_confige" class="table table-striped table-bordered">
                                             <thead>
                                                 <tr>
-
                                                     <th class="text-uppercase">Empresa </th>
                                                     <th class="text-uppercase">Rut </th>
                                                     <th class="text-uppercase">Razón </th>
@@ -87,22 +86,22 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-
                                                     @foreach($empresas as $empresa)
-                                                    <tr>
-
-                                                        <td>{{$empresa->nombre}}</td>
-                                                        <td>{{$empresa->rut}}</td>
-                                                        <td>{{$empresa->razon}}</td>
-                                                        <td>@if ($empresa->tipo == 0) <span class="label label-success">CLIENTE</span>
-                                                            @elseif ($empresa->tipo == 1) <span class="label label-info">TERCERIZADA</span>
-                                                            @elseif ($empresa->tipo == 2) <span class="label label-inverse">AMBOS</span>
-                                                            @endif
-                                                        </td>
-                                                        <td>
-                                                            <a href="/tercemplcli/{{$empresa->id}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Seleccionar Empresa Tercerizada"></button></a>
-                                                        </td>
-                                                    </tr>
+                                                        <tr>
+                                                            <td>{{$empresa->nombre}}</td>
+                                                            <td>{{$empresa->rut}}</td>
+                                                            <td>{{$empresa->razon}}</td>
+                                                            <td>@if ($empresa->tipo == 0) <span class="label label-success">CLIENTE</span>
+                                                                @elseif ($empresa->tipo == 1) <span class="label label-info">TERCERIZADA</span>
+                                                                @elseif ($empresa->tipo == 2) <span class="label label-inverse">AMBOS</span>
+                                                                @endif
+                                                            </td>
+                                                            <td>
+                                                                @hasPermission('controls.view')
+                                                                    <a href="/tercemplcli/{{$empresa->id}}"><button class="mdi mdi-book-open-page-variant text-info" data-toggle="tooltip" data-placement="top" title="Seleccionar Empresa Tercerizada"></button></a>
+                                                                @endhasPermission
+                                                            </td>
+                                                        </tr>
                                                     @endforeach
                                             </tbody>
                                         </table>

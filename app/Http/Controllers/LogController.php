@@ -28,17 +28,17 @@ class LogController extends Controller
             $date = Carbon::now();
             $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
             session(['hoy' => $hoy]);
-            $linesPerPage = 1000; // Número de líneas por página
-            $page = $request->get('page', 1); // Obtén el número de página desde la solicitud
+            $linesPerPage = 1000;
+            $page = $request->get('page', 1);
             $logContent = $this->readLogFileFragment($linesPerPage, $page);
             $hasMorePages = $this->hasMoreLogPages($linesPerPage, $page);
             $hasManyPages = $this->hasManyLogPages($linesPerPage, $page);
-            return view('/dash.logsview', ['logContent' => $logContent, 'page' => $page, 'hasMorePages' => $hasMorePages, 'hasManyPages' => $hasManyPages]);
+            return view('dash.logsview', ['logContent' => $logContent, 'page' => $page, 'hasMorePages' => $hasMorePages, 'hasManyPages' => $hasManyPages]);
 
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: index()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -50,13 +50,12 @@ class LogController extends Controller
         }
         $logLines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         $totalLines = count($logLines);
-        // Calcular posición inicial y fragmento
+
         $startLine = max(0, $totalLines - ($page * $linesPerPage));
-        // Ajustar el número de líneas para obtenerlas en orden inverso
+
         $endLine = $totalLines - (($page - 1) * $linesPerPage);
         $fragment = array_slice($logLines, $startLine, $endLine - $startLine);
 
-        // Invertir el fragmento para que muestre desde la última línea hacia atrás
         return implode("\n", array_reverse($fragment));
     }
 
@@ -65,7 +64,7 @@ class LogController extends Controller
         $filePath = storage_path('logs/laravel.log');
         $logLines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         $totalLines = count($logLines);
-        // Calcula si quedan más páginas hacia atrás
+
         return ($page * $linesPerPage) < $totalLines;
     }
 
@@ -75,7 +74,7 @@ class LogController extends Controller
         $logLines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         $totalLines = count($logLines);
         $totalpage = $totalLines/$linesPerPage;
-        // Calcula si quedan más páginas hacia atrás
+
         return round($totalpage);
     }
 
@@ -83,20 +82,17 @@ class LogController extends Controller
     {
         if (auth()->check()) {
             # code...
-            // Definir la ruta del archivo de log
+
             $filePath = storage_path('logs/laravel.log');
 
-            // Verificar si el archivo existe
             if (File::exists($filePath)) {
-                // Generar la respuesta de descarga con el archivo
                 return Response::download($filePath, 'laravel.log');
             }
-            // En caso de no encontrar el archivo, regresar un error 404
             return abort(404, 'El archivo de log no se encontró.');
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: index()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -104,7 +100,7 @@ class LogController extends Controller
     {
         if (auth()->check()) {
             # code...
-            // Si no se pasa ninguna fecha, usar el archivo por defecto 'laravel.log'
+
             $filename = $date ? "laravel-{$date}.log" : 'laravel.log';
             $filePath = storage_path("logs/{$filename}");
             if (File::exists($filePath)) {
@@ -114,7 +110,7 @@ class LogController extends Controller
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador InfoController, function: index()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 }

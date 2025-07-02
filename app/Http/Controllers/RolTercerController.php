@@ -13,7 +13,6 @@ use App\Models\Documento;
 use App\Models\Documento_archivo;
 use App\Models\Tipo_documento;
 use App\Models\Empresa_tipo_documento;
-use App\Models\Empresat;
 use App\Models\Mensaje;
 use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Date;
@@ -53,8 +52,6 @@ class RolTercerController extends Controller
     public function subirDocumentos(Request $request)
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 3) {
                 # code...
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
@@ -103,18 +100,13 @@ class RolTercerController extends Controller
                     JOIN empresa_tipo_documentos et ON t.id = et.id_tipo_doc
                     AND et.id ='$id' WHERE et.mes='$mes' AND et.anio='$anio'  order by t.id ASC";
                     $tipos = DB::select($sqldoc);
-                    return view('/dash.upload',['nombre_empresater'=>$nombre_empresater, 'tipo_docs'=>$tipos, 'check_list'=>$checkList, 'nocheckList'=>$nocheckList]);
+                    return view('dash.upload',['nombre_empresater'=>$nombre_empresater, 'tipo_docs'=>$tipos, 'check_list'=>$checkList, 'nocheckList'=>$nocheckList]);
                 }
-            }
-            else {
-                # code...
-                return view('error.403');
-            }
         }
         else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolTercerController, function: subirDocumentos()');
-            return view('/');
+            return redirect()->route('inicio');
         }
 
     }
@@ -378,11 +370,11 @@ class RolTercerController extends Controller
             $id_terceriza = Auth::user()->id_empresa;
             $empresater = Empresa::find(Auth::user()->id_empresa);
             $nombre_empresater = $empresater->razon;
-            return view('/dash.ctremperterceriza', ['nombre_empresater'=>$nombre_empresater]);
+            return view('dash.ctremperterceriza', ['nombre_empresater'=>$nombre_empresater]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolTercerController, function: ctremperterceriza()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -408,7 +400,7 @@ class RolTercerController extends Controller
             return redirect()->to('/tercempltercer/' .$id_ter);
         }
         session()->flash('messaged', 'Este Período no tiene informes para mostrar');
-        return view('/dash.ctremperterceriza', ['nombre_empresater'=>$nombre_empresater]);
+        return view('dash.ctremperterceriza', ['nombre_empresater'=>$nombre_empresater]);
     }
 
     public function tercempl($id_ter)
@@ -426,10 +418,12 @@ class RolTercerController extends Controller
                 $mes = substr($mes,1);
             }
             $id_ter = Auth::user()->id_empresa;
-            $id_cli = Empresat::find($id_ter)->id_cli;
+            //$id_cli = Empresat::find($id_ter)->id_cli;
 
-            $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza, cc.valor, cc.estado as categ, cc.color FROM empresas e, tercerizas t LEFT JOIN relacion_cliente_categorias rcc ON rcc.id_estado=t.estado AND rcc.mes=t.mes AND rcc.anio=t.anio and rcc.id_cliente=t.id_cli
-                        LEFT JOIN categoria_clientes cc ON rcc.id_estado=cc.valor WHERE e.id='$id_ter' AND e.id=t.id_ter AND subseccion='' AND t.mes='$mes' AND t.anio='$anio'";
+            $sqlter = "SELECT e.id AS id, rut, razon, nombre, usuario, clave, tipo, t.estado, subseccion, coment_emp, nro_poliza, cc.valor, cc.estado as categ, cc.color FROM empresas e, tercerizas t
+            LEFT JOIN relacion_cliente_categorias rcc ON rcc.id_estado=t.estado AND rcc.mes=t.mes AND rcc.anio=t.anio and rcc.id_cliente=t.id_cli
+            LEFT JOIN categoria_clientes cc ON rcc.id_estado=cc.valor
+            WHERE e.id='$id_ter' AND e.id=t.id_ter AND subseccion='' AND t.mes='$mes' AND t.anio='$anio'";
             $terempl = DB::select($sqlter);
             $sqlempledos = "SELECT e.id, e.ci, CONCAT (apellido,', ' ,nombre) AS nombre, ee.ingreso, cargo, fecha, accion
             FROM empleado_empresas ee
@@ -469,18 +463,12 @@ class RolTercerController extends Controller
             AND (ee.subseccion='' OR ee.subseccion=NULL)
             ORDER BY nombre, e.ci";
             $empleadosegre = DB::select($sqlempledosegre);
-            $estados = DB::table('relacion_cliente_categorias')
-                                    ->leftJoin('categoria_clientes', 'categoria_clientes.valor', '=', 'relacion_cliente_categorias.id_estado')
-                                    ->select('relacion_cliente_categorias.*', 'categoria_clientes.estado', 'categoria_clientes.valor')
-                                    ->where('relacion_cliente_categorias.mes', '=', $mes)
-                                    ->where('relacion_cliente_categorias.anio', '=', $anio)
-                                    ->where('relacion_cliente_categorias.id_cliente', '=', $id_cli)
-                                    ->get();
-            return view('dash.ctremperterceriza', ['nombre_empresater'=>$nombre_empresater, 'estados'=>$estados, 'tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
+
+            return view('dash.ctremperterceriza', ['nombre_empresater'=>$nombre_empresater, 'tercerempleados'=>$terempl, 'empleados'=>$empleados, 'empleadosegre'=>$empleadosegre]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolTercerController, function: tercempl()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -491,8 +479,7 @@ class RolTercerController extends Controller
             $empresater = Empresa::find(Auth::user()->id_empresa);
             $nombre_empresater = $empresater->razon;
             $id_user = Auth::user()->id;
-            $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name,
-            u.role_id, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha,
+            $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, u.name, DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha,
             u.id_empresa, u.id as id_user FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario
             LEFT JOIN empresas e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion
             WHERE u.id='$id_user'
@@ -500,11 +487,11 @@ class RolTercerController extends Controller
             $documentos = DB::select($sqldoc);
             $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
             $permisos = DB::select($sqlpermisos);
-            return view('/dash.documentercer',['nombre_empresater'=>$nombre_empresater, 'documentos'=>$documentos, 'permisos'=>$permisos]);
+            return view('dash.documentercer',['nombre_empresater'=>$nombre_empresater, 'documentos'=>$documentos, 'permisos'=>$permisos]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolTercerController, function: documenter()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -523,11 +510,11 @@ class RolTercerController extends Controller
             $id_user = Auth::user()->id;
             $sqlpermisos = "SELECT * FROM permisos WHERE permisos.id_usuario='$id_user'";
             $permisos = DB::select($sqlpermisos);
-            return view('/dash.documentosempter',['nombre_empresater'=>$nombre_empresater, 'documentos'=>$documentos, 'permisos'=>$permisos]);
+            return view('dash.documentosempter',['nombre_empresater'=>$nombre_empresater, 'documentos'=>$documentos, 'permisos'=>$permisos]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolTercerController, function: documento()');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 }

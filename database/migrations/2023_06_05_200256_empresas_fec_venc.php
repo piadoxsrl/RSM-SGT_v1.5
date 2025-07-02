@@ -15,8 +15,8 @@ return new class extends Migration
     {
         //
         Schema::table('empresas', function(Blueprint $table){
-            $table->dateTime('fecha_bps')->nullable()->default(null);
-            $table->dateTime('fecha_dgi')->nullable()->default(null);
+            $table->date('fecha_bps')->nullable()->default(null);
+            $table->date('fecha_dgi')->nullable()->default(null);
         });
     }
 

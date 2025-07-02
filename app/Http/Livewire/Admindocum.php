@@ -3,9 +3,6 @@
 namespace App\Http\Livewire;
 
 use Livewire\Component;
-use App\Models\User;
-use App\Models\Tipo_control;
-use App\Models\Control_empleado;
 use App\Models\Security;
 use App\Models\Empresa_tipo_documento;
 use App\Models\Permiso;
@@ -20,39 +17,59 @@ use Illuminate\Mail\SentMessage;
 
 class Admindocum extends Component
 {
-    public $tipodocumento, $edit_tipo_documento_id, $tipo_documento, $edit_tipo_documento_nombre, $tipo_documento_restaurar_id, $tipo_documento_delete_id;
+    public $tipodocumento, $prioridad, $edit_tipo_documento_id, $tipo_documento, $edit_tipo_documento_nombre, $tipo_documento_restaurar_id, $tipo_documento_delete_id;
 
     protected $listeners = [
         'reviewSectionRefresh' => '$refresh',
     ];
 
     protected $rules = [
-        'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+        'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'prioridad' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_documento,prioridad',
+    ];
+
+    protected $rulesa = [
+        'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+    ];
+
+    protected $rulesb = [
+        'prioridad' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_documento,prioridad',
     ];
 
     protected $message = [
         'tipo_documento.required' => 'Campo Tipo de Documento es requerido.',
         'tipo_documento.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
         'tipo_documento.unique' => 'El Nombre de Tipo de Documento ya existe.',
-
+        'prioridad.required' => 'Campo Prioridad es requerido.',
+        'prioridad.min' => 'El campo Prioridad debe ser mayor a 0.',
+        'prioridad.max' => 'El campo Prioridad debe ser menor a 100.',
+        'prioridad.unique' => 'El campo Prioridad ya existe.',
+        'prioridad.integer' => 'Solamente pueden ser caracteres numéricos',
     ];
 
     public function cleanVars()
     {
         $this->tipo_documento = null;
+        $this->prioridad = null;
     }
 
     //ValidateOnly
     public function updated($fields)
     {
         $message = [
-            'tipo_documento.required' => 'Campo Tipo de Control es requerido.',
+            'tipo_documento.required' => 'Campo Tipo de Documento es requerido.',
             'tipo_documento.alfanumeric' => 'Solamente pueden ser caracteres alfanuméricos',
-            'tipo_documento.unique' => 'El Nombre de Tipo de Control ya existe.',
+            'tipo_documento.unique' => 'El Nombre de Tipo de Documento ya existe.',
+            'prioridad.required' => 'Campo Prioridad es requerido.',
+            'prioridad.min' => 'El campo Prioridad debe ser mayor a 0.',
+            'prioridad.max' => 'El campo Prioridad debe ser menor a 100.',
+            'prioridad.unique' => 'El campo Prioridad ya existe.',
+            'prioridad.integer' => 'Solamente pueden ser caracteres numéricos',
 
         ];
         $this->validateOnly($fields, [
-            'tipo_documento' => 'required|min:3|max:100|regex:/^[a-zA-Z0-9-\/ÑñÁÉÍÓÚáéíóú\s]+$/u',
+            'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'prioridad' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_documento,prioridad',
         ], $message);
     }
 
@@ -60,36 +77,18 @@ class Admindocum extends Component
     public function render()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
-                # code...
-                $id_user = Auth::user()->id;
-                $date = Carbon::now();
-                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-                session(['hoy' => $hoy]);
-                $permiso = Permiso::where('id_usuario', $id_user)
-                            ->where('permiso', 'EDT')
-                            ->first();
-                if (empty($permiso)) {
-                    # code...
-                    $perm = 'N';
-                }
-                else{
-                    $perm = $permiso->permiso;
-                }
-                $data = DB::table('tipo_documentos')->get();
-                return view('livewire.admindocum', ['tdocumentos'=>$data, 'perm'=>$perm])->layout('livewire.layouts.base');
-            }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
+            $id_user = Auth::user()->id;
+            $date = Carbon::now();
+            $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+
+            $data = Tipo_documento::orderBy('prioridad')->get();
+            return view('livewire.admindocum', ['tdocumentos'=>$data])->layout('livewire.layouts.base');
         }
         else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Adminempresast.');
-            return view('/');
+            return redirect()->route('inicio');
         }
     }
 
@@ -97,7 +96,8 @@ class Admindocum extends Component
     public function storeTipo_DocumentoData()
     {
         $data = [
-            $this->tipo_documento
+            $this->tipo_documento,
+            $this->prioridad,
         ];
         $this->validate($this->rules, $this->message, $data);
         //Registrar datos de tipo de documento
@@ -105,6 +105,7 @@ class Admindocum extends Component
             DB::beginTransaction();
             Tipo_documento::create( [
                 'tipo_documento' =>  $this->tipo_documento,
+                'prioridad' =>  $this->prioridad,
             ]);
             $date = Carbon::now();
             $id_user = Auth::user()->id;
@@ -181,6 +182,7 @@ class Admindocum extends Component
         $this->edit_tipo_documento_id = $documento->id;
         $this->edit_tipo_documento_nombre = $documento->tipo_documento;
         $this->tipo_documento =  $documento->tipo_documento;
+        $this->prioridad =  $documento->prioridad;
         $this->dispatchBrowserEvent('show-edit-tipo_documento-modal');
     }
 
@@ -196,14 +198,31 @@ class Admindocum extends Component
         $descrip = 'Se ha actualizado Tipo de Documento: '. $documento->tipo_documento.' -> '.$this->tipo_documento;
         if ($documento->tipo_documento === $this->tipo_documento) {
             # code...
-            session()->flash('message', 'No se han cambiado datos del Tipo de Documento !!!');
+            if ($documento->prioridad === $this->prioridad) {
+                # code...
+                session()->flash('message', 'No se han cambiado datos del Tipo de Documento !!!');
                     goto f;
+            } else {
+                # code...
+                $documento->prioridad = $this->prioridad;
+                $this->validate($this->rulesb, $this->message);
+                session()->flash('message', 'No se ha cambiado prioridad del Tipo de Documento !!!');
+            }
         }
         else {
             # code...
-            $documento->tipo_documento = $this->tipo_documento;
-            $this->validate($this->rules, $this->message);
-            session()->flash('message', 'Se ha actualizado correctamente el Tipo de Documento !!!');
+            if ($documento->prioridad === $this->prioridad) {
+                # code...
+                $documento->tipo_documento = $this->tipo_documento;
+                $this->validate($this->rulesa, $this->message);
+                session()->flash('message', 'Se ha actualizado correctamente el Tipo de Documento !!!');
+            } else {
+                # code...
+                $documento->tipo_documento = $this->tipo_documento;
+                $documento->prioridad = $this->prioridad;
+                $this->validate($this->rules, $this->message);
+                session()->flash('message', 'Se ha actualizado correctamente el Tipo de Documento !!!');
+            }
         }
         try{
             DB::beginTransaction();

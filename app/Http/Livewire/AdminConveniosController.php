@@ -103,7 +103,6 @@ class AdminConveniosController extends Component
         $this->nombre_grupo = null;
     }
 
-    //ValidateOnly
     public function updated($fields)
     {
         $message = [
@@ -142,23 +141,13 @@ class AdminConveniosController extends Component
     public function render()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
+
                 # code...
                 $id_user = Auth::user()->id;
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
-                $permiso = Permiso::where('id_usuario', $id_user)
-                            ->where('permiso', 'EDT')
-                            ->first();
-                if (empty($permiso)) {
-                    # code...
-                    $perm = 'N';
-                }
-                else{
-                    $perm = $permiso->permiso;
-                }
+
                 if ($this->mostrar == 1) {
                     # code...
                     $data = DB::table('grupos')
@@ -170,7 +159,7 @@ class AdminConveniosController extends Component
                     $datag = Grupo::all();
                     $sqlgrupo = "SELECT * FROM grupos WHERE id NOT IN (SELECT id_grupo FROM convenios)";
                     $gruposelects = DB::select($sqlgrupo);
-                    return view('livewire.admin-convenios-controller', ['convenios'=>$data, 'grupos'=>$datag, 'gruposs'=>$gruposelects, 'perm'=>$perm]);
+                    return view('livewire.admin-convenios-controller', ['convenios'=>$data, 'grupos'=>$datag, 'gruposs'=>$gruposelects]);
                 }
                 elseif ($this->mostrar == 2) {
                     # code...
@@ -178,16 +167,7 @@ class AdminConveniosController extends Component
                     $date = Carbon::now();
                     $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                     session(['hoy' => $hoy]);
-                    $permiso = Permiso::where('id_usuario', $id_user)
-                                ->where('permiso', 'EDT')
-                                ->first();
-                    if (empty($permiso)) {
-                        # code...
-                        $perm = 'N';
-                    }
-                    else{
-                        $perm = $permiso->permiso;
-                    }
+
                     $data = DB::table('grupos')
                                 ->join('convenios', 'grupos.id', '=', 'convenios.id_grupo')
                                 ->where('grupos.id', $this->id_grupo)
@@ -197,7 +177,7 @@ class AdminConveniosController extends Component
                     $datag = Grupo::all();
                     $id_grupo = $this->id_grupo;
                     $conveniog = Grupo::where('id', $this->id_grupo)->first();
-                    return view('livewire.admin-convenios-controller', ['convenios'=>$data, 'grupos'=>$datag, 'perm'=>$perm, 'conveniog'=>$conveniog, 'id'=>$id_grupo]);
+                    return view('livewire.admin-convenios-controller', ['convenios'=>$data, 'grupos'=>$datag, 'conveniog'=>$conveniog, 'id'=>$id_grupo]);
                 }
                 else {
                     # code...
@@ -205,16 +185,7 @@ class AdminConveniosController extends Component
                     $date = Carbon::now();
                     $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                     session(['hoy' => $hoy]);
-                    $permiso = Permiso::where('id_usuario', $id_user)
-                                ->where('permiso', 'EDT')
-                                ->first();
-                    if (empty($permiso)) {
-                        # code...
-                        $perm = 'N';
-                    }
-                    else{
-                        $perm = $permiso->permiso;
-                    }
+
                     $this->convenioDatos = DB::table('grupos')
                                 ->join('convenios', 'grupos.id', '=', 'convenios.id_grupo')
                                 ->where('grupos.id', $this->id_grupo)
@@ -225,12 +196,8 @@ class AdminConveniosController extends Component
                     $datag = Grupo::all();
                     $id_grupo = $this->id_grupo;
                     $conveniog = Grupo::where('id', $this->id_grupo)->first();
-                    return view('livewire.admin-convenios-controller', ['grupos'=>$datag, 'perm'=>$perm, 'conveniog'=>$conveniog, 'id'=>$id_grupo]);
+                    return view('livewire.admin-convenios-controller', ['grupos'=>$datag, 'conveniog'=>$conveniog, 'id'=>$id_grupo]);
                 }
-            } else {
-                # code...
-                return view('error.403');
-            }
         } else {
             # code...
             return view('/');
@@ -329,10 +296,7 @@ class AdminConveniosController extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-
-        //Limpiar
         $this->cleanVars();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal_convenios');
         return redirect()->to('/convenios');
     }
@@ -451,7 +415,7 @@ class AdminConveniosController extends Component
     //Delete Confirmation
     public function deleteConfirmation($id)
     {
-        $this->convenios_delete_id = $id; //convenio id
+        $this->convenios_delete_id = $id;
         $this->dispatchBrowserEvent('show-deleteconvenios-confirmation-modal');
     }
 

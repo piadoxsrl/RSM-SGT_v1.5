@@ -75,7 +75,6 @@ class Adminempresas extends Component
         'tipo.required' => 'Campo Tipo es requerido.',
     ];
 
-    //Limpiar datos
     public function cleanVars()
     {
         $this->nombre = null;
@@ -86,7 +85,6 @@ class Adminempresas extends Component
         $this->estado = null;
     }
 
-    //ValidateOnly
     public function updated($fields)
     {
         $message = [ 'nombre.required' => 'Campo Nombre es requerido.',
@@ -109,7 +107,6 @@ class Adminempresas extends Component
         ], $message);
     }
 
-    //Reset inputs
     public function resetInputs()
     {
         $this->nombre = '';
@@ -119,33 +116,22 @@ class Adminempresas extends Component
         $this->nro_poliza = '';
     }
 
-    //Render inicio
     public function render()
     {
         if (auth()->check()) {
-            # code...
-            if (Auth::user()->role_id == 0) {
-                # code...
-                $date = Carbon::now();
-                $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
-                session(['hoy' => $hoy]);
-                $data = Empresa::where('tipo', 0)
+            $date = Carbon::now();
+            $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
+            session(['hoy' => $hoy]);
+            $data = Empresa::where('tipo', 0)->orderBy('id', 'asc')
                 ->get();
-                $data1 = Empresa::onlyTrashed()
-                ->where('tipo', 0)
+            $data1 = Empresa::onlyTrashed()
+                ->where('tipo', 0)->orderBy('id', 'asc')
                 ->get();
-                return view('livewire.adminempresas', ['empresas'=>$data, 'empresasr'=>$data1])->layout('livewire.layouts.base');
-            }
-            else {
-                # code...
-                Log::warning('Error 403. '. Auth::user()->role_id.' No es Administrador.');
-                return view('error.403');
-            }
+            return view('livewire.adminempresas', ['empresas'=>$data, 'empresasr'=>$data1])->layout('livewire.layouts.base');
         }
         else {
-            # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador Adminempresast.');
-            return view('/');
+            return redirect()->to('/');
         }
     }
 
@@ -240,6 +226,7 @@ class Adminempresas extends Component
         return redirect()->to('/admempresas');
     }
     //Fin crear Empresa
+
     //Editar Empresa
     public function editEmpresa($id)
     {
@@ -285,28 +272,28 @@ class Adminempresas extends Component
         $poliza = ' Nro. Póliza: '. $empresa->nro_poliza .' -> '. $this->nro_poliza .' - ';
         $descrip = $nombre.''.$rut.''.$razon.''.$poliza.' Estado: '.$estadoa;
         if ($empresa->nombre === $this->nombre) {
-            # code...
+
             if ($empresa->rut === $this->rut) {
-                # code...
+
                 if ($empresa->razon === $this->razon) {
-                    # code...
+
                     if ($empresa->seccion === $this->seccion) {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             session()->flash('message', 'No se han cambido datos del Empresa !!!');
                                             goto f;
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -314,15 +301,15 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $this->validate($this->rulesnull, $this->message);
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -332,17 +319,17 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -350,7 +337,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnull, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -361,19 +348,19 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             session()->flash('message', 'Se ha actualizado correctamente Clave de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -381,9 +368,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -391,7 +378,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -401,18 +388,18 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -421,9 +408,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -431,7 +418,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -444,21 +431,21 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $this->validate($this->rulesusuario, $this->message);
                                             session()->flash('message', 'Se ha actualizado datos Usuario de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->estado = $estado;
@@ -467,9 +454,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->usuario = $this->usuario;
                                             $this->validate($this->rulesusuario, $this->message);
@@ -477,7 +464,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->estado = $estado;
@@ -488,18 +475,18 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -508,7 +495,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesusuario, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -520,20 +507,20 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -542,9 +529,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -552,7 +539,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Nro Póliza, Usuario de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -563,11 +550,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -575,7 +562,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -585,9 +572,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -596,7 +583,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesusuario, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -611,24 +598,24 @@ class Adminempresas extends Component
                         }
                     }
                     else {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->seccion = $this->seccion;
                                             $this->validate($this->rulesnull, $this->message);
                                             session()->flash('message', 'Se ha actualizado datos de Sección Empresa !!!');
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $empresa->estado = $estado;
                                             $empresa->seccion = $this->seccion;
@@ -637,9 +624,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->seccion = $this->seccion;
                                             $this->validate($this->rulesnull, $this->message);
@@ -647,7 +634,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -658,18 +645,18 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->tipo = $this->tipo;
                                             $empresa->seccion = $this->seccion;
                                             $this->validate($this->rulesnull, $this->message);
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Sección de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -678,7 +665,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnull, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -690,20 +677,20 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->clave = $this->clave;
                                             $empresa->seccion = $this->seccion;
                                             $this->validate($this->rulesnull, $this->message);
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Sección de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -712,9 +699,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -723,7 +710,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -734,11 +721,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -746,7 +733,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Sección de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -756,9 +743,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -767,7 +754,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Sección de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -781,22 +768,22 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $this->validate($this->rulesnull, $this->message);
                                             session()->flash('message', 'Se ha actualizado datos Usuario de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $empresa->estado = $estado;
                                             $empresa->usuario = $this->usuario;
@@ -805,15 +792,15 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $this->validate($this->rulesnull, $this->message);
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $empresa->estado = $estado;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -824,18 +811,18 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
                                             $this->validate($this->rulesnull, $this->message);
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -844,7 +831,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
                                         $empresa->nro_poliza = $this->nro_poliza;
@@ -856,13 +843,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
                                             $this->validate($this->rulesnull, $this->message);
@@ -877,9 +864,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->usuario = $this->usuario;
@@ -888,7 +875,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->estado = $estado;
@@ -899,11 +886,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -911,7 +898,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -921,9 +908,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -932,7 +919,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -948,24 +935,24 @@ class Adminempresas extends Component
                     }
                 }
                 else {
-                    # code...
+
                     if ($empresa->seccion === $this->seccion) {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->razon = $this->razon;
                                             session()->flash('message', 'Se ha actualizado datos de Razón Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -974,15 +961,15 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -993,18 +980,18 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->razon = $this->razon;
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -1013,7 +1000,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnull, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -1025,20 +1012,20 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->razon = $this->razon;
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -1047,9 +1034,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1058,7 +1045,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1069,11 +1056,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1081,7 +1068,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1091,9 +1078,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1102,7 +1089,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1116,22 +1103,22 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->razon = $this->razon;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Razón de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -1141,16 +1128,16 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Razón de Empresa !!!');
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -1162,11 +1149,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -1174,7 +1161,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -1184,7 +1171,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnull, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -1197,13 +1184,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -1211,7 +1198,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -1221,9 +1208,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1233,7 +1220,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1245,11 +1232,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1258,7 +1245,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1269,9 +1256,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1281,7 +1268,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1297,24 +1284,24 @@ class Adminempresas extends Component
                         }
                     }
                     else {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->seccion = $this->seccion;
                                             $empresa->razon = $this->razon;
                                             session()->flash('message', 'Se han actualizado datos de Sección, Razón de Empresa !!!');
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -1324,9 +1311,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->seccion = $this->seccion;
                                             $empresa->razon = $this->razon;
@@ -1334,7 +1321,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -1346,11 +1333,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->seccion = $this->seccion;
@@ -1358,7 +1345,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Sección, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -1368,7 +1355,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnull, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -1381,13 +1368,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->seccion = $this->seccion;
@@ -1395,7 +1382,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Sección, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -1405,9 +1392,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1417,7 +1404,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1429,11 +1416,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1442,7 +1429,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Sección, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1453,9 +1440,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1465,7 +1452,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Sección, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1480,22 +1467,22 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->razon = $this->razon;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Razón de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -1505,16 +1492,16 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Razón de Empresa !!!');
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
@@ -1526,11 +1513,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -1538,7 +1525,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -1548,7 +1535,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnull, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -1561,13 +1548,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -1575,7 +1562,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -1585,9 +1572,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1597,7 +1584,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1609,11 +1596,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1622,7 +1609,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1633,9 +1620,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1645,7 +1632,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Razón de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnull, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1663,27 +1650,27 @@ class Adminempresas extends Component
                 }
             }
             else {
-                # code...
+
                 if ($empresa->razon === $this->razon) {
-                    # code...
+
                     if ($empresa->seccion === $this->seccion) {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->rut = $this->rut;
                                             $this->validate($this->rulesrut, $this->message);
                                             session()->flash('message', 'Se ha actualizado datos Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $empresa->estado = $estado;
                                             $empresa->rut = $this->rut;
@@ -1692,16 +1679,16 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->rut = $this->rut;
                                             $this->validate($this->rulesrut, $this->message);
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -1712,18 +1699,18 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -1732,7 +1719,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesrut, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -1744,20 +1731,20 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -1766,9 +1753,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1777,7 +1764,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1788,11 +1775,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1800,7 +1787,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1810,9 +1797,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1821,7 +1808,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1835,22 +1822,22 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Rut de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -1860,15 +1847,15 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -1880,11 +1867,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -1892,7 +1879,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -1902,7 +1889,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesrut, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -1915,13 +1902,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -1929,7 +1916,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -1939,9 +1926,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1951,7 +1938,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -1963,11 +1950,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1976,7 +1963,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1987,9 +1974,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -1999,7 +1986,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2015,24 +2002,24 @@ class Adminempresas extends Component
                         }
                     }
                     else {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->seccion = $this->seccion;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado datos de Sección, Rut Empresa !!!');
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2042,9 +2029,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->seccion = $this->seccion;
                                             $empresa->rut = $this->rut;
@@ -2052,7 +2039,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2064,11 +2051,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->seccion = $this->seccion;
@@ -2076,7 +2063,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Sección, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -2086,7 +2073,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesrut, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -2099,13 +2086,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->seccion = $this->seccion;
@@ -2113,7 +2100,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Sección, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -2123,9 +2110,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2135,7 +2122,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2147,11 +2134,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2159,7 +2146,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Sección, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2170,9 +2157,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2182,7 +2169,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Sección, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2197,22 +2184,22 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Rut de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2222,16 +2209,16 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Rut de Empresa !!!');
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2243,11 +2230,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -2255,7 +2242,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -2265,7 +2252,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesrut, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -2278,13 +2265,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -2292,7 +2279,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -2302,9 +2289,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2314,7 +2301,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2326,11 +2313,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2339,7 +2326,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2350,9 +2337,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2362,7 +2349,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2379,25 +2366,25 @@ class Adminempresas extends Component
                     }
                 }
                 else {
-                    # code...
+
                     if ($empresa->seccion === $this->seccion) {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado datos de Razón, Rut Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2407,16 +2394,16 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2428,11 +2415,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->razon = $this->razon;
@@ -2440,7 +2427,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -2450,7 +2437,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesrut, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -2463,13 +2450,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->razon = $this->razon;
@@ -2477,7 +2464,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -2487,9 +2474,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2499,7 +2486,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2511,11 +2498,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2524,7 +2511,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2535,9 +2522,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2547,7 +2534,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2562,23 +2549,23 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Razón, Rut de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2589,9 +2576,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
@@ -2599,7 +2586,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2612,11 +2599,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -2625,7 +2612,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -2636,7 +2623,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesrut, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -2650,13 +2637,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -2665,7 +2652,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -2676,9 +2663,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2689,7 +2676,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2702,11 +2689,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2716,7 +2703,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2728,9 +2715,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2741,7 +2728,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2758,17 +2745,17 @@ class Adminempresas extends Component
                         }
                     }
                     else {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->seccion = $this->seccion;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
@@ -2776,7 +2763,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2787,9 +2774,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->seccion = $this->seccion;
                                             $empresa->razon = $this->razon;
@@ -2798,7 +2785,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2811,11 +2798,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->seccion = $this->seccion;
@@ -2824,7 +2811,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Sección, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -2835,7 +2822,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesrut, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -2849,13 +2836,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->seccion = $this->seccion;
@@ -2864,7 +2851,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Sección, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -2875,9 +2862,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2888,7 +2875,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -2901,11 +2888,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2915,7 +2902,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Sección, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2927,9 +2914,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2940,7 +2927,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Sección, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -2956,23 +2943,23 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Razón, Rut de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -2983,9 +2970,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
@@ -2993,7 +2980,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
@@ -3006,11 +2993,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -3019,7 +3006,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -3030,7 +3017,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesrut, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -3044,13 +3031,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -3059,7 +3046,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -3070,9 +3057,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3083,7 +3070,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3096,11 +3083,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3110,7 +3097,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3122,9 +3109,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3135,7 +3122,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Razón, Rut de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesrut, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3155,28 +3142,28 @@ class Adminempresas extends Component
             }
         }
         else {
-            # code...
+
             if ($empresa->rut === $this->rut) {
-                # code...
+
                 if ($empresa->razon === $this->razon) {
-                    # code...
+
                     if ($empresa->seccion === $this->seccion) {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos Nombre, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3185,15 +3172,15 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3204,18 +3191,18 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -3224,7 +3211,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -3236,20 +3223,20 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -3258,9 +3245,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3269,7 +3256,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3280,11 +3267,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3292,7 +3279,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3302,9 +3289,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3313,7 +3300,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3327,22 +3314,22 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Nombre de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3352,15 +3339,15 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3372,11 +3359,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -3384,7 +3371,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -3394,7 +3381,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -3407,13 +3394,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -3421,7 +3408,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -3431,9 +3418,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3443,7 +3430,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3455,11 +3442,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3468,7 +3455,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3479,9 +3466,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3490,7 +3477,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3506,24 +3493,24 @@ class Adminempresas extends Component
                         }
                     }
                     else {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->seccion = $this->seccion;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos de Sección, Nombre Empresa !!!');
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3533,9 +3520,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->seccion = $this->seccion;
                                             $empresa->nombre = $this->nombre;
@@ -3543,7 +3530,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3555,11 +3542,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->seccion = $this->seccion;
@@ -3567,7 +3554,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Sección, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -3577,7 +3564,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -3590,13 +3577,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->seccion = $this->seccion;
@@ -3604,7 +3591,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Sección, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -3614,9 +3601,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3626,7 +3613,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3638,11 +3625,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3651,7 +3638,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Sección, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3662,9 +3649,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3674,7 +3661,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Sección, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3689,22 +3676,22 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos Usuario de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3714,15 +3701,15 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3734,11 +3721,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -3746,7 +3733,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -3756,7 +3743,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -3769,13 +3756,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -3783,7 +3770,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -3793,9 +3780,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3805,7 +3792,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3817,11 +3804,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3830,7 +3817,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3841,9 +3828,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3853,7 +3840,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -3870,25 +3857,25 @@ class Adminempresas extends Component
                     }
                 }
                 else {
-                    # code...
+
                     if ($empresa->seccion === $this->seccion) {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->razon = $this->razon;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos de Razón, Nombre Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3898,16 +3885,16 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -3919,11 +3906,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->razon = $this->razon;
@@ -3931,7 +3918,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -3941,7 +3928,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -3954,13 +3941,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->razon = $this->razon;
@@ -3968,7 +3955,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -3978,9 +3965,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -3990,7 +3977,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4002,11 +3989,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4015,7 +4002,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4026,9 +4013,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4038,7 +4025,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4053,23 +4040,23 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->razon = $this->razon;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Razón, Nombre de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4080,9 +4067,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             $empresa->nombre = $this->nombre;
@@ -4090,7 +4077,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4103,11 +4090,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -4116,7 +4103,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -4127,7 +4114,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -4141,13 +4128,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -4156,7 +4143,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -4167,9 +4154,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4180,7 +4167,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4193,11 +4180,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4207,7 +4194,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4219,9 +4206,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4232,7 +4219,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4249,17 +4236,17 @@ class Adminempresas extends Component
                         }
                     }
                     else {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->seccion = $this->seccion;
                                             $empresa->razon = $this->razon;
                                             $empresa->nombre = $this->nombre;
@@ -4267,7 +4254,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4278,9 +4265,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->seccion = $this->seccion;
                                             $empresa->razon = $this->razon;
@@ -4289,7 +4276,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4302,11 +4289,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->seccion = $this->seccion;
@@ -4315,7 +4302,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Sección, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -4326,7 +4313,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -4340,13 +4327,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->seccion = $this->seccion;
@@ -4355,7 +4342,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Sección, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -4366,9 +4353,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4379,7 +4366,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4392,11 +4379,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4405,7 +4392,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Sección, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4417,9 +4404,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4430,7 +4417,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Sección, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4446,23 +4433,23 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->razon = $this->razon;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Razón de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4473,9 +4460,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             $empresa->nombre = $this->nombre;
@@ -4483,7 +4470,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4496,11 +4483,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -4509,7 +4496,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -4520,7 +4507,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -4534,13 +4521,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -4549,7 +4536,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -4560,9 +4547,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4573,7 +4560,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4586,11 +4573,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4600,7 +4587,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4612,9 +4599,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4625,7 +4612,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Razón, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4644,27 +4631,27 @@ class Adminempresas extends Component
                 }
             }
             else {
-                # code...
+
                 if ($empresa->razon === $this->razon) {
-                    # code...
+
                     if ($empresa->seccion === $this->seccion) {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->rut = $this->rut;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4674,16 +4661,16 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->rut = $this->rut;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4695,11 +4682,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->rut = $this->rut;
@@ -4707,7 +4694,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -4717,7 +4704,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -4730,13 +4717,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->rut = $this->rut;
@@ -4744,7 +4731,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -4754,9 +4741,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4766,7 +4753,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4778,11 +4765,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4791,7 +4778,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4802,9 +4789,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4814,7 +4801,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4829,23 +4816,23 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->rut = $this->rut;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Rut de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4856,16 +4843,16 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->rut = $this->rut;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -4878,11 +4865,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -4891,7 +4878,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -4902,7 +4889,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -4916,13 +4903,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -4931,7 +4918,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -4942,9 +4929,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4955,7 +4942,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -4968,11 +4955,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4982,7 +4969,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -4994,9 +4981,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5007,7 +4994,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5024,17 +5011,17 @@ class Adminempresas extends Component
                         }
                     }
                     else {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->seccion = $this->seccion;
                                             $empresa->rut = $this->rut;
                                             $empresa->nombre = $this->nombre;
@@ -5042,7 +5029,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5053,9 +5040,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->seccion = $this->seccion;
                                             $empresa->rut = $this->rut;
@@ -5064,7 +5051,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5077,11 +5064,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->seccion = $this->seccion;
@@ -5090,7 +5077,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Sección, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -5101,7 +5088,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -5115,13 +5102,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->seccion = $this->seccion;
@@ -5130,7 +5117,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Sección, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -5141,9 +5128,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5154,7 +5141,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5167,11 +5154,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5180,7 +5167,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Sección, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5192,9 +5179,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5205,7 +5192,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Sección, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5221,23 +5208,23 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->rut = $this->rut;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Rut de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5248,9 +5235,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->rut = $this->rut;
                                             $empresa->nombre = $this->nombre;
@@ -5258,7 +5245,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5271,11 +5258,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -5284,7 +5271,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -5295,7 +5282,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -5309,13 +5296,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -5324,7 +5311,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -5335,9 +5322,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5348,7 +5335,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5361,11 +5348,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5375,7 +5362,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5387,9 +5374,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5400,7 +5387,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5418,26 +5405,26 @@ class Adminempresas extends Component
                     }
                 }
                 else {
-                    # code...
+
                     if ($empresa->seccion === $this->seccion) {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
                                             $empresa->nombre = $this->nombre;
                                             session()->flash('message', 'Se ha actualizado datos de Razón, Rut Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5448,9 +5435,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
@@ -5458,7 +5445,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Nro Póliza, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5471,11 +5458,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->razon = $this->razon;
@@ -5484,7 +5471,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -5495,7 +5482,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -5509,13 +5496,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->razon = $this->razon;
@@ -5524,7 +5511,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -5535,9 +5522,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5548,7 +5535,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5561,11 +5548,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5575,7 +5562,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5587,9 +5574,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5600,7 +5587,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5616,16 +5603,16 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
@@ -5633,7 +5620,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Razón, Rut de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5645,9 +5632,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
@@ -5656,7 +5643,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5670,11 +5657,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -5684,7 +5671,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -5696,7 +5683,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -5711,13 +5698,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -5727,7 +5714,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -5739,9 +5726,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5753,7 +5740,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5767,11 +5754,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5782,7 +5769,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5795,9 +5782,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5809,7 +5796,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5827,17 +5814,17 @@ class Adminempresas extends Component
                         }
                     }
                     else {
-                        # code...
+
                         if ($empresa->usuario === $this->usuario) {
-                            # code...
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->seccion = $this->seccion;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
@@ -5846,7 +5833,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5858,9 +5845,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->seccion = $this->seccion;
                                             $empresa->razon = $this->razon;
@@ -5870,7 +5857,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -5884,11 +5871,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->seccion = $this->seccion;
@@ -5898,7 +5885,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Sección, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -5910,7 +5897,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -5925,13 +5912,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->seccion = $this->seccion;
@@ -5941,7 +5928,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Sección, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -5953,9 +5940,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5967,7 +5954,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -5981,11 +5968,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -5996,7 +5983,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Sección, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -6009,9 +5996,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -6023,7 +6010,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Sección, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -6040,16 +6027,16 @@ class Adminempresas extends Component
                             }
                         }
                         else {
-                            # code...
-                            # code...
+
+
                             if ($empresa->clave === $this->clave) {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->usuario = $this->usuario;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
@@ -6057,7 +6044,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado datos Usuario, Razón, Rut de la Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -6069,9 +6056,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $empresa->nro_poliza = $this->nro_poliza;
                                             $empresa->razon = $this->razon;
                                             $empresa->rut = $this->rut;
@@ -6080,7 +6067,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
 
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
@@ -6094,11 +6081,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->tipo = $this->tipo;
                                             $empresa->usuario = $this->usuario;
@@ -6108,7 +6095,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente el Tipo, Usuario, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->estado = $estado;
                                             $empresa->tipo = $this->tipo;
@@ -6120,7 +6107,7 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         $this->validate($this->rulesnombre, $this->message);
                                         $empresa->estado = $estado;
                                         $empresa->tipo = $this->tipo;
@@ -6135,13 +6122,13 @@ class Adminempresas extends Component
                                 }
                             }
                             else {
-                                # code...
+
                                 if ($empresa->tipo === $this->tipo) {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->usuario = $this->usuario;
@@ -6151,7 +6138,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Usuario, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->estado = $estado;
@@ -6163,9 +6150,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -6177,7 +6164,7 @@ class Adminempresas extends Component
 
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->nro_poliza = $this->nro_poliza;
@@ -6191,11 +6178,11 @@ class Adminempresas extends Component
                                     }
                                 }
                                 else {
-                                    # code...
+
                                     if ($empresa->nro_poliza === $this->nro_poliza) {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -6206,7 +6193,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Usuario, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -6219,9 +6206,9 @@ class Adminempresas extends Component
                                         }
                                     }
                                     else {
-                                        # code...
+
                                         if ($empresa->estado == $estado) {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -6233,7 +6220,7 @@ class Adminempresas extends Component
                                             session()->flash('message', 'Se ha actualizado correctamente Clave, Tipo, Nro Póliza, Usuario, Razón, Rut, Nombre de Empresa !!!');
                                         }
                                         else {
-                                            # code...
+
                                             $this->validate($this->rulesnombre, $this->message);
                                             $empresa->clave = $this->clave;
                                             $empresa->tipo = $this->tipo;
@@ -6293,17 +6280,12 @@ class Adminempresas extends Component
             return redirect('/dashboard');
             /* Transaction failed. */
         }
-        //Actualizar datos de Empresa
-
         f:
-        //Limpiar
         $this->resetInputs();
-        //Para ocultar la modal
         $this->dispatchBrowserEvent('close-modal_empresa');
         return redirect()->to('/admempresas');
     }
 
-    //Cerrar Modal
     public function close_edit_empresa()
     {
         $this->resetValidation();
@@ -6335,7 +6317,7 @@ class Adminempresas extends Component
         $modulo = 'EMPRESAS';
         $descrip = 'Se ha borrado Empresa: '. $empresa->nombre .'';
         if (isset($tercerizact)) {
-            # code...
+
             session()->flash('messaged', 'Existen Empresas Tercerizadas asignadas, no puede borrarse. !!!');
         }
         else{
@@ -6398,7 +6380,7 @@ class Adminempresas extends Component
     //Restaurar Empresa
     public function restaurarConfirmation($id)
     {
-        $this->empresa_restaurar_id = $id; //usuario id
+        $this->empresa_restaurar_id = $id;
         $this->dispatchBrowserEvent('show-restaurarempresa-confirmation-modal');
     }
 

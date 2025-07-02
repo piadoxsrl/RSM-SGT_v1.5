@@ -67,81 +67,72 @@
                                             <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
                                         @endif
                                   @else
-                                    <div class='form-group row'>
-                                        <div class="card"><?php session()->forget('fechater');?>
-                                            <div class="card-header">
-                                                ESTADO Y COMENTARIOS PARA EL INFORME DEL MES CORRIENTE
-                                            </div>
-                                            <div class="card-body">
-                                                <div class="panel panel-primary">
-                                                    <div class="panel-heading">
-
+                                        @hasPermission('controls.view')
+                                            <div class='form-group row'>
+                                                <div class="card"><?php session()->forget('fechater');?>
+                                                    <div class="card-header">
+                                                        ESTADO Y COMENTARIOS PARA EL INFORME DEL MES CORRIENTE
                                                     </div>
-                                                    <div class="panel-body">
-                                                      @if ($message = Session::get('success'))
-                                                          <div class="alert alert-success alert-block">
-                                                              <strong>{{ $message }}</strong>
-                                                          </div>
-                                                      @endif
-                                                        <form action="/storecomentestad" name="EstadComentForm" method="POST" class="card-body">
-                                                            @csrf
-                                                            <div class='form-group row'>
-                                                                <table style="text-align:center; width:100%;">
-                                                                    <tr>
-                                                                        <td>Estado de la documentación:</td>
-                                                                        <td>
-                                                                            @foreach($tercerempleados as $tercerempleado)
+                                                    <div class="card-body">
+                                                        <div class="panel panel-primary">
+                                                            <div class="panel-heading">
 
-                                                                                <input type="color" value="{{ $tercerempleado->color }}" disabled>
-                                                                        </td>
-                                                                        <td>
+                                                            </div>
+                                                            <div class="panel-body">
+                                                            @if ($message = Session::get('success'))
+                                                                <div class="alert alert-success alert-block">
+                                                                    <strong>{{ $message }}</strong>
+                                                                </div>
+                                                            @endif
+                                                                <form action="/storecomentestad" name="EstadComentForm" method="POST" class="card-body">
+                                                                    @csrf
+                                                                    <div class='form-group row'>
+                                                                        <table style="text-align:center; width:100%;">
+                                                                                <tr>
+                                                                                    <td>Estado de la documentación:</td>
+                                                                                    <td>
+                                                                                        @foreach($tercerempleados as $tercerempleado)
+                                                                                            <input type="color" value="{{ $tercerempleado->color }}" disabled>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <select name="estado" id="lbx_estado" class="form-control" style='float:left' disabled>
+                                                                                                    <option value= "{{ $tercerempleado->estado }}">{{ $tercerempleado->categ }}</option>
 
-                                                                            <select name="estado" id="lbx_estado" class="form-control" style='float:left'  >
-
-
-                                                                                    <option value= "{{ $tercerempleado->estado }}">{{ $tercerempleado->categ }}</option>
-
-                                                                                    @foreach ($estados as $estado )
-                                                                                    <option value="{{$estado->valor}}">
-                                                                                        <p>{{$estado->estado}}</p>
-                                                                                    </option>
+                                                                                                </select>
+                                                                                        @endforeach
+                                                                                    </td>
+                                                                                    <td>Comentarios:</td>
+                                                                                    @foreach($tercerempleados as $tercerempleado)
+                                                                                    <td>
+                                                                                        <textarea class="form-control" rows="10" cols="100" name="comentarios_estado" id="editor" >{{ $tercerempleado->coment_emp }}</textarea>
+                                                                                    </td>
                                                                                     @endforeach
-                                                                            </select>
-                                                                            @endforeach
-                                                                        </td>
-                                                                        <td>Comentarios:</td>
-                                                                        @foreach($tercerempleados as $tercerempleado)
-                                                                        <td>
-                                                                            <textarea class="form-control" rows="10" cols="100" name="comentarios_estado" id="comentarios_estado" disabled >{{ $tercerempleado->coment_emp }}</textarea>
-                                                                        </td>
-                                                                        @endforeach
-                                                                    </tr>
-                                                                </table>
+                                                                                </tr>
+                                                                        </table>
+                                                                    </div>
+
+                                                                </form>
+                                                            </div>
+                                                            <div class="panel-body">
+                                                                @if ($message = Session::get('success'))
+                                                                    <div class="alert alert-success alert-block">
+                                                                        <strong>{{ $message }}</strong>
+                                                                    </div>
+                                                                @endif
+
+                                                                <div class='form-group row'>
+
+                                                                </div>
                                                             </div>
 
-                                                        </form>
+                                                        </div>
+
                                                     </div>
-                                                    <div class="panel-body">
-                                                        @if ($message = Session::get('success'))
-                                                            <div class="alert alert-success alert-block">
-                                                                <strong>{{ $message }}</strong>
-                                                            </div>
-                                                        @endif
-
-                                                          <div class='form-group row'>
-
-                                                          </div>
-                                                      </div>
-
+                                                    </div>
                                                 </div>
-
-                                               </div>
                                             </div>
-                                        </div>
-                                    </div>
+                                        @endhasPermission
                                   @endif
-
-
                                 </div>
 
                             </div>
@@ -152,4 +143,22 @@
                 </div>
             </div>
         </div>
+@endsection
+@section('scripts')
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            tinymce.init({
+                    selector: '#editor',
+                    menubar: false,
+                    plugins: 'lists textcolor',
+                    toolbar: 'bold italic underline | forecolor backcolor | bullist numlist',
+                    statusbar: false,
+                    forced_root_block: 'p', // usa <p> (estándar)
+                    content_style: `
+                        body { font-family:Arial; font-size:14px; }
+                        p { margin-top: 0; margin-bottom: 12px; line-height: 1.6; }
+                    `
+            });
+        });
+    </script>
 @endsection

@@ -17,8 +17,6 @@
                     <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
                     @if (session()->has('fechainfo'))
                         <h6 class="text-info"> FECHA DE TRABAJO: {{ Session::get('fechainfo') }}</h6>
-                    @else
-
                     @endif
                 </div>
                 <div class="col-md-7 align-self-center text-end">
@@ -34,7 +32,7 @@
         <!-- ============================================================== -->
         <!-- Start Page Content -->
         <!-- ============================================================== -->
-
+        @hasPermission('reports.view')
             <div class="container mt-5">
                 <!--INFORMES EXPEDIDOS -->
                 <div class="col-md-12">
@@ -56,23 +54,24 @@
                                 <thead>
                                     <tr>
                                         <td class="text-white text-uppercase" style="background-color: #008000;"><b>FECHA DE EMISIÓN</b></td>
+                                        <td class="text-white text-uppercase" style="background-color: #008000;"><b>IDENTIFICADOR</b></td>
                                         <td class="text-white text-uppercase" style="background-color: #008000;"><b>ARCHIVO</b></td>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($permisos as $permiso)
-                                        @if ($permiso->permiso == 'PDF')
-                                            @foreach($informespdf as $informepdf)
+                                    @hasPermission('reports.view')
+                                        @foreach($informespdf as $informepdf)
                                             <tr>
                                                 <td>{{$informepdf->creacion}}</td>
-                                                <td><a href="/storage/pdf/{{$informepdf->nombre_archivo}}.pdf" target="_blank" style='color: black'>{{$informepdf->nombre_archivo}}.pdf</a></td>
+                                                <td>{{$informepdf->nombre_archivo}}</td>
+                                                @if ($informepdf->nombre !== '')
+                                                    <td><a href="/storage/pdf/{{$informepdf->nombre_archivo}}.pdf" target="_blank" style='color: black'>{{$informepdf->nombre}}.pdf</a></td>
+                                                @else
+                                                    <td></td>
+                                                @endif
                                             </tr>
-                                            @endforeach
-
-
-                                        @endif
-                                    @endforeach
-
+                                        @endforeach
+                                    @endhasPermission
                                 </tbody>
                             </table>
                         </div>
@@ -278,15 +277,28 @@
                                                 {{$estadoempresa->rut}}
                                             </td>
                                             <td align="center">
-                                                <?php $cantidad = 0;?>
+                                                <?php
+                                                    $cantidad = 0;
+                                                    $cantidademp = 0;
+                                                    $cantidadegre = 0;
+                                                ?>
                                                 @foreach ($cantidadempleados as $cantidadempleado)
                                                     @if ($cantidadempleado->id_ter === $estadoempresa->id)
                                                         <?php
-                                                            $cantidad = $cantidad + 1;
+                                                            $cantidademp = $cantidademp + 1;
                                                         ?>
-
                                                     @endif
                                                 @endforeach
+                                                @foreach ($cantidadempleadosegre as $cantidadempleadoegre)
+                                                    @if ($cantidadempleadoegre->id_ter === $estadoempresa->id)
+                                                        <?php
+                                                            $cantidadegre = $cantidadegre + 1;
+                                                        ?>
+                                                    @endif
+                                                @endforeach
+                                                <?php
+                                                    $cantidad = $cantidademp + $cantidadegre;
+                                                ?>
                                                 {{ $cantidad }}
                                             </td>
                                                 @foreach ($categoriashace_2 as $categoriahace_2)
@@ -369,21 +381,69 @@
                             </table>
                             <div class="p-3 mb-2 text-black card-header" style="background-color: #F4F4F9;">
                                 <h5><strong>Observaciones:</strong></h5> </br>
-                                    @foreach ($permisos as $permiso)
-                                        @if ($permiso->permiso == 'OBS')
                                             <p id="preline">
-                                                {{ $tercerizada->OBSERVACIONES }}
+                                                {!! $tercerizada->OBSERVACIONES !!}
                                             </p>
 
-                                        @endif
-                                    @endforeach
                             </div>
                             <div class="card">
                                 <div class="p-3 mb-2 text-white card-header" style="background-color: #008cc4;">
                                     CONTROL DE DOCUMENTOS
                                 </div>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body">{{ $tercerizada->id_ter }}
+                                <table id="zero_configinfoter{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr style="background-color: #008000;">
+                                            <th class="ocultar-prioridad">Prioridad</th>
+                                            <th class="text-white text-uppercase">Tipo de documentos </th>
+                                            <th class="text-white text-uppercase">Estados </th>
+                                            <th class="text-white text-uppercase">Observaciones </th>
+                                            <th class="text-white text-uppercase">Acciones </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($documentos as $documento)
+                                            @foreach ($documentosper as $documentoper)
+                                                @if ($documentoper->id_tipo_doc === $documento->id)
+                                                    @if ($documento->id_ter === $tercerizada->id_ter)
+                                                        <tr>
+                                                            <td class="ocultar-prioridad">{{$documento->prioridad}}</td>
+                                                            <td>{{$documento->tipo_documento}}</td>
+                                                            <td align="center">
+                                                                @if ($documento->estado == "OK")
+                                                                    <i class="far fa-check-circle text-success"></i>
+                                                                @elseif ($documento->estado == "FALTANTE")
+                                                                    <i class="fas fa-times-circle text-danger"></i>
+                                                                @else
+                                                                    {{$documento->estado}}
+                                                                @endif
+                                                            </td>
+                                                            <td align="center">
+                                                                {{$documento->valor}}
+                                                            </td>
+                                                            <td align="center">
+                                                                        @if ($documento->valor != "OK" OR $documento->valor == "")
+                                                                            @if ($documento->ARCHIVO == "")
+
+                                                                            @else
+                                                                                @hasPermission('documents.view')
+                                                                                    <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                                                @endhasPermission
+                                                                            @endif
+                                                                        @else
+                                                                            @hasPermission('documents.view')
+                                                                                <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
+                                                                            @endhasPermission
+                                                                        @endif
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                @endif
+                                            @endforeach
+                                        @endforeach
+                                    </tbody>
+                                </table>
                                 <script>
                                     /****************************************
                                      *       Basic Table                   *
@@ -398,6 +458,7 @@
                                                 "autoWidth": false,
                                                 "responsive": true,
                                                 "bDestroy": true,
+                                                "order": [[0, 'asc']],
                                                 language: {
                                                             url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
                                                 }
@@ -406,54 +467,6 @@
                                     } );
 
                                 </script>
-                                <table id="zero_configinfoter{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
-                                    <thead>
-                                        <tr style="background-color: #008000;">
-
-                                            <th class="text-white text-uppercase">Tipo de documentos </th>
-                                            <th class="text-white text-uppercase">Observaciones </th>
-                                            <th class="text-white text-uppercase">Acciones </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($documentos as $documento)
-                                            @foreach ($documentosper as $documentoper)
-                                                @if ($documentoper->id_tipo_doc === $documento->id)
-                                                    @if ($documento->id_ter === $tercerizada->id_ter)
-                                                        <tr>
-
-                                                            <td>{{$documento->tipo_documento}}</td>
-                                                            <td align="center">
-                                                                @if ($documento->valor != "OK")
-                                                                    {{$documento->valor}}
-                                                                @else
-                                                                    <i class="far fa-check-circle text-success"></i>
-                                                                @endif
-                                                            </td>
-                                                            <td align="center">
-                                                                @foreach ($permisos as $permiso)
-                                                                    @if ($permiso->permiso == 'DOC')
-                                                                        @if ($documento->valor != "OK" OR $documento->valor == "")
-                                                                            @if ($documento->ARCHIVO == "")
-
-                                                                            @else
-                                                                                <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                                            @endif
-                                                                        @else
-                                                                            <a href="/infodocumento/{{$documento->id_ter}}/{{$documento->id}}" target="_blanck"><button class="mdi mdi-book-open-variant text-info" data-toggle="tooltip" data-placement="top" title="Ver"></button></a>
-                                                                        @endif
-
-                                                                    @endif
-                                                                @endforeach
-
-                                                            </td>
-                                                        </tr>
-                                                    @endif
-                                                @endif
-                                            @endforeach
-                                        @endforeach
-                                    </tbody>
-                                </table>
                             </div>
                             <div class="card">
                                 <div class="p-3 mb-2 text-white card-header" style="background-color: #008cc4;">
@@ -461,28 +474,6 @@
                                 </div>
                             </div>
                             <div class="card-body">
-                                <script>
-                                    /****************************************
-                                     *       Basic Table                   *
-                                     ****************************************/
-                                    $(document).ready(function() {
-                                        $('#zero_configemplact{{ $tercerizada->id_ter }}').DataTable({
-                                                "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
-                                                "paging": true,
-                                                "searching": true,
-                                                "ordering": true,
-                                                "info": true,
-                                                "autoWidth": false,
-                                                "responsive": true,
-                                                "bDestroy": true,
-                                                language: {
-                                                            url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
-                                                }
-
-                                        });
-                                    } );
-
-                                </script>
                                 <table id="zero_configemplact{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
                                     <thead>
 
@@ -496,10 +487,8 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach ($permisos as $permiso)
-                                            @if ($permiso->permiso == 'EMP')
-                                                @foreach($empleadosactivos as $empleadoactivo)
-                                                    @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
+                                        @foreach($empleadosactivos as $empleadoactivo)
+                                            @if ($empleadoactivo->id_ter === $tercerizada->id_ter)
                                                         <tr>
                                                             <td>{{$empleadoactivo->nombre}}</td>
                                                             <td>{{$empleadoactivo->ci}}</td>
@@ -524,12 +513,32 @@
                                                             @endforeach
                                                         </tr>
                                                     @endif
-                                                @endforeach
-                                            @endif
                                         @endforeach
 
                                     </tbody>
                                 </table>
+                                <script>
+                                    /****************************************
+                                     *       Basic Table                   *
+                                     ****************************************/
+                                    $(document).ready(function() {
+                                        $('#zero_configemplact{{ $tercerizada->id_ter }}').DataTable({
+                                                "lengthMenu": [[10, 30, 50, 100, 200,], [10, 30, 50, 100, 200]],
+                                                "paging": true,
+                                                "searching": true,
+                                                "ordering": true,
+                                                "info": true,
+                                                "autoWidth": false,
+                                                "responsive": true,
+                                                "bDestroy": true,
+                                                language: {
+                                                            url: "{{asset('assets/dash/dist/extra-libs/DataTables/es-cu.json')}}" //Ubicacion del archivo con el json del idioma.
+                                                }
+
+                                        });
+                                    } );
+
+                                </script>
                             </div>
                             <div class="card">
                                 <div class="p-3 mb-2 text-white card-header" style="background-color: #008cc4;">
@@ -537,6 +546,50 @@
                                 </div>
                             </div>
                             <div class="card-body">
+                                <table id="zero_configemplegre{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
+                                    <thead>
+
+                                        <tr style="background-color: #008000;">
+                                            <th class="text-white text-uppercase">Nombre</th>
+                                            <th class="text-white text-uppercase">CI</th>
+                                            <th class="text-white text-uppercase">Ingreso</th>
+                                            <th class="text-white text-uppercase">Egreso</th>
+                                            @foreach($listacontrolees as $listacontrole)
+                                                <th class="text-white text-uppercase">{{ $listacontrole->tipo_control }}</th>
+                                            @endforeach
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($empleadosegresados as $empleadosegresado)
+                                            @if ($empleadosegresado->id_ter === $tercerizada->id_ter)
+                                                        <tr>
+                                                            <td>{{$empleadosegresado->nombre}}</td>
+                                                            <td>{{$empleadosegresado->ci}}</td>
+                                                            <td>{{$empleadosegresado->ingreso}}</td>
+                                                            <td>{{$empleadosegresado->egreso}}</td>
+                                                            @foreach($listacontrolees as $listacontrole)
+                                                                <?php $idtipo = $listacontrole->id_tipo_control; ?>
+                                                                <td align="center">
+                                                                    @if ($empleadosegresado->$idtipo  != "OK")
+                                                                        @if ($empleadosegresado->$idtipo  != "Falta")
+                                                                            @if($empleadosegresado->$idtipo  != "FALTA")
+                                                                                {{$empleadosegresado->$idtipo}}
+                                                                            @else
+                                                                                <i class="fas fa-times-circle text-danger"></i>
+                                                                            @endif
+                                                                        @else
+                                                                            <i class="fas fa-times-circle text-danger"></i>
+                                                                        @endif
+                                                                    @else
+                                                                        <i class="far fa-check-circle text-success"></i>
+                                                                    @endif
+                                                                </td>
+                                                            @endforeach
+                                                        </tr>
+                                            @endif
+                                        @endforeach
+                                    </tbody>
+                                </table>
                                 <script>
                                     /****************************************
                                      *       Basic Table                   *
@@ -559,50 +612,10 @@
                                     } );
 
                                 </script>
-                                <table id="zero_configemplegre{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
-                                    <thead>
-
-                                        <tr style="background-color: #008000;">
-                                            <th class="text-white text-uppercase">Nombre</th>
-                                            <th class="text-white text-uppercase">CI</th>
-                                            <th class="text-white text-uppercase">Ingreso</th>
-                                            <th class="text-white text-uppercase">Egreso</th>
-                                            <th class="text-white text-uppercase">Baja bps</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($empleadosegresados as $empleadosegresado)
-                                            @if ($empleadosegresado->id_ter === $tercerizada->id_ter)
-                                                <tr>
-                                                    <td>{{$empleadosegresado->nombre}}</td>
-                                                    <td>{{$empleadosegresado->ci}}</td>
-                                                    <td>{{$empleadosegresado->ingreso}}</td>
-                                                    <td>{{$empleadosegresado->egreso}}</td>
-                                                    <td>
-                                                        @if ($empleadosegresado->BAJA  != "OK")
-                                                            @if ($empleadosegresado->BAJA  != "Falta")
-                                                                @if ($empleadosegresado->BAJA  != "Faltante")
-                                                                    {{$empleadosegresado->BAJA}}
-                                                                @else
-                                                                    <i class="fas fa-times-circle text-danger"></i>
-                                                                @endif
-                                                            @else
-                                                                <i class="fas fa-times-circle text-danger"></i>
-                                                            @endif
-                                                        @else
-                                                            <i class="far fa-check-circle text-success"></i>
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                            @endif
-                                        @endforeach
-                                    </tbody>
-                                </table>
                             </div>
                         </div>
                     @endforeach
                 </div>
             </div>
-
-
+        @endhasPermission
 @endsection

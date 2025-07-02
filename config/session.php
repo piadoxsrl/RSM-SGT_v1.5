@@ -173,7 +173,10 @@ return [
     */
 
     //'secure' => env('SESSION_SECURE_COOKIE'),
-    'secure' => null,
+    //'secure' => false,
+    //'secure' => env('SESSION_SECURE_COOKIE', true),
+    'secure' => true,
+    //'secure' => env('SESSION_SECURE_COOKIE', false),
 
     /*
     |--------------------------------------------------------------------------
@@ -201,6 +204,7 @@ return [
     |
     */
 
-    'same_site' => 'lax',
+    //'same_site' => 'lax',
+    'same_site' => 'strict',
 
 ];

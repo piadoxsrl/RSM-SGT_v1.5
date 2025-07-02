@@ -4,6 +4,8 @@ namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class Handler extends ExceptionHandler
 {
@@ -46,5 +48,12 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    public function invalidLoginResponse(Request $request, ValidationException $exception)
+    {
+        return redirect('/login')
+                ->withInput($request->only('email'))
+                ->withErrors($exception->errors());
     }
 }
