@@ -175,8 +175,8 @@ return [
     //'secure' => env('SESSION_SECURE_COOKIE'),
     //'secure' => false,
     //'secure' => env('SESSION_SECURE_COOKIE', true),
-    'secure' => true,
-    //'secure' => env('SESSION_SECURE_COOKIE', false),
+    //'secure' => true,
+    'secure' => env('SESSION_SECURE_COOKIE', false),
 
     /*
     |--------------------------------------------------------------------------

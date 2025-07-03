@@ -163,7 +163,6 @@ class Adminusers extends Component
                     return view('livewire.adminusers', ['usuarios'=>$data, 'usuariosr'=>$data1, 'roles'=>$roles, 'empresas'=>$empresas, 'empresacs'=>$empresacs, 'empresats'=>$empresats])->layout('livewire.layouts.base');
                 }
                 elseif (Auth::user()->mainRole?->id == 2) {
-                    dd($id_user, session('user_main_role_id'));
                     $roles = Role::where('id', '!=', 1)->get();
                     $data = User::leftJoin("role_user", "role_user.user_id", "=", "users.id")
                         ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')

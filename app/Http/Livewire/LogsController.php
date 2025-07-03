@@ -66,11 +66,15 @@ class LogsController extends Component
             $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
             session(['hoy' => $hoy]);
             if ($this->sec == 1) {
-
-                $usuarios = DB::table('users')
-                            ->select('*')
-                            ->where('role_id', 0)
-                            ->get();
+                $usuarios = User::leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->where('users.id', '!=', '476')
+                        ->where('roles.id', '>=', '2')
+                        ->where('roles.id', '<=', '5')
+                        ->orderby('users.id')
+                        ->get();
                 $operaciones = Security::select('operacion')->distinct('operacion')->get();
                 $modulos = Security::select('modulo')->distinct('modulo')->get();
 
@@ -81,7 +85,6 @@ class LogsController extends Component
                             ->paginate(1000);
                 return view('livewire.logs-controller', ['logs'=>$data, 'usuarios'=>$usuarios, 'operaciones'=>$operaciones, 'modulos'=>$modulos]);
             } else {
-
                 $data = [
                     $this->id_user,
                     $this->operation,
@@ -93,10 +96,15 @@ class LogsController extends Component
                 $date = Carbon::now();
                 $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
                 session(['hoy' => $hoy]);
-                $usuarios = DB::table('users')
-                            ->select('*')
-                            ->where('role_id', 0)
-                            ->get();
+                $usuarios = User::leftJoin("role_user", "role_user.user_id", "=", "users.id")
+                        ->leftJoin('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->leftJoin('empresas', 'empresas.id', '=', 'users.id_empresa')
+                        ->select("users.*", "users.name", "users.email", "users.estado", "roles.id as idrol", "roles.name as nombre", "empresas.nombre as nombreemp", "empresas.razon as razonemp")
+                        ->where('users.id', '!=', '476')
+                        ->where('roles.id', '>=', '2')
+                        ->where('roles.id', '<=', '5')
+                        ->orderby('users.id')
+                        ->get();
                 $user = User::where('id', $this->id_user)->first();
                 $operaciones = Security::select('operacion')->distinct('operacion')->get();
                 $modulos = Security::select('modulo')->distinct('modulo')->get();
