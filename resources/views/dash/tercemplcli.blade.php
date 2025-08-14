@@ -1,6 +1,6 @@
 @extends('theme.appdash')
     @section('titulo')
-        Empresas Tercerizadas - Período
+        Tercerizadas - Período
     @endsection
 
 @section('contenido')
@@ -15,7 +15,9 @@
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
                     <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
-                    @if (session()->has('fecha'))
+                    <h6 class="font-bold text-info">{{ $nom_tercerizada }}</h6>
+                    @if (session()->has('fechacli'))
+                    <h6 class="text-info"> FECHA DE TRABAJO: {{ Session::get('fechacli') }}</h6>
                     @endif
                 </div>
                 <div class="col-md-7 align-self-center text-end">
@@ -78,7 +80,7 @@
                                                             <td>Comentarios:</td>
                                                             @foreach($tercerempleados as $tercerempleado)
                                                                 <td>
-                                                                    <textarea class="form-control" rows="10" cols="100" name="comentarios_estado" id="editor" disabled>{{ $tercerempleado->coment_emp }}</textarea>
+                                                                    <textarea class="form-control" rows="10" cols="100" name="comentarios_estado" id="editor">{{ $tercerempleado->coment_emp }}</textarea>
                                                                 </td>
                                                             @endforeach
                                                         </tr>
@@ -243,6 +245,7 @@
             plugins: 'lists textcolor',
             toolbar: 'bold italic underline | forecolor backcolor | bullist numlist',
             statusbar: false,
+            readonly: true,
             forced_root_block: 'p', // usa <p> (estándar)
             content_style: `
                 body { font-family:Arial; font-size:14px; }

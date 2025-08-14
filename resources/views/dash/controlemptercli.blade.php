@@ -1,6 +1,6 @@
 @extends('theme.appdash')
     @section('titulo')
-        Empresas Tercerizadas - Período
+        Tercerizadas - Período
     @endsection
 
 @section('contenido')

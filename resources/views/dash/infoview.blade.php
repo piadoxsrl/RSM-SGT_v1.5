@@ -391,7 +391,7 @@
                                     CONTROL DE DOCUMENTOS
                                 </div>
                             </div>
-                            <div class="card-body">{{ $tercerizada->id_ter }}
+                            <div class="card-body">
                                 <table id="zero_configinfoter{{ $tercerizada->id_ter }}" class="table table-striped table-bordered">
                                     <thead>
                                         <tr style="background-color: #008000;">

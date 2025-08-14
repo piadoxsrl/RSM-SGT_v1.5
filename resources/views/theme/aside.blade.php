@@ -92,7 +92,7 @@
                 </li>
                 <li> <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-credit-card-multiple"></i><span class="hide-menu"> Documentos <span class="badge rounded-pill bg-cyan ms-auto">4</span></span></a>
                     <ul aria-expanded="false" class="collapse">
-                        <li><a href="/bandejent/{{ Auth::user()->id_empresa }}"><i class="icon-folder-alt"></i> Bandeja de Entrada </a></li>
+                        <li><a href="/bandejappal/{{ Auth::user()->id_empresa }}"><i class="icon-folder-alt"></i> Bandeja Principal </a></li>
                         <li><a href="/documentoscli"><i class="icon-docs"></i> Documentos </a></li>
                     </ul>
                 </li>

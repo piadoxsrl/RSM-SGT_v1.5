@@ -36,7 +36,7 @@
         <script src="{{ asset('assets/dash/dist/extra-libs/tinymce/js/tinymce/tinymce.min.js') }}"></script>
         <script>
             document.addEventListener("DOMContentLoaded", function () {
-                tinymce.init({
+                /* tinymce.init({
                     selector: '#editor',
                     menubar: false,
                     plugins: 'lists textcolor',
@@ -45,6 +45,27 @@
                     forced_root_block: 'p', // usa <p> (estándar)
                     content_style: `
                         body { font-family:Arial; font-size:14px; }
+                        p { margin-top: 0; margin-bottom: 12px; line-height: 1.6; }
+                    `
+                }); */
+                tinymce.init({
+                    selector: '#editor',
+                    menubar: false,
+                    readonly: @json($modoSoloLectura ?? false),
+                    plugins: 'lists advlist',
+                    toolbar: 'fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist',
+                    font_size_formats: '8pt 10pt 12pt 14pt 18pt 24pt 36pt',
+                    statusbar: false,
+                    forced_root_block: 'p',
+                    formats: {
+                    fontfamily: { inline: 'span', styles: { 'font-family': '%value' } },
+                    fontsize: { inline: 'span', styles: { 'font-size': '%value' } }
+                    },
+                    valid_styles: {
+                    '*': 'font-family,font-size,color,background-color'
+                    },
+                    content_style: `
+                        body { font-family: Arial, sans-serif; font-size: 14px; }
                         p { margin-top: 0; margin-bottom: 12px; line-height: 1.6; }
                     `
                 });

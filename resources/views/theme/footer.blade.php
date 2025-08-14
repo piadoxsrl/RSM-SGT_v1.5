@@ -43,7 +43,6 @@
             </p>
             <p class="d-flex align-items-center"><i class="fa fa-phone-alt me-2"></i>+598 2903 0313</p>
             <p class="d-flex align-items-center"><i class="fa fa-envelope me-2"></i>agustina.silva@rsmuruguay.com</p>
-            <p class="d-flex align-items-center"><i class="fa fa-envelope me-2"></i>gabriel.techera@rsmuruguay.com</p>
             <p class="d-flex align-items-center"><i class="fa fa-envelope me-2"></i>tercerizacion@rsmuruguay.com</p>
           </div>
           <div class="col-lg-3 col-md-6">

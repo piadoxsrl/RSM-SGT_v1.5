@@ -26,13 +26,13 @@ class Admincontrol extends Component
     ];
 
     protected $rules = [
-        'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'orden' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_control,orden',
         'visual' => 'required',
     ];
 
     protected $rulest = [
-        'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
     ];
 
     protected $ruleso = [
@@ -50,7 +50,7 @@ class Admincontrol extends Component
 
     protected $rulesvt = [
         'visual' => 'required',
-        'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
     ];
 
     protected $message = [
@@ -90,7 +90,7 @@ class Admincontrol extends Component
             'visual.required' => 'Campo Visual es requerido.',
         ];
         $this->validateOnly($fields, [
-            'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'visual' => 'required',
             'orden' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_control,orden',
         ], $message);

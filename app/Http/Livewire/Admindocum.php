@@ -24,12 +24,12 @@ class Admindocum extends Component
     ];
 
     protected $rules = [
-        'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'prioridad' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_documento,prioridad',
     ];
 
     protected $rulesa = [
-        'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+        'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
     ];
 
     protected $rulesb = [
@@ -68,7 +68,7 @@ class Admindocum extends Component
 
         ];
         $this->validateOnly($fields, [
-            'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/_.ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
+            'tipo_documento' => 'required|min:3|max:100|unique:App\Models\Tipo_documento,tipo_documento|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
             'prioridad' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_documento,prioridad',
         ], $message);
     }

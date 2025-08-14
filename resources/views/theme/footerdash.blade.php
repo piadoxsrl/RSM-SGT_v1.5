@@ -77,7 +77,7 @@
             text: 'Empleados Activos'
         },
         subtitle: {
-            text: 'Fuente: rsm.uy'
+            text: 'Fuente: rsmuruguay.com'
         },
         xAxis: {
             categories: [
@@ -136,7 +136,7 @@
             text: 'Empleados Activos'
         },
         subtitle: {
-            text: 'Fuente: rsm.uy'
+            text: 'Fuente: rsmuruguay.com'
         },
         xAxis: {
             categories: [

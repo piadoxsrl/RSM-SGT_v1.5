@@ -593,6 +593,7 @@ class CtrlController extends Controller
                     //
                     DB::commit();
                     /* Transaction successful. */
+                    $modoSoloLectura = false;
                     return view('dash.tercempl', [
                         'id_ter'=>$id_ter,
                         'documentosmes'=>$documentosmes,
@@ -629,7 +630,8 @@ class CtrlController extends Controller
                         'datavencido247'=>$datavencido247,
                         'datafalta248'=>$datafalta248,
                         'datavigente248'=>$datavigente248,
-                        'datavencido248'=>$datavencido248
+                        'datavencido248'=>$datavencido248,
+                        'modoSoloLectura'  => $modoSoloLectura
                     ]);
                 }
                 catch(\Illuminate\Database\QueryException $e)
@@ -646,7 +648,8 @@ class CtrlController extends Controller
                     $dataexception = array(
                         'code'      =>  $e->getCode(),
                         'error'      =>  'Error # 6: (CrtlControlller). Ha ocurrido un error inesperado, no se han guardado los datos, debe notificar al Administrador del Sistema.',
-                        'message'   =>   $e->getMessage()
+                        'message'   =>   $e->getMessage(),
+                        'user_name' => Auth::user()->name
                     );
                     $emailexception = 'regis.cacerest@gmail.com';
                     Mail::to($emailexception)->send(new MessageExceptionSystem($dataexception)) instanceof SentMessage;

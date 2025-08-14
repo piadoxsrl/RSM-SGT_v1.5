@@ -14,6 +14,7 @@
             <div class="row page-titles">
                 <div class="col-md-5 align-self-center">
                     <h2 class="font-bold text-info">@yield("titulo")</h2>
+                    <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
                 </div>
                 <div class="col-md-7 align-self-center text-end">
                     <div class="d-flex justify-content-end align-items-center">
@@ -42,7 +43,6 @@
                                 <thead>
                                     <tr>
                                         <th class="text-uppercase">Empresa </th>
-                                        <th class="text-uppercase">Cliente </th>
                                         <th class="text-uppercase">Rut </th>
                                         <th class="text-uppercase">Razón </th>
                                         <th class="text-uppercase">Tipo </th>
@@ -54,7 +54,6 @@
                                         @foreach($empresast as $empresat)
                                             <tr>
                                                 <td>{{$empresat->nombre}}</td>
-                                                <td>{{$empresat->nombreclie}}</td>
                                                 <td>{{$empresat->rut}}</td>
                                                 <td>{{$empresat->razon}}</td>
                                                 <td>@if ($empresat->tipo == 0) <span class="label label-success">CLIENTE</span>
