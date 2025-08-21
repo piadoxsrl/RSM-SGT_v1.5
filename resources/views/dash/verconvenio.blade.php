@@ -22,6 +22,11 @@
                     <li class="breadcrumb-item active">@yield("titulo") </li>
 
                 </ol>
+                <a href='javascript:history.back()'>
+                            <button type="button" class="text-white btn btn-info d-none d-lg-block m-l-15" data-toggle="tooltip" data-placement="top" title="Volver atrás"><i
+                                    class="mdi mdi-sync mdi-12px"></i>
+                            </button>
+                        </a>
             </div>
         </div>
     </div>

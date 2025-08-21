@@ -18,6 +18,7 @@
         <!-- Custom CSS -->
         <link href="{{ asset('assets/dash/dist/css/style.min.css') }}" rel="stylesheet" />
         <link href="{{ asset('assets/dash/dist/css/pages/inbox.css') }}" rel="stylesheet">
+        <link href="{{ asset('assets/dash/dist/css/pages/stylish-tooltip.css') }}" rel="stylesheet">
 
 
         <!--PIKADAY-->
@@ -256,6 +257,9 @@
          <!-- pikaday assets\dash\assets\node_modules\pikaday-->
         <script src="{{asset('assets/dash/assets/node_modules/pikaday/moment.js')}}"></script>
         <script src="{{asset('assets/dash/assets/node_modules/pikaday/pikaday.js')}}"></script>
+        <!--stickey kit -->
+        <script src="{{ asset('assets/dash/assets/node_modules/sticky-kit-master/dist/sticky-kit.min.js') }}"></script>
+        <script src="{{ asset('assets/dash/assets/node_modules/sparkline/jquery.sparkline.min.js') }}"></script>
         <script type="text/javascript">
                //Usuarios
                window.addEventListener('close-modal_usuario', event =>{

@@ -180,7 +180,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('/empleadoscont', [RolClienteController::class, 'empleadoscont'])->name('empleadoscont');
         Route::get('empresastdoc', [RolClienteController::class, 'empresastdoc'])->name('empresastdoc');
         Route::get('documentoscli', [RolClienteController::class, 'documentos'])->name('documentoscli');
-        //Route::get('bandejent/{id}', [RolClienteController::class, 'bandejent'])->name('bandejent');
         Route::get('bandejappal/{id}', [RolClienteController::class, 'bandejappal'])->name('bandejappal');
         Route::get('documentoter/{id}', [RolClienteController::class, 'documento'])->name('documentoter');
         Route::get('infocliview/{idcli}', [RolClienteController::class, 'infocliview'])->name('infocliview');

@@ -9,9 +9,6 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
-                        </div>
-                        <div class="card-header">
                             <strong>Registrar, editar, eliminar Subcontroles.</strong>
                             @hasPermission('type_subcontrols.create')
                                 <button class="mdi mdi-cloud-check mdi-18px btn-success" style="float: right;" wire:click="creartipo_subcontrol()" data-toggle="tooltip" data-placement="top" title="Registrar Subcontrol" > </button></br>

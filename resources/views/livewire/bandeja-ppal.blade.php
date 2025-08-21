@@ -5,7 +5,7 @@
             @csrf
             <div class="form-group row">
                 <label for="cliente" id="cliente" class="col-3">Empresa Cliente:</label>
-                <div class="col-9">
+                <div class="col-6">
                     <select name="empresa" id="empresa" class="form-select" wire:model.lazy="empresa" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" >
                         <option value="">Seleccionar Empresa</option>
                         @foreach ($empresas as $empresa)
@@ -20,7 +20,7 @@
             @if($mostrarD == 1)
                 <div class="form-group row">
                     <label for="tercerizada" id="tercerizada" class="col-3">Empresa Tercerizada:</label>
-                    <div class="col-9">
+                    <div class="col-6">
                         <div class="mb-2">
                             <input type="text" wire:model.debounce.300ms="searchTerm"
                                 placeholder="Buscar empresa tercerizada..."

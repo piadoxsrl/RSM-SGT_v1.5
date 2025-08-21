@@ -146,12 +146,12 @@ class RolClienteController extends Controller
     }
 
     //Bandeja Principal
-    public function bandejappal(): View|RedirectResponse
+    public function bandejappal($id): View|RedirectResponse
     {
         if (auth()->check()) {
             $empresacli = Auth::user()->id_empresa;
             $nom_cliente = Empresa::find($empresacli)->razon;
-            return view('dash.bandejappalcli',['nom_cliente'=>$nom_cliente]);
+            return view('dash.bandejappalcli', ['id'=>$id, 'nom_cliente'=>$nom_cliente]);
         } else {
             Log::warning('Intento de acceso no autenticado a la bandeja principal Rol Cliente.', [
                 'controller' => 'RolClienteController',
@@ -196,14 +196,17 @@ class RolClienteController extends Controller
                 session()->forget('fechainfocli');
             }
             $empresacli = Auth::user()->id_empresa;
+            $nom_cliente = Empresa::find($empresacli)->razon;
+            $annio = Carbon::now()->year;
+            $annioant = Carbon::now()->year - 1;
             $sqldoc ="SELECT t.id_transaccion, e.nombre AS nombre_empresa, e.razon AS razon_empresa, u.name,  DATE_FORMAT(t.fecha, '%Y/%m/%d %H:%i') AS fecha,
             e.id_cli
             FROM transacciones t LEFT JOIN users u ON u.id=t.id_usuario
             LEFT JOIN empresats e ON u.id_empresa=e.id JOIN archivos a ON t.id_transaccion=a.id_transaccion
-            WHERE e.id_cli='$empresacli'
+            WHERE e.id_cli='$empresacli' and fecha between '$annioant/01/01' and '$annio/12/31'
             GROUP BY t.id_transaccion ORDER BY fecha ASC";
             $documentos = DB::select($sqldoc);
-            return view('dash.documentoscli',['documentos'=>$documentos]);
+            return view('dash.documentoscli',['documentos'=>$documentos, 'nom_cliente'=>$nom_cliente]);
         } else {
             # code...
             Log::warning('Usuario no autenticado, session caducada, intenta acceder al Controlador RolClienteController, function: documentos()');

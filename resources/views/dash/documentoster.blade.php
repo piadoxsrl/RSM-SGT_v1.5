@@ -21,6 +21,11 @@
                             <li class="breadcrumb-item"><a href="/dashboard">{{ __('Home') }}</a></li>
                             <li class="breadcrumb-item active">@yield("titulo") </li>
                         </ol>
+                        <a href='javascript:history.back()'>
+                            <button type="button" class="text-white btn btn-info d-none d-lg-block m-l-15" data-toggle="tooltip" data-placement="top" title="Volver atrás"><i
+                                    class="mdi mdi-sync mdi-12px"></i>
+                            </button>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -34,15 +39,15 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-
+                            <h4 class="card-title">Control de Documentos</h4>
+                            <h6 class="card-subtitle">Total de Documentos relacionados en la transacción</h6>
                         </div>
                         <div class="card-body">
-
                             <table id="zero_config" class="table table-striped table-bordered">
                                 <thead>
                                     <tr>
                                         <th class="text-uppercase">FECHA</th>
-                                        <th class="text-uppercase">EMPRESA | SUBSECCION </th>
+                                        <th class="text-uppercase">EMPRESA </th>
                                         <th class="text-uppercase">NOMBRE </th>
 
                                         <th class="text-uppercase">TIPO DOCUMENTO </th>

@@ -22,6 +22,11 @@
                             <li class="breadcrumb-item"><a href="/dashboard">{{ __('Home') }}</a></li>
                             <li class="breadcrumb-item active">@yield("titulo")</li>
                         </ol>
+                        <a href='javascript:history.back()'>
+                            <button type="button" class="text-white btn btn-info d-none d-lg-block m-l-15" data-toggle="tooltip" data-placement="top" title="Volver atrás"><i
+                                    class="mdi mdi-sync mdi-12px"></i>
+                            </button>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -34,9 +39,6 @@
                 <div class="row">
                     <div class="col-md-12">
                         <div class="card">
-                            <div class="card-header">
-                                <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
-                            </div>
                             <div class="card-header">
                                 <strong>Registrar, editar, eliminar Empresas Tercerizadas del Sistema.</strong>
                                 <button class="mdi mdi-cloud-check mdi-18px btn-success" style="float: right;" wire:click="crearempresa()" data-toggle="tooltip" data-placement="top" title="Registrar Empresa Tercerizada" > </button></br>
