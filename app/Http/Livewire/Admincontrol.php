@@ -103,7 +103,7 @@ class Admincontrol extends Component
             $date = Carbon::now();
             $hoy = $date->isoFormat('dddd D \d\e MMMM \d\e\l Y');
             session(['hoy' => $hoy]);
-            $data = Tipo_control::all();
+            $data = Tipo_control::orderBy('orden', 'asc')->get();
             return view('livewire.admincontrol', ['tcontroles'=>$data])->layout('livewire.layouts.base');
         }
         else {

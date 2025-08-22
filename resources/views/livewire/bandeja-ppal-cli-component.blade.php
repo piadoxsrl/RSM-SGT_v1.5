@@ -9,7 +9,7 @@
                 <div class="col-6">
                     <input type="text" wire:model.debounce.300ms="searchTerm"
                         placeholder="Buscar empresa tercerizada..."
-                        class="form-control mb-2">
+                        class="mb-2 form-control">
 
                     <select name="empresat" id="empresat" wire:model.lazy="empresat"
                         class="form-select">
@@ -29,19 +29,18 @@
                 <div class="form-group row align-items-center">
                     <label for="periodo" class="col-3 d-flex align-items-center">
                         <dt>Período Control:</dt>&nbsp;
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            width="16" height="16" fill="white"
-                            class="bi bi-exclamation-circle-fill ml-2"
-                            viewBox="0 0 16 16"
-                            style="background-color:#007bff; border-radius:50%; padding:2px; cursor:pointer;"
-                            data-toggle="tooltip" data-placement="top"
-                            title="El Período de Control define el rango temporal usado en informes y validaciones.">
-                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM7.002
-                                11a1 1 0 1 0 2 0 1 1 0 0 0-2
-                                0zm.93-6.481-.082 3.993a.552.552
-                                0 0 0 1.104 0l-.082-3.993a.552.552
-                                0 0 0-1.04 0z"/>
-                        </svg>
+                        <div class="ayuda-contenedor">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                width="16" height="16" fill="white"
+                                class="ml-2 bi bi-exclamation-circle-fill"
+                                viewBox="0 0 16 16"
+                                style="background-color:#007bff; border-radius:50%; padding:2px; cursor:pointer;">
+                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM7.002 11a1 1 0 1 0 2 0 1 1 0 0 0-2 0zm.93-6.481-.082 3.993a.552.552 0 0 0 1.104 0l-.082-3.993a.552.552 0 0 0-1.04 0z"/>
+                            </svg>
+                            <span class="ayuda-mensaje">
+                               El Período de Control permite elegir un rango de informes. Se incluyen todos los documentos cargados desde el informe inicial seleccionado hasta el informe final elegido.
+                            </span>
+                        </div>
                     </label>
                     <div class="col-3" wire:ignore>
                         <input type="text" autocomplete="off" class="form-control"
@@ -61,19 +60,18 @@
                 <div class="form-group row align-items-center">
                     <label for="periodoT" class="col-3 d-flex align-items-center">
                         <dt>Período Carga de Documentos:</dt>&nbsp;
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            width="16" height="16" fill="white"
-                            class="bi bi-exclamation-circle-fill ml-2"
-                            viewBox="0 0 16 16"
-                            style="background-color:#007bff; border-radius:50%; padding:2px; cursor:pointer;"
-                            data-toggle="tooltip" data-placement="top"
-                            title="El Período Carga de Documentos define el rango temporal en el cual se han cargado los documentos.">
-                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM7.002
-                                11a1 1 0 1 0 2 0 1 1 0 0 0-2
-                                0zm.93-6.481-.082 3.993a.552.552
-                                0 0 0 1.104 0l-.082-3.993a.552.552
-                                0 0 0-1.04 0z"/>
-                        </svg>
+                        <div class="ayuda-contenedor">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                width="16" height="16" fill="white"
+                                class="ml-2 bi bi-exclamation-circle-fill"
+                                viewBox="0 0 16 16"
+                                style="background-color:#007bff; border-radius:50%; padding:2px; cursor:pointer;">
+                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM7.002 11a1 1 0 1 0 2 0 1 1 0 0 0-2 0zm.93-6.481-.082 3.993a.552.552 0 0 0 1.104 0l-.082-3.993a.552.552 0 0 0-1.04 0z"/>
+                            </svg>
+                            <span class="ayuda-mensaje">
+                                El Período de Carga de Documentos define el rango de fechas en que los documentos fueron cargados, sin importar a qué mes de control correspondan.
+                            </span>
+                        </div>
                     </label>
                     <div class="col-3" wire:ignore>
                         <input type="text" autocomplete="off" class="form-control"
@@ -96,6 +94,7 @@
                         <div class="col-6">
                             <select name="tipodoc" id="tipodoc" wire:model.lazy="tipodoc" class="form-select">
                                 <option value="">Seleccionar Tipo Documento</option>
+                                <option value="1">Todos</option>
                                 @foreach ($tipo_docs as $tipo_doc)
                                     <option value="{{ $tipo_doc->id_tipo_doc }}">{{ $tipo_doc->tipo_documento }}</option>
                                 @endforeach

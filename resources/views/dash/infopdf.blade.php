@@ -793,18 +793,26 @@
                                                 }else {
                                                     # code...
                                                     ?>
-                                                    <table id="tabla7" class="default"  width="100%" border="0">
-                                                         <tr>
-                                                            <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">TOTAL EMPLEADOS</th>
+                                                        <table id="tabla7" class="default"  width="100%" border="0">
+                                                            {{-- <tr>
+                                                                <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">TOTAL EMPLEADOS</th>
 
-                                                            <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">
-                                                                {{ $cantidad }}
-                                                            </th>
-                                                        </tr>
-                                                    </table>
+                                                                <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">
+                                                                    {{ $cantidad }}
+                                                                </th>
+                                                            </tr> --}}
+                                                            <tbody>
+                                                                <tr>
+                                                                    <th colspan="2" class="text-white text-uppercase bg-info" style="font-size:10px; text-align: left;">TOTAL EMPLEADOS</th>
+                                                                    <th colspan="{{ 1 + count($listacontroles) - 1 }}" class="text-white text-uppercase bg-info" style="font-size:10px; text-align: left;">
+                                                                    &nbsp; &nbsp; {{ $cantidad }}
+                                                                    </th>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
                                                     <?php
                                                 }
-                                            ?>
+                                    ?>
                                 </div>
                             </div>
                             <p style="page-break-before: auto;"></p>
@@ -920,13 +928,19 @@
                                                     # code...
                                                     ?>
                                                         <tbody>
-                                                            <tr>
+                                                            {{-- <tr>
                                                                 <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">TOTAL EMPLEADOS</th>
 
                                                                 <th class="text-white text-uppercase bg-info" align="center" style="font-size:10px; text-uppercase; text-align: center; border: medium transparent;">
                                                                     {{ $cantidad }}
                                                                 </th>
 
+                                                            </tr> --}}
+                                                            <tr>
+                                                                <th colspan="2" class="text-white text-uppercase bg-info" style="font-size:10px; text-align: left;">TOTAL EMPLEADOS</th>
+                                                                <th colspan="{{ 1 + count($listacontrolees) - 1 }}" class="text-white text-uppercase bg-info" style="font-size:10px; text-align: left;">
+                                                                &nbsp; &nbsp; {{ $cantidad }}
+                                                                </th>
                                                             </tr>
                                                         </tbody>
 

@@ -159,44 +159,71 @@ class BandejaPpalCliComponent extends Component
             $this->redirect('/'); // Livewire redirect helper
             return;
         }
-
         // Validación básica de los datos de búsqueda
         if (empty($this->id_cli) || empty($this->empresater) || empty($this->fechaInicio) || empty($this->fechaFin) || empty($this->tipodoc)) {
             session()->flash('messaged', 'Debe seleccionar una Empresa Tercerizada, un Período y el Tipo de Documento.');
             $this->documentos = collect(); // Asegurarse de que no se muestren documentos anteriores
             return;
         }
-
-
         try {
             // No se necesita una transacción para una SELECT, a menos que sea para bloqueo.
             // Es preferible usar Eloquent para construir la consulta de forma más segura.
-            $this->documentos = DB::select(
-                "SELECT a.id, a.extension, a.id_transaccion, d.id_documento, a.nombre_original, a.tamano,
-                        e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion,
-                        d.mes, d.anio, a.revisado, t.tipo_documento, tr.fecha
-                FROM archivos a
-                LEFT JOIN transacciones tr on tr.id_transaccion = a.id_transaccion
-                LEFT JOIN documento_archivos ad ON a.id = ad.id_archivo
-                LEFT JOIN documentos d ON ad.id_documento = d.id_documento
-                LEFT JOIN tipo_documentos t ON d.id_tipo_doc = t.id
-                LEFT JOIN empresas e ON d.id_ter = e.id
-                WHERE d.id_cli = ?
-                AND d.id_ter = ?
-                AND d.mes BETWEEN ? AND ?
-                AND d.anio BETWEEN ? AND ?
-                AND d.id_tipo_doc = ?
-                AND a.revisado != '3'
-                AND a.estado = '1'
-                GROUP BY a.id",
-                [
-                    $this->id_cli,
-                    $this->empresater,
-                    $this->mesin, $this->mesout,
-                    $this->anioin, $this->anioout,
-                    $this->tipodoc
-                ]
-            );
+            if ($this->tipodoc == 1) {
+                # code...
+                $this->documentos = DB::select(
+                    "SELECT a.id, a.extension, a.id_transaccion, d.id_documento, a.nombre_original, a.tamano,
+                            e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion,
+                            d.mes, d.anio, a.revisado, t.tipo_documento, tr.fecha
+                    FROM archivos a
+                    LEFT JOIN transacciones tr on tr.id_transaccion = a.id_transaccion
+                    LEFT JOIN documento_archivos ad ON a.id = ad.id_archivo
+                    LEFT JOIN documentos d ON ad.id_documento = d.id_documento
+                    LEFT JOIN tipo_documentos t ON d.id_tipo_doc = t.id
+                    LEFT JOIN empresas e ON d.id_ter = e.id
+                    WHERE d.id_cli = ?
+                    AND d.id_ter = ?
+                    AND d.mes BETWEEN ? AND ?
+                    AND d.anio BETWEEN ? AND ?
+                    AND a.revisado != '3'
+                    AND a.estado = '1'
+                    GROUP BY a.id",
+                    [
+                        $this->id_cli,
+                        $this->empresater,
+                        $this->mesin, $this->mesout,
+                        $this->anioin, $this->anioout
+                    ]
+                );
+            }
+            else {
+                # code...
+                $this->documentos = DB::select(
+                    "SELECT a.id, a.extension, a.id_transaccion, d.id_documento, a.nombre_original, a.tamano,
+                            e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion,
+                            d.mes, d.anio, a.revisado, t.tipo_documento, tr.fecha
+                    FROM archivos a
+                    LEFT JOIN transacciones tr on tr.id_transaccion = a.id_transaccion
+                    LEFT JOIN documento_archivos ad ON a.id = ad.id_archivo
+                    LEFT JOIN documentos d ON ad.id_documento = d.id_documento
+                    LEFT JOIN tipo_documentos t ON d.id_tipo_doc = t.id
+                    LEFT JOIN empresas e ON d.id_ter = e.id
+                    WHERE d.id_cli = ?
+                    AND d.id_ter = ?
+                    AND d.mes BETWEEN ? AND ?
+                    AND d.anio BETWEEN ? AND ?
+                    AND d.id_tipo_doc = ?
+                    AND a.revisado != '3'
+                    AND a.estado = '1'
+                    GROUP BY a.id",
+                    [
+                        $this->id_cli,
+                        $this->empresater,
+                        $this->mesin, $this->mesout,
+                        $this->anioin, $this->anioout,
+                        $this->tipodoc
+                    ]
+                );
+            }
             $this->resetExcept(['documentos', 'mostrar', 'empresast', 'id_cli']);
             $this->empresast = Empresat::where('id_cli', $this->id_cli)->get();
         } catch (Throwable $e) { // Capturar cualquier tipo de error
@@ -220,30 +247,58 @@ class BandejaPpalCliComponent extends Component
             return;
         }
         try {
-            $this->documentosT = DB::select(
-                "SELECT a.id as id_doc, a.id_transaccion, a.extension, d.id_documento, a.nombre_original, a.tamano,
-                e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado,
-                t.id AS id_tipo_doc, t.tipo_documento, tr.fecha
-                FROM archivos a
-                LEFT JOIN transacciones tr ON tr.id_transaccion=a.id_transaccion
-                LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo
-                LEFT JOIN documentos d ON ad.id_documento=d.id_documento
-                LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id
-                LEFT JOIN empresas e ON d.id_ter=e.id
-                WHERE d.id_cli = ?
-                AND d.id_ter = ?
-                AND tr.fecha BETWEEN ? AND ?
-                AND d.id_tipo_doc = ?
-                AND a.revisado < '2'
-                ORDER BY tr.fecha ASC",
-                [
-                    $this->id_cli,
-                    $this->empresater,
-                    $this->fechainT,
-                    $this->fechaoutT,
-                    $this->tipodoc
-                ]
-            );
+            if ($this->tipodoc == 1) {
+                # code...
+                $this->documentosT = DB::select(
+                    "SELECT a.id as id_doc, a.id_transaccion, a.extension, d.id_documento, a.nombre_original, a.tamano,
+                    e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado,
+                    t.id AS id_tipo_doc, t.tipo_documento, tr.fecha
+                    FROM archivos a
+                    LEFT JOIN transacciones tr ON tr.id_transaccion=a.id_transaccion
+                    LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo
+                    LEFT JOIN documentos d ON ad.id_documento=d.id_documento
+                    LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id
+                    LEFT JOIN empresas e ON d.id_ter=e.id
+                    WHERE d.id_cli = ?
+                    AND d.id_ter = ?
+                    AND tr.fecha BETWEEN ? AND ?
+                    AND a.revisado < '2'
+                    ORDER BY tr.fecha ASC",
+                    [
+                        $this->id_cli,
+                        $this->empresater,
+                        $this->fechainT,
+                        $this->fechaoutT
+                    ]
+                );
+            }
+            else {
+                # code...
+                $this->documentosT = DB::select(
+                    "SELECT a.id as id_doc, a.id_transaccion, a.extension, d.id_documento, a.nombre_original, a.tamano,
+                    e.nombre AS nombre_empresa, e.razon AS razon_empresa, d.subseccion, d.mes, d.anio, a.revisado,
+                    t.id AS id_tipo_doc, t.tipo_documento, tr.fecha
+                    FROM archivos a
+                    LEFT JOIN transacciones tr ON tr.id_transaccion=a.id_transaccion
+                    LEFT JOIN documento_archivos ad ON a.id=ad.id_archivo
+                    LEFT JOIN documentos d ON ad.id_documento=d.id_documento
+                    LEFT JOIN tipo_documentos t ON d.id_tipo_doc=t.id
+                    LEFT JOIN empresas e ON d.id_ter=e.id
+                    WHERE d.id_cli = ?
+                    AND d.id_ter = ?
+                    AND tr.fecha BETWEEN ? AND ?
+                    AND d.id_tipo_doc = ?
+                    AND a.revisado < '2'
+                    ORDER BY tr.fecha ASC",
+                    [
+                        $this->id_cli,
+                        $this->empresater,
+                        $this->fechainT,
+                        $this->fechaoutT,
+                        $this->tipodoc
+                    ]
+                );
+            }
             $this->resetExcept(['documentosT', 'mostrar', 'empresast', 'id_cli']);
             $this->empresast = Empresat::where('id_cli', $this->id_cli)->get();
         } catch (Throwable $e) { // Capturar cualquier tipo de error

@@ -191,6 +191,48 @@
                 font-weight: bold;
             }
         </style>
+        <style>
+            .ayuda-contenedor {
+                position: relative; /* Es el punto de referencia para el mensaje */
+                display: inline-block; /* Se ajusta al tamaño del contenido */
+            }
+
+            .ayuda-mensaje {
+                visibility: hidden; /* Oculta el mensaje por defecto */
+                width: 250px; /* Ancho del cuadro de mensaje */
+                background-color: #01c0c8;
+                color: #fff;
+                text-align: left; /* **Aquí es donde se alinea el texto a la izquierda** */
+                border-radius: 6px;
+                padding: 10px;
+                position: absolute;
+                z-index: 1;
+                bottom: 125%; /* Posiciona el mensaje encima del ícono */
+                left: 50%; /* Intenta centrarlo horizontalmente */
+                transform: translateX(-50%); /* Lo mueve para centrarlo perfectamente */
+                opacity: 0; /* Lo hace invisible para una transición suave */
+                transition: opacity 0.3s, visibility 0s 0.3s; /* Animación de entrada y salida */
+            }
+
+            /* Para la flecha del mensaje (opcional, pero mejora el diseño) */
+            .ayuda-mensaje::after {
+                content: "";
+                position: absolute;
+                top: 100%; /* La flecha se posiciona debajo del mensaje */
+                left: 50%;
+                margin-left: -5px; /* Centra la flecha */
+                border-width: 5px;
+                border-style: solid;
+                border-color: #333 transparent transparent transparent;
+            }
+
+            /* Cuando se pasa el cursor sobre el contenedor, muestra el mensaje */
+            .ayuda-contenedor:hover .ayuda-mensaje {
+                visibility: visible;
+                opacity: 1;
+                transition-delay: 0s; /* Muestra el mensaje inmediatamente al entrar */
+            }
+        </style>
 
     </head>
 <body class="horizontal-nav skin-megna fixed-layout">
