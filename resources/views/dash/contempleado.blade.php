@@ -23,7 +23,7 @@
                             <li class="breadcrumb-item"><a href="/dashboard">{{ __('Home') }}</a></li>
                             <li class="breadcrumb-item active">@yield("titulo")</li>
                         </ol>
-                        <a href='javascript:history.back()'>
+                        <a href='/tercempl/{{ $id_ter }}'>
                             <button type="button" class="text-white btn btn-info d-none d-lg-block m-l-15" data-toggle="tooltip" data-placement="top" title="Volver atrás"><i
                                     class="mdi mdi-sync mdi-12px"></i>
                             </button>
@@ -41,8 +41,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            CONTROLES
-                             <a href='/tercempl/{{ $id_ter }}'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
+                            CONTROLES DEL EMPLEADO
                         </div>
                         <div class="card-header">
                             Debe introducuir los datos para cada Control del Empleado, y accionar el botón Guardar.

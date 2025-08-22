@@ -43,9 +43,6 @@
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-header">
-                                <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
-                            </div>
-                            <div class="card-header">
                                 <strong>Listado de Tipos de Documentos establecidos para el Control de Documentos.</strong>
                             </div>
                             <div class="card-body">

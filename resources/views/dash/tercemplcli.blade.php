@@ -45,9 +45,6 @@
                         <div class="card">
                             <?php session()->forget('fechacli');?>
                             <div class="card-header">
-                                <a href='javascript:history.back()'><button class="mdi mdi-sync mdi-18px btn-success" style="float: right;"  aria-hidden="true" data-toggle="tooltip" data-placement="top" title="Volver"></button></a>
-                            </div>
-                            <div class="card-header">
                                 ESTADO Y COMENTARIOS PARA EL INFORME DEL MES CORRIENTE
                             </div>
                             <div class="card-body">
