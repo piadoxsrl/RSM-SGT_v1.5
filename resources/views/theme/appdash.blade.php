@@ -37,18 +37,6 @@
         <script src="{{ asset('assets/dash/dist/extra-libs/tinymce/js/tinymce/tinymce.min.js') }}"></script>
         <script>
             document.addEventListener("DOMContentLoaded", function () {
-                /* tinymce.init({
-                    selector: '#editor',
-                    menubar: false,
-                    plugins: 'lists textcolor',
-                    toolbar: 'bold italic underline | forecolor backcolor | bullist numlist',
-                    statusbar: false,
-                    forced_root_block: 'p', // usa <p> (estándar)
-                    content_style: `
-                        body { font-family:Arial; font-size:14px; }
-                        p { margin-top: 0; margin-bottom: 12px; line-height: 1.6; }
-                    `
-                }); */
                 tinymce.init({
                     selector: '#editor',
                     menubar: false,
@@ -302,6 +290,7 @@
         <!--stickey kit -->
         <script src="{{ asset('assets/dash/assets/node_modules/sticky-kit-master/dist/sticky-kit.min.js') }}"></script>
         <script src="{{ asset('assets/dash/assets/node_modules/sparkline/jquery.sparkline.min.js') }}"></script>
+        <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.10.4/dist/cdn.min.js" defer></script>
         <script type="text/javascript">
                //Usuarios
                window.addEventListener('close-modal_usuario', event =>{

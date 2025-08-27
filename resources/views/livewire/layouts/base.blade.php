@@ -110,6 +110,7 @@
          <!-- pikaday assets\dash\assets\node_modules\pikaday-->
         <script src="{{asset('assets/dash/assets/node_modules/pikaday/moment.js')}}"></script>
         <script src="{{asset('assets/dash/assets/node_modules/pikaday/pikaday.js')}}"></script>
+        <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.10.4/dist/cdn.min.js" defer></script>
         <script type="text/javascript">
                //Usuarios
                window.addEventListener('close-modal_usuario', event =>{
