@@ -803,8 +803,8 @@
                                                             </tr> --}}
                                                             <tbody>
                                                                 <tr>
-                                                                    <th colspan="2" class="text-white text-uppercase bg-info" style="font-size:10px; text-align: left;">TOTAL EMPLEADOS</th>
-                                                                    <th colspan="{{ 1 + count($listacontroles) - 1 }}" class="text-white text-uppercase bg-info" style="font-size:10px; text-align: left;">
+                                                                    <th colspan="2" class="text-white text-uppercase bg-info" style="font-size:10px; text-uppercase; text-align: left; border: medium transparent;">TOTAL EMPLEADOS</th>
+                                                                    <th colspan="{{ 1 + count($listacontroles) - 1 }}" class="text-white text-uppercase bg-info" style="font-size:10px; text-uppercase; text-align: left; border: medium transparent;">
                                                                     &nbsp; &nbsp; {{ $cantidad }}
                                                                     </th>
                                                                 </tr>
@@ -937,8 +937,8 @@
 
                                                             </tr> --}}
                                                             <tr>
-                                                                <th colspan="2" class="text-white text-uppercase bg-info" style="font-size:10px; text-align: left;">TOTAL EMPLEADOS</th>
-                                                                <th colspan="{{ 1 + count($listacontrolees) - 1 }}" class="text-white text-uppercase bg-info" style="font-size:10px; text-align: left;">
+                                                                <th colspan="2" class="text-white text-uppercase bg-info" style="font-size:10px; text-uppercase; text-align: left; border: medium transparent;">TOTAL EMPLEADOS</th>
+                                                                <th colspan="{{ 1 + count($listacontrolees) - 1 }}" class="text-white text-uppercase bg-info" style="font-size:10px; text-uppercase; text-align: left; border: medium transparent;">
                                                                 &nbsp; &nbsp; {{ $cantidad }}
                                                                 </th>
                                                             </tr>

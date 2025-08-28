@@ -276,7 +276,7 @@ class CtrlController extends Controller
                     $documentosper = DB::select($sqldocumentosper);
                     $accion = 1;
                     $fechaanalisis = $anio.'-'.$mes.'-01';
-                    $fechadocum = $anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
+                    $fechadocum = date("Y-m-t", strtotime("$anio-$mes-01"));
                     $estados = DB::table('relacion_cliente_categorias')
                                     ->leftJoin('categoria_clientes', 'categoria_clientes.valor', '=', 'relacion_cliente_categorias.id_estado')
                                     ->select('relacion_cliente_categorias.*', 'categoria_clientes.estado', 'categoria_clientes.valor')
@@ -678,61 +678,38 @@ class CtrlController extends Controller
     //FORMULARIOS
     public function storeformhab(Request $request)
     {
-        $input = $request->all();
-        $id = $request->id;
-        $ci = $request->ci;
-        $fecha = $request->fecha;
-        $ingreso = $request->ingreso;
-        $hab = $request->accion;
-        $fechacon =  session()->get('fecha');
-        $anio = substr($fechacon,3);
-        $mes = substr($fechacon,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
-
-        if ($hab == 0) {
-
-            $hab = -1;
-        }
-        $id_cli = session()->get('id_cli_control');
-        $id_ter = session()->get('id_ter_control');
-
-        $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
-            ->where('id_ter',$id_ter)
-            ->where('id_empl',$id)
-            ->where('ingreso',$ingreso)
-            ->where('fecha',$fechacontrol)
-            ->first();
-
-        if (is_null($empleado_stb) || $empleado_stb->accion == '') {
-            Empleado_standby::create( [
-                'id_cli' => $id_cli,
-                'id_ter' => $id_ter,
-                'id_empl' => $id,
-                'subseccion' => '',
-                'ingreso' => $ingreso,
-                'fecha' => $fechacontrol,
-                'accion' => $hab,
-                ]);
-        }
-        else {
-
-            if ($empleado_stb['fecha'] == $fechacontrol) {
-
-                Empleado_standby::where('id_cli', $id_cli)
-                    ->where('id_ter', $id_ter)
-                    ->where('id_empl', $id)
-                    ->where('ingreso', $ingreso)
-                    ->where('fecha', $fechacontrol)
-                    ->update([
-                        'accion' => $hab
-                    ]);
+        if (session()->get('fecha')) {
+            # code...
+            $input = $request->all();
+            $id = $request->id;
+            $ci = $request->ci;
+            $fecha = $request->fecha;
+            $ingreso = $request->ingreso;
+            $hab = $request->accion;
+            $fechacon =  session()->get('fecha');
+            $anio = substr($fechacon,3);
+            $mes = substr($fechacon,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
             }
-            else {
+            $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
 
+            if ($hab == 0) {
+
+                $hab = -1;
+            }
+            $id_cli = session()->get('id_cli_control');
+            $id_ter = session()->get('id_ter_control');
+
+            $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
+                ->where('id_ter',$id_ter)
+                ->where('id_empl',$id)
+                ->where('ingreso',$ingreso)
+                ->where('fecha',$fechacontrol)
+                ->first();
+
+            if (is_null($empleado_stb) || $empleado_stb->accion == '') {
                 Empleado_standby::create( [
                     'id_cli' => $id_cli,
                     'id_ter' => $id_ter,
@@ -741,71 +718,86 @@ class CtrlController extends Controller
                     'ingreso' => $ingreso,
                     'fecha' => $fechacontrol,
                     'accion' => $hab,
-                ]);
+                    ]);
             }
+            else {
+
+                if ($empleado_stb['fecha'] == $fechacontrol) {
+
+                    Empleado_standby::where('id_cli', $id_cli)
+                        ->where('id_ter', $id_ter)
+                        ->where('id_empl', $id)
+                        ->where('ingreso', $ingreso)
+                        ->where('fecha', $fechacontrol)
+                        ->update([
+                            'accion' => $hab
+                        ]);
+                }
+                else {
+
+                    Empleado_standby::create( [
+                        'id_cli' => $id_cli,
+                        'id_ter' => $id_ter,
+                        'id_empl' => $id,
+                        'subseccion' => '',
+                        'ingreso' => $ingreso,
+                        'fecha' => $fechacontrol,
+                        'accion' => $hab,
+                    ]);
+                }
+            }
+            return redirect('/tercempl/'. $id_ter);
         }
-        return redirect('/tercempl/'. $id_ter);
+        else {
+
+                Log::error('Error # 13: (CrtlControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => 'Variable session->fecha no existe, session de usuario ha caducado.',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 13. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
+                return redirect('/dashboard/');
+        }
     }
 
     public function storeformhaball()
     {
-        $fechacon =  session()->get('fecha');
-        $anio = substr($fechacon,3);
-        $mes = substr($fechacon,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
-        $id_cli = session()->get('id_cli_control');
-        $id_ter = session()->get('id_ter_control');
-        $hab = 1;
-
-        $sqlempleados_st = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
-            INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
-            AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl AND s.ingreso=ee.ingreso
-            AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies AS s1
-            WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
-            s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
-            INNER JOIN empleados AS e ON e.id=ee.id_empl
-            WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
-            AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
-            AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
-        $empleados_st = DB::select($sqlempleados_st);
-        foreach ($empleados_st as $empleado_st) {
-
-            $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
-                                ->where('id_ter',$id_ter)
-                                ->where('id_empl',$empleado_st->id_empl)
-                                ->where('ingreso',$empleado_st->ingreso)
-                                ->where('fecha',$fechacontrol)
-                                ->first();
-            if (is_null($empleado_stb) || $empleado_stb->accion == '') {
-                Empleado_standby::create( [
-                    'id_cli' => $id_cli,
-                    'id_ter' => $id_ter,
-                    'id_empl' => $empleado_st->id_empl,
-                    'subseccion' => '',
-                    'ingreso' => $empleado_st->ingreso,
-                    'fecha' => $fechacontrol,
-                    'accion' => $hab,
-                ]);
+        if (session()->get('fecha')) {
+            # code...
+            $fechacon =  session()->get('fecha');
+            $anio = substr($fechacon,3);
+            $mes = substr($fechacon,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
             }
-            else {
+            $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
 
-                if ($empleado_stb['fecha'] == $fechacontrol) {
+            $id_cli = session()->get('id_cli_control');
+            $id_ter = session()->get('id_ter_control');
+            $hab = 1;
 
-                    Empleado_standby::where('id_cli', $id_cli)
-                                    ->where('id_ter', $id_ter)
-                                    ->where('id_empl', $empleado_st->id_empl)
-                                    ->where('ingreso', $empleado_st->ingreso)
-                                    ->where('fecha', $fechacontrol)
-                                    ->update([
-                                        'accion' => $hab
-                                    ]);
-                }
-                else {
+            $sqlempleados_st = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
+                INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
+                AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl AND s.ingreso=ee.ingreso
+                AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies AS s1
+                WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
+                s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
+                INNER JOIN empleados AS e ON e.id=ee.id_empl
+                WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
+                AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
+                AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
+            $empleados_st = DB::select($sqlempleados_st);
+            foreach ($empleados_st as $empleado_st) {
 
+                $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
+                                    ->where('id_ter',$id_ter)
+                                    ->where('id_empl',$empleado_st->id_empl)
+                                    ->where('ingreso',$empleado_st->ingreso)
+                                    ->where('fecha',$fechacontrol)
+                                    ->first();
+                if (is_null($empleado_stb) || $empleado_stb->accion == '') {
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -816,73 +808,89 @@ class CtrlController extends Controller
                         'accion' => $hab,
                     ]);
                 }
+                else {
 
+                    if ($empleado_stb['fecha'] == $fechacontrol) {
+
+                        Empleado_standby::where('id_cli', $id_cli)
+                                        ->where('id_ter', $id_ter)
+                                        ->where('id_empl', $empleado_st->id_empl)
+                                        ->where('ingreso', $empleado_st->ingreso)
+                                        ->where('fecha', $fechacontrol)
+                                        ->update([
+                                            'accion' => $hab
+                                        ]);
+                    }
+                    else {
+
+                        Empleado_standby::create( [
+                            'id_cli' => $id_cli,
+                            'id_ter' => $id_ter,
+                            'id_empl' => $empleado_st->id_empl,
+                            'subseccion' => '',
+                            'ingreso' => $empleado_st->ingreso,
+                            'fecha' => $fechacontrol,
+                            'accion' => $hab,
+                        ]);
+                    }
+
+                }
             }
+            return redirect('/tercempl/'. $id_ter);
+
         }
-        return redirect('/tercempl/'. $id_ter);
+        else {
+
+                Log::error('Error # 14: (CrtlControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => 'Variable session->fecha no existe, session de usuario ha caducado.',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 14. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
+                return redirect('/dashboard/');
+        }
     }
 
     public function storeformhabnot()
     {
-        $fechacon =  session()->get('fecha');
-        $anio = substr($fechacon,3);
-        $mes = substr($fechacon,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
-
-
-        $id_cli = session()->get('id_cli_control');
-        $id_ter = session()->get('id_ter_control');
-
-        $hab = -1;
-        //Empleados que trabajan
-        $sqlempleados_st = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
-            INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
-            AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl AND s.ingreso=ee.ingreso
-            AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies AS s1
-            WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
-            s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
-            INNER JOIN empleados AS e ON e.id=ee.id_empl
-            WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
-            AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
-            AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
-        $empleados_st = DB::select($sqlempleados_st);
-        foreach ($empleados_st as $empleado_st) {
-
-            $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
-                                ->where('id_ter',$id_ter)
-                                ->where('id_empl',$empleado_st->id_empl)
-                                ->where('ingreso',$empleado_st->ingreso)
-                                ->where('fecha',$fechacontrol)
-                                ->first();
-            if (is_null($empleado_stb) || $empleado_stb->accion == '') {
-                Empleado_standby::create( [
-                    'id_cli' => $id_cli,
-                    'id_ter' => $id_ter,
-                    'id_empl' => $empleado_st->id_empl,
-                    'subseccion' => '',
-                    'ingreso' => $empleado_st->ingreso,
-                    'fecha' => $fechacontrol,
-                    'accion' => $hab,
-                    ]);
+        if (session()->get('fecha')) {
+            # code...
+            $fechacon =  session()->get('fecha');
+            $anio = substr($fechacon,3);
+            $mes = substr($fechacon,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
             }
-            else {
+            $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
 
-                if ($empleado_stb['fecha'] == $fechacontrol) {
-                    Empleado_standby::where('id_cli', $id_cli)
-                                    ->where('id_ter', $id_ter)
-                                    ->where('id_empl', $empleado_st->id_empl)
-                                    ->where('ingreso', $empleado_st->ingreso)
-                                    ->where('fecha', $fechacontrol)
-                                    ->update([
-                                        'accion' => $hab
-                                    ]);
-                }
-                else {
 
+            $id_cli = session()->get('id_cli_control');
+            $id_ter = session()->get('id_ter_control');
+
+            $hab = -1;
+            //Empleados que trabajan
+            $sqlempleados_st = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
+                INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
+                AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl AND s.ingreso=ee.ingreso
+                AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies AS s1
+                WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
+                s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
+                INNER JOIN empleados AS e ON e.id=ee.id_empl
+                WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
+                AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
+                AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
+            $empleados_st = DB::select($sqlempleados_st);
+            foreach ($empleados_st as $empleado_st) {
+
+                $empleado_stb = Empleado_standby::where('id_cli', $id_cli)
+                                    ->where('id_ter',$id_ter)
+                                    ->where('id_empl',$empleado_st->id_empl)
+                                    ->where('ingreso',$empleado_st->ingreso)
+                                    ->where('fecha',$fechacontrol)
+                                    ->first();
+                if (is_null($empleado_stb) || $empleado_stb->accion == '') {
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -893,56 +901,55 @@ class CtrlController extends Controller
                         'accion' => $hab,
                         ]);
                 }
-
-            }
-        }
-        //FIN
-        //Empelados que trabajaron
-        $sqlempleados_ste = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
-            INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
-            AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl AND s.ingreso=ee.ingreso
-            AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies AS s1
-            WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
-            s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
-            INNER JOIN empleados AS e ON e.id=ee.id_empl
-            WHERE (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
-            AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
-            AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
-        $empleados_ste = DB::select($sqlempleados_ste);
-        foreach ($empleados_ste as $empleado_ste) {
-
-            $empleado_stbe = Empleado_standby::where('id_cli', $id_cli)
-                                ->where('id_ter',$id_ter)
-                                ->where('id_empl',$empleado_ste->id_empl)
-                                ->where('ingreso',$empleado_ste->ingreso)
-                                ->where('fecha',$fechacontrol)
-                                ->first();
-            if (is_null($empleado_stbe) || $empleado_stbe->accion == '') {
-                Empleado_standby::create( [
-                    'id_cli' => $id_cli,
-                    'id_ter' => $id_ter,
-                    'id_empl' => $empleado_ste->id_empl,
-                    'subseccion' => '',
-                    'ingreso' => $empleado_ste->ingreso,
-                    'fecha' => $fechacontrol,
-                    'accion' => $hab,
-                ]);
-            }
-            else {
-
-                if ($empleado_stbe['fecha'] == $fechacontrol) {
-
-                    Empleado_standby::where('id_cli', $id_cli)
-                            ->where('id_ter', $id_ter)
-                            ->where('id_empl', $empleado_ste->id_empl)
-                            ->where('ingreso', $empleado_ste->ingreso)
-                            ->where('fecha', $fechacontrol)
-                            ->update([
-                                'accion' => $hab
-                        ]);
-                }
                 else {
 
+                    if ($empleado_stb['fecha'] == $fechacontrol) {
+                        Empleado_standby::where('id_cli', $id_cli)
+                                        ->where('id_ter', $id_ter)
+                                        ->where('id_empl', $empleado_st->id_empl)
+                                        ->where('ingreso', $empleado_st->ingreso)
+                                        ->where('fecha', $fechacontrol)
+                                        ->update([
+                                            'accion' => $hab
+                                        ]);
+                    }
+                    else {
+
+                        Empleado_standby::create( [
+                            'id_cli' => $id_cli,
+                            'id_ter' => $id_ter,
+                            'id_empl' => $empleado_st->id_empl,
+                            'subseccion' => '',
+                            'ingreso' => $empleado_st->ingreso,
+                            'fecha' => $fechacontrol,
+                            'accion' => $hab,
+                            ]);
+                    }
+
+                }
+            }
+            //FIN
+            //Empelados que trabajaron
+            $sqlempleados_ste = "SELECT s.id_cli as id_cli, s.id_ter as id_ter, s.id_empl as id_empl, s.fecha as fecha, s.ingreso as ingreso, e.nombre, e.apellido FROM empleado_standbies AS s
+                INNER JOIN empleado_empresas AS ee ON s.id_cli=ee.id_cli AND s.id_ter=ee.id_ter
+                AND s.subseccion=ee.subseccion AND s.id_empl=ee.id_empl AND s.ingreso=ee.ingreso
+                AND s.fecha=(SELECT MAX(fecha) FROM empleado_standbies AS s1
+                WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
+                s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
+                INNER JOIN empleados AS e ON e.id=ee.id_empl
+                WHERE (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
+                AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
+                AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
+            $empleados_ste = DB::select($sqlempleados_ste);
+            foreach ($empleados_ste as $empleado_ste) {
+
+                $empleado_stbe = Empleado_standby::where('id_cli', $id_cli)
+                                    ->where('id_ter',$id_ter)
+                                    ->where('id_empl',$empleado_ste->id_empl)
+                                    ->where('ingreso',$empleado_ste->ingreso)
+                                    ->where('fecha',$fechacontrol)
+                                    ->first();
+                if (is_null($empleado_stbe) || $empleado_stbe->accion == '') {
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -953,11 +960,49 @@ class CtrlController extends Controller
                         'accion' => $hab,
                     ]);
                 }
+                else {
 
+                    if ($empleado_stbe['fecha'] == $fechacontrol) {
+
+                        Empleado_standby::where('id_cli', $id_cli)
+                                ->where('id_ter', $id_ter)
+                                ->where('id_empl', $empleado_ste->id_empl)
+                                ->where('ingreso', $empleado_ste->ingreso)
+                                ->where('fecha', $fechacontrol)
+                                ->update([
+                                    'accion' => $hab
+                            ]);
+                    }
+                    else {
+
+                        Empleado_standby::create( [
+                            'id_cli' => $id_cli,
+                            'id_ter' => $id_ter,
+                            'id_empl' => $empleado_ste->id_empl,
+                            'subseccion' => '',
+                            'ingreso' => $empleado_ste->ingreso,
+                            'fecha' => $fechacontrol,
+                            'accion' => $hab,
+                        ]);
+                    }
+
+                }
             }
+            //FIN
+            return redirect('/tercempl/'. $id_ter);
+
         }
-        //FIN
-        return redirect('/tercempl/'. $id_ter);
+        else {
+
+                Log::error('Error # 15: (CrtlControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => 'Variable session->fecha no existe, session de usuario ha caducado.',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 15. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
+                return redirect('/dashboard/');
+        }
     }
 
     public function storeformhabe1(Request $request)
@@ -985,60 +1030,37 @@ class CtrlController extends Controller
 
     public function storeformhabe(Request $request)
     {
-        $input = $request->all();
-        $id = $request->id;
-        $ci = $request->ci;
-        $fecha = $request->fecha;
-	    $ingreso = $request->ingreso;
-        $egreso = $request->egreso;
-        $hab = $request->accion;
-	    $fechacon =  session()->get('fecha');
-        $anio = substr($fechacon,3);
-        $mes = substr($fechacon,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
-        if ($hab == 0) {
-
-            $hab = -1;
-        }
-        $id_cli = session()->get('id_cli_control');
-        $id_ter = session()->get('id_ter_control');
-
-        $empleado_ste = Empleado_standby::where('id_cli', $id_cli)
-                            ->where('id_ter',$id_ter)
-                            ->where('id_empl',$id)
-                            ->where('ingreso',$ingreso)
-                            ->where('fecha',$fechacontrol)
-                            ->first();
-        if (is_null($empleado_ste) || $empleado_ste->accion == '') {
-                Empleado_standby::create( [
-                    'id_cli' => $id_cli,
-                    'id_ter' => $id_ter,
-                    'id_empl' => $id,
-                    'subseccion' => '',
-                    'ingreso' => $ingreso,
-                    'fecha' => $fechacontrol,
-                    'accion' => $hab,
-                ]);
+        if (session()->get('fecha')) {
+            # code...
+            $input = $request->all();
+            $id = $request->id;
+            $ci = $request->ci;
+            $fecha = $request->fecha;
+            $ingreso = $request->ingreso;
+            $egreso = $request->egreso;
+            $hab = $request->accion;
+            $fechacon =  session()->get('fecha');
+            $anio = substr($fechacon,3);
+            $mes = substr($fechacon,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
             }
-            else {
+            $fechacontrol=$anio.'-'.str_pad($mes, 2, "0", STR_PAD_LEFT).'-01';
+            if ($hab == 0) {
 
-                if ($empleado_ste['fecha'] == $fechacontrol) {
+                $hab = -1;
+            }
+            $id_cli = session()->get('id_cli_control');
+            $id_ter = session()->get('id_ter_control');
 
-                    Empleado_standby::where('id_cli', $id_cli)
-                            ->where('id_ter', $id_ter)
-                            ->where('id_empl', $id)
-                            ->where('ingreso', $ingreso)
-                            ->where('fecha', $fechacontrol)
-                            ->update([
-                                'accion' => $hab
-                        ]);
-                }
-                else {
-
+            $empleado_ste = Empleado_standby::where('id_cli', $id_cli)
+                                ->where('id_ter',$id_ter)
+                                ->where('id_empl',$id)
+                                ->where('ingreso',$ingreso)
+                                ->where('fecha',$fechacontrol)
+                                ->first();
+            if (is_null($empleado_ste) || $empleado_ste->accion == '') {
                     Empleado_standby::create( [
                         'id_cli' => $id_cli,
                         'id_ter' => $id_ter,
@@ -1049,8 +1071,46 @@ class CtrlController extends Controller
                         'accion' => $hab,
                     ]);
                 }
-            }
-        return redirect('/tercempl/'. $id_ter);
+                else {
+
+                    if ($empleado_ste['fecha'] == $fechacontrol) {
+
+                        Empleado_standby::where('id_cli', $id_cli)
+                                ->where('id_ter', $id_ter)
+                                ->where('id_empl', $id)
+                                ->where('ingreso', $ingreso)
+                                ->where('fecha', $fechacontrol)
+                                ->update([
+                                    'accion' => $hab
+                            ]);
+                    }
+                    else {
+
+                        Empleado_standby::create( [
+                            'id_cli' => $id_cli,
+                            'id_ter' => $id_ter,
+                            'id_empl' => $id,
+                            'subseccion' => '',
+                            'ingreso' => $ingreso,
+                            'fecha' => $fechacontrol,
+                            'accion' => $hab,
+                        ]);
+                    }
+                }
+            return redirect('/tercempl/'. $id_ter);
+
+        }
+        else {
+
+                Log::error('Error # 16: (CrtlControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => 'Variable session->fecha no existe, session de usuario ha caducado.',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 16. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
+                return redirect('/dashboard/');
+        }
     }
 
     public function storeformempcont(Request $request)
@@ -1192,7 +1252,6 @@ class CtrlController extends Controller
 
     public function storeformempconting(Request $request)
     {
-
         $input = $request->all();
         $id_empl = $request->id_empl;
         $empleado = Empleado::where('id', $id_empl)->first();
@@ -1263,50 +1322,66 @@ class CtrlController extends Controller
 
     public function storeformcomentestad(Request $request)
     {
-        $input = $request->all();
-        $estado = $request->estado;
-        $comentarios_estado = $request->comentarios_estado;
-        //dd($comentarios_estado);
-        $id_cli = session()->get('id_cli_control');
-        $id_ter = session()->get('id_ter_control');
-        $fecha =  session()->get('fecha');
-        $anio = substr($fecha,3);
-        $mes = substr($fecha,0,2);
-        if(substr($mes,0,1)==0)
-        {
-            $mes = substr($mes,1);
-        }
-        Terceriza::where('id_cli', $id_cli)
-                ->where('id_ter', $id_ter)
-                ->where('mes', $mes)
-                ->where('anio', $anio)
-                ->update([
-                    'estado' => $estado,
-                    'coment_emp' => $comentarios_estado
+        if (session()->get('fecha')) {
+            # code...
+            $input = $request->all();
+            $estado = $request->estado;
+            $comentarios_estado = $request->comentarios_estado;
+            //dd($comentarios_estado);
+            $id_cli = session()->get('id_cli_control');
+            $id_ter = session()->get('id_ter_control');
+            $fecha =  session()->get('fecha');
+            $anio = substr($fecha,3);
+            $mes = substr($fecha,0,2);
+            if(substr($mes,0,1)==0)
+            {
+                $mes = substr($mes,1);
+            }
+            Terceriza::where('id_cli', $id_cli)
+                    ->where('id_ter', $id_ter)
+                    ->where('mes', $mes)
+                    ->where('anio', $anio)
+                    ->update([
+                        'estado' => $estado,
+                        'coment_emp' => $comentarios_estado
+                ]);
+            $empresa = Empresat::where('id', $id_ter)->first();
+            $date = Carbon::now();
+            $id_user = Auth::user()->id;
+            $fecha = $date->format('Y-m-d');
+            $hora = $date->format('h:i:s');
+            $oper = 'UPDATE';
+            $modulo = 'CONTROLES';
+            $descrip = 'Se ha actualizado Estado y Comentarios del Informe de la Empresa '.$empresa->razon;
+            Security::create( [
+                'id_user' =>  $id_user,
+                'fecha' => $fecha,
+                'hora' => $hora,
+                'operacion' => $oper,
+                'modulo' => $modulo,
+                'descrip' =>  $descrip,
             ]);
-        $empresa = Empresat::where('id', $id_ter)->first();
-        $date = Carbon::now();
-        $id_user = Auth::user()->id;
-        $fecha = $date->format('Y-m-d');
-        $hora = $date->format('h:i:s');
-        $oper = 'UPDATE';
-        $modulo = 'CONTROLES';
-        $descrip = 'Se ha actualizado Estado y Comentarios del Informe de la Empresa '.$empresa->razon;
-        Security::create( [
-            'id_user' =>  $id_user,
-            'fecha' => $fecha,
-            'hora' => $hora,
-            'operacion' => $oper,
-            'modulo' => $modulo,
-            'descrip' =>  $descrip,
-        ]);
-        Log::info('Se ha actualizado Estado y Comentarios del Informe de la Empresa '.$empresa->razon,
-        [
-            'módulo' => 'CONTROLES',
-            'user_id' => Auth::user()->id,
-            'user_name' => Auth::user()->name
-        ]);
-        return redirect('/tercempl/'. $id_ter);
+            Log::info('Se ha actualizado Estado y Comentarios del Informe de la Empresa '.$empresa->razon,
+            [
+                'módulo' => 'CONTROLES',
+                'user_id' => Auth::user()->id,
+                'user_name' => Auth::user()->name
+            ]);
+            return redirect('/tercempl/'. $id_ter);
+
+        }
+        else {
+
+                Log::error('Error # 17: (CrtlControlller). Ha ocurrido un error inesperado.',
+                [
+                    'error' => 'Variable session->fecha no existe, session de usuario ha caducado.',
+                    'user_id' => Auth::user()->id,
+                    'user_name' => Auth::user()->name
+                ]);
+                session()->flash('messaged', 'Error # 17. (CtrlController). Ha ocurrido un error inesperado, la session de usuario ha caducado.');
+                return redirect('/dashboard/');
+        }
+
     }
     //FIN FORMULARIO
     public function empleadocont($id_empl)
@@ -1650,7 +1725,6 @@ class CtrlController extends Controller
     public function categorias()
     {
         if (auth()->check()) {
-
             return view('dash.categorias');
         } else {
 
