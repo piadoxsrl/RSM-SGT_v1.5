@@ -20,7 +20,7 @@ class ContentSecurityPolicy
         //$csp_nonce = base64_encode(random_bytes(16));
         //view()->share('csp_nonce', $csp_nonce);
         $response = $next($request);
-        $response->headers->set('Content-Security-Policy', "block-all-mixed-content; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com/ https://code.jquery.com https://cdn.datatables.net https://cdn.jsdelivr.net https://www.highcharts.com; object-src 'self';");
+        $response->headers->set('Content-Security-Policy', "block-all-mixed-content; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com/ https://code.jquery.com https://cdn.datatables.net https://cdn.jsdelivr.net https://www.highcharts.com https://unpkg.com; object-src 'self';");
         return $response;
     }
 }

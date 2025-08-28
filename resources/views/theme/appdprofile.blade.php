@@ -126,7 +126,7 @@
 
         @stack('modals')
         @livewireScripts
-
+        <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.10.4/dist/cdn.min.js" defer></script>
 </body>
 
 </html>
