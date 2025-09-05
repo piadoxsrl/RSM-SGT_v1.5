@@ -125,10 +125,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
             Route::get('/newinfo', [InfoController::class,'newinfo'])->name('newinfo');
             Route::get('/infoempresa/{id}', [InfoController::class, 'infoempresa'])->name('infoempresa');
             Route::get('/mensajeper/{id}', [InfoController::class, 'mensajeper'])->name('mensajeper');
-            Route::post('/storeDoc', [InfoController::class,'store'])->name('storeDoc');
+
             Route::post('/periodoinfo', [InfoController::class,'periodo'])->name('periodoinfo');
             Route::post('/periodonewinfo', [InfoController::class,'periodoinfo'])->name('periodonewinfo');
-            Route::get('/refresh', [InfoController::class,'refresh'])->name('refresh');
+
             Route::get('/infoview/{id}', [InfoController::class,'infoview'])->name('infoview');
             Route::get('/infoper/{id}', [InfoController::class,'infoper'])->name('infoper');
             Route::get('/infodocumento/{id}/{id_doc}', [InfoController::class,'infodocumento'])->name('infodocumento');
