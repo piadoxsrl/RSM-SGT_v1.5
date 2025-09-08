@@ -235,7 +235,7 @@ class CtrlController extends Controller
                         AND fecha <= '$anio-$mes-01')
                         LEFT OUTER JOIN empleados e
                         ON e.id=ee.id_empl
-                        WHERE ISNULL(e.deleted_at) AND (ee.egreso = '0000-00-00' OR ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+                        WHERE ISNULL(e.deleted_at) AND (ee.egreso = '0000-00-00' OR ee.egreso >= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
                         AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
                         AND ee.id_cli='$id_cli'
                         AND ee.id_ter='$id_ter'
@@ -254,7 +254,7 @@ class CtrlController extends Controller
                         AND fecha <= '$anio-$mes-01')
                         LEFT OUTER JOIN empleados e
                         ON e.id=ee.id_empl
-                        WHERE ISNULL(e.deleted_at) AND (ee.egreso != '0000-00-00' OR ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+                        WHERE ISNULL(e.deleted_at) AND ee.egreso != '0000-00-00' and ee.egreso <= LAST_DAY('$anio-$mes-01')/* (ee.egreso != '0000-00-00' OR ee.egreso < DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)) */
                         AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
                         AND ee.id_cli='$id_cli'
                         AND ee.id_ter='$id_ter'
