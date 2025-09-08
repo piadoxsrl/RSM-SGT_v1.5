@@ -35,6 +35,7 @@ class DashController extends Controller
         if (auth()->check()) {
 
             try{
+                $most = 0;
                 DB::beginTransaction();
                 $countuser = User::where('estado','=','1')->count();
                 $empclientes = Empresa::where('tipo','=','0')->count();
@@ -374,7 +375,7 @@ class DashController extends Controller
                 if (auth()->check())
                 {
                     if (auth()->user()->hasRoleId([1, 2, 3, 4, 5])) {
-                        return view("dash.dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados]);
+                        return view("dash.dashboard", ['most'=>$most, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados]);
                     }
                     elseif (auth()->user()->hasRoleId([6])){
                         $empresa = Auth::user()->id_empresa;
@@ -395,7 +396,7 @@ class DashController extends Controller
                             ->where('empleado_empresas.id_cli', $empresa)
                             ->where('empleado_empresas.egreso', '!=', '0000-00-00')
                             ->count();
-                        return view("dash.dashboard", ['egresadoter'=>$egresadoter, 'empclientes'=>$empclientes, 'clitercerizadas'=>$clitercerizadas, 'empleadoter'=>$empleadoter]);
+                        return view("dash.dashboard", ['most'=>$most, 'egresadoter'=>$egresadoter, 'empclientes'=>$empclientes, 'clitercerizadas'=>$clitercerizadas, 'empleadoter'=>$empleadoter]);
                     }
                     elseif (auth()->user()->hasRoleId([7])){
                         $empresa = Auth::user()->id_empresa;
@@ -408,13 +409,14 @@ class DashController extends Controller
                             ->select("empleados.id AS ID_EMPLEADO", "empleados.nombre AS NOMBRE", "empleados.deleted_at", "empleados.apellido AS APELLIDO", "empleados.ci AS CI", "empresats.id AS ID_EMPRESA", "empresats.nombre AS NOMBRE_EMPRESA", "empresas.id as ID_CLIENTE", "empresas.id as ID_CLIENTE", "empresas.nombre AS NOMBRE_CLIENTE", "empleado_empresas.ingreso AS INGRESO", "empleado_empresas.egreso AS EGRESO")
                             ->where('empleado_empresas.id_ter', $empresa)
                             ->count();
-                        return view("dash.dashboard", ['nombre_empresater'=>$nombre_empresater, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleadoter]);
+                        return view("dash.dashboard", ['most'=>$most, 'nombre_empresater'=>$nombre_empresater, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleadoter]);
                     }
                     elseif (auth()->user()->hasRoleId([8])){
-                        return view("dash.dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados]);
+                        return view("dash.dashboard", ['most'=>$most, 'users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados]);
                     }
                     else {
-                        return view("dash.dashboard");
+                        $most = 1;
+                        return view("dash.dashboard", ['most'=>$most]);
                     }
                 }
                 else {
