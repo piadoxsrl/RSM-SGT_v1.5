@@ -255,7 +255,7 @@ class InfoController extends Controller
             LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
             LEFT OUTER JOIN tercerizas t ON t.id_cli=em.id_cli AND t.id_ter=em.id
             WHERE ee.id_cli='$id' AND t.mes='$mes' AND t.anio='$anio' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
-            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso >= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
             $cantidadempleados = DB::select($sqlcantidadempleados);
             //CANTIDAD DE EMPLEADOS EGRESADOS
@@ -270,7 +270,7 @@ class InfoController extends Controller
             LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
             LEFT OUTER JOIN tercerizas t ON t.id_cli=em.id_cli AND t.id_ter=em.id
             WHERE ee.id_cli='$id' AND t.mes='$mes' AND t.anio='$anio' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
-            AND ee.subseccion='' AND  (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.subseccion='' AND ee.egreso != '0000-00-00' and ee.egreso <= LAST_DAY('$anio-$mes-01') /* (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) ) */
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
             $cantidadempleadosegre = DB::select($sqlcantidadempleadosegre);
             //LISTA DE CONTROLES
@@ -341,7 +341,7 @@ class InfoController extends Controller
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
             WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
-            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso >= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
             $sqlempleadosactivos = $sqlempleadosactivos1.''.$sqlempleadosactivos2.''.$sqlempleadosactivos3;
             $empleadosactivos = DB::select($sqlempleadosactivos);
@@ -372,7 +372,7 @@ class InfoController extends Controller
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
             WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
-            AND ee.subseccion='' AND  (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.subseccion='' AND  ee.egreso != '0000-00-00' and ee.egreso <= LAST_DAY('$anio-$mes-01')
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
             $sqlempleadosegresados = $sqlempleadosegresados1.''.$sqlempleadosegresados2.''.$sqlempleadosegresados3;
             $empleadosegresados = DB::select($sqlempleadosegresados);
@@ -550,7 +550,7 @@ class InfoController extends Controller
             LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
             LEFT OUTER JOIN tercerizas t ON t.id_cli=em.id_cli AND t.id_ter=em.id
             WHERE ee.id_cli='$id' AND t.mes='$mes' AND t.anio='$anio' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
-            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso >= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
             $cantidadempleados = DB::select($sqlcantidadempleados);
             //CANTIDAD DE EMPLEADOS EGRESADOS
@@ -565,7 +565,7 @@ class InfoController extends Controller
             LEFT OUTER JOIN empresats em ON em.id=ee.id_ter
             LEFT OUTER JOIN tercerizas t ON t.id_cli=em.id_cli AND t.id_ter=em.id
             WHERE ee.id_cli='$id' AND t.mes='$mes' AND t.anio='$anio' AND ISNULL(e.deleted_at) AND ISNULL(em.deleted_at)
-            AND ee.subseccion='' AND  (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.subseccion='' AND  ee.egreso != '0000-00-00' and ee.egreso <= LAST_DAY('$anio-$mes-01')/* (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) ) */
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter";
             $cantidadempleadosegre = DB::select($sqlcantidadempleadosegre);
             //LISTA DE CONTROLES
@@ -634,7 +634,7 @@ class InfoController extends Controller
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
             WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
-            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.subseccion='' AND  (ee.egreso = '0000-00-00' OR ee.egreso >= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
             $sqlempleadosactivos = $sqlempleadosactivos1.''.$sqlempleadosactivos2.''.$sqlempleadosactivos3;
             $empleadosactivos = DB::select($sqlempleadosactivos);
@@ -666,7 +666,7 @@ class InfoController extends Controller
             AND s.subseccion=s1.subseccion AND fecha <= '$anio-$mes-01')
             LEFT OUTER JOIN empleados e ON  e.id=ee.id_empl
             WHERE ee.id_cli='$id' AND ISNULL(e.deleted_at)
-            AND ee.subseccion='' AND  (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) )
+            AND ee.subseccion='' AND  ee.egreso != '0000-00-00' and ee.egreso <= LAST_DAY('$anio-$mes-01')
             AND ee.ingreso <=DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH) AND accion='1' ORDER BY ee.id_ter, nombre";
             $sqlempleadosegresados = $sqlempleadosegresados1.''.$sqlempleadosegresados2.''.$sqlempleadosegresados3;
             $empleadosegresados = DB::select($sqlempleadosegresados);

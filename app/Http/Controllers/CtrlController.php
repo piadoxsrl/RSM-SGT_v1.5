@@ -276,6 +276,7 @@ class CtrlController extends Controller
                     $documentosper = DB::select($sqldocumentosper);
                     $accion = 1;
                     $fechaanalisis = $anio.'-'.$mes.'-01';
+                    //$fechaanalisis = date("Y-m-01", strtotime("$anio-$mes-01"));
                     $fechadocum = date("Y-m-t", strtotime("$anio-$mes-01"));
                     $estados = DB::table('relacion_cliente_categorias')
                                     ->leftJoin('categoria_clientes', 'categoria_clientes.valor', '=', 'relacion_cliente_categorias.id_estado')
@@ -309,6 +310,30 @@ class CtrlController extends Controller
                             ->orderBy('empleados.id')
                             ->get()
                             ->count();
+                    $datosprueba = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
+                            ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
+                            ->where('empleado_empresas.id_cli', $id_cli)
+                            ->where('empleado_empresas.id_ter', $id_ter)
+                            ->where('fecha_altabps', null)
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
+                            ->orderBy('empleados.id')
+                            ->get()->toArray();
+                    //dd($datosprueba);
                     $datavigente229 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
                             ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
                                 $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
