@@ -28,7 +28,7 @@ class Admincontrol extends Component
     protected $rules = [
         'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
         'orden' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_control,orden',
-        'visual' => 'required',
+        //'visual' => 'required',
     ];
 
     protected $rulest = [
@@ -44,12 +44,12 @@ class Admincontrol extends Component
     ];
 
     protected $rulesvo = [
-        'visual' => 'required',
+        //'visual' => 'required',
         'orden' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_control,orden',
     ];
 
     protected $rulesvt = [
-        'visual' => 'required',
+        //'visual' => 'required',
         'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
     ];
 
@@ -70,7 +70,7 @@ class Admincontrol extends Component
     public function cleanVars()
     {
         $this->tipo_control = null;
-        $this->visual = null;
+        //$this->visual = null;
         $this->orden = null;
     }
 
@@ -91,7 +91,7 @@ class Admincontrol extends Component
         ];
         $this->validateOnly($fields, [
             'tipo_control' => 'required|min:3|max:200|unique:App\Models\Tipo_control,tipo_control|regex:/^[a-zA-Z0-9-\/_.;ÑñÁÉÍÓÚáéíóú#\()\s]+$/u',
-            'visual' => 'required',
+            //'visual' => 'required',
             'orden' => 'required|integer|min:1|max:100|unique:App\Models\Tipo_control,orden',
         ], $message);
     }
@@ -118,7 +118,7 @@ class Admincontrol extends Component
         $data = [
             $this->tipo_control,
             $this->orden,
-            $this->visual,
+            //$this->visual,
         ];
         $this->validate($this->rules, $this->message, $data);
         try{
@@ -126,7 +126,7 @@ class Admincontrol extends Component
             Tipo_control::create( [
                 'tipo_control' =>  $this->tipo_control,
                 'orden' => $this->orden,
-                'visual' => $this->visual,
+                //'visual' => $this->visual,
             ]);
             $date = Carbon::now();
             $id_user = Auth::user()->id;
@@ -200,7 +200,7 @@ class Admincontrol extends Component
         $this->edit_tipo_control_nombre = $control->tipo_control;
         $this->tipo_control =  $control->tipo_control;
         $this->orden =  $control->orden;
-        $this->visual =  $control->visual;
+        //$this->visual =  $control->visual;
         $this->dispatchBrowserEvent('show-edit-tipo_control-modal');
     }
 
@@ -217,71 +217,30 @@ class Admincontrol extends Component
         if ($control->tipo_control === $this->tipo_control) {
 
             if ($control->orden === $this->orden) {
-
-                if ($control->visual === $this->visual) {
-
-                    session()->flash('message', 'No se han cambiado datos del Tipo de Control !!!');
-                    goto f;
-                }
-                else {
-
-                    $this->validate($this->rulesv, $this->message);
-                    $control->visual = $this->visual;
-                    session()->flash('message', 'Se ha actualizado correctamente la Visual del Tipo de Control !!!');
-                }
+                session()->flash('message', 'No se han cambiado datos del Tipo de Control !!!');
+                goto f;
             }
             else {
+                $this->validate($this->ruleso, $this->message);
+                $control->orden = $this->orden;
+                session()->flash('message', 'Se ha actualizado correctamente la Orden del Tipo de Control !!!');
 
-                if ($control->visual === $this->visual) {
-
-                    $this->validate($this->ruleso, $this->message);
-                    $control->orden = $this->orden;
-                    session()->flash('message', 'Se ha actualizado correctamente la Orden del Tipo de Control !!!');
-                }
-                else {
-
-                    $this->validate($this->rulesvo, $this->message);
-                    $control->visual = $this->visual;
-                    $control->orden = $this->orden;
-                    session()->flash('message', 'Se ha actualizado correctamente Visual y Orden del Tipo de Control !!!');
-                }
             }
         }
         else {
 
             if ($control->orden === $this->orden) {
+                $this->validate($this->rulest, $this->message);
+                $control->tipo_control = $this->tipo_control;
+                session()->flash('message', 'Se ha actualizado correctamente la Nombre del Tipo de Control !!!');
 
-                if ($control->visual === $this->visual) {
-
-                    $this->validate($this->rulest, $this->message);
-                    $control->tipo_control = $this->tipo_control;
-                    session()->flash('message', 'Se ha actualizado correctamente la Nombre del Tipo de Control !!!');
-                }
-                else {
-
-                    $this->validate($this->rulesvt, $this->message);
-                    $control->visual = $this->visual;
-                    $control->tipo_control = $this->tipo_control;
-                    session()->flash('message', 'Se ha actualizado correctamente la Nombre y Visual del Tipo de Control !!!');
-                }
             }
             else {
+                $this->validate($this->ruleso, $this->message);
+                $control->orden = $this->orden;
+                $control->tipo_control = $this->tipo_control;
+                session()->flash('message', 'Se ha actualizado correctamente la Nombre y Orden del Tipo de Control !!!');
 
-                if ($control->visual === $this->visual) {
-
-                    $this->validate($this->ruleso, $this->message);
-                    $control->orden = $this->orden;
-                    $control->tipo_control = $this->tipo_control;
-                    session()->flash('message', 'Se ha actualizado correctamente la Nombre y Orden del Tipo de Control !!!');
-                }
-                else {
-
-                    $this->validate($this->rules, $this->message);
-                    $control->orden = $this->orden;
-                    $control->visual = $this->visual;
-                    $control->tipo_control = $this->tipo_control;
-                    session()->flash('message', 'Se ha actualizado correctamente Tipo de Control !!!');
-                }
             }
         }
         try{

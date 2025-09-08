@@ -126,19 +126,7 @@
                             @enderror
                         </div>
                     </div>
-                    <div class="form-group row">
-                        <label for="visual" id="visual" class="col-3">Visual:</label>
-                        <div class="col-9">
-                            <select name="visual" id="visual" class="form-select" wire:model.lazy="visual" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
-                                <option value="">Seleccionar Visual</option>
-                                <option value='empleados'>Empleados trabajando</option>
-                                <option value='egresados'>Empleados egresados</option>
-                            </select>
-                            @error('visual')
-                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
+
                     <div class="form-group row">
                         <label for="" class="col-3"></label>
                         <div class="col-9">
@@ -183,19 +171,7 @@
                             @enderror
                         </div>
                     </div>
-                    <div class="form-group row">
-                        <label for="visual" id="visual" class="col-3">Visual:</label>
-                        <div class="col-9">
-                            <select name="visual" id="visual" class="form-select"wire:model.lazy="visual" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm col-9 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
-                                <option value="">Seleccionar Visual</option>
-                                <option value='empleados'>Empleados trabajando</option>
-                                <option value='egresados'>Empleados egresados</option>
-                            </select>
-                            @error('visual')
-                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
+
                     <div class="form-group row">
                         <label for="" class="col-3"></label>
                         <div class="col-9">

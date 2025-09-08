@@ -394,8 +394,10 @@
                     selector: '#editor',
                     menubar: false,
                     plugins: 'lists advlist',
+                    extended_valid_elements: 'u,span[style]',
                     toolbar: 'fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist',
                     font_size_formats: '8pt 10pt 12pt 14pt 18pt 24pt 36pt',
+                    font_family_formats: 'Arial=arial,helvetica,sans-serif; Courier New=courier new,courier,monospace; Georgia=georgia,palatino,serif; Times New Roman=times new roman,times,serif; Tahoma=tahoma,arial,helvetica,sans-serif; Verdana=verdana,geneva,sans-serif',
                     statusbar: false,
                     forced_root_block: 'p',
                     formats: {
@@ -403,7 +405,7 @@
                     fontsize: { inline: 'span', styles: { 'font-size': '%value' } }
                     },
                     valid_styles: {
-                    '*': 'font-family,font-size,color,background-color'
+                        '*': 'font-family,font-size,color,background-color,text-decoration'
                     },
                     content_style: `
                         body { font-family: Arial, sans-serif; font-size: 14px; }

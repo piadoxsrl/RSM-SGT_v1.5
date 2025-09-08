@@ -235,7 +235,7 @@ class CtrlController extends Controller
                         AND fecha <= '$anio-$mes-01')
                         LEFT OUTER JOIN empleados e
                         ON e.id=ee.id_empl
-                        WHERE ISNULL(e.deleted_at) AND (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+                        WHERE ISNULL(e.deleted_at) AND (ee.egreso = '0000-00-00' OR ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
                         AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
                         AND ee.id_cli='$id_cli'
                         AND ee.id_ter='$id_ter'
@@ -254,7 +254,7 @@ class CtrlController extends Controller
                         AND fecha <= '$anio-$mes-01')
                         LEFT OUTER JOIN empleados e
                         ON e.id=ee.id_empl
-                        WHERE ISNULL(e.deleted_at) AND (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
+                        WHERE ISNULL(e.deleted_at) AND (ee.egreso != '0000-00-00' OR ee.egreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH))
                         AND ee.ingreso <= DATE_ADD('$anio-$mes-01', INTERVAL 1 MONTH)
                         AND ee.id_cli='$id_cli'
                         AND ee.id_ter='$id_ter'
@@ -286,306 +286,680 @@ class CtrlController extends Controller
                                     ->get();
                     //CALCULO de TOTALES
                     $datafalta229 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                            ->where('empleado_empresas.id_cli',$id_cli)
-                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
+                            ->where('empleado_empresas.id_cli', $id_cli)
+                            ->where('empleado_empresas.id_ter', $id_ter)
                             ->where('fecha_altabps', null)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
-                            ->orderby('empleados.id')
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
+                            ->orderBy('empleados.id')
                             ->get()
                             ->count();
                     $datavigente229 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                            ->where('empleado_empresas.id_cli',$id_cli)
-                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
+                            ->where('empleado_empresas.id_cli', $id_cli)
+                            ->where('empleado_empresas.id_ter', $id_ter)
                             ->where('fecha_altabps', '>', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
-                            ->orderby('empleados.id')
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
+                            ->orderBy('empleados.id')
                             ->get()
                             ->count();
                     $datavencido229 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
-                            ->where('empleado_empresas.id_cli',$id_cli)
-                            ->where('empleado_empresas.id_ter',$id_ter)
+                            ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
+                            ->where('empleado_empresas.id_cli', $id_cli)
+                            ->where('empleado_empresas.id_ter', $id_ter)
                             ->where('fecha_altabps', '<', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
-                            ->orderby('empleados.id')
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
+                            ->orderBy('empleados.id')
                             ->get()
                             ->count();
                     $datafalta230 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                                     ->where('empleado_empresas.id_cli',$id_cli)
                                     ->where('empleado_empresas.id_ter',$id_ter)
                                     ->where('fecha_bajabps', null)
-                                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                                    ->where('empleado_standbies.accion', $accion)
+                                    ->where('s.accion', $accion)
+                                    ->groupBy("empleado_empresas.id_empl")
                                     ->orderby('empleados.id')
                                     ->get()
                                     ->count();
                     $datavigente230 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                                    ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                                     ->where('empleado_empresas.id_cli',$id_cli)
                                     ->where('empleado_empresas.id_ter',$id_ter)
                                     ->where('fecha_bajabps', '>', $fechadocum)
-                                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                                    ->where('empleado_standbies.accion', $accion)
+
+                                    ->where('s.accion', $accion)
+                                    ->groupBy("empleado_empresas.id_empl")
                                     ->orderby('empleados.id')
                                     ->get()
                                     ->count();
                     $datavencido230 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                            ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                                    ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                            ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                                    ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                                     ->where('empleado_empresas.id_cli',$id_cli)
                                     ->where('empleado_empresas.id_ter',$id_ter)
                                     ->where('fecha_bajabps', '<', $fechadocum)
-                                    ->where('empleado_standbies.fecha', $fechaanalisis)
-                                    ->where('empleado_standbies.accion', $accion)
+
+                                    ->where('s.accion', $accion)
+                                    ->groupBy("empleado_empresas.id_empl")
                                     ->orderby('empleados.id')
                                     ->get()
                                     ->count();
 
                     $datafalta232 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_csalud', null)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavigente232 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_csalud', '>', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavencido232 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_csalud', '<', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
 
                     $datafalta233 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_didentidad', null)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavigente233 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_didentidad', '>', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavencido233 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_didentidad', '<', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
 
                     $datafalta236 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cbconducta', null)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavigente236 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cbconducta', '>', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavencido236 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cbconducta', '<', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
 
                     $datafalta245 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_lconducir', null)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavigente245 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_lconducir', '>', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavencido245 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_lconducir', '<', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
 
                     $datafalta246 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_dparentesco', null)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavigente246 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_dparentesco', '>', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavencido246 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_dparentesco', '<', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
 
                     $datafalta247 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_fingreso', null)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavigente247 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_fingreso', '>', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavencido247 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_fingreso', '<', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
 
                     $datafalta248 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cmanipulacion', null)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavigente248 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cmanipulacion', '>', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
                     $datavencido248 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                    ->join("empleado_standbies", "empleado_empresas.id_empl", "=", "empleado_standbies.id_empl")
-                            ->select("empleado_empresas.*", "empleados.*", "empleado_standbies.fecha", "empleado_standbies.accion")
+                    ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
+                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
+                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
+                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
+                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
+                                    ->whereRaw("s.fecha = (
+                                        SELECT MAX(s1.fecha)
+                                        FROM empleado_standbies s1
+                                        WHERE s.id_empl = s1.id_empl
+                                        AND s.id_cli = s1.id_cli
+                                        AND s.id_ter = s1.id_ter
+                                        AND s1.fecha <= ?
+                                    )", [$fechaanalisis]); // param bind seguro
+                            })
+                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cmanipulacion', '<', $fechadocum)
-                            ->where('empleado_standbies.fecha', $fechaanalisis)
-                            ->where('empleado_standbies.accion', $accion)
+
+                            ->where('s.accion', $accion)
+                            ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
                             ->get()
                             ->count();
