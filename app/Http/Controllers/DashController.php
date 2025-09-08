@@ -413,6 +413,9 @@ class DashController extends Controller
                     elseif (auth()->user()->hasRoleId([8])){
                         return view("dash.dashboard", ['users'=>$countuser, 'empclientes'=>$empclientes, 'empterceras'=>$emptercera, 'empleados'=>$empleados]);
                     }
+                    else {
+                        return view("dash.dashboard");
+                    }
                 }
                 else {
 

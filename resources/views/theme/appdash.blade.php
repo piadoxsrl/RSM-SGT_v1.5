@@ -62,6 +62,17 @@
         </script>
         <script src="{{ asset('assets/js/jquery-3.6.1.min.js') }}" ></script>
         @livewireStyles
+        <style>
+            /* Animación de pulso para el ícono */
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.2); }
+                100% { transform: scale(1); }
+            }
+
+            /* Opcional: animación de entrada desde arriba usando Animate.css si no lo tienes instalado */
+            .animate__animated { animation-duration: 0.8s; }
+        </style>
         <style type="text/css">
             .highcharts-figure,
             .highcharts-data-table table {

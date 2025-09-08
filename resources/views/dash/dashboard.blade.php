@@ -590,4 +590,63 @@
         <!-- End Container fluid USUARIO -->
         <!-- ============================================================== -->
     @endhasRoleId
+
+    @if (! in_array(auth()->user()->role_id, [1,2,3,4,5,6,7,8]))
+        <div class="page-wrapper">
+            <!-- ============================================================== -->
+            <!-- Container fluid  -->
+            <!-- ============================================================== -->
+            <div class="container-fluid">
+            <!-- ============================================================== -->
+            <!-- Bread crumb and right sidebar toggle -->
+            <!-- ============================================================== -->
+            <div class="row page-titles">
+                <div class="col-md-5 align-self-center">
+                    <h2 class="font-bold text-info">@yield("titulo")</h2>
+                </div>
+                <div class="col-md-7 align-self-center text-end">
+                    <div class="d-flex justify-content-end align-items-center">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/dashboard">{{ __('Home') }}</a></li>
+                            <li class="breadcrumb-item active">@yield("titulo")</li>
+                        </ol>
+                        <a href='javascript:history.back()'>
+                            <button type="button" class="text-white btn btn-info d-none d-lg-block m-l-15" data-toggle="tooltip" data-placement="top" title="Volver atrás"><i
+                                    class="mdi mdi-sync mdi-12px"></i>
+                            </button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- End Bread crumb and right sidebar toggle -->
+            <!-- ============================================================== -->
+            <!-- ============================================================== -->
+            <!-- Info box -->
+            <!-- ============================================================== -->
+                @if (session()->has('message'))
+                    <div class="text-center alert alert-success">{{ session('message') }}</div>
+                @endif
+                @if (session()->has('messaged'))
+                    <div class="text-center alert alert-danger">{{ session('messaged') }}</div>
+                @endif
+
+            <div class="row g-0">
+                <div class="mt-4 rounded shadow-sm alert alert-warning alert-dismissible fade show d-flex align-items-center justify-content-between animate__animated animate__fadeInDown" role="alert" style="background: #fff8e1; border-left: 6px solid #ffc107; font-size: 1.1rem; padding: 1rem; position: relative;">
+                    <div class="d-flex align-items-center">
+                        <i class="mdi mdi-alert-circle-outline me-3" style="font-size: 2rem; color: #ff9800; animation: pulse 1.5s infinite;"></i>
+                        <div>
+                            <strong>Atención:</strong> No tienes un rol válido asignado. Comuníquese con el Administrador de Sistema.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- DASH ADMIN-->
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- End Container fluid ADMIN -->
+        <!-- ============================================================== -->
+    @endif
 @endsection
