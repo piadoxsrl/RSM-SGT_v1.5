@@ -276,7 +276,6 @@ class CtrlController extends Controller
                     $documentosper = DB::select($sqldocumentosper);
                     $accion = 1;
                     $fechaanalisis = $anio.'-'.$mes.'-01';
-                    //$fechaanalisis = date("Y-m-01", strtotime("$anio-$mes-01"));
                     $fechadocum = date("Y-m-t", strtotime("$anio-$mes-01"));
                     $estados = DB::table('relacion_cliente_categorias')
                                     ->leftJoin('categoria_clientes', 'categoria_clientes.valor', '=', 'relacion_cliente_categorias.id_estado')
@@ -305,35 +304,12 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli', $id_cli)
                             ->where('empleado_empresas.id_ter', $id_ter)
                             ->where('fecha_altabps', null)
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderBy('empleados.id')
                             ->get()
                             ->count();
-                    $datosprueba = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
-                            ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
-                                $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
-                                    ->on("empleado_empresas.id_ter", "=", "s.id_ter")
-                                    ->on("s.id_empl", "=", "empleado_empresas.id_empl")
-                                    ->on("s.ingreso", "=", "empleado_empresas.ingreso")
-                                    ->whereRaw("s.fecha = (
-                                        SELECT MAX(s1.fecha)
-                                        FROM empleado_standbies s1
-                                        WHERE s.id_empl = s1.id_empl
-                                        AND s.id_cli = s1.id_cli
-                                        AND s.id_ter = s1.id_ter
-                                        AND s1.fecha <= ?
-                                    )", [$fechaanalisis]); // param bind seguro
-                            })
-                            ->select("empleado_empresas.*", "empleados.*", "s.fecha", "s.accion")
-                            ->where('empleado_empresas.id_cli', $id_cli)
-                            ->where('empleado_empresas.id_ter', $id_ter)
-                            ->where('fecha_altabps', null)
-                            ->where('s.accion', $accion)
-                            ->groupBy("empleado_empresas.id_empl")
-                            ->orderBy('empleados.id')
-                            ->get()->toArray();
-                    //dd($datosprueba);
                     $datavigente229 = Empleado_empresa::join("empleados", "empleados.id", "=", "empleado_empresas.id_empl")
                             ->leftJoin("empleado_standbies as s", function ($join) use ($fechaanalisis) {
                                 $join->on("empleado_empresas.id_cli", "=", "s.id_cli")
@@ -353,6 +329,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli', $id_cli)
                             ->where('empleado_empresas.id_ter', $id_ter)
                             ->where('fecha_altabps', '>', $fechadocum)
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderBy('empleados.id')
@@ -377,6 +354,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli', $id_cli)
                             ->where('empleado_empresas.id_ter', $id_ter)
                             ->where('fecha_altabps', '<', $fechadocum)
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderBy('empleados.id')
@@ -401,6 +379,7 @@ class CtrlController extends Controller
                                     ->where('empleado_empresas.id_cli',$id_cli)
                                     ->where('empleado_empresas.id_ter',$id_ter)
                                     ->where('fecha_bajabps', null)
+                                    ->where('empleados.deleted_at', null)
                                     ->where('s.accion', $accion)
                                     ->groupBy("empleado_empresas.id_empl")
                                     ->orderby('empleados.id')
@@ -425,7 +404,7 @@ class CtrlController extends Controller
                                     ->where('empleado_empresas.id_cli',$id_cli)
                                     ->where('empleado_empresas.id_ter',$id_ter)
                                     ->where('fecha_bajabps', '>', $fechadocum)
-
+                                    ->where('empleados.deleted_at', null)
                                     ->where('s.accion', $accion)
                                     ->groupBy("empleado_empresas.id_empl")
                                     ->orderby('empleados.id')
@@ -450,7 +429,7 @@ class CtrlController extends Controller
                                     ->where('empleado_empresas.id_cli',$id_cli)
                                     ->where('empleado_empresas.id_ter',$id_ter)
                                     ->where('fecha_bajabps', '<', $fechadocum)
-
+                                    ->where('empleados.deleted_at', null)
                                     ->where('s.accion', $accion)
                                     ->groupBy("empleado_empresas.id_empl")
                                     ->orderby('empleados.id')
@@ -476,7 +455,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_csalud', null)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -501,7 +480,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_csalud', '>', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -526,7 +505,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_csalud', '<', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -552,7 +531,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_didentidad', null)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -577,7 +556,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_didentidad', '>', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -602,7 +581,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_didentidad', '<', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -628,7 +607,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cbconducta', null)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -653,7 +632,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cbconducta', '>', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -678,7 +657,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cbconducta', '<', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -704,7 +683,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_lconducir', null)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -729,7 +708,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_lconducir', '>', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -754,7 +733,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_lconducir', '<', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -780,7 +759,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_dparentesco', null)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -805,7 +784,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_dparentesco', '>', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -830,7 +809,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_dparentesco', '<', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -856,7 +835,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_fingreso', null)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -881,7 +860,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_fingreso', '>', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -906,7 +885,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_fingreso', '<', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -932,7 +911,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cmanipulacion', null)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -957,7 +936,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cmanipulacion', '>', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -982,7 +961,7 @@ class CtrlController extends Controller
                             ->where('empleado_empresas.id_cli',$id_cli)
                             ->where('empleado_empresas.id_ter',$id_ter)
                             ->where('fecha_cmanipulacion', '<', $fechadocum)
-
+                            ->where('empleados.deleted_at', null)
                             ->where('s.accion', $accion)
                             ->groupBy("empleado_empresas.id_empl")
                             ->orderby('empleados.id')
@@ -1184,7 +1163,7 @@ class CtrlController extends Controller
                 WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
                 s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
                 INNER JOIN empleados AS e ON e.id=ee.id_empl
-                WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
+                WHERE (ee.egreso = '0000-00-00' OR ee.egreso >= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
                 AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
                 AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
             $empleados_st = DB::select($sqlempleados_st);
@@ -1277,7 +1256,7 @@ class CtrlController extends Controller
                 WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
                 s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
                 INNER JOIN empleados AS e ON e.id=ee.id_empl
-                WHERE (ee.egreso = '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
+                WHERE (ee.egreso = '0000-00-00' OR ee.egreso >= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
                 AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
                 AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
             $empleados_st = DB::select($sqlempleados_st);
@@ -1336,7 +1315,7 @@ class CtrlController extends Controller
                 WHERE s.id_empl=s1.id_empl AND s.id_cli=s1.id_cli AND s.id_ter=s1.id_ter AND
                 s.subseccion=s1.subseccion AND fecha <= '$fechacontrol')
                 INNER JOIN empleados AS e ON e.id=ee.id_empl
-                WHERE (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH))
+                WHERE ee.egreso != '0000-00-00' and ee.egreso <= LAST_DAY('$anio-$mes-01')/* (ee.egreso != '0000-00-00' OR ee.egreso > DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)) */
                 AND ee.ingreso <= DATE_ADD('$fechacontrol', INTERVAL 1 MONTH)
                 AND ee.id_cli='$id_cli' AND ee.id_ter='$id_ter' AND (ee.subseccion='' OR ee.subseccion=NULL)";
             $empleados_ste = DB::select($sqlempleados_ste);
