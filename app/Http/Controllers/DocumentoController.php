@@ -950,7 +950,6 @@ class DocumentoController extends Controller
 
     public function storeformdocument(Request $request)
     {
-
         $input = $request->all();
         $mes = $request->mes;
         $anio = $request->anio;

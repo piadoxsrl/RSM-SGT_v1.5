@@ -9,6 +9,7 @@ class Documento extends Model
 {
     use HasFactory;
     protected $fillable = [
+        'id',
         'id_cli',
         'id_ter',
         'subseccion',
@@ -17,5 +18,6 @@ class Documento extends Model
         'anio',
         'id_tipo_doc',
         'valor',
+        'estado',
     ];
 }
