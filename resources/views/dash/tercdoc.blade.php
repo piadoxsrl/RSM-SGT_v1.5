@@ -64,7 +64,7 @@
                                     <input type="hidden" id="id_cli" name="id_cli" value="{{ $id_cli }}">
                                     <input type="hidden" id="id_ter" name="id_ter" value="{{ $id_ter }}">
                                     <div class="card-body">
-                                        <table class="table table-striped table-bordered">
+                                        <table id="zero_configterdoc" class="table table-striped table-bordered">
                                             <thead>
                                                 <tr>
                                                     <th class="ocultar-prioridad">Prioridad</th>
