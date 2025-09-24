@@ -273,6 +273,17 @@
             /* Muestra el mensaje inmediatamente al entrar */
         }
     </style>
+    <style>
+        #contenido,
+        #contenido p,
+        #contenido ul,
+        #contenido ol,
+        #contenido li {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
 
 </head>
 

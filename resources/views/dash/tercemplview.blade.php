@@ -1,262 +1,266 @@
 @extends('theme.appdash')
-    @section('titulo')
-        Empresas Tercerizadas - Período
-    @endsection
+@section('titulo')
+    Empresas Tercerizadas - Período
+@endsection
 
 @section('contenido')
     <!-- ============================================================== -->
-        <!-- Container fluid  -->
+    <!-- Container fluid  -->
+    <!-- ============================================================== -->
+    <div class="container-fluid">
         <!-- ============================================================== -->
-        <div class="container-fluid">
-            <!-- ============================================================== -->
-            <!-- Bread crumb and right sidebar toggle -->
-            <!-- ============================================================== -->
-            <div class="row page-titles">
-                <div class="col-md-5 align-self-center">
-                    <h2 class="font-bold text-info">@yield("titulo")</h2>
-                    <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
-                    @if (session()->has('fecha'))
-                    @endif
-                </div>
-                <div class="col-md-7 align-self-center text-end">
-                    <div class="d-flex justify-content-end align-items-center">
-                        <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="/dashboard">{{ __('Home') }}</a></li>
-                            <li class="breadcrumb-item active">@yield("titulo")</li>
-                        </ol>
-                        <a href='javascript:history.back()'>
-                            <button type="button" class="text-white btn btn-info d-none d-lg-block m-l-15" data-toggle="tooltip" data-placement="top" title="Volver atrás"><i
-                                    class="mdi mdi-sync mdi-12px"></i>
-                            </button>
-                        </a>
-                    </div>
+        <!-- Bread crumb and right sidebar toggle -->
+        <!-- ============================================================== -->
+        <div class="row page-titles">
+            <div class="col-md-5 align-self-center">
+                <h2 class="font-bold text-info">@yield('titulo')</h2>
+                <h6 class="font-bold text-info">{{ $nom_cliente }}</h6>
+                @if (session()->has('fecha'))
+                @endif
+            </div>
+            <div class="col-md-7 align-self-center text-end">
+                <div class="d-flex justify-content-end align-items-center">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/dashboard">{{ __('Home') }}</a></li>
+                        <li class="breadcrumb-item active">@yield('titulo')</li>
+                    </ol>
+                    <a href='javascript:history.back()'>
+                        <button type="button" class="text-white btn btn-info d-none d-lg-block m-l-15"
+                            data-toggle="tooltip" data-placement="top" title="Volver atrás"><i
+                                class="mdi mdi-sync mdi-12px"></i>
+                        </button>
+                    </a>
                 </div>
             </div>
         </div>
-        <!-- ============================================================== -->
-        <!-- Start Page Content -->
-        <!-- ============================================================== -->
-        <div class="container mt-5">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            ESTADO Y COMENTARIOS PARA EL INFORME DEL MES CORRIENTE
-                        </div>
-                        <div class="card-body">
-                            <div class="panel panel-primary">
-                                <div class="panel-heading">
-
-                                </div>
-                                <div class="panel-body">
-                                  @if ($message = Session::get('success'))
-                                      <div class="alert alert-success alert-block">
-                                          <strong>{{ $message }}</strong>
-                                      </div>
-                                  @endif
-                                    <form action="/storecomentestad" name="EstadComentForm" method="POST" class="card-body">
-                                        @csrf
-                                        <div class='form-group row'>
-                                            <table style="text-align:center; width:100%;">
-                                                    <tr>
-                                                            <td>Estado de la documentación:</td>
-                                                            <td>
-                                                                @foreach($tercerempleados as $tercerempleado)
-                                                                    <input type="color" value="{{ $tercerempleado->color }}" disabled>
-                                                            </td>
-                                                            <td>
-                                                                @hasPermission('controls.view')
-                                                                    <select name="estado" id="lbx_estado" class="form-control" style='float:left'  >
-                                                                        <option value= "{{ $tercerempleado->estado }}">{{ $tercerempleado->categ }}</option>
-                                                                            @foreach ($estados as $estado )
-                                                                            <option value="{{$estado->valor}}">
-                                                                                <p>{{$estado->estado}}</p>
-                                                                            </option>
-                                                                            @endforeach
-                                                                    </select>
-                                                                @endhasPermission
-                                                                @endforeach
-                                                            </td>
-                                                            <td>Comentarios:</td>
-                                                            @hasPermission('controls.view')
-                                                                @foreach($tercerempleados as $tercerempleado)
-                                                                    <td>
-                                                                        <textarea class="form-control" rows="10" cols="100" name="comentarios_estado" id="editor" >{{ $tercerempleado->coment_emp }}</textarea>
-                                                                    </td>
-                                                                @endforeach
-                                                            @endhasPermission
-                                                        </tr>
-                                            </table>
-                                        </div>
-
-                                    </form>
-                                </div>
-                                <div class="panel-body">
-                                    @if ($message = Session::get('success'))
-                                        <div class="alert alert-success alert-block">
-                                            <strong>{{ $message }}</strong>
-                                        </div>
-                                    @endif
-
-                                      <div class='form-group row'>
-
-                                      </div>
-                                  </div>
+    </div>
+    <!-- ============================================================== -->
+    <!-- Start Page Content -->
+    <!-- ============================================================== -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        ESTADO Y COMENTARIOS PARA EL INFORME DEL MES CORRIENTE
+                    </div>
+                    <div class="card-body">
+                        <div class="panel panel-primary">
+                            <div class="panel-heading">
 
                             </div>
-
-                           </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                           Listado de Empleados que trabajan en la Empresa.
-                        </div>
-                        <div class="card-body">
-                            <table id="zero_confige" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th class="text-uppercase">Id </th>
-                                        <th class="text-uppercase">CI </th>
-                                        <th class="text-uppercase">Nombre </th>
-                                        <th class="text-uppercase">Ingreso </th>
-                                        <th class="text-uppercase">Fecha </th>
-                                        <th class="text-uppercase">Cargo </th>
-                                        <th class="text-uppercase">HAB </th>
-
-                                    </tr>
-                                </thead>
-                                <tbody>
-
-                                        @foreach($empleados as $empleado)
+                            <div class="panel-body">
+                                @if ($message = Session::get('success'))
+                                    <div class="alert alert-success alert-block">
+                                        <strong>{{ $message }}</strong>
+                                    </div>
+                                @endif
+                                <form action="/storecomentestad" name="EstadComentForm" method="POST" class="card-body">
+                                    @csrf
+                                    <div class='form-group row'>
+                                        <table style="text-align:center; width:100%;">
                                             <tr>
-                                                <td>{{$empleado->id}}</td>
-                                                <td>{{$empleado->ci}}</td>
-                                                <td>{{$empleado->nombre}}</td>
-                                                <td>{{$empleado->ingreso}}</td>
-                                                <td>{{$empleado->fecha}}</td>
-                                                <td>{{$empleado->cargo}}</td>
+                                                <td>Estado de la documentación:</td>
                                                 <td>
-                                                    <form class="form-horizontal" name="hab" id="hab" method="POST" action="/storeformhab">
-                                                        {!! csrf_field() !!}
-                                                        <input type="hidden" id="id" name="id" value="{{$empleado->id}}">
-                                                        <input type="hidden" id="fecha" name="fecha" value="{{$empleado->fecha}}">
-                                                        @if ($empleado->accion == 1)
-
-                                                            <input type="checkbox" value="0" onChange="checkhab()" name="accion" id="accion" checked disabled/>
-
-                                                        @else
-
-                                                            <input type="checkbox" value="1" onChange="checkhab()"  name="accion" id="accion" disabled/>
-
-                                                        @endif
-                                                    </form>
+                                                    @foreach ($tercerempleados as $tercerempleado)
+                                                        <input type="color" value="{{ $tercerempleado->color }}" disabled>
                                                 </td>
-
-                                            </tr>
-                                        @endforeach
-
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            Listado de Empleados que trabajaron en la Empresa.
-                        </div>
-                        <div class="card-body">
-                            <table id="zero_configc" class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th class="text-uppercase">Id </th>
-                                        <th class="text-uppercase">CI </th>
-                                        <th class="text-uppercase">Nombre </th>
-                                        <th class="text-uppercase">Ingreso </th>
-                                        <th class="text-uppercase">Egreso </th>
-                                        <th class="text-uppercase">Cargo </th>
-                                        <th class="text-uppercase">HAB </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-
-                                        @foreach($empleadosegre as $empleadoe)
-                                            <tr>
-                                                <td>{{$empleadoe->id}}</td>
-                                                <td>{{$empleadoe->ci}}</td>
-                                                <td>{{$empleadoe->nombre}}</td>
-                                                <td>{{$empleadoe->ingreso}}</td>
-                                                <td>{{$empleadoe->egreso}}</td>
-                                                <td>{{$empleadoe->cargo}}</td>
                                                 <td>
-                                                    <form class="form-horizontal" name="hab" id="hab" method="POST" action="/storeformhab">
-                                                        {!! csrf_field() !!}
-                                                        <input type="hidden" id="id" name="id" value="{{$empleado->id}}">
-                                                        <input type="hidden" id="fecha" name="fecha" value="{{$empleado->fecha}}">
-                                                    @if ($empleado->accion == 1)
-
-                                                        <input type="checkbox" value="-1" onChange="checkhab()" name="accion" id="accion" checked disabled/>
-
-                                                    @else
-
-                                                        <input type="checkbox" value="1" onChange="checkhab()"  name="accion" id="accion" disabled/>
-
-                                                    @endif
-                                                    </form>
+                                                    @hasPermission('controls.view')
+                                                        <select name="estado" id="lbx_estado" class="form-control"
+                                                            style='float:left'>
+                                                            <option value= "{{ $tercerempleado->estado }}">
+                                                                {{ $tercerempleado->categ }}</option>
+                                                            @foreach ($estados as $estado)
+                                                                <option value="{{ $estado->valor }}">
+                                                                    <p>{{ $estado->estado }}</p>
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                    @endhasPermission
+                                                    @endforeach
                                                 </td>
-
+                                                <td>Comentarios:</td>
+                                                @hasPermission('controls.view')
+                                                    @foreach ($tercerempleados as $tercerempleado)
+                                                        <td>
+                                                            <textarea class="form-control" rows="10" cols="100" name="comentarios_estado" id="editor">{{ $tercerempleado->coment_emp }}</textarea>
+                                                        </td>
+                                                    @endforeach
+                                                @endhasPermission
                                             </tr>
-                                        @endforeach
+                                        </table>
+                                    </div>
 
-                                </tbody>
-                            </table>
+                                </form>
+                            </div>
+                            <div class="panel-body">
+                                @if ($message = Session::get('success'))
+                                    <div class="alert alert-success alert-block">
+                                        <strong>{{ $message }}</strong>
+                                    </div>
+                                @endif
+
+                                <div class='form-group row'>
+
+                                </div>
+                            </div>
+
                         </div>
+
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    Listado de Empleados que trabajan en la Empresa.
+                </div>
+                <div class="card-body">
+                    <table id="zero_confige" class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th class="text-uppercase">Id </th>
+                                <th class="text-uppercase">CI </th>
+                                <th class="text-uppercase">Nombre </th>
+                                <th class="text-uppercase">Ingreso </th>
+                                <th class="text-uppercase">Fecha </th>
+                                <th class="text-uppercase">Cargo </th>
+                                <th class="text-uppercase">HAB </th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            @foreach ($empleados as $empleado)
+                                <tr>
+                                    <td>{{ $empleado->id }}</td>
+                                    <td>{{ $empleado->ci }}</td>
+                                    <td>{{ $empleado->nombre }}</td>
+                                    <td>{{ $empleado->ingreso }}</td>
+                                    <td>{{ $empleado->fecha }}</td>
+                                    <td>{{ $empleado->cargo }}</td>
+                                    <td>
+                                        <form class="form-horizontal" name="hab" id="hab" method="POST"
+                                            action="/storeformhab">
+                                            {!! csrf_field() !!}
+                                            <input type="hidden" id="id" name="id"
+                                                value="{{ $empleado->id }}">
+                                            <input type="hidden" id="fecha" name="fecha"
+                                                value="{{ $empleado->fecha }}">
+                                            @if ($empleado->accion == 1)
+                                                <input type="checkbox" value="0" onChange="checkhab()" name="accion"
+                                                    id="accion" checked disabled />
+                                            @else
+                                                <input type="checkbox" value="1" onChange="checkhab()" name="accion"
+                                                    id="accion" disabled />
+                                            @endif
+                                        </form>
+                                    </td>
+
+                                </tr>
+                            @endforeach
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    Listado de Empleados que trabajaron en la Empresa.
+                </div>
+                <div class="card-body">
+                    <table id="zero_configc" class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th class="text-uppercase">Id </th>
+                                <th class="text-uppercase">CI </th>
+                                <th class="text-uppercase">Nombre </th>
+                                <th class="text-uppercase">Ingreso </th>
+                                <th class="text-uppercase">Egreso </th>
+                                <th class="text-uppercase">Cargo </th>
+                                <th class="text-uppercase">HAB </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            @foreach ($empleadosegre as $empleadoe)
+                                <tr>
+                                    <td>{{ $empleadoe->id }}</td>
+                                    <td>{{ $empleadoe->ci }}</td>
+                                    <td>{{ $empleadoe->nombre }}</td>
+                                    <td>{{ $empleadoe->ingreso }}</td>
+                                    <td>{{ $empleadoe->egreso }}</td>
+                                    <td>{{ $empleadoe->cargo }}</td>
+                                    <td>
+                                        <form class="form-horizontal" name="hab" id="hab" method="POST"
+                                            action="/storeformhab">
+                                            {!! csrf_field() !!}
+                                            <input type="hidden" id="id" name="id"
+                                                value="{{ $empleado->id }}">
+                                            <input type="hidden" id="fecha" name="fecha"
+                                                value="{{ $empleado->fecha }}">
+                                            @if ($empleado->accion == 1)
+                                                <input type="checkbox" value="-1" onChange="checkhab()"
+                                                    name="accion" id="accion" checked disabled />
+                                            @else
+                                                <input type="checkbox" value="1" onChange="checkhab()"
+                                                    name="accion" id="accion" disabled />
+                                            @endif
+                                        </form>
+                                    </td>
+
+                                </tr>
+                            @endforeach
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
 @endsection
 @section('scripts')
-<script>
-    function checkhab() {
+    <script>
+        function checkhab() {
 
-        //obtengo mi formulario por ID
-        form = document.getElementById('hab');
-        //MUESTRO CONFIRMACION PARA HACER EL SUBMIT
-        confirm = confirm('Desea cambiar habilitación?');
-        if(confirm == true)
-        {
-            //hago el submit
-            form.submit();
-        }else{
-            //no se realiza el submit
-            alert('Los datos no han sido actualizados');
-            return false;
+            //obtengo mi formulario por ID
+            form = document.getElementById('hab');
+            //MUESTRO CONFIRMACION PARA HACER EL SUBMIT
+            confirm = confirm('Desea cambiar habilitación?');
+            if (confirm == true) {
+                //hago el submit
+                form.submit();
+            } else {
+                //no se realiza el submit
+                alert('Los datos no han sido actualizados');
+                return false;
+            }
+
         }
-
-    }
-</script>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        tinymce.init({
-            selector: '#editor',
-            menubar: false,
-            plugins: 'lists textcolor',
-            toolbar: 'bold italic underline | forecolor backcolor | bullist numlist',
-            statusbar: false,
-            forced_root_block: 'p', // usa <p> (estándar)
-            content_style: `
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            tinymce.init({
+                selector: '#editor',
+                menubar: false,
+                plugins: 'lists textcolor',
+                toolbar: 'bold italic underline | forecolor backcolor | bullist numlist',
+                statusbar: false,
+                forced_root_block: 'p', // usa <p> (estándar)
+                content_style: `
                 body { font-family:Arial; font-size:14px; }
                 p { margin-top: 0; margin-bottom: 12px; line-height: 1.6; }
             `
+            });
         });
-    });
-</script>
+    </script>
 @endsection
